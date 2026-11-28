@@ -27,13 +27,13 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   notion TVA) ; notions rangées par nature, salaire de 1ère CFC en « Charges et produits », notion « Intérêts et frais
   bancaires » en maturité, « moyen de paiement » renvoyé au chapitre Bilan ; texte 1170 / 1171 gardé ; pas de
   nouvelle erreur typique. Consigne de l'enseignant : suivre ce que font les manuels du cours.
-  Lot 2 fait le 28.11.2026 : réponse juste acceptée quand deux montants d'un même côté sont égaux
+  Lot 2 fait le 28.11.2026, fusionné dans `main` avec le lot 3 (PR 34) : réponse juste acceptée quand deux montants d'un même côté sont égaux
   (moteur et affichage d'Apprendre), intérêt couru remplacé par les salaires dus au 31.12 en 2ème CFC, « réserves
   libres », réserve légale à 5 % du bénéfice ; produits transitoires ajoutés d'après le manuel (3209 / 2300 et
   1300 / 6950), 6950 ouvert dès la 2ème CFC ; « LPP (montant donné par la caisse) » dans Apprendre (la démo de
   2ème CFC garde « LPP 4 % ») ; rabais obtenu avec TVA ajouté (opération 8 de Maison Vuilleumier) ; synthèse renommée
   « Synthèse de la 2ème CFC », objectif reformulé.
-  Lot 3 (modules de calcul) fait le 28.11.2026 : aucune erreur comptable ; taux AVS/AC 2026, droit de timbre 0,075 %
+  Lot 3 (modules de calcul) fait le 28.11.2026, fusionné dans `main` (PR 34) : aucune erreur comptable ; taux AVS/AC 2026, droit de timbre 0,075 %
   (art. 16 et 17 LT), art. 725a et 725b CO et seuil de 200 francs de l'impôt anticipé (art. 5 LIA) confirmés, lus sur
   une copie non officielle (à recontrôler sur Fedlex) ; analytique : arrondis écrits dans l'énoncé, calcul sans arrondi
   accepté ; changement de méthode dans le sens du manuel (indirecte → directe, question, leçon et module) ; seuil de
