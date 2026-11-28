@@ -308,10 +308,35 @@ export type Reponse =
   | { format: 'ecriture'; debit: string; credit: string }
   | { format: 'solde'; montant: Centimes; cote: 'debiteur' | 'crediteur' };
 
+/**
+ * Lignes justes d'une écriture composée (une valeur par ligne, pour l'affichage et le décompte). Deux lignes du même côté et du même montant ne se distinguent pas pour
+ * l'élève (« mobilier 800.00, véhicules 800.00 ») : leurs comptes sont comparés sans tenir compte de l'ordre
+ * (relecture guidée du 28.11.2026, lot 2).
+ */
+export function lignesMarquees(q: QuestionComposee, comptes: readonly string[]): boolean[] {
+  // Comptes encore à placer, par côté et montant.
+  const reste = new Map<string, string[]>();
+  for (const l of q.lignes) {
+    const k = `${l.cote}|${l.montant}`;
+    reste.set(k, [...(reste.get(k) ?? []), l.compte]);
+  }
+  return q.lignes.map((l, i) => {
+    const libres = reste.get(`${l.cote}|${l.montant}`)!;
+    const j = libres.indexOf(comptes[i] ?? '');
+    if (j < 0) return false;
+    libres.splice(j, 1);
+    return true;
+  });
+}
+
+function lignesJustes(q: QuestionComposee, comptes: readonly string[]): number {
+  return lignesMarquees(q, comptes).filter(Boolean).length;
+}
+
 export function estJuste(q: Question, r: Reponse): boolean {
   switch (q.format) {
     case 'composee':
-      return r.format === 'composee' && q.lignes.every((l, i) => r.comptes[i] === l.compte);
+      return r.format === 'composee' && lignesJustes(q, r.comptes) === q.lignes.length;
     case 'calcul':
       return r.format === 'calcul' && q.champs.every((c, i) => champJuste(c, r.valeurs[i]));
     case 'qcm':
@@ -335,7 +360,7 @@ export function estJuste(q: Question, r: Reponse): boolean {
  */
 export function credit(q: Question, r: Reponse): number {
   if (q.format === 'calcul' && r.format === 'calcul') return q.champs.filter((c, i) => champJuste(c, r.valeurs[i])).length / q.champs.length;
-  if (q.format === 'composee' && r.format === 'composee') return q.lignes.filter((l, i) => r.comptes[i] === l.compte).length / q.lignes.length;
+  if (q.format === 'composee' && r.format === 'composee') return lignesJustes(q, r.comptes) / q.lignes.length;
   return estJuste(q, r) ? 1 : 0;
 }
 

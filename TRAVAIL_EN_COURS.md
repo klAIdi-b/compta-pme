@@ -27,6 +27,12 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   notion TVA) ; notions rangées par nature, salaire de 1ère CFC en « Charges et produits », notion « Intérêts et frais
   bancaires » en maturité, « moyen de paiement » renvoyé au chapitre Bilan ; texte 1170 / 1171 gardé ; pas de
   nouvelle erreur typique. Consigne de l'enseignant : suivre ce que font les manuels du cours.
+  Lot 2 fait le 28.11.2026 (non commité) : réponse juste acceptée quand deux montants d'un même côté sont égaux
+  (moteur et affichage d'Apprendre), intérêt couru remplacé par les salaires dus au 31.12 en 2ème CFC, « réserves
+  libres », réserve légale à 5 % du bénéfice ; produits transitoires ajoutés d'après le manuel (3209 / 2300 et
+  1300 / 6950), 6950 ouvert dès la 2ème CFC ; « LPP (montant donné par la caisse) » dans Apprendre (la démo de
+  2ème CFC garde « LPP 4 % ») ; rabais obtenu avec TVA ajouté (opération 8 de Maison Vuilleumier) ; synthèse renommée
+  « Synthèse de la 2ème CFC », objectif reformulé.
 - Propositions jamais validées : valeurs `niveau_min` du plan comptable ; classement des exercices.
 - Théorie de maturité, à confirmer : impôt anticipé sur l'intérêt d'un compte courant (1176 / 6950) ; droit de
   timbre 0,075 % ; art. 725a et 725b CO.

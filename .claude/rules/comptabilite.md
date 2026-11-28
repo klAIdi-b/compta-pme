@@ -33,7 +33,10 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 - TVA : 1170 IP s/marchandises et services, 1171 IP s/investissements et autres charges d'exploitation ; escompte
   avec correction de la TVA (maturité) : accordé 3209 + 2200 au débit, obtenu 4209 + 1170 au crédit.
 - Amortissements direct et indirect, fonds d'amortissements cumulés en xxx9, linéaire ou dégressif, prorata temporis.
-- Transitoires 1300 / 2300 avec extourne au 01.01 passée par l'élève.
+- Transitoires 1300 / 2300 avec extourne au 01.01 passée par l'élève. Les quatre cas du manuel (E&S vol. 3, ch. 24) :
+  produit à recevoir 1300 / 6950, charge payée d'avance 1300 / charge, produit reçu d'avance (escomptes à accorder)
+  3209 / 2300, charge à payer charge / 2300. 6950 Produits financiers ouvert dès la 2ème CFC pour ce cas (décision de
+  l'enseignant du 28.11.2026, comme le manuel).
 - Ducroire 3805 / 1109 par ajustement de la différence ; 1108 Créances douteuses ; pas de correction de TVA sur une
   perte sur créance (simplification du cours, art. 41 LTVA, écrite comme telle) ; créance amortie un exercice
   précédent puis récupérée : 1020/8510 ; frais de poursuite avancés : 1100.

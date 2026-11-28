@@ -90,7 +90,7 @@ numero;intitule;classe;type;niveau_min
 6800;Amortissements;6;charge;CFC2
 6900;Charges financières (intérêts-charges et frais bancaires);6;charge;MP
 6940;Charges des titres;6;charge;MP
-6950;Produits financiers (intérêts-produits);6;produit;MP
+6950;Produits financiers (intérêts-produits);6;produit;CFC2
 6952;Produits des titres;6;produit;MP
 7500;Produits d'immeubles;7;produit;MP
 7510;Charges d'immeubles;7;charge;MP

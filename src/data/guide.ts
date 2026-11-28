@@ -709,7 +709,7 @@ export const GUIDE: PartieGuide[] = [
             texte:
               'Le parcours « Apprendre pas à pas » compte huit modules pour la 1ère CFC : le bilan, débit et crédit, ' +
               'charges et produits, factures, dettes et créances, le compte privé, achats et ventes de marchandises, ' +
-              'une synthèse, puis « Classer les pièces ». La 2ème CFC a en plus une synthèse des écritures de clôture. ' +
+              'une synthèse, puis « Classer les pièces ». La 2ème CFC a en plus une synthèse de l’année (opérations courantes et de clôture). ' +
               'Chaque module correspond à un chapitre de la théorie.',
           },
           {

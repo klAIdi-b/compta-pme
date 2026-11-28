@@ -45,6 +45,8 @@ const tva: Generateur[] = [
     return q('TVA', `Décompte de TVA du trimestre : TVA due ${fr(due)}, impôt préalable sur marchandises ${fr(ip1)}, sur autres charges ${fr(ip2)}. Virez l'impôt préalable et le solde dû à l'AFC.`,
       [D('2200', due), C('1170', ip1), C('1171', ip2), C('2205', due - ip1 - ip2)]);
   },
+  // Rabais obtenu avec correction de la TVA (opération 8 de Maison Vuilleumier ; ajouté le 28.11.2026).
+  (h) => { const ttc = entier(h, 20, 200) * 1000 + entier(h, 0, 9) * 100; const t = tvaSurTTC(ttc, TVA); return q('TVA', `Une partie des marchandises achetées à crédit est défectueuse : le fournisseur accorde un rabais de ${fr(ttc)} (TVA 8,1 % comprise).`, [D('2000', ttc), C('4200', ttc - t), C('1170', t)]); },
   // Escompte avec correction de la TVA : retiré de la 2ème CFC le 25.11.2026 (enseigné en maturité seulement).
 ];
 
@@ -65,7 +67,13 @@ const transitoires: Generateur[] = [
   (h) => { const a = cent(h, 10, 30); return q('Transitoires', `Bouclement : le loyer de janvier de l'an prochain, ${fr(a)}, a déjà été payé.`, [D('1300', a), C('6000', a)]); },
   (h) => { const a = cent(h, 10, 30); return q('Transitoires', `Bouclement : le loyer de décembre, ${fr(a)}, n'a pas encore été payé.`, [D('6000', a), C('2300', a)]); },
   (h) => { const a = entier(h, 30, 150) * 1000; return q('Transitoires', `Bouclement : une réparation effectuée en décembre, ${fr(a)}, n'est pas encore facturée.`, [D('6100', a), C('2300', a)]); },
-  (h) => { const a = cent(h, 20, 80); return q('Transitoires', `Bouclement : intérêt couru de la dette hypothécaire, payable l'an prochain, ${fr(a)}.`, [D('6900', a), C('2300', a)]); },
+  // Charge à payer : salaires de décembre versés en janvier (exemple du manuel, E&S ch. 24). Remplace l'intérêt couru
+  // hypothécaire (6900 n'est ouvert qu'en maturité), relecture guidée du 28.11.2026.
+  (h) => { const a = cent(h, 20, 80); return q('Transitoires', `Bouclement : les salaires de décembre, ${fr(a)}, ne seront versés qu'en janvier.`, [D('5200', a), C('2300', a)]); },
+  // Produits transitoires, d'après les exemples du manuel (E&S vol. 3, ch. 24, § 2.2) ; ajoutés le 28.11.2026 à la
+  // demande de l'enseignant (6950 ouvert dès la 2ème CFC pour ce cas, comme dans le manuel).
+  (h) => { const a = entier(h, 20, 120) * 10000; return q('Transitoires', `Bouclement : sur les ventes de décembre, des escomptes de ${fr(a)} seront accordés aux clients lors de leur paiement en janvier.`, [D('3209', a), C('2300', a)]); },
+  (h) => { const a = entier(h, 5, 40) * 10000; return q('Transitoires', `Bouclement : un client à qui l'entreprise a prêté de l'argent paiera fin janvier les intérêts de l'année, ${fr(a)}.`, [D('1300', a), C('6950', a)]); },
   (h) => { const a = cent(h, 3, 12); return q('Transitoires', `Réouverture : extourne de l'actif transitoire (prime d'assurance payée d'avance), ${fr(a)}.`, [D('6300', a), C('1300', a)]); },
   (h) => { const a = entier(h, 50, 300) * 1000; return q('Transitoires', `Réouverture : extourne du passif transitoire (électricité de décembre à payer), ${fr(a)}.`, [D('2300', a), C('6400', a)]); },
 ];
@@ -89,11 +97,11 @@ const creances: Generateur[] = [
 const salaires: Generateur[] = [
   (h) => {
     const brut = cent(h, 40, 80); const avs = Math.round(brut * 64 / 1000 / 5) * 5; const lpp = Math.round(brut * 40 / 1000 / 5) * 5;
-    return q('Salaires', `Salaire du mois viré par la banque. Brut ${fr(brut)} ; retenues AVS/AI/APG/AC 6,4 % (${fr(avs)}) et LPP 4 % (${fr(lpp)}).`, [D('5200', brut), C('2170', avs), C('2171', lpp), C('1020', brut - avs - lpp)]);
+    return q('Salaires', `Salaire du mois viré par la banque. Brut ${fr(brut)} ; retenues AVS/AI/APG/AC 6,4 % (${fr(avs)}) et LPP (montant donné par la caisse : ${fr(lpp)}).`, [D('5200', brut), C('2170', avs), C('2171', lpp), C('1020', brut - avs - lpp)]);
   },
   (h) => {
     const brut = cent(h, 40, 80); const avs = Math.round(brut * 64 / 1000 / 5) * 5; const lpp = Math.round(brut * 40 / 1000 / 5) * 5;
-    return q('Salaires', `Cotisations de l'employeur sur un salaire brut de ${fr(brut)} : AVS/AI/APG/AC 6,4 % (${fr(avs)}), LPP 4 % (${fr(lpp)}).`, [D('5270', avs + lpp), C('2170', avs), C('2171', lpp)]);
+    return q('Salaires', `Cotisations de l'employeur sur un salaire brut de ${fr(brut)} : AVS/AI/APG/AC 6,4 % (${fr(avs)}), LPP (montant donné par la caisse : ${fr(lpp)}).`, [D('5270', avs + lpp), C('2170', avs), C('2171', lpp)]);
   },
   (h) => { const a = cent(h, 5, 20); return q('Salaires', `Paiement par la banque de la dette envers la caisse AVS, ${fr(a)}.`, [D('2170', a), C('1020', a)]); },
   (h) => { const a = entier(h, 3, 10) * 10000; return q('Salaires', `Un employé reçoit une avance sur salaire de ${fr(a)}, virée par la banque.`, [D('1140', a), C('1020', a)]); },
@@ -109,8 +117,11 @@ const societes: Generateur[] = [
     return q('Sociétés', `Augmentation du capital : ${nb} actions de ${fr(nominal)} nominal émises à ${fr(nominal + agio)} (agio ${fr(agio)} par action), souscrites.`, [D('1850', nb * (nominal + agio)), C('2800', nb * nominal), C('2900', nb * agio)]);
   },
   (h) => {
-    const leg = cent(h, 5, 20); const div = cent(h, 50, 150); const rep = cent(h, 1, 9);
-    return q('Sociétés', `L'assemblée générale répartit le bénéfice : réserve légale issue du bénéfice ${fr(leg)}, dividende ${fr(div)}, solde ${fr(rep)} aux réserves facultatives issues du bénéfice.`, [D('2970', leg + div + rep), C('2950', leg), C('2230', div), C('2960', rep)]);
+    // Bénéfice de l'exercice sans perte reportée : réserve légale de 5 % (art. 672 CO), dividende, solde aux réserves
+    // libres (nom du compte 2960). Relecture guidée du 28.11.2026.
+    const benefice = cent(h, 80, 200); const leg = Math.round(benefice * 5 / 100); const div = cent(h, 40, Math.floor((benefice - leg) / 10000) - 5);
+    const solde = benefice - leg - div;
+    return q('Sociétés', `L'assemblée générale répartit le bénéfice de l'exercice, ${fr(benefice)} (pas de perte reportée) : réserve légale issue du bénéfice 5 % (${fr(leg)}), dividende ${fr(div)}, solde ${fr(solde)} aux réserves libres.`, [D('2970', benefice), C('2950', leg), C('2230', div), C('2960', solde)]);
   },
   (h) => {
     const div = cent(h, 50, 150); const ia = Math.round(div * 35 / 100);
