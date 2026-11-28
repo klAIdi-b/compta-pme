@@ -152,7 +152,7 @@ export const LECONS_MP: Record<string, PartieLecon[]> = {
         "Quand le compte est créditeur, la banque doit de l'argent à l'entreprise et lui verse un intérêt, généralement faible. Quand il est débiteur, c'est l'entreprise qui emprunte à la banque, à un taux nettement plus élevé.",
         "Sur un même relevé, on calcule séparément les nombres créditeurs et les nombres débiteurs, chacun avec son taux.",
       ],
-      retenir: "Intérêt créditeur : un produit, soumis à l'impôt anticipé. Intérêt débiteur : une charge financière.",
+      retenir: "Intérêt créancier : un produit, soumis à l'impôt anticipé s'il dépasse 200 francs par année civile. Intérêt débiteur : une charge financière.",
     },
   ],
 
@@ -283,15 +283,15 @@ export const LECONS_MP: Record<string, PartieLecon[]> = {
       questions: [{ question: "Véhicule de 30'000.00, amorti linéairement de 25 % depuis 2 ans, vendu 16'000.00. Résultat ?", reponse: "Amortissements cumulés : 15'000.00. Valeur comptable : 15'000.00. Bénéfice de cession : 1'000.00." }],
     },
     {
-      titre: '3. Passer de la méthode directe à la méthode indirecte',
+      titre: '3. Passer de la méthode indirecte à la méthode directe',
       texte: [
-        "Avec la méthode directe, le compte du bien montre la valeur comptable. Avec la méthode indirecte, il doit montrer la valeur d'acquisition, et les amortissements figurent à part, dans le fonds d'amortissements cumulés.",
-        "Pour changer de méthode, on remet donc dans le compte du bien tout ce qui avait été amorti, et on l'inscrit en face dans le fonds. La valeur comptable ne change pas.",
+        "Avec la méthode indirecte, le compte du bien montre la valeur d'acquisition, et les amortissements figurent à part, dans le fonds d'amortissements cumulés. Avec la méthode directe, le compte du bien montre directement la valeur comptable.",
+        "Pour changer de méthode, on solde donc le fonds d'amortissements cumulés contre le compte du bien : le fonds au débit, le bien au crédit. La valeur comptable ne change pas.",
       ],
-      exemple: ex("Véhicule de 30'000.00, amorti deux ans en dégressif, 40 % de la valeur comptable :", {
-        lignes: ["1re année : 30'000.00 × 40 % = 12'000.00. 2e année : 18'000.00 × 40 % = 7'200.00.", "Amortissements cumulés : 19'200.00. Valeur comptable : 10'800.00."],
-        tableau: T(['Débit', 'Crédit', 'CHF'], ['Véhicules', 'FAC s/véhicules', "19'200.00"]),
-        conclusion: "Après l'écriture : Véhicules 30'000.00, FAC s/véhicules 19'200.00. La valeur comptable reste de 10'800.00.",
+      exemple: ex("Véhicule de 30'000.00, amorti deux ans selon la méthode indirecte, en dégressif, 40 % de la valeur comptable :", {
+        lignes: ["1re année : 30'000.00 × 40 % = 12'000.00. 2e année : 18'000.00 × 40 % = 7'200.00.", "Amortissements cumulés (FAC s/véhicules) : 19'200.00. Valeur comptable : 10'800.00."],
+        tableau: T(['Débit', 'Crédit', 'CHF'], ['FAC s/véhicules', 'Véhicules', "19'200.00"]),
+        conclusion: "Après l'écriture : Véhicules 10'800.00, FAC s/véhicules soldé. La valeur comptable reste de 10'800.00.",
       }),
       piege: "Le changement de méthode n'est ni une charge ni un produit : le résultat ne bouge pas.",
     },
