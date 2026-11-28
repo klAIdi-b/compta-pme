@@ -22,11 +22,27 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   (plan d'études complet) ; 4. formulaire TVA ; 5. leçons de 1ère CFC ; 6. leçons de 2ème CFC et option Finances ;
   7. leçons de maturité ; 8. refonte de l'interface ; 9. propositions jamais validées et points de maturité
   ci-dessous.
-  Lot 1 fait le 27.11.2026 (non commité) : six défauts corrigés (écriture inversée sans explication de confusion,
+  Lot 1 fait le 27.11.2026, fusionné dans `main` sur l'accord de l'enseignant (PR 33) : six défauts corrigés (écriture inversée sans explication de confusion,
   encaissement et amortissement sous condition, « Cette opération concerne », phrase du ducroire, 2205 hors de la
   notion TVA) ; notions rangées par nature, salaire de 1ère CFC en « Charges et produits », notion « Intérêts et frais
   bancaires » en maturité, « moyen de paiement » renvoyé au chapitre Bilan ; texte 1170 / 1171 gardé ; pas de
   nouvelle erreur typique. Consigne de l'enseignant : suivre ce que font les manuels du cours.
+  Lot 2 fait le 28.11.2026 : réponse juste acceptée quand deux montants d'un même côté sont égaux
+  (moteur et affichage d'Apprendre), intérêt couru remplacé par les salaires dus au 31.12 en 2ème CFC, « réserves
+  libres », réserve légale à 5 % du bénéfice ; produits transitoires ajoutés d'après le manuel (3209 / 2300 et
+  1300 / 6950), 6950 ouvert dès la 2ème CFC ; « LPP (montant donné par la caisse) » dans Apprendre (la démo de
+  2ème CFC garde « LPP 4 % ») ; rabais obtenu avec TVA ajouté (opération 8 de Maison Vuilleumier) ; synthèse renommée
+  « Synthèse de la 2ème CFC », objectif reformulé.
+  Lot 3 (modules de calcul) fait le 28.11.2026 : aucune erreur comptable ; taux AVS/AC 2026, droit de timbre 0,075 %
+  (art. 16 et 17 LT), art. 725a et 725b CO et seuil de 200 francs de l'impôt anticipé (art. 5 LIA) confirmés, lus sur
+  une copie non officielle (à recontrôler sur Fedlex) ; analytique : arrondis écrits dans l'énoncé, calcul sans arrondi
+  accepté ; changement de méthode dans le sens du manuel (indirecte → directe, question, leçon et module) ; seuil de
+  200 francs et « intérêt créancier » ; « situation la plus grave » pour la perte de capital ; base du droit de timbre
+  précisée ; vocabulaire et deux décimales du manuel (cadence de rotation des stocks, durée moyenne de stationnement,
+  rendements). Questions non tranchées (l'enseignant a demandé la fusion avant) : alléger les prix à rebours (lignes
+  « 0 % ») et écrire « signe − si négatif » (free cash-flow, fonds propres) ; formulation de la question 1 des normes
+  (« groupes non cotés à l'étranger »). La théorie (chapitre Seuil) et la leçon de maturité gardent « rotation du
+  stock » et « durée de stockage » (leçon à revoir au lot 7).
 - Propositions jamais validées : valeurs `niveau_min` du plan comptable ; classement des exercices.
 - Théorie de maturité, à confirmer : impôt anticipé sur l'intérêt d'un compte courant (1176 / 6950) ; droit de
   timbre 0,075 % ; art. 725a et 725b CO.

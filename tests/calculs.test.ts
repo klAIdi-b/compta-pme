@@ -57,6 +57,29 @@ describe('calculs générés', () => {
   });
 });
 
+describe('comptabilité analytique : calcul sans arrondi accepté (relecture guidée du 28.11.2026, lot 3)', () => {
+  it('coût horaire et taux gardés sans arrondi : coût de production et prix de revient acceptés', () => {
+    const nombre = (t: string) => Number(t.replace(/['’]/g, '').replace(',', '.'));
+    const montants = (t: string) => [...t.matchAll(/\d[\d'’]*\.\d{2}/g)].map((x) => Math.round(nombre(x[0]) * 100));
+    for (let g = 1; g <= 2000; g++) {
+      const q = genererCalcul('analytique', hasard(g), { plan });
+      if (q.format !== 'calcul') throw new Error('calcul attendu');
+      const totalProd = q.champs[0]!.attendu;
+      const heures = nombre(q.enonce[2]!.match(/production : ([\d'’]+) heures/)![1]!);
+      const [matieres, salaires] = montants(q.enonce[3]!);
+      const h1 = Number(q.enonce[3]!.match(/, (\d+) heures-machine/)![1]);
+      const totalAdmin = montants(q.explication[0]!).at(-1)!;
+      const baseAdmin = montants(q.enonce[2]!).at(-1)!;
+      // Calcul de l'élève qui n'arrondit rien.
+      const production = matieres! + salaires! + h1 * (totalProd / heures);
+      const prix = production * (1 + totalAdmin / baseAdmin);
+      const champ = (i: number, centimes: number) => champJuste(q.champs[i]!, (Math.round(centimes) / 100).toFixed(2));
+      expect(champ(2, production), `graine ${g} : coût de production`).toBe(true);
+      expect(champ(4, prix), `graine ${g} : prix de revient`).toBe(true);
+    }
+  });
+});
+
 describe('crédit au prorata', () => {
   it('une étape fausse sur plusieurs ne fait perdre que sa part', async () => {
     const { credit } = await import('../src/engine/exercices-courts');

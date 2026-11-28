@@ -63,6 +63,8 @@ const n = (x: number) => Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/
 const pc1 = (x: number) => Math.round(x * 10) / 10;
 const chf = (libelle: string, attendu: number, tolerance = 5): ChampCalcul => ({ libelle, type: 'chf', attendu: Math.round(attendu), tolerance });
 const pc = (libelle: string, attendu: number): ChampCalcul => ({ libelle, type: 'pc', attendu: pc1(attendu), tolerance: 0.1 });
+/** Pourcentage affiché à deux décimales, comme les rendements du manuel F&C (ch. 54 et 55) ; même tolérance. */
+const pc2 = (libelle: string, attendu: number): ChampCalcul => ({ libelle, type: 'pc', attendu: Math.round(attendu * 100) / 100, tolerance: 0.1 });
 const nb = (libelle: string, attendu: number, tolerance = 0): ChampCalcul => ({ libelle, type: 'nombre', attendu, tolerance });
 
 /** Contrôle d'un champ saisi (texte). */
@@ -79,7 +81,7 @@ export function champJuste(c: ChampCalcul, saisie: string | undefined): boolean 
 
 export function valeurLisible(c: ChampCalcul): string {
   if (c.type === 'chf') return m(c.attendu);
-  if (c.type === 'pc') return `${fr(c.attendu)} %`;
+  if (c.type === 'pc') return `${fr(c.attendu, Number.isInteger(Math.round(c.attendu * 100) / 10) ? 1 : 2)} %`;
   if (c.type === 'choix') return c.choix?.[c.attendu] ?? '';
   return Number.isInteger(c.attendu) ? n(c.attendu) : fr(c.attendu, 2);
 }
@@ -384,13 +386,15 @@ function changementMethode(h: Hasard): QuestionCalcul {
     format: 'calcul',
     sujet: "Changement de méthode d'amortissement",
     enonce: [
-      `Un véhicule acquis ${m(va)} a été amorti deux ans de suite selon la méthode directe, dégressive, ${taux} % de la valeur comptable.`,
-      "Au début de la 3e année, l'entreprise passe à la méthode indirecte : le compte du véhicule doit à nouveau montrer la valeur d'acquisition.",
+      `Un véhicule acquis ${m(va)} a été amorti deux ans de suite selon la méthode indirecte, dégressive, ${taux} % de la valeur comptable.`,
+      "Au début de la 3e année, l'entreprise passe à la méthode directe : le compte du véhicule doit montrer la valeur comptable, et le fonds d'amortissements cumulés est soldé.",
     ],
-    champs: [chf('Amortissement de la 1re année', a1), chf('Amortissement de la 2e année', a2), chf('Valeur comptable au début de la 3e année', vc), chf('Montant viré au fonds d’amortissements cumulés', a1 + a2)],
+    // Sens du manuel F&C (vol. 2, ch. 23, § 7.2) : de la méthode indirecte à la méthode directe (décision de
+    // l'enseignant du 28.11.2026, relecture guidée, lot 3).
+    champs: [chf('Amortissement de la 1re année', a1), chf('Amortissement de la 2e année', a2), chf('Valeur comptable au début de la 3e année', vc), chf('Montant viré du fonds d’amortissements cumulés au compte du véhicule', a1 + a2)],
     explication: [
       `1re année : ${m(va)} × ${taux} % = ${m(a1)} ; 2e année : (${m(va)} − ${m(a1)}) × ${taux} % = ${m(a2)}.`,
-      `Valeur comptable = ${m(vc)}. Pour passer à la méthode indirecte, on reporte les amortissements cumulés (${m(a1 + a2)}) au débit du compte du véhicule et au crédit du fonds d'amortissements cumulés.`,
+      `Valeur comptable = ${m(vc)}. Pour passer à la méthode directe, on solde le fonds d'amortissements cumulés (${m(a1 + a2)}) : FAC s/véhicules au débit, Véhicules au crédit. Le compte du véhicule montre alors la valeur comptable.`,
     ],
   };
 }
@@ -417,11 +421,16 @@ function perteCapital(h: Hasard): QuestionCalcul {
     champs: [
       chf('Fonds propres (actifs − dettes)', fp),
       chf('Moitié du capital-actions et des réserves légales', seuil),
-      { libelle: 'Situation de la société', type: 'choix', attendu: situation, choix: ['Pas de perte de capital', 'Perte de capital (art. 725a CO)', 'Surendettement (art. 725b CO)'] },
+      // « La plus grave » : une société surendettée est aussi en perte de capital (relecture guidée du 28.11.2026).
+      { libelle: 'Situation la plus grave de la société', type: 'choix', attendu: situation, choix: ['Pas de perte de capital', 'Perte de capital (art. 725a CO)', 'Surendettement (art. 725b CO)'] },
     ],
     explication: [
       `Fonds propres = ${m(actifs)} − ${m(dettes)} = ${m(fp)} ; moitié = (${m(capital)} + ${m(reserves)}) ÷ 2 = ${m(seuil)}.`,
       'Perte de capital : les actifs, déduction faite des dettes, ne couvrent plus la moitié du capital-actions et des réserves légales. Surendettement : les dettes ne sont plus couvertes par les actifs.',
+      ...(fp >= 0 && fp < capital + reserves && situation === 0
+        ? [`Les fonds propres (${m(fp)}) sont inférieurs au capital-actions et aux réserves légales (${m(capital + reserves)}), mais ils en couvrent encore la moitié : ce n'est pas une perte de capital au sens de l'art. 725a CO.`]
+        : []),
+      ...(situation === 2 ? ['Une société surendettée est aussi en perte de capital ; le surendettement est la situation la plus grave.'] : []),
     ],
   };
 }
@@ -444,7 +453,7 @@ function bordereau(h: Hasard): QuestionCalcul {
     sujet: "Bordereau d'achat d'obligations",
     enonce: [
       `Achat d'obligations ${fr(taux, 2)} %, valeur nominale ${m(nominal)}, au cours de ${fr(cours)} %.`,
-      `Dernier coupon payé il y a ${jours} jours (intérêt couru 30/360). Courtage ${fr(courtage, 1)} % et droit de timbre ${fr(timbre, 3)} % du prix.`,
+      `Dernier coupon payé il y a ${jours} jours (intérêt couru 30/360). Courtage ${fr(courtage, 1)} % et droit de timbre ${fr(timbre, 3)} % du prix (sans l’intérêt couru).`,
     ],
     champs: [chf('Prix (valeur cotée)', prix), chf('Intérêt couru', ic), chf('Courtage', fc), chf('Droit de timbre', ft), chf('Montant débité', prix + ic + fc + ft)],
     explication: [
@@ -462,14 +471,14 @@ function rendements(h: Hasard): QuestionCalcul {
     const div = Math.round((prix * entier(h, 15, 50)) / 1000);
     const vente = Math.round((prix * entier(h, 90, 120)) / 100);
     const r = ((div + vente - prix) / prix) * 100;
-    return { format: 'calcul', sujet: 'Rendement d’une action', enonce: [`Action achetée ${m(prix)}, dividende brut ${m(div)}, revendue un an plus tard ${m(vente)}.`, 'Calculez le rendement de l’année.'], champs: [pc('Rendement', r)], explication: ['Rendement = (dividende + gain ou − perte de cours) ÷ prix d’achat × 100.', `(${m(div)} + ${m(vente - prix)}) ÷ ${m(prix)} × 100 = ${fr(pc1(r))} %.`] };
+    return { format: 'calcul', sujet: 'Rendement d’une action', enonce: [`Action achetée ${m(prix)}, dividende brut ${m(div)}, revendue un an plus tard ${m(vente)}.`, 'Calculez le rendement de l’année.'], champs: [pc2('Rendement', r)], explication: ['Rendement = (dividende + gain ou − perte de cours) ÷ prix d’achat × 100.', `(${m(div)} + ${m(vente - prix)}) ÷ ${m(prix)} × 100 = ${fr(r, 2)} %.`] };
   }
   if (cas === 1) {
     const cours = entier(h, 92, 108);
     const taux = tirer(h, [1.5, 2, 2.5, 3, 3.5]);
     const annees = entier(h, 2, 8);
     const r = ((taux + (100 - cours) / annees) / cours) * 100;
-    return { format: 'calcul', sujet: 'Rendement d’une obligation', enonce: [`Obligation ${fr(taux)} %, achetée au cours de ${cours} %, remboursée à 100 % dans ${annees} ans.`, 'Calculez le rendement annuel (formule générale).'], champs: [pc('Rendement', r)], explication: ['Rendement = (intérêt annuel ± différence de remboursement ÷ années) ÷ cours d’achat × 100.', `(${fr(taux)} + (100 − ${cours}) ÷ ${annees}) ÷ ${cours} × 100 = ${fr(pc1(r))} %.`] };
+    return { format: 'calcul', sujet: 'Rendement d’une obligation', enonce: [`Obligation ${fr(taux)} %, achetée au cours de ${cours} %, remboursée à 100 % dans ${annees} ans.`, 'Calculez le rendement annuel (formule générale).'], champs: [pc2('Rendement', r)], explication: ['Rendement = (intérêt annuel ± différence de remboursement ÷ années) ÷ cours d’achat × 100.', `(${fr(taux)} + (100 − ${cours}) ÷ ${annees}) ÷ ${cours} × 100 = ${fr(r, 2)} %.`] };
   }
   const prix = entier(h, 8, 30) * 10000000;
   const fp = Math.round((prix * entier(h, 20, 40)) / 100);
@@ -483,8 +492,8 @@ function rendements(h: Hasard): QuestionCalcul {
     format: 'calcul',
     sujet: 'Rendement d’un immeuble',
     enonce: [`Immeuble acheté ${m(prix)}, financé par ${m(fp)} de fonds propres et ${m(hypo)} d'hypothèque.`, `Loyers annuels ${m(loyers)}, charges d'entretien et d'exploitation ${m(charges)}, intérêts hypothécaires ${m(interets)}.`],
-    champs: [pc('Rendement brut (loyers ÷ prix)', brut), pc('Rendement net des fonds propres', net)],
-    explication: [`Rendement brut = ${m(loyers)} ÷ ${m(prix)} × 100 = ${fr(pc1(brut))} %.`, `Rendement net = (loyers − charges − intérêts) ÷ fonds propres × 100 = ${m(loyers - charges - interets)} ÷ ${m(fp)} × 100 = ${fr(pc1(net))} %.`],
+    champs: [pc2('Rendement brut (loyers ÷ prix)', brut), pc2('Rendement net des fonds propres', net)],
+    explication: [`Rendement brut = ${m(loyers)} ÷ ${m(prix)} × 100 = ${fr(brut, 2)} %.`, `Rendement net = (loyers − charges − intérêts) ÷ fonds propres × 100 = ${m(loyers - charges - interets)} ÷ ${m(fp)} × 100 = ${fr(net, 2)} %.`],
   };
 }
 
@@ -503,7 +512,7 @@ function pointMort(h: Hasard): QuestionCalcul {
   const rotation = prmv / stockMoyen;
   return {
     format: 'calcul',
-    sujet: 'Point mort et rotation du stock',
+    sujet: 'Point mort et rotation des stocks',
     enonce: [
       `Chiffre d'affaires annuel ${m(ca)}, marge brute ${m(mb)} (${tauxMb} % du CA), charges fixes ${m(cf)}.`,
       `Stock moyen de marchandises ${m(stockMoyen)}. Par simplification, la marge contributive est égale à la marge brute.`,
@@ -511,13 +520,14 @@ function pointMort(h: Hasard): QuestionCalcul {
     champs: [
       chf("Chiffre d'affaires au point mort", seuil, 100),
       nb('Jour de l’année où le point mort est atteint (année de 360 jours, arrondi au jour supérieur)', jour, 1),
-      nb('Rotation du stock (PRAMV ÷ stock moyen)', Math.round(rotation * 100) / 100, 0.01),
-      nb('Durée moyenne de stockage en jours (360 ÷ rotation)', Math.round(360 / rotation), 1),
+      // Vocabulaire et arrondi du manuel (E&S vol. 5, ch. 44) : cadence de rotation, durée moyenne de stationnement au centième.
+      nb('Cadence de rotation des stocks (PRAMV ÷ stock moyen)', Math.round(rotation * 100) / 100, 0.01),
+      nb('Durée moyenne de stationnement en jours (360 ÷ cadence, au centième)', Math.round((360 / rotation) * 100) / 100, 1),
     ],
     explication: [
       `CA au point mort = charges fixes ÷ taux de marge = ${m(cf)} ÷ ${tauxMb} % = ${m(seuil)}.`,
       `Date = ${m(seuil)} ÷ ${m(ca)} × 360 = ${fr((seuil / ca) * 360, 1)}, soit le ${jour}e jour.`,
-      `PRAMV = CA − marge brute = ${m(prmv)} ; rotation = ${m(prmv)} ÷ ${m(stockMoyen)} = ${fr(rotation, 2)} ; durée = 360 ÷ ${fr(rotation, 2)} = ${Math.round(360 / rotation)} jours.`,
+      `PRAMV = CA − marge brute = ${m(prmv)} ; cadence de rotation = ${m(prmv)} ÷ ${m(stockMoyen)} = ${fr(rotation, 2)} ; durée moyenne de stationnement = 360 ÷ ${fr(rotation, 2)} = ${fr(360 / rotation, 2)} jours.`,
     ],
   };
 }
@@ -570,13 +580,20 @@ function analytique(h: Hasard): QuestionCalcul {
       `Charges primaires : Production ${m(indirect.production)}, Administration et vente ${m(indirect.admin)}.`,
       `Unité d'œuvre de la production : ${n(heures)} heures-machine. Les frais d'administration et de vente sont imputés en % du coût de production, sur une base de ${m(baseAdmin)}.`,
       `Commande : matières ${m(matieres)}, salaires directs ${m(salaires)}, ${h1} heures-machine.`,
+      "Arrondissez le coût d'une heure-machine au centime et le taux d'administration au dixième de pour cent.",
     ],
+    // Un élève qui garde le coût horaire ou le taux sans arrondi a aussi juste (relecture guidée du 28.11.2026, lot 3) :
+    // l'écart dû à l'arrondi (au plus 0,5 centime par heure ; 0,05 point du taux) est admis en plus de la tolérance.
     champs: [
       chf('Total du centre Production après répartition secondaire', totalProd),
       chf("Coût d'une heure-machine (arrondi au centime)", coutHeure, 1),
-      chf('Coût de production de la commande', coutProduction, 5),
-      pc("Taux des frais d'administration et de vente", tauxAdmin),
-      chf('Prix de revient complet de la commande', coutProduction + admin, 100),
+      chf('Coût de production de la commande', coutProduction, 5 + Math.ceil(h1 / 2)),
+      pc("Taux des frais d'administration et de vente (arrondi au dixième)", tauxAdmin),
+      chf(
+        'Prix de revient complet de la commande',
+        coutProduction + admin,
+        100 + Math.ceil(h1 / 2 * (1 + tauxAdmin / 100)) + Math.ceil(coutProduction * 0.0005),
+      ),
     ],
     explication: [
       `Production = ${m(indirect.production)} + ${cleProd} % de ${m(indirect.batiment)} = ${m(totalProd)} ; Administration et vente = ${m(totalAdmin)}.`,

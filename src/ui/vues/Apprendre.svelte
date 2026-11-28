@@ -9,6 +9,7 @@
   import {
     bilanSerie, credit as partReussie, estJuste, NOM_FORMAT, genererSerie, montantModele, hasard, questionsRevision, raisonnement, revisionReussie, seuilMaitrise, texteOperation, VARIATIONS,
     type Question, type Reponse,
+    lignesMarquees,
   } from '../../engine/exercices-courts';
   import { erreurTypique } from '../../engine/erreurs-typiques';
   import { formatMontant, lireMontant } from '../../engine/money';
@@ -557,7 +558,8 @@
               <thead><tr><th>Côté</th><th>Compte</th><th class="montant">Montant</th>{#if corrigee}<th></th>{/if}</tr></thead>
               <tbody>
                 {#each q.lignes as l, i}
-                  <tr class:faux-ligne={corrigee && comptesLignes[i] !== l.compte}>
+                  {@const juste = lignesMarquees(q, comptesLignes)[i]}
+                  <tr class:faux-ligne={corrigee && !juste}>
                     <td>{l.cote === 'debit' ? 'Débit' : 'Crédit'}</td>
                     <td>
                       <select bind:value={comptesLignes[i]} disabled={corrigee || !!donne.lignes[i]} aria-label={`Compte de la ligne ${i + 1} (${l.cote === 'debit' ? 'débit' : 'crédit'})`}>
@@ -566,7 +568,7 @@
                       </select>
                     </td>
                     <td class="montant num">{m(l.montant)}</td>
-                    {#if corrigee}<td class="attendu">{comptesLignes[i] === l.compte ? 'Juste' : nom(l.compte)}</td>{/if}
+                    {#if corrigee}<td class="attendu">{juste ? 'Juste' : nom(l.compte)}</td>{/if}
                   </tr>
                 {/each}
               </tbody>
