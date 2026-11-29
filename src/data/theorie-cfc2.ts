@@ -239,12 +239,38 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                 lignes: s('6000', '2300', 2800),
               },
             },
+            // Avis pédagogique, action 9 (29.11.2026) : les quatre cas, d'après le manuel CREME, vol. 3, ch. 23.
             {
               type: 'contraste',
               cas: [
-                { titre: "Payé d'avance", texte: ["L'entreprise a payé pour une prestation qu'elle recevra plus tard : c'est un avoir.", 'Actifs transitoires au débit, la charge au crédit.'] },
-                { titre: 'Pas encore payé', texte: ["L'entreprise a consommé une prestation qu'elle doit encore payer : c'est une dette.", 'La charge au débit, Passifs transitoires au crédit.'] },
+                { titre: "Actif transitoire : charge payée d'avance", texte: ["Payée cette année, elle concerne en partie l'exercice suivant.", "Publicité de 9'600.00 payée le 1er août pour douze mois : sept mois concernent l'exercice suivant."], lignes: s('1300', '6600', 5600) },
+                { titre: 'Actif transitoire : produit à recevoir', texte: ["Gagné cette année, il sera encaissé l'an prochain.", "Intérêt annuel de 4'000.00 d'un prêt accordé, encaissé chaque 31 mars : neuf mois sont courus au 31 décembre."], lignes: s('1300', '6950', 3000) },
+                { titre: 'Passif transitoire : charge à payer', texte: ["Consommée cette année, elle sera payée l'an prochain.", "Salaires de décembre, 6'500.00, versés le 5 janvier."], lignes: s('5200', '2300', 6500) },
+                { titre: "Passif transitoire : produit reçu d'avance", texte: ["Encaissé cette année, il concerne en partie l'exercice suivant.", "Intérêt de 3'000.00 reçu le 1er octobre pour six mois d'avance : trois mois concernent l'exercice suivant."], lignes: s('6950', '2300', 1500) },
               ],
+            },
+            {
+              type: 'liste',
+              items: [
+                '1. Quel compte de charge ou de produit faut-il corriger ?',
+                "2. Qu'a-t-on déjà comptabilisé pendant l'année (un paiement, un encaissement, ou rien) ?",
+                "3. Quelle part concerne l'exercice ? On la calcule au prorata des mois.",
+                '4. Quelle écriture de correction passer, entre ce compte et un compte transitoire ?',
+              ],
+            },
+            p("La contrepartie d'un compte transitoire est toujours un compte de charge ou de produit : aucun argent ne bouge au 31 décembre."),
+            {
+              type: 'exemple',
+              enonce: "Prêt de 60'000.00 accordé le 1er avril à 4 % ; l'intérêt annuel sera encaissé le 31 mars de l'année suivante.",
+              calcul: [
+                '1. Compte à corriger : Produits financiers.',
+                "2. Déjà comptabilisé : rien, l'intérêt n'est pas encore encaissé.",
+                "3. Part de l'exercice : neuf mois, du 1er avril au 31 décembre ; 60'000.00 × 4 % × 9 ÷ 12 = 1'800.00.",
+                '4. Correction : un produit à recevoir, Actifs transitoires au débit, Produits financiers au crédit.',
+              ],
+              lignes: s('1300', '6950', 1800),
+              effets: { actif: "Actifs transitoires + 1'800.00", resultat: "Produits + 1'800.00 : le bénéfice augmente" },
+              conclusion: "L'exercice compte bien neuf mois d'intérêt, même si l'argent n'arrive qu'en mars.",
             },
           ],
           'Extourne au 1er janvier': [
@@ -255,7 +281,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         erreurs: [
           { erreur: 'Confondre actif et passif transitoire.', correction: "Payé d'avance : l'entreprise a un avoir, c'est un actif. Pas encore payé : elle doit, c'est un passif." },
           { erreur: "Régulariser le montant entier au lieu de la part concernée.", correction: "On compte les mois qui concernent l'exercice suivant, et eux seulement." },
-          { erreur: "Oublier l'extourne au 1er janvier.", correction: 'Sans extourne, le compte transitoire reste ouvert et la charge est comptée à double l’année suivante.' },
+          { erreur: "Oublier l'extourne au 1er janvier.", correction: "Sans extourne, le compte transitoire reste ouvert et le résultat de l'année suivante est faux : une charge ou un produit y manque (montant payé ou reçu d'avance) ou y est compté à tort, alors qu'il l'a déjà été dans l'exercice précédent (montant à payer ou à recevoir)." },
           { erreur: 'Créditer la banque au 31 décembre.', correction: "Aucun argent ne bouge à la clôture : l'écriture oppose un compte transitoire et un compte de charge ou de produit." },
         ],
         questions: [
@@ -263,6 +289,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           { question: "L'électricité de décembre, estimée à 380.00, sera facturée en janvier. Quelle écriture ?", reponse: 'Électricité, gaz / Passifs transitoires, 380.00.' },
           { question: "Une prime d'assurance de 960.00 est payée le 1er mars pour douze mois. Quel montant régulariser ?", reponse: "Deux mois concernent l'exercice suivant : 960.00 × 2 ÷ 12 = 160.00." },
           { question: "Quel est l'effet sur le bénéfice d'une charge à payer comptabilisée au 31 décembre ?", reponse: 'La charge augmente : le bénéfice diminue.' },
+          { question: "Le 1er décembre, un emprunteur verse 900.00 d'intérêts pour trois mois d'avance (décembre à février), comptabilisés en Produits financiers. Quelle écriture au 31 décembre ?", reponse: "Deux mois concernent l'exercice suivant : 900.00 × 2 ÷ 3 = 600.00, un produit reçu d'avance : Produits financiers / Passifs transitoires, 600.00." },
         ],
         liens: { module: 'transitoires-ecritures', exercices: ['prop-cfc2-imprimerie-mandement', 'dossier-cfc3-ecole-babel-transitoires'] },
       }),
