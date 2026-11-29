@@ -179,7 +179,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
                 texte: ["Elles représentent 50 % du capital : l'attribution de 5 % n'est plus obligatoire."],
               },
             },
-            { type: 'compteT', compte: '2970', debit: [P('Perte reportée', 10000), P('Réserve légale', 3500), P('Dividendes', 40000), P('SF', 26500)], credit: [P("Bénéfice de l'exercice", 80000)] },
+            { type: 'compteT', compte: '2970', debit: [P('Perte reportée', 10000), P('Réserve légale', 3500), P('Dividendes', 40000), P('SPB', 26500)], credit: [P("Bénéfice de l'exercice", 80000)] },
           ],
           'Impôt anticipé sur les dividendes': [
             {
@@ -315,7 +315,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
               effets: { actif: 'Titres + 300.00', resultat: 'Produits + 300.00' },
               conclusion: "Cette différence réunit le bénéfice réalisé sur les actions vendues et la variation de cours des actions gardées : on ne les calcule pas séparément.",
             },
-            { type: 'compteT', compte: '1060', debit: [P('Achat de 100 actions', 8120), P('Différence de cours', 300)], credit: [P('Vente de 40 actions', 3740), P('SF (inventaire)', 4680)] },
+            { type: 'compteT', compte: '1060', debit: [P('Achat de 100 actions', 8120), P('Différence de cours', 300)], credit: [P('Vente de 40 actions', 3740), P('SPB (inventaire)', 4680)] },
           ],
         },
         sections: [

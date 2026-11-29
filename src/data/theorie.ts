@@ -385,7 +385,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Abréviations du manuel : SÀN (solde à nouveau) et SPB (solde pour bilan). On rencontre aussi SI (solde " +
+              "Abréviations du manuel : SÀN (solde à nouveau) et SPB (solde pour balance). On rencontre aussi SI (solde " +
               'initial) et SF (solde final), qui désignent les mêmes soldes.',
           },
         ],
@@ -395,7 +395,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
         blocs: [
           {
             type: 'tableau',
-            entetes: ['Type de compte', 'Solde initial', 'Augmentation', 'Diminution', 'SF inscrit au', 'Solde'],
+            entetes: ['Type de compte', 'SÀN', 'Augmentation', 'Diminution', 'SPB ou V/R inscrit au', 'Solde'],
             lignes: [
               ['Actif (classe 1)', 'au débit', 'au débit', 'au crédit', 'au crédit', 'débiteur'],
               ['Passif (classe 2)', 'au crédit', 'au crédit', 'au débit', 'au débit', 'créditeur'],
@@ -406,8 +406,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Le SF s'inscrit du côté le plus faible pour équilibrer le compte : un compte d'actif a donc un solde " +
-              "débiteur, même si son SF s'écrit au crédit. Exception au tableau : les comptes correctifs. 3209 Déductions accordées " +
+              "Le solde s'inscrit du côté le plus faible pour équilibrer le compte : le SPB pour un compte du bilan, le V/R " +
+              "(virement au résultat) pour une charge ou un produit. Un compte d'actif a donc un solde " +
+              "débiteur, même si son SPB s'écrit au crédit. Exception au tableau : les comptes correctifs. 3209 Déductions accordées " +
               'et 3210 Frais de ventes (et, dès la 2ème CFC, 3805 Pertes s/créances) diminuent les ventes : ils augmentent ' +
               'au débit et ont un solde débiteur. 4209 Déductions obtenues diminue les achats : il augmente au crédit et ' +
               'a un solde créditeur.',
@@ -433,8 +434,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "Au début de l'exercice, chaque poste du bilan d'ouverture devient un compte. Un compte d'actif s'ouvre au " +
               "débit, du même côté que l'actif au bilan ; un compte de passif s'ouvre au crédit. Ce premier montant est le " +
-              "solde initial (SI, ou solde à nouveau, SÀN). En fin d'exercice, le solde final (SF, ou solde pour bilan, " +
-              "SPB) de chaque compte est reporté au bilan final, qui sert de bilan d'ouverture à l'exercice suivant.",
+              "solde à nouveau (SÀN). En fin d'exercice, le solde pour balance (SPB) " +
+              "de chaque compte est reporté au bilan final, qui sert de bilan d'ouverture à l'exercice suivant.",
           },
         ],
       },
@@ -647,9 +648,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             entetes: ['Opération', 'Résultat', 'Bilan'],
             lignes: [
               ['Achat de marchandises payé en espèces', 'bénéfice diminue', 'actif diminue'],
-              ['Loyer du magasin payé par la banque', 'bénéfice diminue', 'actif diminue'],
+              ['Amortissement des machines', 'bénéfice diminue', 'actif diminue'],
               ['Vente de marchandises à crédit', 'bénéfice augmente', 'actif augmente'],
-              ['Ventes du jour encaissées en espèces', 'bénéfice augmente', 'actif augmente'],
+              ['Intérêts reçus sur le compte bancaire', 'bénéfice augmente', 'actif augmente'],
               ["Paiement d'une facture de fournisseur déjà comptabilisée", 'aucun effet', 'actif et passif diminuent'],
             ],
           },
@@ -667,10 +668,14 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Le propriétaire d'une raison individuelle n'est pas un employé de son entreprise : il est rémunéré par le " +
-              "bénéfice (en maturité, on peut aussi calculer un salaire du propriétaire, écriture interne). Pour ses " +
-              "besoins personnels, il y prélève de l'argent ou des biens. Ces prélèvements se comptabilisent au débit du compte " +
-              '2850 Privé, un compte de capitaux propres. En fin d\'exercice, le solde du compte privé est viré au capital.',
+              "Le résultat de l'entreprise appartient au propriétaire. En plus du bénéfice, il a droit à un salaire et à " +
+              "des intérêts sur le capital qu'il a investi : ces trois éléments forment son revenu global. Pour ses " +
+              "besoins personnels, il prélève de l'argent ou des biens, ou fait payer ses factures privées par l'entreprise. " +
+              'Le compte 2850 Privé, un compte de capitaux propres, reçoit au crédit le revenu global et au débit les ' +
+              "prélèvements et les factures privées. En fin d'exercice, son solde est viré au capital : la part du revenu " +
+              "global laissée à l'entreprise est une augmentation de fortune. Dans les exercices de 1ère CFC, seul le résultat " +
+              'passe au compte Privé (écriture B1) ; le salaire et les intérêts du propriétaire se comptabilisent en ' +
+              "maturité, sous le nom de revenu de l'entrepreneur.",
           },
           {
             type: 'ecritures',
@@ -746,7 +751,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'tableau',
             entetes: ['Compte', 'Au débit', 'Au crédit'],
             lignes: [
-              ['1200 Stock de marchandises (actif)', 'Solde initial ; augmentation du stock à la clôture', 'Diminution du stock à la clôture ; solde final'],
+              ['1200 Stock de marchandises (actif)', 'SÀN ; augmentation du stock à la clôture', 'Diminution du stock à la clôture ; SPB'],
               ['4200 Achats de marchandises (charge)', 'Achats au comptant ou à crédit', 'Retours de marchandises aux fournisseurs'],
               ['3200 Ventes de marchandises (produit)', 'Retours de marchandises par les clients', 'Ventes au comptant ou à crédit'],
               ['4280 Variation de stocks (charge)', 'Diminution du stock', 'Augmentation du stock'],

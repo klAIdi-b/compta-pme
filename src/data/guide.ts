@@ -335,7 +335,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'liste',
             items: [
-              'Comptes : chaque compte en T, avec le solde initial (SI) et le solde final (SF), un compte à la fois ou tous ensemble.',
+              'Comptes : chaque compte en T, avec le solde à nouveau (SÀN) et le solde pour balance (SPB), un compte à la fois ou tous ensemble.',
               'Grand livre : le détail de chaque compte avec le solde après chaque écriture.',
               'Balance : contrôle que le total des débits égale le total des crédits.',
               "Bilan et compte de résultat : présentés en forme de compte ; le bilan d'ouverture est aussi consultable.",

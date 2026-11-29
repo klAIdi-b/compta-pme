@@ -308,7 +308,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                 lignes: s('1109', '3805', 800),
               },
             },
-            { type: 'compteT', compte: '1109', debit: [P('SF', 3600)], credit: [P('SI', 2900), P('Ajustement', 700)] },
+            { type: 'compteT', compte: '1109', debit: [P('SPB', 3600)], credit: [P('SÀN', 2900), P('Ajustement', 700)] },
             { type: 'tableau', entetes: ['Au bilan', 'CHF'], lignes: [['Créances clients', "72'000.00"], ['Ducroire', "−3'600.00"], ['Créances nettes', "68'400.00"]] },
           ],
         },

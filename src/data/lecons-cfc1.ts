@@ -188,10 +188,10 @@ export const LECONS_CFC1: Record<string, PartieLecon[]> = {
       titre: '2. Le compte en T : gauche et droite, rien de plus',
       texte: [
         "On dessine le compte comme un T. Le côté gauche s'appelle le débit, le côté droit le crédit. Ce sont seulement des noms pour « gauche » et « droite ».",
-        "Au début de l'année, on inscrit dans chaque compte ce qu'il contenait à la fin de l'année précédente : c'est le solde initial (SI). Il se place du côté où le poste figure au bilan : à gauche pour un actif, à droite pour un passif.",
+        "Au début de l'année, on inscrit dans chaque compte ce qu'il contenait à la fin de l'année précédente : c'est le solde à nouveau (SÀN). Il se place du côté où le poste figure au bilan : à gauche pour un actif, à droite pour un passif.",
       ],
       exemple: ex("Le compte Caisse d'un magasin :", {
-        tableau: T(['Débit (gauche)', 'CHF', 'Crédit (droite)', 'CHF'], ['Solde initial', "2'000.00", 'Paiement de fournitures', '150.00'], ['Ventes au comptant', '900.00', 'Solde final', "2'750.00"], ['Total', "2'900.00", 'Total', "2'900.00"]),
+        tableau: T(['Débit (gauche)', 'CHF', 'Crédit (droite)', 'CHF'], ['SÀN', "2'000.00", 'Paiement de fournitures', '150.00'], ['Ventes au comptant', '900.00', 'SPB', "2'750.00"], ['Total', "2'900.00", 'Total', "2'900.00"]),
       }),
       piege: "Dans la vie courante, « débiter » veut dire retirer de l'argent et « créditer » en ajouter, parce que la banque parle de son propre point de vue. En comptabilité, oubliez ce sens : débit = gauche, crédit = droite.",
     },
@@ -202,12 +202,12 @@ export const LECONS_CFC1: Record<string, PartieLecon[]> = {
         "Et chaque compte diminue de l'autre côté. Il n'y a rien d'autre à apprendre par cœur : si vous savez où le poste se trouve dans le bilan, vous savez de quel côté il augmente.",
       ],
       exemple: ex('La règle en un tableau :', {
-        tableau: T(['Compte', 'Solde initial', 'Augmente', 'Diminue'], ['Actif (caisse, banque, véhicules…)', 'au débit', 'au débit', 'au crédit'], ['Passif (dettes, emprunt, capital)', 'au crédit', 'au crédit', 'au débit']),
+        tableau: T(['Compte', 'SÀN', 'Augmente', 'Diminue'], ['Actif (caisse, banque, véhicules…)', 'au débit', 'au débit', 'au crédit'], ['Passif (dettes, emprunt, capital)', 'au crédit', 'au crédit', 'au débit']),
       }),
       retenir: 'Actif : + au débit. Passif : + au crédit. Le compte augmente de son côté du bilan.',
       questions: [
         { question: 'Le compte Emprunt bancaire à long terme diminue. De quel côté écrit-on ?', reponse: 'Au débit : c’est un passif, il augmente au crédit et diminue au débit.' },
-        { question: 'Le compte Stock de marchandises a-t-il son solde initial au débit ou au crédit ?', reponse: 'Au débit : c’est un actif.' },
+        { question: 'Le compte Stock de marchandises a-t-il son SÀN au débit ou au crédit ?', reponse: 'Au débit : c’est un actif.' },
       ],
     },
     {
@@ -256,13 +256,13 @@ export const LECONS_CFC1: Record<string, PartieLecon[]> = {
         "Le journal dit ce qui s'est passé, jour après jour. Mais pour savoir combien il reste à la banque, il faudrait relire toutes les lignes. On reporte donc chaque écriture dans les deux comptes qu'elle touche. L'ensemble des comptes forme le grand livre.",
         "Le montant inscrit au débit dans le journal va du côté gauche du compte débité ; le même montant va du côté droit du compte crédité.",
       ],
-      exemple: ex("Le compte Banque après les quatre opérations ci-dessus (solde initial 30'000.00) :", {
+      exemple: ex("Le compte Banque après les quatre opérations ci-dessus (SÀN 30'000.00) :", {
         tableau: T(
           ['Au débit', 'CHF', 'Au crédit', 'CHF'],
-          ['Solde initial', "30'000.00", "Pièce 2, remboursement de l'emprunt", "5'000.00"],
+          ['Solde à nouveau (SÀN)', "30'000.00", "Pièce 2, remboursement de l'emprunt", "5'000.00"],
           ['Pièce 1, un client paie', "4'000.00", 'Pièce 3, retrait pour la caisse', "1'000.00"],
           ['', '', 'Pièce 4, paiement du fournisseur', "3'000.00"],
-          ['', '', 'Solde final', "25'000.00"],
+          ['', '', 'Solde pour balance (SPB)', "25'000.00"],
           ['Total', "34'000.00", 'Total', "34'000.00"],
         ),
         conclusion: "Le journal et le grand livre contiennent les mêmes écritures, classées autrement : par date dans l'un, par compte dans l'autre.",
@@ -271,14 +271,14 @@ export const LECONS_CFC1: Record<string, PartieLecon[]> = {
     {
       titre: '7. Le solde : où en est le compte ?',
       texte: [
-        "Le solde est la différence entre les deux côtés. On l'inscrit du côté le plus faible, pour que les deux totaux soient égaux : c'est le solde final (SF).",
+        "Le solde est la différence entre les deux côtés. On l'inscrit du côté le plus faible, pour que les deux totaux soient égaux : c'est le solde pour balance (SPB).",
         "Un compte d'actif a normalement un solde débiteur, parce que le débit est le plus fort. Un compte de passif a un solde créditeur.",
-        "À la fin de l'année, on calcule le solde de tous les comptes. En les réunissant, on obtient le bilan final. Et au 1er janvier, chaque solde final devient le solde initial de la nouvelle année.",
+        "À la fin de l'année, on calcule le solde de tous les comptes. En les réunissant, on obtient le bilan final. Et au 1er janvier, chaque SPB devient le SÀN de la nouvelle année.",
       ],
-      methode: ['Additionner le côté débit.', 'Additionner le côté crédit.', 'Calculer la différence : c’est le solde.', 'L’inscrire du côté le plus faible, sous le nom de solde final.', 'Vérifier que les deux totaux sont égaux.'],
-      exemple: ex('Dans le compte Banque ci-dessus :', { lignes: ["Total du débit : 30'000.00 + 4'000.00 = 34'000.00.", "Total du crédit : 5'000.00 + 1'000.00 + 3'000.00 = 9'000.00.", "Solde final : 34'000.00 − 9'000.00 = 25'000.00, inscrit au crédit pour équilibrer."] }),
-      retenir: "Le solde final d'une année devient le solde initial de la suivante.",
-      questions: [{ question: 'Le compte Dettes fournisseurs montre 9\'000.00 au crédit (solde initial et factures) et 6\'500.00 au débit (paiements). Quel est son solde, et de quel côté l’inscrit-on ?', reponse: 'Solde : 2\'500.00. Le crédit est le plus fort : le solde est créditeur, et on l’inscrit au débit pour équilibrer.' }],
+      methode: ['Additionner le côté débit.', 'Additionner le côté crédit.', 'Calculer la différence : c’est le solde.', 'L’inscrire du côté le plus faible, sous le nom de SPB (solde pour balance).', 'Vérifier que les deux totaux sont égaux.'],
+      exemple: ex('Dans le compte Banque ci-dessus :', { lignes: ["Total du débit : 30'000.00 + 4'000.00 = 34'000.00.", "Total du crédit : 5'000.00 + 1'000.00 + 3'000.00 = 9'000.00.", "SPB : 34'000.00 − 9'000.00 = 25'000.00, inscrit au crédit pour équilibrer."] }),
+      retenir: "Le SPB d'une année devient le SÀN de la suivante.",
+      questions: [{ question: 'Le compte Dettes fournisseurs montre 9\'000.00 au crédit (SÀN et factures) et 6\'500.00 au débit (paiements). Quel est son solde, et de quel côté l’inscrit-on ?', reponse: 'Solde : 2\'500.00. Le crédit est le plus fort : le solde est créditeur, et on l’inscrit au débit pour équilibrer.' }],
     },
     {
       titre: '8. Quand une opération touche plus de deux comptes',

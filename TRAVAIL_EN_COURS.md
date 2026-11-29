@@ -46,10 +46,16 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Finances (3e année) » ; « Pour aller plus loin » replié ; rabais, escomptes, stock et marge en « pour aller plus
   loin » en 1ère CFC ; SÀN / SPB par défaut. Étape 1 faite et commitée : parcours des exercices et des chapitres,
   catalogue CFC en trois onglets, Apprendre et Théorie rangés par parcours, SÀN / SPB, guide.
-  Étapes suivantes : aligner la 1ère CFC sur CREME (revenu global du propriétaire dès la 1re année, deux lignes du
-  tableau « Effet d'une opération » à remettre, 1520 absent du manuel de 1re année, textes SI / SF) ; contenus de
-  2ème CFC (facturation sans escompte avec TVA, contrôle des paiements, modules Apprendre) après réception du
-  volume 3 de CREME (Partie VIII). Manuel de l'option Finances non disponible : contenus E&S gardés.
+  Étape 2 (29.11.2026, commitée) : textes de 1ère CFC alignés sur CREME, vérifiés par l'expert-comptable :
+  SÀN (solde à nouveau) et SPB (solde pour balance, et non « pour bilan ») dans la théorie, les leçons, Apprendre
+  et le guide ; V/R pour les charges et les produits ; revenu global du propriétaire dans le chapitre Privé (en
+  1ère CFC, seul le résultat passe au Privé) ; tableau « Effet d'une opération » rétabli (amortissement, intérêts).
+  À trancher : 1520 (absent du manuel de 1re année, contraste 1520 / 1521 au chapitre Bilan) ; 6800 et 6950 au
+  niveau CFC2 dans le plan alors que le manuel de 1re année les cite ; Horlogerie Perrin (option Finances) passe
+  5200/2850 et 6900/2850, rémunération du propriétaire classée en maturité.
+  Étape suivante : contenus de 2ème CFC (facturation sans escompte avec TVA, contrôle des paiements, modules
+  Apprendre) d'après le volume 3 de CREME (Partie VIII), déposé le 29.11.2026. Manuel de l'option Finances non
+  disponible : contenus E&S gardés.
 
 ## Prochaine étape
 
