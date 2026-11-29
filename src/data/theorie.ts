@@ -157,7 +157,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
               "Les comptes partent de l'idée que l'entreprise va poursuivre son activité (CO art. 958a). Ils sont " +
               "établis pour une période déterminée, en principe une année : l'exercice comptable (CO art. 958b). " +
               "Les charges et les produits sont rattachés à l'exercice qu'ils concernent, ce qui explique les écritures " +
-              'de régularisation (transitoires) au bouclement.',
+              'de régularisation (transitoires, vues en 2ème CFC) au bouclement.',
           },
         ],
       },
@@ -185,9 +185,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Une entreprise individuelle ou une société de personnes dont le chiffre d'affaires atteint 500'000 francs " +
-              "doit tenir une comptabilité complète et établir un bilan (CO art. 957). En dessous de ce seuil, une simple " +
-              'comptabilité des recettes et des dépenses suffit.',
+              "Une entreprise individuelle ou une société de personnes dont le chiffre d'affaires dépasse 500'000 francs " +
+              "doit tenir une comptabilité complète et établir un bilan (CO art. 957). En dessous de ce seuil, une " +
+              'comptabilité des recettes et des dépenses ainsi que du patrimoine suffit.',
           },
         ],
       },
@@ -221,7 +221,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Exemple : Mme Favre ouvre une agence d'événements à Genève. Elle apporte 60'000.00 de fonds propres, " +
+              "Exemple : Mme Golay ouvre une agence d'événements à Genève. Elle apporte 60'000.00 de fonds propres, " +
               "emprunte 35'000.00 à sa banque pour cinq ans et obtient 5'000.00 de crédit d'un fournisseur. Avec ces " +
               "100'000.00, elle achète du mobilier (40'000.00), du matériel informatique (22'000.00) et un véhicule " +
               "(20'000.00) ; elle dépose 15'000.00 sur son compte postal et garde 3'000.00 en caisse.",
@@ -251,7 +251,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'p',
             texte:
               "Selon CO art. 959a, le bilan se range en cinq grands groupes, appelés masses. À l'actif : les actifs " +
-              "circulants (liquidités, créances, stocks, actifs transitoires), qui se transforment rapidement en argent, " +
+              "circulants (liquidités, créances, stocks ; en 2ème CFC, actifs transitoires), qui se transforment rapidement en argent, " +
               "puis les actifs immobilisés (machines, mobilier, véhicules, immeubles), qui servent durablement, plus " +
               "d'un an. Au passif : les capitaux étrangers à court terme (dettes à payer dans les douze mois), les " +
               "capitaux étrangers à long terme (dettes à plus d'un an, comme un emprunt ou une hypothèque) et les " +
@@ -395,13 +395,22 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
         blocs: [
           {
             type: 'tableau',
-            entetes: ['Type de compte', 'Solde initial', 'Augmentation', 'Diminution', 'Solde final'],
+            entetes: ['Type de compte', 'Solde initial', 'Augmentation', 'Diminution', 'SF inscrit au', 'Solde'],
             lignes: [
-              ['Actif (classe 1)', 'au débit', 'au débit', 'au crédit', 'au crédit'],
-              ['Passif (classe 2)', 'au crédit', 'au crédit', 'au débit', 'au débit'],
-              ['Charge (classes 4 à 8)', '—', 'au débit', 'au crédit (rare)', 'au crédit'],
-              ['Produit (classes 3 et 8)', '—', 'au crédit', 'au débit (rare)', 'au débit'],
+              ['Actif (classe 1)', 'au débit', 'au débit', 'au crédit', 'au crédit', 'débiteur'],
+              ['Passif (classe 2)', 'au crédit', 'au crédit', 'au débit', 'au débit', 'créditeur'],
+              ['Charge (classes 4 à 8)', '—', 'au débit', 'au crédit (rare)', 'au crédit', 'débiteur'],
+              ['Produit (surtout classe 3 ; aussi 6, 7 et 8)', '—', 'au crédit', 'au débit (rare)', 'au débit', 'créditeur'],
             ],
+          },
+          {
+            type: 'p',
+            texte:
+              "Le SF s'inscrit du côté le plus faible pour équilibrer le compte : un compte d'actif a donc un solde " +
+              "débiteur, même si son SF s'écrit au crédit. Exception au tableau : les comptes correctifs. 3209 Déductions accordées " +
+              'et 3210 Frais de ventes (et, dès la 2ème CFC, 3805 Pertes s/créances) diminuent les ventes : ils augmentent ' +
+              'au débit et ont un solde débiteur. 4209 Déductions obtenues diminue les achats : il augmente au crédit et ' +
+              'a un solde créditeur.',
           },
           {
             type: 'p',
@@ -443,7 +452,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Exemple : Mme Favre achète un scooter de 5'000.00, payable à 30 jours. Le compte Véhicules (actif) augmente : " +
+              "Exemple : Mme Golay achète un scooter de 5'000.00, payable à 30 jours. Le compte Véhicules (actif) augmente : " +
               "débit. Le compte Autres dettes (passif) augmente : crédit.",
           },
           { type: 'ecritures', exemples: [{ cas: "Achat d'un scooter à crédit, 5'000.00", lignes: s('1530', '2010', 5000) }] },
@@ -465,7 +474,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "Le journal enregistre toutes les opérations dans l'ordre chronologique. Chaque écriture indique la date, " +
               'le numéro de pièce justificative, un libellé court, le compte débité, le compte crédité et le montant. ' +
-              "Pour trouver l'écriture, posez-vous deux questions : quels comptes sont touchés ? Chacun augmente-t-il ou diminue-t-il ?",
+              "Pour trouver l'écriture, posez-vous les trois questions du chapitre précédent : quels comptes sont touchés ? " +
+              'De quel type est chacun ? Augmente-t-il ou diminue-t-il ?',
           },
           {
             type: 'ecritures',
@@ -637,9 +647,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             entetes: ['Opération', 'Résultat', 'Bilan'],
             lignes: [
               ['Achat de marchandises payé en espèces', 'bénéfice diminue', 'actif diminue'],
-              ['Amortissement des machines', 'bénéfice diminue', 'actif diminue'],
+              ['Loyer du magasin payé par la banque', 'bénéfice diminue', 'actif diminue'],
               ['Vente de marchandises à crédit', 'bénéfice augmente', 'actif augmente'],
-              ['Intérêts reçus sur le compte bancaire', 'bénéfice augmente', 'actif augmente'],
+              ['Ventes du jour encaissées en espèces', 'bénéfice augmente', 'actif augmente'],
               ["Paiement d'une facture de fournisseur déjà comptabilisée", 'aucun effet', 'actif et passif diminuent'],
             ],
           },
@@ -657,8 +667,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Le propriétaire d'une raison individuelle ne reçoit pas de salaire de son entreprise : il y prélève de " +
-              "l'argent ou des biens pour ses besoins personnels. Ces prélèvements se comptabilisent au débit du compte " +
+              "Le propriétaire d'une raison individuelle n'est pas un employé de son entreprise : il est rémunéré par le " +
+              "bénéfice (en maturité, on peut aussi calculer un salaire du propriétaire, écriture interne). Pour ses " +
+              "besoins personnels, il y prélève de l'argent ou des biens. Ces prélèvements se comptabilisent au débit du compte " +
               '2850 Privé, un compte de capitaux propres. En fin d\'exercice, le solde du compte privé est viré au capital.',
           },
           {
@@ -841,7 +852,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'p',
             texte:
               "Dans une entreprise commerciale, le compte de résultat se présente en deux degrés. Le 1er degré réunit les " +
-              "comptes de marchandises (3200, 3209, 3210, 3720, 3805 d'un côté, 4200, 4209, 4270, 4280 de l'autre) : il " +
+              "comptes de marchandises (3200, 3209, 3210, 3720 et, dès la 2ème CFC, 3805 d'un côté, 4200, 4209, 4270, 4280 de l'autre) : il " +
               "dégage la marge brute, appelée aussi bénéfice brut. Le 2e degré oppose la marge brute aux autres charges " +
               "d'exploitation (salaires, loyer, publicité, amortissements…) et dégage le bénéfice net ou la perte nette.",
           },
@@ -849,7 +860,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'tableau',
             entetes: ['Degré', 'Charges', 'Produits'],
             lignes: [
-              ['1er degré', 'Achats, frais d\'achats, diminution de stock, marge brute', 'Ventes, prestations propres, moins déductions accordées, frais de ventes, pertes sur créances ; augmentation de stock'],
+              ['1er degré', 'Achats, frais d\'achats, diminution de stock, marge brute', 'Ventes, prestations propres, moins déductions accordées, frais de ventes, pertes sur créances (dès la 2ème CFC) ; augmentation de stock'],
               ['2e degré', 'Salaires, loyer, publicité, amortissements…, bénéfice net', 'Marge brute (perte nette éventuelle)'],
             ],
           },
@@ -866,7 +877,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'liste',
             items: [
               "CAB, chiffre d'affaires brut = ventes de marchandises (solde du compte 3200).",
-              "CAN, chiffre d'affaires net = ventes + prestations propres − déductions accordées − frais de ventes − pertes sur créances.",
+              "CAN, chiffre d'affaires net = ventes + prestations propres − déductions accordées − frais de ventes − pertes sur créances (dès la 2ème CFC).",
               "PRAMA, prix de revient d'achat des marchandises achetées = achats + frais d'achats − déductions obtenues.",
               "PRAMV, prix de revient d'achat des marchandises vendues = PRAMA + diminution de stock, ou PRAMA − augmentation de stock.",
               'Marge brute = CAN − PRAMV ; taux de marge brute = marge brute ÷ CAN × 100.',

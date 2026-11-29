@@ -219,7 +219,7 @@ export const LECONS_CFC1: Record<string, PartieLecon[]> = {
       ],
       methode: ['Lire l’opération jusqu’au bout.', 'Nommer les deux comptes touchés.', 'Dire pour chacun : actif ou passif ?', 'Dire pour chacun : augmente ou diminue ?', 'Placer le débit et le crédit, puis vérifier que les deux montants sont égaux.'],
       exemples: [
-        ex("Mme Favre achète un scooter de 5'000.00, payable à 30 jours.", {
+        ex("Mme Golay achète un scooter de 5'000.00, payable à 30 jours.", {
           lignes: ['Comptes touchés : Véhicules et Autres dettes.', "Véhicules est un compte d'actif, il augmente : débit.", 'Autres dettes est un compte de passif, il augmente : crédit.', "Écriture : Véhicules / Autres dettes, 5'000.00."],
         }),
         ex("L'entreprise rembourse 5'000.00 de son emprunt par la banque.", {

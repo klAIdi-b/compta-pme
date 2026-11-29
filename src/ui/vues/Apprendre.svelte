@@ -12,6 +12,7 @@
     lignesMarquees,
   } from '../../engine/exercices-courts';
   import { erreurTypique } from '../../engine/erreurs-typiques';
+  import { raisonnementEcriture } from '../../engine/raisonnement';
   import { formatMontant, lireMontant } from '../../engine/money';
   import type { TypeCompte } from '../../engine/plan';
   import { LECONS, exemplesDe } from '../../data/lecons';
@@ -167,7 +168,7 @@
       case 'operation': return { consigne: 'Quelle opération correspond à cette écriture ?', enonce: [`Débit ${nom(x.debit)} / Crédit ${nom(x.credit)} · ${m(x.montant)}`], choix: x.choix, reponse: [x.choix[x.reponse]!] };
       case 'erreur': return { consigne: 'Une seule de ces écritures est fausse. Laquelle ?', enonce: [], choix: x.lignes.map((l) => `${l.texte} → débit ${nom(l.debit)}, crédit ${nom(l.credit)}`), reponse: [`L'écriture fausse : ${x.lignes[x.reponse]!.texte}`] };
       case 'solde': return { consigne: 'Quel est le solde final de ce compte ?', enonce: [nom(x.compte), `Solde initial ${m(x.initial)} · débits ${x.debits.map(m).join(', ') || '—'} · crédits ${x.credits.map(m).join(', ') || '—'}`], choix: [], reponse: [`${m(x.reponse.montant)}, solde ${x.reponse.cote === 'debiteur' ? 'débiteur' : 'créditeur'}`] };
-      case 'composee': return { consigne: 'Quels comptes pour cette écriture ?', enonce: [x.texte, ...x.lignes.map((l) => `${l.cote === 'debit' ? 'Débit' : 'Crédit'} … ${m(l.montant)}`)], choix: [], reponse: x.lignes.map(cotes) };
+      case 'composee': return { consigne: 'Quels comptes pour cette écriture ?', enonce: [x.texte, ...x.lignes.map((l) => `${l.cote === 'debit' ? 'Débit' : 'Crédit'} … ${m(l.montant)}`)], choix: [], reponse: module?.chapitreMasque ? [`Chapitre : ${x.sujet}`, ...x.lignes.map(cotes)] : x.lignes.map(cotes) };
       case 'calcul': return { consigne: x.sujet, enonce: [...x.enonce, ...x.champs.map((c) => `→ ${c.libelle} ?`)], tableau: x.tableau, choix: [], reponse: [...x.champs.map((c) => `${c.libelle} : ${valeurLisible(c)}`), ...x.explication] };
       case 'qcm': return { consigne: x.sujet, enonce: [x.question], choix: x.choix, reponse: [x.choix[x.reponse]!, x.explication] };
     }
@@ -248,10 +249,19 @@
     haut();
   }
 
+  /** Lignes d'une écriture composée d'Apprendre, avec les comptes donnés (ceux de l'élève ou ceux du corrigé). */
+  const lignesComposee = (lignes: readonly { cote: string; montant: number }[], comptes: readonly string[]) =>
+    lignes.map((l, i) => (l.cote === 'debit' ? { debit: comptes[i] ?? null, credit: null, montant: l.montant } : { debit: null, credit: comptes[i] ?? null, montant: l.montant }));
   const typique = $derived(
     q && q.format === 'ecriture' && corrigee && !juste && debit && credit
       ? erreurTypique([{ debit, credit, montant: q.montant }], [{ debit: q.reponse.debit, credit: q.reponse.credit, montant: q.montant }])
-      : null,
+      : q && q.format === 'composee' && corrigee && !juste && comptesLignes.every((c) => c)
+        ? erreurTypique(lignesComposee(q.lignes, comptesLignes), lignesComposee(q.lignes, q.lignes.map((l) => l.compte)))
+        : null,
+  );
+  /** Raisonnement pas à pas d'une écriture composée (null quand il ne s'applique pas, par exemple aux comptes correctifs). */
+  const etapesComposee = $derived(
+    q && q.format === 'composee' && corrigee && !juste ? raisonnementEcriture(plan, lignesComposee(q.lignes, q.lignes.map((l) => l.compte))) : null,
   );
   const bilan = $derived(bilanSerie(parts));
   const reussi = $derived(bilan.reussie);
@@ -552,7 +562,7 @@
       <section class="carte question">
         <div class="corps-carte">
           {#if q.format === 'composee'}
-            <p class="consigne">{q.sujet} · choisissez le compte de chaque ligne</p>
+            <p class="consigne">{module?.chapitreMasque ? 'Choisissez le compte de chaque ligne' : `${q.sujet} · choisissez le compte de chaque ligne`}</p>
             <p class="enonce">{q.texte}</p>
             <table class="donnees composee">
               <thead><tr><th>Côté</th><th>Compte</th><th class="montant">Montant</th>{#if corrigee}<th></th>{/if}</tr></thead>
@@ -708,6 +718,7 @@
 
           {#if corrigee}
             <div class="retour" class:ok={juste} role="status">
+              {#if q.format === 'composee' && module?.chapitreMasque}<p class="chapitre-retour">Chapitre : {q.sujet}</p>{/if}
               {#if juste}
                 <b>Juste.</b>
                 {#if q.format === 'calcul'}<ol class="raisonnement">{#each q.explication as e}<li>{e}</li>{/each}</ol>{/if}
@@ -715,6 +726,8 @@
                 <b>Pas tout à fait.</b>
                 {#if q.format === 'composee'}
                   Le compte attendu figure à droite des lignes fausses.
+                  {#if typique}<p class="pourquoi"><b>Pourquoi ?</b> {typique.explication}</p>{/if}
+                  {#if etapesComposee}<ol class="raisonnement">{#each etapesComposee as e}<li>{e}</li>{/each}</ol>{/if}
                 {:else if q.format === 'calcul'}
                   Les valeurs attendues figurent à droite des réponses fausses.
                   <ol class="raisonnement">{#each q.explication as e}<li>{e}</li>{/each}</ol>
@@ -978,6 +991,7 @@
   .abrev { color: var(--c-texte-2); font-size: var(--t-12); }
   .grille-solde { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; }
   .grille-solde input { font-size: var(--t-15); padding: 6px; width: 140px; text-align: right; }
+  .chapitre-retour { margin: 0 0 var(--e-1); }
   .retour { margin-top: 14px; padding: 10px 12px; border-left: 4px solid var(--c-erreur); background: var(--c-erreur-fond); border-radius: var(--r-2); }
   .retour.ok { border-left-color: var(--c-ok); background: var(--c-ok-fond); }
   .pourquoi { margin: 6px 0 0; }

@@ -167,3 +167,32 @@ describe('sommaire de la théorie (chargé avec le journal)', () => {
     expect(SOMMAIRE).toEqual(CHAPITRES.map((c) => ({ id: c.id, titre: c.titre, niveau: c.niveau })));
   });
 });
+
+// Avis pédagogique, action 4 (29.11.2026) : le lien vise le chapitre de la notion, plus seulement le journal.
+describe('lien de l’indice vers la théorie, chapitres de la notion', () => {
+  it('1ère CFC : crédit, privé, charges et produits', async () => {
+    const { chapitrePourComptes } = await import('../src/data/theorie-index');
+    expect(chapitrePourComptes(['1530', '2010'], 'CFC1')?.id).toBe('credit');
+    expect(chapitrePourComptes(['2000', '1020'], 'CFC1')?.id).toBe('credit');
+    expect(chapitrePourComptes(['2850', '1000'], 'CFC1')?.id).toBe('prive');
+    expect(chapitrePourComptes(['2850', '3720'], 'CFC1')?.id).toBe('prive');
+    expect(chapitrePourComptes(['6000', '1020'], 'CFC1')?.id).toBe('resultat');
+    expect(chapitrePourComptes(['4200', '2000'], 'CFC1')?.id).toBe('marchandises');
+    expect(chapitrePourComptes(['2000', '1020', '4209'], 'CFC1')?.id).toBe('marchandises');
+    expect(chapitrePourComptes(['1020', '1000'], 'CFC1')?.id).toBe('journal');
+  });
+  it('créance amortie récupérée : pertes sur créances ; vente d’une immobilisation : amortissements', async () => {
+    const { chapitrePourComptes } = await import('../src/data/theorie-index');
+    expect(chapitrePourComptes(['1020', '8510'], 'CFC2')?.id).toBe('creances');
+    expect(chapitrePourComptes(['1020', '1539', '1530', '8510'], 'CFC2')?.id).toBe('amortissements');
+    expect(chapitrePourComptes(['2000', '8510'], 'CFC2')?.id).toBe('creances');
+    expect(chapitrePourComptes(['1020', '6950'], 'CFC2')?.id).toBe('resultat');
+    expect(chapitrePourComptes(['1020', '2800'], 'MP')?.id).not.toBe('prive');
+  });
+  it('escompte avec correction de la TVA en maturité : chapitre des escomptes', async () => {
+    const { chapitrePourComptes } = await import('../src/data/theorie-index');
+    expect(chapitrePourComptes(['1020', '3209', '2200', '1100'], 'MP')?.id).toBe('interets');
+    expect(chapitrePourComptes(['2000', '1020', '4209', '1170'], 'MP')?.id).toBe('interets');
+    expect(chapitrePourComptes(['2000', '4209', '1170'], 'CFC2')?.id).toBe('tva');
+  });
+});

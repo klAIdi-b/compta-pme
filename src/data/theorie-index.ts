@@ -43,10 +43,7 @@ export const SOMMAIRE: EntreeSommaire[] = [
   { id: 'analyse', titre: 'Analyse du bilan et du compte de résultat', niveau: 'MP' },
 ];
 
-/**
- * Chapitre de théorie à revoir pour une opération, d'après les comptes de son corrigé (premier thème reconnu).
- * Sert au lien « Revoir la théorie » sous l'indice ; null si aucun chapitre du niveau ne correspond.
- */
+/** Thèmes reconnus d'après les comptes du corrigé, dans l'ordre de priorité. */
 const THEMES: { id: string; comptes: string[] }[] = [
   { id: 'tva', comptes: ['1170', '1171', '2200', '2205'] },
   { id: 'salaires', comptes: ['5200', '5270', '2170', '2171', '2172', '1140'] },
@@ -58,18 +55,49 @@ const THEMES: { id: string; comptes: string[] }[] = [
   { id: 'societes', comptes: ['1850', '1860', '2810', '2900', '2950', '2960', '2970', '2230', '6550'] },
   { id: 'provisions', comptes: ['2600', '2640', '2660', '2690'] },
   { id: 'interets', comptes: ['6900', '6950'] },
+  // Avis pédagogique, action 4 (29.11.2026) : chapitres de 1ère CFC qui n'étaient jamais proposés.
+  // 2850 seul : 2800 est aussi le capital-actions d'une SA, qui relève du chapitre Sociétés.
+  { id: 'prive', comptes: ['2850'] },
   { id: 'marchandises', comptes: ['1200', '3200', '3209', '3210', '3720', '4200', '4209', '4270', '4280'] },
+  { id: 'credit', comptes: ['1100', '2000', '2010'] },
 ];
 
+/** Charges et produits (classes 3 à 8) : chapitre « Charges, produits et compte de résultat » à défaut d'un thème plus précis. */
+const CHARGE_OU_PRODUIT = (c: string) => /^[345678]/.test(c);
+
+/** Règles qui passent avant les thèmes : une opération dont le chapitre ne se lit pas sur un seul compte. */
+function chapitreParticulier(presents: Set<string>, niveau: Niveau): string | null {
+  // Créance amortie un exercice précédent puis récupérée : 8510 sans immobilisation ni fonds d'amortissements (une
+  // vente d'immobilisation, 1020 / 1539 / 1530 / 8510, reste aux amortissements).
+  if (presents.has('8510') && ![...presents].some((c) => /^1[4-7]/.test(c))) return 'creances';
+  // Escompte ou rabais avec correction de la TVA en maturité : section du chapitre Intérêts, escomptes et frais d'achat.
+  if (niveau === 'MP' && ((presents.has('3209') && presents.has('2200')) || (presents.has('4209') && presents.has('1170')))) return 'interets';
+  return null;
+}
+
+/**
+ * Chapitre de théorie à revoir pour une opération, d'après les comptes de son corrigé (règle particulière, puis
+ * premier thème reconnu, puis charges et produits). Sert au lien « Revoir la théorie » sous l'indice ; à défaut, le
+ * chapitre du journal.
+ */
 export function chapitrePourComptes(comptes: readonly string[], niveau: Niveau): EntreeSommaire | null {
   const ordre: Niveau[] = ['CFC1', 'CFC2', 'MP'];
   const dispo = SOMMAIRE.filter((c) => ordre.indexOf(c.niveau) <= ordre.indexOf(niveau));
   const presents = new Set(comptes);
+  const particulier = chapitreParticulier(presents, niveau);
+  if (particulier) {
+    const ch = dispo.find((c) => c.id === particulier);
+    if (ch) return ch;
+  }
   for (const t of THEMES) {
     if (t.comptes.some((c) => presents.has(c))) {
       const ch = dispo.find((c) => c.id === t.id);
       if (ch) return ch;
     }
+  }
+  if (comptes.some(CHARGE_OU_PRODUIT)) {
+    const ch = dispo.find((c) => c.id === 'resultat');
+    if (ch) return ch;
   }
   return dispo.find((c) => c.id === 'journal') ?? null;
 }

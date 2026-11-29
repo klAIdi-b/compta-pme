@@ -38,6 +38,11 @@ export interface ModuleApprendre {
   formats: FormatQuestion[];
   /** Durée indicative en classe, en minutes (kit enseignant). */
   duree: number;
+  /**
+   * Synthèse : le chapitre d'une écriture composée n'est pas affiché avec la question, l'élève doit le reconnaître ;
+   * il apparaît seulement dans le retour (avis pédagogique, action 2, 29.11.2026).
+   */
+  chapitreMasque?: boolean;
 }
 
 const M = (id: string, texte: string, debit: string, credit: string, min: number, max: number, pas = 10): ModeleOperation => ({
@@ -243,7 +248,7 @@ function MODULES_CALCUL(): ModuleApprendre[] {
     ecritures('tva-ecritures', 'CFC2', 'TVA : comptabilisation au net',
       'Comptabiliser achats, ventes, charges, investissements et décompte de TVA selon la méthode au net.',
       ['Ventes : la TVA due va au crédit de TVA due ; achats : l’impôt préalable va au débit (marchandises et services, ou investissements et autres charges).', 'Décompte : l’impôt préalable est viré en diminution de la TVA due, le solde va à la dette envers l’AFC.', 'Un rabais accordé ou obtenu après facturation corrige aussi la TVA.', 'Calcul : TVA arrondie aux 5 centimes.'],
-      ['tva'], ['2ème CFC (E&S Partie VIII)', 'MP 3.2'], 'tva', ['1000', '1020', '1100', '1170', '1171', '1530', '2000', '2200', '2205', '3200', '4200', '6400'], 45, ['tva-calcul']),
+      ['tva'], ['2ème CFC (E&S Partie VIII)', 'MP 3.2'], 'tva', ['1000', '1020', '1100', '1170', '1171', '1530', '2000', '2200', '2205', '3200', '4200', '4209', '6400'], 45, ['tva-calcul']),
     ecritures('amortissements-ecritures', 'CFC2', 'Amortissements : méthode directe ou indirecte',
       'Choisir les comptes de l’amortissement direct et indirect.',
       ['Méthode directe : Amortissements au débit, compte de l’immobilisation au crédit.', 'Méthode indirecte : Amortissements au débit, fonds d’amortissements cumulés (xxx9) au crédit ; l’immobilisation garde sa valeur d’acquisition.'],
@@ -260,12 +265,12 @@ function MODULES_CALCUL(): ModuleApprendre[] {
       'Comptabiliser le salaire, les retenues, les charges de l’employeur, les paiements aux assurances et une avance.',
       ['Salaire : brut au débit de Salaires ; retenues au crédit des dettes envers les assurances ; net au crédit de la banque.', 'Charges sociales de l’employeur : au débit de Charges sociales, au crédit des dettes envers les assurances.'],
       ['salaires'], ['CFC c6.ep2a', 'MP 4.1'], 'salaires', ['1020', '1140', '2170', '2171', '5200', '5270'], 30, ['salaire-net']),
-    ecritures('synthese-cfc2', 'CFC2', 'Synthèse de la 2ème CFC',
+    { ...ecritures('synthese-cfc2', 'CFC2', 'Synthèse de la 2ème CFC',
       'Reconnaître de quel chapitre de 2ème CFC relève une opération de l’année ou de la clôture (TVA, amortissement, transitoire, créance, salaire), calculer son montant et la comptabiliser.',
-      ['Lisez l’indice qui dit de quel chapitre relève l’opération, faites le calcul, puis choisissez les comptes.', 'Les règles sont celles des cinq modules précédents : rien de nouveau, mais mélangé.'],
+      ['Le chapitre n’est pas indiqué : reconnaissez d’abord de quel chapitre relève l’opération, faites le calcul, puis choisissez les comptes. Le chapitre apparaît dans la correction.', 'Les règles sont celles des cinq modules précédents : rien de nouveau, mais mélangé.'],
       ['tva', 'amortissements', 'transitoires', 'creances', 'salaires'], ['2ème CFC'], 'transitoires',
-      ['1000', '1020', '1100', '1108', '1109', '1140', '1170', '1171', '1300', '1500', '1509', '1510', '1519', '1520', '1521', '1530', '1539', '2000', '2170', '2171', '2200', '2205', '2300', '3200', '3209', '3805', '4200', '5200', '5270', '6000', '6100', '6300', '6400', '6800', '6950', '8510'],
-      45, ['tva-calcul', 'amortissement-calcul', 'ducroire-calcul', 'salaire-net']),
+      ['1000', '1020', '1100', '1108', '1109', '1140', '1170', '1171', '1300', '1500', '1509', '1510', '1519', '1520', '1521', '1530', '1539', '2000', '2170', '2171', '2200', '2205', '2300', '3200', '3209', '3805', '4200', '4209', '5200', '5270', '6000', '6100', '6300', '6400', '6800', '6950', '8510'],
+      45, ['tva-calcul', 'amortissement-calcul', 'ducroire-calcul', 'salaire-net']), chapitreMasque: true },
     ecritures('societes-ecritures', 'MP', 'Société anonyme : capital et bénéfice',
       'Comptabiliser la fondation, la libération, l’augmentation du capital avec agio, la répartition du bénéfice et le paiement du dividende.',
       ['Souscription : Actionnaires au débit, Capital-actions au crédit ; libération : la banque au débit, Actionnaires au crédit.', 'L’agio va aux réserves légales issues du capital.', 'Répartition depuis le bénéfice reporté ; dividende payé sous déduction de l’impôt anticipé de 35 %.'],

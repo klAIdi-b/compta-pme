@@ -5,8 +5,36 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
-- Rien. Dernier chantier : outillage de Claude Code (CLAUDE.md court, règles dans `.claude/rules/`, garde-fous,
-  sous-agents, commandes), fusionné dans `main` le 27.11.2026 sur l'accord de l'enseignant (PR 32).
+- Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
+  écrit, non commité (accord de l'enseignant attendu). Dix actions prioritaires, menées une à une sur `apercu` dans
+  l'ordre choisi par l'enseignant.
+  Action 1 (29.11.2026) : rabais obtenu en 4209 Déductions obtenues, règle du cours, dans le corrigé de
+  Maison Vuilleumier (op. 8), la leçon 6 de 2ème CFC et le générateur TVA d'Apprendre ; 4209 ajouté aux comptes des
+  modules `tva-ecritures` et `synthese-cfc2`. 4200 admis en variante de l'op. 8 (décision de l'enseignant du
+  29.11.2026) : les copies déjà rendues en 4200 restent justes. Apprendre n'a pas de variantes : 4209 seul. La version
+  réservée de Maison Lacroix (hors dépôt, 4200) n'est pas modifiée. Commitée (5027625).
+  Action 2 (29.11.2026, commitée) : dans « Synthèse de la 2ème CFC », le chapitre d'une écriture composée n'est
+  plus affiché avec la question (consigne « Choisissez le compte de chaque ligne ») ; il apparaît dans le retour
+  (« Chapitre : … ») et dans la réponse projetée ; rappel reformulé. Champ `chapitreMasque` du module. Les questions de
+  calcul gardent leur intitulé. Commitée (94e352a).
+  Action 3 (29.11.2026, commitée) : dans Apprendre, une écriture composée fausse reçoit le « Pourquoi ? » des
+  erreurs typiques (`erreurTypique`, textes déjà validés pour le journal) et le raisonnement pas à pas
+  (`raisonnementEcriture`, absent pour les comptes correctifs), comme l'écriture simple. Aucun texte nouveau. Deux
+  règles restreintes (moteur, valable aussi au journal) : « paiement en charge » seulement si le corrigé crédite une
+  liquidité (pas pour un rabais obtenu) ; « charge en investissement » jamais pour un amortissement. Tests ajoutés.
+  Action 4 (29.11.2026, commitée) : lien « Revoir la théorie » du journal (`theorie-index.ts`) : thèmes Privé
+  (2850) et Achats et ventes à crédit (1100, 2000, 2010), repli sur « Charges, produits et compte de résultat »
+  pour les classes 3 à 8 ; créance amortie récupérée (8510 sans immobilisation) vers les pertes sur créances ;
+  escompte ou rabais avec TVA en maturité vers le chapitre Intérêts, escomptes et frais d'achat. En 1ère CFC, le
+  chapitre générique du journal passe de 85 à 17 opérations sur 122. Tests ajoutés.
+  Action 5 (29.11.2026, commitée) : petites corrections de la théorie, dont douze blocs de `CHAPITRES_VALIDES`
+  (accord de l'enseignant par le choix de l'action). Art. 957 CO : « dépasse 500'000 francs » et « recettes et
+  dépenses ainsi que du patrimoine » (décision « normes suisses » ; texte de Fedlex, état au 01.10.2026) ;
+  propriétaire « rémunéré par le bénéfice » ; tableau des types de comptes avec « SF inscrit au » et « Solde »,
+  comptes correctifs 3209, 3210, 3805 et 4209 ; trois questions aussi au journal ; notions de 2ème CFC remplacées
+  (tableau de l'effet d'une opération) ou marquées dans les chapitres de 1ère CFC ; contraste 1520 / 1521 au chapitre
+  Bilan (photocopieuse gardée en 1520, décision de l'enseignant) ; renvoi du chapitre Salaires précisé ; Mme Favre
+  devenue Mme Golay (théorie et leçon de 1ère CFC). Vérifié par l'expert-comptable.
 
 ## Prochaine étape
 
@@ -27,13 +55,13 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   notion TVA) ; notions rangées par nature, salaire de 1ère CFC en « Charges et produits », notion « Intérêts et frais
   bancaires » en maturité, « moyen de paiement » renvoyé au chapitre Bilan ; texte 1170 / 1171 gardé ; pas de
   nouvelle erreur typique. Consigne de l'enseignant : suivre ce que font les manuels du cours.
-  Lot 2 fait le 28.11.2026 : réponse juste acceptée quand deux montants d'un même côté sont égaux
+  Lot 2 fait le 28.11.2026, fusionné dans `main` avec le lot 3 (PR 34) : réponse juste acceptée quand deux montants d'un même côté sont égaux
   (moteur et affichage d'Apprendre), intérêt couru remplacé par les salaires dus au 31.12 en 2ème CFC, « réserves
   libres », réserve légale à 5 % du bénéfice ; produits transitoires ajoutés d'après le manuel (3209 / 2300 et
   1300 / 6950), 6950 ouvert dès la 2ème CFC ; « LPP (montant donné par la caisse) » dans Apprendre (la démo de
   2ème CFC garde « LPP 4 % ») ; rabais obtenu avec TVA ajouté (opération 8 de Maison Vuilleumier) ; synthèse renommée
   « Synthèse de la 2ème CFC », objectif reformulé.
-  Lot 3 (modules de calcul) fait le 28.11.2026 : aucune erreur comptable ; taux AVS/AC 2026, droit de timbre 0,075 %
+  Lot 3 (modules de calcul) fait le 28.11.2026, fusionné dans `main` (PR 34) : aucune erreur comptable ; taux AVS/AC 2026, droit de timbre 0,075 %
   (art. 16 et 17 LT), art. 725a et 725b CO et seuil de 200 francs de l'impôt anticipé (art. 5 LIA) confirmés, lus sur
   une copie non officielle (à recontrôler sur Fedlex) ; analytique : arrondis écrits dans l'énoncé, calcul sans arrondi
   accepté ; changement de méthode dans le sens du manuel (indirecte → directe, question, leçon et module) ; seuil de

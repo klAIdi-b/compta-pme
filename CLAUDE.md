@@ -153,8 +153,9 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 
 - Sous-agents (`.claude/agents/`) : `relecteur` (lecture seule ; relit un changement avant commit), `expert-comptable`
   (lecture seule ; vérifie écritures, corrigés, calculs et règles, cite les sources officielles), `testeur-ecrans`
-  (compile, Playwright, captures, axe ; n'écrit que des tests temporaires `e2e/zz-*`). Les appeler comme
-  `/fin-de-phase` l'indique, ou quand l'enseignant demande « fais relire ».
+  (compile, Playwright, captures, axe ; n'écrit que des tests temporaires `e2e/zz-*`), `pedagogue` (lecture seule ;
+  avis de didactique sur la théorie, les leçons et les exercices, d'après les pratiques établies, sans neuromythe).
+  Les appeler comme `/fin-de-phase` l'indique, ou quand l'enseignant demande « fais relire » ou un avis pédagogique.
 - Commandes (`.claude/skills/`) : `/publier-apercu` et `/fusionner-main` (lancées seulement par l'enseignant),
   `/guide`, `/fin-de-phase`.
 - Garde-fous (`.claude/settings.json`, scripts dans `.claude/hooks/`) : avant un commit, refus sur `main`, refus
