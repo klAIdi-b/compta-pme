@@ -843,8 +843,8 @@ const EXPLICATIONS_SITUATION: Record<Situation, string> = {
   'pas-echue': 'Aucun paiement, mais l’échéance n’est pas encore atteinte : on attend.',
 };
 
-/** Contrôle des paiements : situation d'une facture client d'après le relevé bancaire. */
-function paiementSituation(h: Hasard): QuestionQcm {
+/** Cas de contrôle : une facture client, un versement éventuel, une date de contrôle ; situation calculée par le moteur. */
+function casPaiement(h: Hasard) {
   const cible = tirer(h, ['payee', 'escompte-justifie', 'escompte-hors-delai', 'partiel', 'echue', 'pas-echue'] as const);
   const avecEscompte = cible.startsWith('escompte') || h() < 0.3;
   const escompte = avecEscompte ? { taux: 20, jours: 10 } : undefined;
@@ -864,23 +864,67 @@ function paiementSituation(h: Hasard): QuestionQcm {
   const controle = ajouterJours(date, cible === 'pas-echue' ? entier(h, 12, 25) : entier(h, 35, 45));
   const c: ControlePaiements = { date: controle, factures: [facture], credits: v ? [{ id: '1', date: ajouterJours(date, v[0]), donneur: facture.client, montant: v[1], facture: 'F-1' }] : [] };
   const s = situationFacture(c, facture);
+  const paiement = v ? `Relevé bancaire : versement de ${m(v[1])} le ${formatDate(ajouterJours(date, v[0]))}.` : 'Relevé bancaire : aucun versement de ce client.';
+  const enonce = `Facture du ${formatDate(date)} à ${facture.client}, ${m(total)}, payable à 30 jours${escompte ? ', 2 % d’escompte à 10 jours' : ''}. ${paiement}`;
+  const dates =
+    `${escompte ? `Délai d’escompte jusqu’au ${formatDate(ajouterJours(date, 10))} ; ` : ''}échéance ${formatDate(ajouterJours(date, 30))} ; ` +
+    `${v ? `versement le ${formatDate(ajouterJours(date, v[0]))}` : 'aucun versement'} ; contrôle au ${formatDate(controle)}.`;
+  return { s, controle, enonce, dates };
+}
+
+/** Contrôle des paiements : situation d'une facture client d'après le relevé bancaire. */
+function paiementSituation(h: Hasard): QuestionQcm {
+  const { s, controle, enonce, dates } = casPaiement(h);
   const JUMELLE: Record<Situation, Situation> = { payee: 'escompte-justifie', 'escompte-justifie': 'escompte-hors-delai', 'escompte-hors-delai': 'escompte-justifie', partiel: 'escompte-hors-delai', echue: 'pas-echue', 'pas-echue': 'echue' };
   const jumelle = JUMELLE[s.situation];
   const autres = [jumelle, ...melanger(h, (Object.keys(LIBELLES_SITUATION) as Situation[]).filter((x) => x !== s.situation && x !== jumelle)).slice(0, 2)];
   const choix = melanger(h, [s.situation, ...autres]);
-  const paiement = v ? `Relevé bancaire : versement de ${m(v[1])} le ${formatDate(ajouterJours(date, v[0]))}.` : 'Relevé bancaire : aucun versement de ce client.';
   return {
     format: 'qcm',
     sujet: 'Contrôle des paiements',
-    question:
-      `Facture du ${formatDate(date)} à ${facture.client}, ${m(total)}, payable à 30 jours${escompte ? ', 2 % d’escompte à 10 jours' : ''}. ` +
-      `${paiement} Quelle est la situation de cette facture au ${formatDate(controle)} ?`,
+    question: `${enonce} Quelle est la situation de cette facture au ${formatDate(controle)} ?`,
     choix: choix.map((x) => LIBELLES_SITUATION[x]),
     reponse: choix.indexOf(s.situation),
-    explication:
-      `${escompte ? `Délai d’escompte jusqu’au ${formatDate(ajouterJours(date, 10))} ; ` : ''}échéance ${formatDate(ajouterJours(date, 30))} ; ` +
-      `${v ? `versement le ${formatDate(ajouterJours(date, v[0]))}` : 'aucun versement'} ; contrôle au ${formatDate(controle)}. ` +
-      `${EXPLICATIONS_SITUATION[s.situation]}${s.reste ? ` Reste à encaisser : ${m(s.reste)}.` : ''}`,
+    explication: `${dates} ${EXPLICATIONS_SITUATION[s.situation]}${s.reste ? ` Reste à encaisser : ${m(s.reste)}.` : ''}`,
+  };
+}
+
+/**
+ * Niveau C4 (plan d'études c5.ep5a : vérifier les paiements et en déduire des mesures ; demande de l'enseignant du
+ * 29.11.2026) : la mesure à prendre selon la situation de la facture.
+ */
+type Mesure = 'classer' | 'attendre' | 'rappel' | 'solde' | 'escompte';
+const MESURES: Record<Mesure, string> = {
+  classer: 'Classer la facture',
+  attendre: 'Attendre',
+  rappel: 'Envoyer un rappel pour le montant total',
+  solde: 'Relancer le client pour le solde',
+  escompte: 'Réclamer l’escompte au client',
+};
+const POURQUOI_MESURE: Record<Mesure, string> = {
+  classer: 'la facture est réglée',
+  attendre: 'l’échéance n’est pas encore atteinte',
+  rappel: 'l’échéance est passée et rien n’a été payé',
+  solde: 'une partie seulement a été payée',
+  escompte: 'l’escompte a été déduit après le délai',
+};
+const MESURE_VOISINE: Record<Mesure, Mesure> = { classer: 'escompte', attendre: 'rappel', rappel: 'attendre', solde: 'escompte', escompte: 'solde' };
+const MESURE_DE: Record<Situation, Mesure> = {
+  payee: 'classer', 'escompte-justifie': 'classer', 'escompte-hors-delai': 'escompte', partiel: 'solde', echue: 'rappel', 'pas-echue': 'attendre',
+};
+
+function paiementMesure(h: Hasard): QuestionQcm {
+  const { s, controle, enonce, dates } = casPaiement(h);
+  const bonne = MESURE_DE[s.situation];
+  const voisine = MESURE_VOISINE[bonne];
+  const choix = melanger(h, [bonne, voisine, ...melanger(h, (Object.keys(MESURES) as Mesure[]).filter((x) => x !== bonne && x !== voisine)).slice(0, 2)]);
+  return {
+    format: 'qcm',
+    sujet: 'Contrôle des paiements : la mesure',
+    question: `${enonce} Au ${formatDate(controle)}, quelle mesure prenez-vous ?`,
+    choix: choix.map((x) => MESURES[x]),
+    reponse: choix.indexOf(bonne),
+    explication: `${dates} Situation : ${LIBELLES_SITUATION[s.situation].toLowerCase()}.${s.reste ? ` Reste à encaisser : ${m(s.reste)}.` : ''} Mesure : ${MESURES[bonne].toLowerCase()}, car ${POURQUOI_MESURE[bonne]}.`,
   };
 }
 
@@ -915,6 +959,101 @@ function budgetEcart(h: Hasard): QuestionCalcul {
   };
 }
 
+type CauseBudget = 'quantites' | 'prix' | 'imprevu' | 'oubli';
+const CAUSES_BUDGET: Record<CauseBudget, { cause: string; mesure: string; regle: string }> = {
+  quantites: {
+    cause: 'Quantités vendues inférieures aux prévisions',
+    mesure: 'Revoir l’objectif de ventes et soutenir les ventes (publicité, actions)',
+    regle: 'Ventes et achats baissent dans la même proportion : on a vendu, donc acheté, moins d’articles que prévu.',
+  },
+  prix: {
+    cause: 'Prix d’achat plus élevés que prévu',
+    mesure: 'Négocier avec le fournisseur ou comparer d’autres fournisseurs',
+    regle: 'Les ventes sont conformes au budget, mais les achats coûtent plus cher : ce sont les prix d’achat qui ont augmenté.',
+  },
+  imprevu: {
+    cause: 'Dépense imprévue',
+    mesure: 'Prévoir une réserve pour imprévus dans le prochain budget',
+    regle: 'Une réparation qui n’était pas prévue a fait dépasser le poste.',
+  },
+  oubli: {
+    cause: 'Poste oublié dans le budget',
+    mesure: 'Ajouter ce poste au prochain budget',
+    regle: 'Le poste n’avait aucun montant au budget : il avait été oublié.',
+  },
+};
+/** Indice donné par la direction seulement quand les chiffres ne suffisent pas (pédagogue, 29.11.2026). */
+const NOTES_BUDGET: Partial<Record<CauseBudget, string>> = {
+  imprevu: 'Note de la direction : la vitrine réfrigérée est tombée en panne en cours de trimestre.',
+  oubli: 'Note de la direction : un poste payé chaque trimestre n’avait pas été repris dans le budget.',
+};
+const dizaine = (c: number) => Math.round(c / 1000) * 1000;
+
+/**
+ * Niveau C4 (plan d'études c5.ep1d : préparer des budgets et des décomptes et en tirer des recommandations ; demande de
+ * l'enseignant du 29.11.2026) : analyser un décompte de plusieurs postes, désigner le poste à examiner et son écart,
+ * la cause (déduite des chiffres pour les quantités et les prix) et la mesure à recommander. Un second écart
+ * défavorable, plus petit, oblige à comparer les montants.
+ */
+function budgetAnalyse(h: Hasard): QuestionCalcul {
+  const cause = tirer(h, ['quantites', 'prix', 'imprevu', 'oubli'] as const);
+  const ventes = entier(h, 30, 60) * 100000;
+  const postes: { nom: string; nature: NaturePoste; budget: number; effectif: number }[] = [
+    { nom: 'Ventes de marchandises', nature: 'produit', budget: ventes, effectif: ventes },
+    { nom: 'Achats de marchandises', nature: 'charge', budget: dizaine((ventes * entier(h, 50, 60)) / 100), effectif: 0 },
+    { nom: 'Loyer', nature: 'charge', budget: entier(h, 20, 40) * 10000, effectif: 0 },
+    { nom: 'Publicité', nature: 'charge', budget: entier(h, 8, 15) * 10000, effectif: 0 },
+    { nom: 'Entretien et réparations', nature: 'charge', budget: entier(h, 2, 6) * 10000, effectif: 0 },
+  ];
+  for (const p of postes.slice(1)) p.effectif = p.budget;
+  const cible = { quantites: 0, prix: 1, imprevu: 4, oubli: 5 }[cause];
+  if (cause === 'quantites') {
+    const baisse = entier(h, 10, 20);
+    postes[0]!.effectif = dizaine((ventes * (100 - baisse)) / 100);
+    postes[1]!.effectif = dizaine((postes[1]!.budget * (100 - baisse)) / 100);
+  } else {
+    if (cause === 'prix') postes[1]!.effectif = dizaine((postes[1]!.budget * (100 + entier(h, 8, 15))) / 100);
+    if (cause === 'imprevu') postes[4]!.effectif = postes[4]!.budget + entier(h, 150, 300) * 1000;
+    if (cause === 'oubli') postes.push({ nom: 'Assurance de la marchandise', nature: 'charge', budget: 0, effectif: entier(h, 80, 150) * 1000 });
+  }
+  const ecartDe = (p: (typeof postes)[number]) => p.effectif - p.budget;
+  const defavorable = (p: (typeof postes)[number]) => (p.nature === 'produit' ? -ecartDe(p) : ecartDe(p));
+  // Second écart défavorable, de 40 à 70 % du principal (sans dépasser 60 % du poste) ; pas la publicité quand la
+  // mesure consiste à soutenir les ventes.
+  const principal = defavorable(postes[cible]!);
+  const second = postes[cause === 'quantites' ? 2 : tirer(h, [2, 3])]!;
+  second.effectif = second.budget + Math.max(1000, Math.min(dizaine((principal * entier(h, 40, 70)) / 100), dizaine(second.budget * 0.6)));
+  const prioritaire = postes[cible]!;
+  const autresDefavorables = postes.filter((p) => p !== prioritaire && defavorable(p) > 0);
+  const noms = postes.map((p) => p.nom);
+  const causes = melanger(h, Object.keys(CAUSES_BUDGET) as CauseBudget[]);
+  const mesures = melanger(h, Object.keys(CAUSES_BUDGET) as CauseBudget[]);
+  const sens = (p: (typeof postes)[number]) =>
+    p.nature === 'produit' ? `${p.nom} : produit inférieur au budget, défavorable` : `${p.nom} : charge supérieure au budget, défavorable`;
+  return {
+    format: 'calcul',
+    sujet: 'Budget et décompte : analyser et recommander',
+    enonce: [
+      `Décompte du trimestre d’un commerce de détail. Les prix de vente n’ont pas changé.${NOTES_BUDGET[cause] ? ` ${NOTES_BUDGET[cause]}` : ''}`,
+      'Désignez le poste à examiner en priorité et calculez son écart, puis choisissez la cause et la mesure à recommander.',
+    ],
+    tableau: { entetes: ['Poste', 'Budget', 'Effectif'], lignes: postes.map((p) => [p.nom, m(p.budget), m(p.effectif)]) },
+    champs: [
+      { libelle: 'Poste à examiner en priorité', type: 'choix', attendu: noms.indexOf(prioritaire.nom), choix: noms },
+      chf('Écart de ce poste en CHF (signe − si négatif)', ecartDe(prioritaire)),
+      { libelle: 'Cause', type: 'choix', attendu: causes.indexOf(cause), choix: causes.map((c) => CAUSES_BUDGET[c].cause) },
+      { libelle: 'Mesure à recommander', type: 'choix', attendu: mesures.indexOf(cause), choix: mesures.map((c) => CAUSES_BUDGET[c].mesure) },
+    ],
+    explication: [
+      `Écarts défavorables : ${[prioritaire, ...autresDefavorables].map((p) => `${sens(p)} (${m(Math.abs(ecartDe(p)))})`).join(' ; ')}.`,
+      ...(cause === 'quantites' ? ['Achats : charge inférieure au budget, écart favorable ; c’est une conséquence de la baisse des ventes.'] : []),
+      `On examine d’abord le plus grand écart défavorable en francs : ${prioritaire.nom}, écart ${m(ecartDe(prioritaire))} (effectif ${m(prioritaire.effectif)} − budget ${m(prioritaire.budget)}).`,
+      `Cause : ${CAUSES_BUDGET[cause].regle}`,
+      `Recommandation : ${CAUSES_BUDGET[cause].mesure.charAt(0).toLowerCase()}${CAUSES_BUDGET[cause].mesure.slice(1)}.`,
+    ],
+  };
+}
+
 export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => QuestionGeneree> = {
   trier,
   'livres-auxiliaires': livresAuxiliaires,
@@ -941,7 +1080,9 @@ export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => Quest
   'salaire-net': salaireNet,
   'facture-calcul': factureCalcul,
   'paiement-situation': paiementSituation,
+  'paiement-mesure': paiementMesure,
   'budget-ecart': budgetEcart,
+  'budget-analyse': budgetAnalyse,
 };
 
 export function genererCalcul(id: string, h: Hasard, x: ContexteCalcul): QuestionGeneree {

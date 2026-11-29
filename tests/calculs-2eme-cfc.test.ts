@@ -63,3 +63,47 @@ describe('décompte de TVA gardé hors des fiches seules (relecture du 29.11.202
     expect(fonctionsExercice(vierge).has('tva')).toBe(true);
   });
 });
+
+describe('niveau C4 : analyser et recommander (demande du 29.11.2026)', () => {
+  it('budget : le poste prioritaire est celui que la note explique, cause et mesure concordent', () => {
+    const poste: Record<string, string> = {
+      'Quantités vendues inférieures aux prévisions': 'Ventes de marchandises',
+      'Prix d’achat plus élevés que prévu': 'Achats de marchandises',
+      'Dépense imprévue': 'Entretien et réparations',
+      'Poste oublié dans le budget': 'Assurance de la marchandise',
+    };
+    const mesure: Record<string, string> = {
+      'Quantités vendues inférieures aux prévisions': 'Revoir',
+      'Prix d’achat plus élevés que prévu': 'Négocier',
+      'Dépense imprévue': 'Prévoir une réserve',
+      'Poste oublié dans le budget': 'Ajouter',
+    };
+    for (let g = 1; g <= 500; g++) {
+      const q = genererCalcul('budget-analyse', hasard(g), { plan });
+      if (q.format !== 'calcul') throw new Error('format');
+      const [prio, ecart, cause, mes] = q.champs;
+      const c = cause!.choix![cause!.attendu]!;
+      expect(prio!.choix![prio!.attendu]).toBe(poste[c]);
+      expect(mes!.choix![mes!.attendu]!.startsWith(mesure[c]!)).toBe(true);
+      // Écart du poste désigné = effectif − budget ; c'est bien le plus grand écart défavorable en francs.
+      const lignes = q.tableau!.lignes.map((l) => [l[0]!, Number(l[1]!.replace(/'/g, '')), Number(l[2]!.replace(/'/g, ''))] as const);
+      const defav = lignes.map((l) => (l[0] === 'Ventes de marchandises' ? l[1] - l[2] : l[2] - l[1]));
+      const i = prio!.attendu;
+      expect(Math.round((lignes[i]![2] - lignes[i]![1]) * 100)).toBe(ecart!.attendu);
+      expect(defav[i]).toBe(Math.max(...defav));
+      expect(defav.filter((x) => x > 0).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it('paiement : la mesure correspond à la situation', () => {
+    for (let g = 1; g <= 400; g++) {
+      const q = genererCalcul('paiement-mesure', hasard(g), { plan });
+      if (q.format !== 'qcm') throw new Error('format');
+      expect(new Set(q.choix).size).toBe(4);
+      const bonne = q.choix[q.reponse]!;
+      if (q.explication.includes('Situation : non payée, échue')) expect(bonne).toMatch(/rappel/);
+      if (q.explication.includes('Situation : paiement partiel')) expect(bonne).toMatch(/solde/);
+      if (q.explication.includes('hors délai')) expect(bonne).toMatch(/escompte/);
+      if (q.explication.includes('pas encore échue')) expect(bonne).toMatch(/Attendre/);
+    }
+  });
+});
