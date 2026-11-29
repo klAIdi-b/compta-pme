@@ -38,7 +38,7 @@ export const GUIDE: PartieGuide[] = [
                 'et « Cours », où vous apprenez les notions (Apprendre, Théorie). La page d’accueil mène à l’un ou à l’autre.',
               "Dans « Comptabilité », la rubrique « Exercices » présente les exercices du logiciel : choisissez votre formation " +
                 "(CFC ou maturité professionnelle), puis, en CFC, votre année (1ère CFC, 2ème CFC ou option Finances), et choisissez " +
-                "l'exercice. Les exercices des anciens manuels qui dépassent le programme de la 1ère CFC sont regroupés sous « Pour aller plus loin ». " +
+                "l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +
                 "La recherche trouve un exercice par sujet (« TVA », « salaires »…). Un fichier reçu de votre enseignant " +
                 "s'ouvre avec le bouton « Ouvrir un exercice reçu… ».",
               'Indiquez votre prénom, votre nom et votre classe (« Vos informations »), puis cliquez sur « Commencer ». ' +
@@ -103,8 +103,8 @@ export const GUIDE: PartieGuide[] = [
             type: 'p',
             texte:
               "Avant les exercices complets, « Apprendre » (espace « Cours », depuis la page d'accueil ou la barre latérale) reprend les notions " +
-              'une à une, dans l’ordre du cours : écritures de la 1ère CFC, écritures composées de l’option Finances (TVA, ' +
-              'amortissements, transitoires, créances, salaires) et de la maturité (société anonyme, titres), calculs de l’option ' +
+              'une à une, dans l’ordre du cours : écritures de la 1ère CFC, écritures composées de la 2ème CFC (amortissements, ' +
+              'transitoires, créances), de l’option Finances (TVA, salaires) et de la maturité (société anonyme, titres), calculs de l’option ' +
               'Finances (livres auxiliaires, déclaration de salaire, marge contributive, répartition des coûts) et de la ' +
               'maturité (intérêts, compte courant, devises, calcul des prix à rebours, cession, perte de capital, titres et ' +
               'immeubles, point mort, flux de trésorerie, comptabilité analytique, normes).',
@@ -156,7 +156,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'liste',
             items: [
-              'Dans la Théorie ouverte sans exercice, choisissez votre année : 1ère CFC, 2ème CFC et option Finances, ou Maturité professionnelle. Chaque année reprend les chapitres des précédentes ; le sommaire les range par parcours, et une étiquette « Pour aller plus loin » signale ce qui dépasse le programme de la 1ère CFC.',
+              'Dans la Théorie ouverte sans exercice, choisissez votre année : 1ère CFC, 2ème CFC et option Finances, ou Maturité professionnelle. Chaque année reprend les chapitres des précédentes ; le sommaire les range par parcours, et une étiquette signale ce qui est au programme de l’année suivante ou va plus loin que le programme.',
               'Chaque chapitre annonce ses objectifs, définit les termes à connaître, puis explique la règle avec des exemples résolus pas à pas.',
               '« Erreurs fréquentes » montre les pièges habituels et comment les éviter.',
               '« Vérifiez vos connaissances » : cherchez la réponse, puis cliquez sur la question pour l’afficher. Rien n’est noté ni enregistré.',

@@ -4,6 +4,7 @@
 
 import type { FormatQuestion, ModeleOperation } from '../engine/exercices-courts';
 import type { TypeCompte } from '../engine/plan';
+import type { Parcours } from '../engine/exercice';
 
 export type NiveauApprendre = 'CFC1' | 'CFC2' | 'MP';
 
@@ -229,11 +230,22 @@ const MODULES_DEFINIS: ModuleApprendre[] = [
  */
 export const ORDRE_MODULES = [
   'bilan', 'comptes', 'charges-produits', 'factures', 'prive', 'marchandises', 'classer-pieces', 'synthese-cfc1',
-  'tva-ecritures', 'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'livres-auxiliaires',
+  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'tva-ecritures', 'livres-auxiliaires',
   'salaires-ecritures', 'declaration-salaire', 'marge-contributive', 'repartition-couts', 'synthese-cfc2',
   'classes-pme', 'interets', 'compte-courant', 'devises', 'prix-inverse', 'amortissements-mp', 'societes-ecritures',
   'perte-capital', 'normes', 'titres-ecritures', 'titres-immeubles', 'flux-direct', 'analytique', 'point-mort',
 ];
+
+/**
+ * Parcours ORFO 23 d'un module (CREME, vol. 3, ch. 23 : transitoires, provisions et ducroire, amortissements au
+ * programme commun de 2e année ; TVA comptabilisée, salaires et coûts dans l'option Finances).
+ */
+const MODULES_2EME_CFC = new Set(['amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures']);
+export function parcoursModule(m: Pick<ModuleApprendre, 'id' | 'niveau'>): Parcours {
+  if (m.niveau === 'CFC1') return 'cfc1';
+  if (m.niveau === 'MP') return 'mp';
+  return MODULES_2EME_CFC.has(m.id) ? 'cfc2' : 'finances';
+}
 
 export const MODULES: ModuleApprendre[] = [...MODULES_DEFINIS].sort(
   (a, b) => rang(a.id) - rang(b.id),

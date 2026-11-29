@@ -53,9 +53,18 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   À trancher : 1520 (absent du manuel de 1re année, contraste 1520 / 1521 au chapitre Bilan) ; 6800 et 6950 au
   niveau CFC2 dans le plan alors que le manuel de 1re année les cite ; Horlogerie Perrin (option Finances) passe
   5200/2850 et 6900/2850, rémunération du propriétaire classée en maturité.
+  Étape 3 (29.11.2026, commitée) : classement revu d'après CREME, vol. 3 (2e année, Partie VIII) : ch. 22
+  (marchandises, CAB à marge brute) et ch. 23 (transitoires, provisions et ducroire, amortissements direct ou indirect,
+  linéaire ou dégressif) sont au programme commun de 2e année ; ch. 24 budgets, ch. 25 facturation et paiements.
+  2ème CFC : 6 exercices au programme, 7 « pour aller plus loin » (prorata, créances douteuses, 8510, salaire du
+  propriétaire) ; modules et chapitres Amortissements, Transitoires, Créances ; sections avancées de Marchandises
+  « Au programme de 2ème CFC ». Option Finances : TVA comptabilisée, salaires, coûts, synthèses.
+  Questions à l'enseignant : groupe Option Finances d'Apprendre ouvert pour un élève de niveau 2ème CFC ; Transports
+  Monnier (intérêt couru au prorata) au programme de 2ème CFC ; provisions (vol. 3 : ducroire et entretien) rangées en
+  maturité dans le logiciel.
   Étape suivante : contenus de 2ème CFC (facturation sans escompte avec TVA, contrôle des paiements, modules
-  Apprendre) d'après le volume 3 de CREME (Partie VIII), déposé le 29.11.2026. Manuel de l'option Finances non
-  disponible : contenus E&S gardés.
+  Apprendre budget et facture) d'après les ch. 24 et 25. Manuel de l'option Finances non disponible : contenus E&S
+  gardés.
 - Logiciel comptable professionnel (`VISION_LOGICIEL.md`) : V1 à V5 dans `main`. Maquette V6 (variantes par élève,
   `public/maquettes/variantes-eleve.html`) en attente de validation. Import d'un énoncé (demande du 29.11.2026) :
   maquette `public/maquettes/import-enonce.html` validée le 29.11.2026 (pdf.js accepté, OCR des PDF scannés en

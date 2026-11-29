@@ -2379,4 +2379,4 @@ export function chapitresDuNiveau(niveau: Niveau): Chapitre[] {
   return CHAPITRES.filter((c) => ordre.indexOf(c.niveau) <= ordre.indexOf(niveau));
 }
 
-export { chapitrePourComptes, parcoursChapitre, CHAPITRES_PLUS_LOIN, SECTIONS_PLUS_LOIN } from './theorie-index';
+export { chapitrePourComptes, parcoursChapitre, CHAPITRES_PLUS_LOIN, ETIQUETTES_SECTIONS } from './theorie-index';

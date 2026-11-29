@@ -3,7 +3,7 @@
      questions à réponse masquée, liens pour s'exercer. -->
 <script lang="ts">
   import type { Chapitre, ExempleEcriture, LigneExemple, PosteSchema } from '../../data/theorie';
-  import { SECTIONS_PLUS_LOIN } from '../../data/theorie-index';
+  import { ETIQUETTES_SECTIONS } from '../../data/theorie-index';
   import { formatMontant } from '../../engine/money';
   import { MODULES } from '../../data/apprendre';
   import { exercicesDemo } from '../../data/demos';
@@ -44,7 +44,7 @@
 
 <div class="chapitre-theorie">
   {#each chapitre.sections as sec}
-    <h3>{sec.titre}{#if SECTIONS_PLUS_LOIN.has(`${chapitre.id}|${sec.titre}`)} <span class="plus-loin">Pour aller plus loin</span>{/if}</h3>
+    <h3>{sec.titre}{#if ETIQUETTES_SECTIONS[`${chapitre.id}|${sec.titre}`]} <span class="plus-loin">{ETIQUETTES_SECTIONS[`${chapitre.id}|${sec.titre}`]}</span>{/if}</h3>
     {#each sec.blocs as b}
       {#if b.type === 'p'}
         <p>{ins(b.texte)}</p>

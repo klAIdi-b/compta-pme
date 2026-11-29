@@ -1,7 +1,8 @@
 <!-- Parcours « Apprendre » : modules par notion (découvrir, exemple travaillé, série d'exercices courts, maîtrise). -->
 <script lang="ts">
   import { etat } from '../etat.svelte';
-  import { LIBELLES_NIVEAU_APPRENDRE, MODULES, modeleParId, type ModuleApprendre, type NiveauApprendre } from '../../data/apprendre';
+  import { MODULES, modeleParId, parcoursModule, type ModuleApprendre, type NiveauApprendre } from '../../data/apprendre';
+  import { LIBELLES_PARCOURS, type Parcours } from '../../engine/exercice';
   import { champJuste, genererCalcul, SUJET_TRI, valeurLisible, type QuestionGeneree } from '../../engine/calculs';
   import { genererEcriture } from '../../engine/ecritures-generees';
   import { CHAPITRES } from '../../data/theorie';
@@ -78,7 +79,15 @@
   const niveauEleve: NiveauApprendre = etat.session ? etat.exercice.niveau : etat.prefs.filiere === 'MP' ? 'MP' : 'CFC1';
   const replie = (niv: NiveauApprendre) => NIVEAUX.indexOf(niv) > NIVEAUX.indexOf(niveauEleve);
   // Ordre affiché dans la liste : par formation, puis dans l'ordre du cours.
-  const ORDRE = NIVEAUX.flatMap((niv) => MODULES.filter((x) => x.niveau === niv));
+  /** Groupes affichés : parcours ORFO 23 (maquette parcours-orfo23.html), repliés selon l'année de l'élève. */
+  const GROUPES: { cle: Parcours; niv: NiveauApprendre }[] = [
+    { cle: 'cfc1', niv: 'CFC1' },
+    { cle: 'cfc2', niv: 'CFC2' },
+    { cle: 'finances', niv: 'CFC2' },
+    { cle: 'mp', niv: 'MP' },
+  ];
+  const modulesDe = (cle: Parcours) => MODULES.filter((x) => parcoursModule(x) === cle);
+  const ORDRE = GROUPES.flatMap((g) => modulesDe(g.cle));
   const indexModule = $derived(module ? ORDRE.indexOf(module) : -1);
   const suivant = $derived(indexModule >= 0 && indexModule < ORDRE.length - 1 ? ORDRE[indexModule + 1]! : null);
   const precedent = $derived(indexModule > 0 ? ORDRE[indexModule - 1]! : null);
@@ -308,9 +317,9 @@
   }
 </script>
 
-{#snippet listeModules(niv: NiveauApprendre)}
+{#snippet listeModules(cle: Parcours)}
       <ol class="modules">
-        {#each MODULES.filter((x) => x.niveau === niv) as mod, i (mod.id)}
+        {#each modulesDe(cle) as mod, i (mod.id)}
           {@const p = progression[mod.id]}
           {@const en = etatNotion(p)}
           <li class="carte module">
@@ -367,15 +376,15 @@
           </div>
         </section>
       {/if}
-      {#each NIVEAUX as niv (niv)}
-      {#if replie(niv)}
+      {#each GROUPES as g (g.cle)}
+      {#if replie(g.niv)}
         <details class="niveau-replie">
-          <summary><h2 class="niveau">{LIBELLES_NIVEAU_APPRENDRE[niv]}</h2></summary>
-          {@render listeModules(niv)}
+          <summary><h2 class="niveau">{LIBELLES_PARCOURS[g.cle]}</h2></summary>
+          {@render listeModules(g.cle)}
         </details>
       {:else}
-        <h2 class="niveau">{LIBELLES_NIVEAU_APPRENDRE[niv]}</h2>
-        {@render listeModules(niv)}
+        <h2 class="niveau">{LIBELLES_PARCOURS[g.cle]}</h2>
+        {@render listeModules(g.cle)}
       {/if}
       {/each}
       <details class="carte envoi">

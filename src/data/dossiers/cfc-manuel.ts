@@ -192,10 +192,10 @@ export const dossierSonImage = construireDossier(
   {
     id: 'dossier-cfc1-son-image-servette',
     titre: 'Son & Image Servette — dossier de pièces, marchandises',
+    parcours: 'cfc2',
     niveau: 'CFC1',
     filiere: 'CFC',
     difficulte: 1,
-    plusLoin: true,
     sujets: [
       'Achats et ventes de marchandises',
       'Note de crédit (retour, rabais)',

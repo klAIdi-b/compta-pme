@@ -102,10 +102,10 @@ export const manuelGolay: Exercice = {
 export const manuelCaveEauxVives: Exercice = {
   id: 'exercice-cfc1-cave-eaux-vives',
   titre: 'Cave des Eaux-Vives — marchandises, rabais et escomptes',
+  parcours: 'cfc2',
   niveau: 'CFC1',
   filiere: 'CFC',
   difficulte: 1,
-  plusLoin: true,
   sujets: [
     'Achats et ventes de marchandises',
     'Retours, rabais, remises et escomptes',
@@ -277,6 +277,8 @@ export const manuelVuilleumier: Exercice = {
 export const manuelJaquier: Exercice = {
   id: 'exercice-cfc3-materiaux-jaquier-creances',
   titre: 'Matériaux Jaquier — pertes sur créances et ducroire',
+  parcours: 'cfc2',
+  plusLoin: true,
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 3,
@@ -336,6 +338,8 @@ export const manuelJaquier: Exercice = {
 export const manuelDelices: Exercice = {
   id: 'exercice-cfc3-imprimerie-delices-amortissements',
   titre: 'Imprimerie des Délices — amortissements de fin d’année',
+  parcours: 'cfc2',
+  plusLoin: true,
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 3,
@@ -385,6 +389,7 @@ export const manuelDelices: Exercice = {
 export const manuelMonnier: Exercice = {
   id: 'exercice-cfc3-transports-monnier-transitoires',
   titre: 'Transports Monnier — actifs et passifs transitoires',
+  parcours: 'cfc2',
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 3,
@@ -446,6 +451,8 @@ export const manuelMonnier: Exercice = {
 export const manuelPerrin: Exercice = {
   id: 'exercice-cfc4-horlogerie-perrin-cloture',
   titre: 'Horlogerie Perrin — clôture annuelle de l’entreprise individuelle',
+  parcours: 'cfc2',
+  plusLoin: true,
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 4,

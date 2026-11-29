@@ -231,10 +231,12 @@
   const rechercheActive = $derived(recherche.trim().length > 0);
   /**
    * Parcours CFC depuis l'ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026) : un onglet par année ;
-   * en 1ère CFC, les contenus E&S qui dépassent le manuel CREME vont dans « Pour aller plus loin », replié.
+   * ce qui dépasse le programme de l'année (manuel CREME) va dans « Pour aller plus loin », replié.
    */
   const departCfc = exLien ?? depart?.exercice;
   let parcoursChoisi = $state<Parcours>(departCfc && filiereDe(departCfc) === 'CFC' ? parcoursDe(departCfc) : 'cfc1');
+  /** Option Finances : la clôture courante est en 2ème CFC (CREME, vol. 3) ; il reste TVA, salaires et synthèses. */
+  const TITRES_FINANCES: Record<number, string> = { 2: 'TVA', 3: 'Salaires et charges sociales', 4: 'Synthèse de plusieurs chapitres' };
   type Groupe = { cle: string; num: string; titre: string; detail: string; plusLoin: boolean; visibles: Exercice[] };
   const groupes = $derived.by((): Groupe[] => {
     const nb = (n: number) => `${n} ${n > 1 ? 'exercices' : 'exercice'}`;
@@ -252,11 +254,11 @@
       const exs = exercicesDemo.filter((ex) => filiereDe(ex) === 'CFC' && parcoursDe(ex) === p);
       if (p === 'finances') {
         for (const g of classerExercices(exs)) {
-          out.push({ cle: `${p}|${g.difficulte}`, num: String(g.difficulte - 1), titre: g.titre.replace(' (option Finances)', ''), detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: g.exercices.filter(visible) });
+          out.push({ cle: `${p}|${g.difficulte}`, num: String(g.difficulte - 1), titre: TITRES_FINANCES[g.difficulte] ?? g.titre.replace(' (option Finances)', ''), detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: g.exercices.filter(visible) });
         }
       } else {
         out.push({ cle: p, num: '', titre: rechercheActive ? `${LIBELLES_PARCOURS[p]} · au programme` : 'Au programme', detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: exs.filter((x) => !x.plusLoin && visible(x)) });
-        out.push({ cle: `${p}|loin`, num: '', titre: 'Pour aller plus loin', detail: `${LIBELLES_PARCOURS[p]} · anciens manuels E&S`, plusLoin: true, visibles: exs.filter((x) => x.plusLoin && visible(x)) });
+        out.push({ cle: `${p}|loin`, num: '', titre: 'Pour aller plus loin', detail: `${LIBELLES_PARCOURS[p]} · au-delà du programme`, plusLoin: true, visibles: exs.filter((x) => x.plusLoin && visible(x)) });
       }
     }
     return out.filter((g) => g.visibles.length > 0).map((g) => ({ ...g, detail: `${g.detail} · ${nb(g.visibles.length)}` }));

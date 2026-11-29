@@ -185,6 +185,8 @@ export const dossierMenuiserie = construireDossier(
   {
     id: 'dossier-cfc3-menuiserie-grandjean',
     titre: 'Menuiserie Grandjean — dossier de pièces, immobilisations et amortissements',
+    parcours: 'cfc2',
+    plusLoin: true,
     niveau: 'CFC2',
     filiere: 'CFC',
     difficulte: 3,
@@ -262,6 +264,7 @@ export const dossierBabel = construireDossier(
   {
     id: 'dossier-cfc3-ecole-babel-transitoires',
     titre: 'École de langues Babel — dossier de pièces, transitoires',
+    parcours: 'cfc2',
     niveau: 'CFC2',
     filiere: 'CFC',
     difficulte: 3,
