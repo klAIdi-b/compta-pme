@@ -22,6 +22,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           "Calculer la TVA à partir d'un montant hors taxe ou TVA comprise.",
           'Comptabiliser un achat et une vente avec TVA, au net et au brut.',
           "Établir le décompte d'une période et comptabiliser le paiement à l'AFC.",
+          "Corriger la TVA lors d'un rabais, d'une remise ou d'un retour.",
         ],
         termes: [
           { terme: 'TVA', definition: 'taxe sur la valeur ajoutée, impôt de la Confédération sur la consommation.' },
@@ -109,19 +110,72 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             { type: 'compteT', compte: '2200', debit: [P('IP marchandises', 810), P('IP investissements', 1644.3), P('Dettes AFC', 866.7)], credit: [P('TVA du trimestre', 3321)] },
           ],
         },
+        // Avis pédagogique, action 8 (29.11.2026) : écritures confirmées par l'expert-comptable (AVIS_PEDAGOGUE.md, T1).
+        sections: [
+          {
+            titre: 'Rabais, remises et retours avec TVA',
+            blocs: [
+              p("Un rabais, une remise ou un retour diminue une facture déjà comptabilisée. La TVA de cette facture diminue dans la même proportion : on corrige le compte de TVA en même temps que le hors taxe. Un rabais inscrit sur la facture elle-même se déduit avant la TVA : on comptabilise directement le montant net, sans correction."),
+              {
+                type: 'exemple',
+                enonce: 'Des marchandises achetées à crédit sont abîmées : le fournisseur accorde un rabais de 324.30, TVA 8,1 % comprise.',
+                raisonnement: r3(
+                  'Dettes fournisseurs, Déductions obtenues et IP s/marchandises et services.',
+                  'Un passif, un compte qui corrige les achats (charge) et un actif.',
+                  "La dette diminue au débit ; les déductions obtenues réduisent les achats, au crédit ; l'impôt préalable diminue, au crédit.",
+                ),
+                calcul: ['TVA comprise : 324.30 × 8,1 ÷ 108,1 = 24.30.', 'Hors taxe : 324.30 − 24.30 = 300.00.'],
+                lignes: [D('2000', 324.3), C('4209', 300), C('1170', 24.3)],
+                conclusion: "L'impôt préalable baisse de 24.30 : l'entreprise ne peut déduire que la TVA sur le prix finalement dû au fournisseur.",
+                variante: {
+                  enonce: "Retour au fournisseur de marchandises défectueuses, 1'081.00 TVA 8,1 % comprise.",
+                  texte: ["Un retour défait une partie de l'achat : le hors taxe, 1'000.00, va au crédit des achats de marchandises, la TVA, 81.00, au crédit de l'impôt préalable."],
+                  lignes: [D('2000', 1081), C('4200', 1000), C('1170', 81)],
+                },
+              },
+              {
+                type: 'exemple',
+                enonce: "L'entreprise accorde à un client une remise de 216.20, TVA 8,1 % comprise, sur une vente à crédit.",
+                raisonnement: r3(
+                  'Déductions accordées, TVA due et Créances clients.',
+                  'Un compte qui corrige les ventes (produit), un passif et un actif.',
+                  'Les déductions accordées réduisent les ventes, au débit ; la TVA due diminue, au débit ; la créance diminue, au crédit.',
+                ),
+                calcul: ['TVA comprise : 216.20 × 8,1 ÷ 108,1 = 16.20.', 'Hors taxe : 216.20 − 16.20 = 200.00.'],
+                lignes: [D('3209', 200), D('2200', 16.2), C('1100', 216.2)],
+                variante: {
+                  enonce: 'Un client renvoie des marchandises, 540.50 TVA 8,1 % comprise.',
+                  texte: ['Le retour défait une partie de la vente : le hors taxe, 500.00, au débit des ventes de marchandises, la TVA, 40.50, au débit de la TVA due.'],
+                  lignes: [D('3200', 500), D('2200', 40.5), C('1100', 540.5)],
+                },
+              },
+              p("Pour une facture d'investissement ou d'une autre charge d'exploitation, la dette est en 2010 Autres dettes : le hors taxe diminue le compte de l'investissement ou de la charge, et la TVA se corrige dans 1171 IP s/investissements et AGE."),
+              {
+                type: 'contraste',
+                cas: [
+                  { titre: 'Rabais, remise, retour', texte: ['La TVA se corrige toujours.', "On reprend la ligne de TVA de la facture, de l'autre côté, pour la part réduite."] },
+                  { titre: 'Escompte', texte: ["En droit, l'escompte diminue aussi la TVA, comme un rabais.", "Au cours, cette correction est vue en maturité ; à ce niveau, les exercices avec escompte laissent la TVA de côté."] },
+                ],
+              },
+              { type: 'retenir', texte: "La TVA suit le hors taxe : quand le hors taxe d'une facture diminue, sa TVA diminue aussi, et on l'inscrit du côté opposé à celui de la facture." },
+            ],
+          },
+        ],
         erreurs: [
           { erreur: 'Oublier la TVA.', correction: "Si l'entreprise est assujettie, chaque achat et chaque vente soumis portent une ligne de TVA." },
           { erreur: 'Appliquer le taux au montant TVA comprise.', correction: "8,1 % de 1'081.00 font 87.55, et non 81.00. À partir d'un montant TVA comprise, on multiplie par 8,1 et on divise par 108,1." },
           { erreur: 'Passer la TVA en charge ou en produit.', correction: "La TVA payée n'est pas un coût et la TVA encaissée n'est pas une vente : elles vont dans les comptes de TVA." },
           { erreur: "Se tromper de compte d'impôt préalable.", correction: "Marchandises et services d'un côté, investissements et autres charges d'exploitation de l'autre." },
           { erreur: 'Arrêter le décompte trop tôt.', correction: "Virer l'impôt préalable ne suffit pas : le solde de TVA due doit encore être viré à Dettes AFC." },
+          { erreur: "Passer un rabais ou un retour sans corriger la TVA.", correction: "Le montant TVA comprise se décompose : le hors taxe dans le compte de déductions ou de marchandises, la TVA dans le compte de TVA de la facture d'origine." },
         ],
         questions: [
-          { question: "Une facture s'élève à 648.60 TVA comprise, au taux de 8,1 %. Quelle est la TVA ?", reponse: '648.60 × 8,1 ÷ 108,1 = 48.60. Le montant hors taxe est de 600.00.' },
           { question: "Pourquoi la TVA encaissée auprès d'un client n'augmente-t-elle pas le bénéfice ?", reponse: "Parce qu'elle est due à la Confédération : elle est inscrite au passif, dans TVA due, et non dans un compte de produit." },
           { question: "L'entreprise reçoit une facture d'électricité de 300.00 hors taxe, à payer. Quelle écriture au net ?", reponse: 'Électricité, gaz 300.00 et IP s/investissements et AGE 24.30 au débit ; Autres dettes 324.30 au crédit.' },
           { question: "TVA due 2'430.00, impôt préalable 1'180.00 au total. Quel montant va dans Dettes AFC ?", reponse: "2'430.00 − 1'180.00 = 1'250.00." },
           { question: 'Après le décompte et avant le paiement, quels comptes de TVA ont encore un solde ?', reponse: 'Un seul : Dettes AFC.' },
+
+          { question: "Un client renvoie des marchandises, 270.25 TVA 8,1 % comprise. Quelle écriture au net ?", reponse: 'Ventes de marchandises 250.00 et TVA due 20.25 au débit ; Créances clients 270.25 au crédit.' },
         ],
         liens: { module: 'tva-ecritures', exercices: ['prop-cfc2-electro-saleve-tva', 'dossier-cfc2-outils-et-cie-tva'] },
       }),

@@ -60,7 +60,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   facultatifs : réussite, meilleur score et révision restent au palier 1 ; plus haut palier gardé dans la progression
   (`palier`, champ facultatif : anciennes progressions lues). Tests `tests/paliers.test.ts`.
   Actions 7, 9 et 10 commitées et publiées sur la prévisualisation le 29.11.2026 (pas encore dans `main`).
-  Action 8 (TVA, option Finances) : pas encore choisie. Question ouverte : escomptes à accorder du palier 3, ventes
+  Action 8 (29.11.2026, commitée, pas encore publiée) : chapitre TVA, section « Rabais, remises et retours avec TVA » (exemple
+  achat avec variante retour, exemple vente avec variante retour, 1171 et 2010 pour un investissement, contraste avec
+  l'escompte, à retenir), une erreur fréquente, un objectif ; question 648.60 remplacée par une question sur un retour
+  d'un client (cinq questions au plus). Vérifié par l'expert-comptable et le pédagogue.
+  Question ouverte : escomptes à accorder du palier 3, ventes
   de décembre TVA comprise ou hors taxe.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
