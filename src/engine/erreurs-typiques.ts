@@ -33,6 +33,8 @@ interface Regle extends ErreurTypique {
 
 /** Le corrigé débite une liquidité (encaissement). */
 const ENCAISSEMENT = (c: Set<string>) => [...c].some((k) => k.endsWith('|D') && LIQUIDITES(k.split('|')[0]!));
+/** Le corrigé crédite une liquidité (paiement) : un rabais obtenu (2000 / 4209 + 1170) n'en est pas un. */
+const PAIEMENT = (c: Set<string>) => [...c].some((k) => k.endsWith('|C') && LIQUIDITES(k.split('|')[0]!));
 /** Le corrigé est un amortissement : 6800, ou la charge d'un immeuble (7510 annexe, 8000 hors exploitation), au débit. */
 const AMORTISSEMENT = (c: Set<string>) => ['6800', '7510', '8000'].some((n) => c.has(`${n}|D`));
 
@@ -55,6 +57,8 @@ const REGLES: Regle[] = [
     explication:
       "Cette dépense ne crée pas un bien durable pour l'entreprise : elle est consommée pendant l'exercice, c'est une charge.",
     chapitre: 'resultat',
+    // Un amortissement porte sur un bien durable : ce texte n'y convient pas (avis pédagogique, action 3).
+    si: (c) => !AMORTISSEMENT(c),
   },
   {
     id: 'autres-dettes-en-fournisseurs',
@@ -83,6 +87,7 @@ const REGLES: Regle[] = [
       "La facture a déjà été comptabilisée à sa réception (en charge, en achat ou à l'actif selon ce qu'elle concerne). " +
       "Le paiement éteint la dette : on débite la dette, pas une deuxième fois le compte de la facture.",
     chapitre: 'credit',
+    si: PAIEMENT,
   },
   {
     id: 'encaissement-en-vente',

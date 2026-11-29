@@ -56,3 +56,21 @@ describe('erreurs typiques', () => {
     expect(erreurTypique([s('6500', '1020')], [s('6000', '1020')])).toBeNull();
   });
 });
+
+// Avis pédagogique, action 3 (29.11.2026) : le « Pourquoi ? » s'affiche aussi sous les écritures composées
+// d'Apprendre ; deux explications ne doivent pas s'y appliquer à tort.
+describe('erreurs typiques dans les écritures composées', () => {
+  const D = (compte: string, montant = 1000) => ({ debit: compte, credit: null, montant });
+  const C = (compte: string, montant = 1000) => ({ debit: null, credit: compte, montant });
+  it('« paiement en charge » seulement pour un paiement, pas pour un rabais obtenu', () => {
+    const rabais = [D('2000', 1081), C('4209', 1000), C('1170', 81)];
+    expect(erreurTypique([D('4200', 1081), C('4209', 1000), C('1170', 81)], rabais)).toBeNull();
+    expect(erreurTypique([D('4209', 1081), C('4209', 1000), C('1170', 81)], rabais)).toBeNull();
+    expect(erreurTypique([D('6000'), C('1020')], [D('2010'), C('1020')])?.id).toBe('paiement-en-charge');
+  });
+  it('« charge en investissement » ni pour un amortissement, mais toujours pour une réparation', () => {
+    expect(erreurTypique([s('1500', '1509')], [s('6800', '1509')])).toBeNull();
+    expect(erreurTypique([s('1500', '1500')], [s('6800', '1500')])).toBeNull();
+    expect(erreurTypique([s('1500', '1020')], [s('6100', '1020')])?.id).toBe('charge-en-investissement');
+  });
+});

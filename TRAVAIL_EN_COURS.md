@@ -8,7 +8,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 - Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
   écrit, non commité (accord de l'enseignant attendu). Dix actions prioritaires, menées une à une sur `apercu` dans
   l'ordre choisi par l'enseignant.
-  Action 1 (29.11.2026, non commitée) : rabais obtenu en 4209 Déductions obtenues, règle du cours, dans le corrigé de
+  Action 1 (29.11.2026) : rabais obtenu en 4209 Déductions obtenues, règle du cours, dans le corrigé de
   Maison Vuilleumier (op. 8), la leçon 6 de 2ème CFC et le générateur TVA d'Apprendre ; 4209 ajouté aux comptes des
   modules `tva-ecritures` et `synthese-cfc2`. 4200 admis en variante de l'op. 8 (décision de l'enseignant du
   29.11.2026) : les copies déjà rendues en 4200 restent justes. Apprendre n'a pas de variantes : 4209 seul. La version
@@ -16,7 +16,12 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Action 2 (29.11.2026, commitée) : dans « Synthèse de la 2ème CFC », le chapitre d'une écriture composée n'est
   plus affiché avec la question (consigne « Choisissez le compte de chaque ligne ») ; il apparaît dans le retour
   (« Chapitre : … ») et dans la réponse projetée ; rappel reformulé. Champ `chapitreMasque` du module. Les questions de
-  calcul gardent leur intitulé.
+  calcul gardent leur intitulé. Commitée (94e352a).
+  Action 3 (29.11.2026, commitée) : dans Apprendre, une écriture composée fausse reçoit le « Pourquoi ? » des
+  erreurs typiques (`erreurTypique`, textes déjà validés pour le journal) et le raisonnement pas à pas
+  (`raisonnementEcriture`, absent pour les comptes correctifs), comme l'écriture simple. Aucun texte nouveau. Deux
+  règles restreintes (moteur, valable aussi au journal) : « paiement en charge » seulement si le corrigé crédite une
+  liquidité (pas pour un rabais obtenu) ; « charge en investissement » jamais pour un amortissement. Tests ajoutés.
 
 ## Prochaine étape
 

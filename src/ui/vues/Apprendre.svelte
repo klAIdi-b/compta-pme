@@ -12,6 +12,7 @@
     lignesMarquees,
   } from '../../engine/exercices-courts';
   import { erreurTypique } from '../../engine/erreurs-typiques';
+  import { raisonnementEcriture } from '../../engine/raisonnement';
   import { formatMontant, lireMontant } from '../../engine/money';
   import type { TypeCompte } from '../../engine/plan';
   import { LECONS, exemplesDe } from '../../data/lecons';
@@ -248,10 +249,19 @@
     haut();
   }
 
+  /** Lignes d'une écriture composée d'Apprendre, avec les comptes donnés (ceux de l'élève ou ceux du corrigé). */
+  const lignesComposee = (lignes: readonly { cote: string; montant: number }[], comptes: readonly string[]) =>
+    lignes.map((l, i) => (l.cote === 'debit' ? { debit: comptes[i] ?? null, credit: null, montant: l.montant } : { debit: null, credit: comptes[i] ?? null, montant: l.montant }));
   const typique = $derived(
     q && q.format === 'ecriture' && corrigee && !juste && debit && credit
       ? erreurTypique([{ debit, credit, montant: q.montant }], [{ debit: q.reponse.debit, credit: q.reponse.credit, montant: q.montant }])
-      : null,
+      : q && q.format === 'composee' && corrigee && !juste && comptesLignes.every((c) => c)
+        ? erreurTypique(lignesComposee(q.lignes, comptesLignes), lignesComposee(q.lignes, q.lignes.map((l) => l.compte)))
+        : null,
+  );
+  /** Raisonnement pas à pas d'une écriture composée (null quand il ne s'applique pas, par exemple aux comptes correctifs). */
+  const etapesComposee = $derived(
+    q && q.format === 'composee' && corrigee && !juste ? raisonnementEcriture(plan, lignesComposee(q.lignes, q.lignes.map((l) => l.compte))) : null,
   );
   const bilan = $derived(bilanSerie(parts));
   const reussi = $derived(bilan.reussie);
@@ -716,6 +726,8 @@
                 <b>Pas tout à fait.</b>
                 {#if q.format === 'composee'}
                   Le compte attendu figure à droite des lignes fausses.
+                  {#if typique}<p class="pourquoi"><b>Pourquoi ?</b> {typique.explication}</p>{/if}
+                  {#if etapesComposee}<ol class="raisonnement">{#each etapesComposee as e}<li>{e}</li>{/each}</ol>{/if}
                 {:else if q.format === 'calcul'}
                   Les valeurs attendues figurent à droite des réponses fausses.
                   <ol class="raisonnement">{#each q.explication as e}<li>{e}</li>{/each}</ol>
