@@ -410,6 +410,28 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
       // ───────────────────────────────────────────────────────────── Facturation et paiements (nouveau)
       enrichir(
         vide('facturation', 'Facturation et paiements', 'Établir une facture, payer celles que l’on reçoit, contrôler celles que l’on a envoyées.', [
+          // 2ème CFC (manuel CREME, vol. 3, ch. 25 ; décision de l'enseignant du 29.11.2026).
+          {
+            titre: 'Les documents d’une vente',
+            blocs: [
+              p("Une vente laisse une suite de documents. Chacun a un rôle ; ceux qui servent de pièces justificatives (facture, note de crédit, relevé) se conservent dix ans (CO art. 958f)."),
+              {
+                type: 'liste',
+                items: [
+                  'Offre : proposition de prix faite au client, valable jusqu’à une date.',
+                  'Bon de commande : ce que le client demande (articles, quantités, prix).',
+                  'Bulletin de livraison : ce qui a été livré. Seule la marchandise livrée est facturée.',
+                  'Facture : demande de paiement ; elle sert de pièce justificative au vendeur comme à l’acheteur.',
+                  'Facture d’acompte : demande d’une partie du prix, pour une livraison qui s’étend sur une longue période.',
+                  'Facture pro forma : facture provisoire, pour information, sans valeur de demande de paiement.',
+                  'Note de crédit : facture négative, par exemple après un retour de marchandises.',
+                  'Relevé de compte : récapitulatif des factures et des paiements d’un client, en général chaque mois.',
+                ],
+              },
+              p("Depuis le 1er octobre 2022, la QR-facture remplace les anciens bulletins de versement : un récépissé et une section de paiement dont le code QR contient le bénéficiaire, son IBAN, le montant et la référence. On la paie par l'application de la banque, l'e-banking ou au guichet."),
+              p("Côté client, l'entreprise établit la facture d'après la commande et la livraison, l'envoie, puis contrôle les paiements et relance les retards. Côté fournisseur, elle contrôle la facture reçue (commande, livraison), demande une note de crédit en cas d'écart, puis la paie à l'échéance, ou dans le délai d'escompte."),
+            ],
+          },
           {
             titre: 'Ce que contient une facture',
             blocs: [

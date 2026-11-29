@@ -230,7 +230,8 @@ const MODULES_DEFINIS: ModuleApprendre[] = [
  */
 export const ORDRE_MODULES = [
   'bilan', 'comptes', 'charges-produits', 'factures', 'prive', 'marchandises', 'classer-pieces', 'synthese-cfc1',
-  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'tva-ecritures', 'livres-auxiliaires',
+  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+  'tva-ecritures', 'livres-auxiliaires',
   'salaires-ecritures', 'declaration-salaire', 'marge-contributive', 'repartition-couts', 'synthese-cfc2',
   'classes-pme', 'interets', 'compte-courant', 'devises', 'prix-inverse', 'amortissements-mp', 'societes-ecritures',
   'perte-capital', 'normes', 'titres-ecritures', 'titres-immeubles', 'flux-direct', 'analytique', 'point-mort',
@@ -240,7 +241,9 @@ export const ORDRE_MODULES = [
  * Parcours ORFO 23 d'un module (CREME, vol. 3, ch. 23 : transitoires, provisions et ducroire, amortissements au
  * programme commun de 2e année ; TVA comptabilisée, salaires et coûts dans l'option Finances).
  */
-const MODULES_2EME_CFC = new Set(['amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures']);
+const MODULES_2EME_CFC = new Set([
+  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+]);
 export function parcoursModule(m: Pick<ModuleApprendre, 'id' | 'niveau'>): Parcours {
   if (m.niveau === 'CFC1') return 'cfc1';
   if (m.niveau === 'MP') return 'mp';
@@ -321,6 +324,15 @@ function MODULES_CALCUL(): ModuleApprendre[] {
         ['trier'], ['CFC c5.ep1a', 'CFC c5.ep1b'], 'journal', 20),
       modeles: ['achat-credit', 'ordinateur-banque', 'mobilier-credit', 'vehicule-credit', 'machine-credit', 'loyer', 'electricite', 'assurance', 'fournitures', 'telephone', 'publicite-credit', 'carburant', 'prive-caisse', 'prive-poste', 'prive-facture'],
     },
+    // 2ème CFC (manuel CREME, vol. 3, ch. 24 et 25 ; décision de l'enseignant du 29.11.2026).
+    calcul('budget-decompte', 'CFC2', 'Budget et décompte',
+      'Comparer un budget et les chiffres effectifs : écart en francs et en pour cent, et l’apprécier.',
+      ['Écart = effectif − budget ; écart en % = écart ÷ budget × 100, au dixième.', 'Produit plus élevé que prévu : favorable ; charge plus élevée que prévu : défavorable.'],
+      ['budget-ecart'], ['CFC c5.ep1d'], 'budget', 20),
+    calcul('factures-paiements', 'CFC2', 'Factures et paiements',
+      'Établir une facture (TVA, total, échéance, escompte) et contrôler la situation d’un paiement.',
+      ['Facture : montant brut − rabais = hors TVA ; TVA 8,1 %, arrondie aux 5 centimes ; échéance = date + délai de paiement.', 'Contrôle : chaque versement est rapproché de sa facture ; une facture échue non payée, un paiement partiel ou un escompte déduit hors délai demandent un rappel.'],
+      ['facture-calcul', 'paiement-situation'], ['CFC c5.ep3a', 'CFC c5.ep5a'], 'facturation', 30),
     calcul('livres-auxiliaires', 'CFC2', 'Livres auxiliaires des clients',
       'Tenir les comptes individuels des clients et les rapprocher du compte collectif Créances clients.',
       ['Chaque client a son compte dans le livre auxiliaire : solde initial + factures − paiements.', 'La somme des soldes des clients est égale au solde du compte collectif Créances clients.'],

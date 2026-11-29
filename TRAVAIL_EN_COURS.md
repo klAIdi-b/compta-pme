@@ -62,9 +62,13 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Questions à l'enseignant : groupe Option Finances d'Apprendre ouvert pour un élève de niveau 2ème CFC ; Transports
   Monnier (intérêt couru au prorata) au programme de 2ème CFC ; provisions (vol. 3 : ducroire et entretien) rangées en
   maturité dans le logiciel.
-  Étape suivante : contenus de 2ème CFC (facturation sans escompte avec TVA, contrôle des paiements, modules
-  Apprendre budget et facture) d'après les ch. 24 et 25. Manuel de l'option Finances non disponible : contenus E&S
-  gardés.
+  Étape 4 (29.11.2026, commitée ; contenus choisis par l'enseignant) : exercice « fiche sans journal »
+  `facturation-cfc2-cycles-du-leman-mars` (mêmes données que le dossier de maturité) ; modules Apprendre « Budget et
+  décompte » et « Factures et paiements » (générateurs `budgetEcart`, `factureCalcul`, `paiementSituation`) et leurs
+  leçons ; section « Les documents d'une vente » du chapitre Facturation ; rubrique TVA masquée sans opérations.
+  Vérifié par l'expert-comptable et le pédagogue. À proposer : exercer le niveau C4 (recommandation, mesure) dans les
+  deux modules ; l'exemple du chapitre Facturation passe une écriture avec TVA (notion de l'option Finances).
+  Manuel de l'option Finances non disponible : contenus E&S gardés.
 - Logiciel comptable professionnel (`VISION_LOGICIEL.md`) : V1 à V5 dans `main`. Maquette V6 (variantes par élève,
   `public/maquettes/variantes-eleve.html`) en attente de validation. Import d'un énoncé (demande du 29.11.2026) :
   maquette `public/maquettes/import-enonce.html` validée le 29.11.2026 (pdf.js accepté, OCR des PDF scannés en

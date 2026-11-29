@@ -12,6 +12,9 @@ import { tvaSurHT, tvaSurTTC } from './tva';
 import { montantRetenue } from './salaire';
 import type { Compte } from './plan';
 import type { Hasard } from './exercices-courts';
+import { ajouterJours, calculFacture, LIBELLES_SITUATION, montantEscompte, situationFacture, type ControlePaiements, type FactureAEtablir, type FactureOuverte, type Situation } from './facturation';
+import { appreciation, type NaturePoste } from './budget';
+import { formatDate, type DateISO } from './dates';
 
 export type TypeChampCalcul = 'chf' | 'pc' | 'nombre' | 'choix';
 
@@ -787,6 +790,131 @@ function trier(h: Hasard, x: ContexteCalcul): QuestionQcm {
   return { format: 'qcm', sujet: SUJET_TRI, question: mo.texte.replace('{m}', m(montant)), choix: [...CLASSEURS], reponse, explication: EXPLICATIONS_TRI[reponse]! };
 }
 
+// ---------- 2ème CFC : factures, paiements et budget (manuel CREME, vol. 3, ch. 24 et 25 ; décision du 29.11.2026) ----------
+
+const ARTICLES_FACTURE: [string, number, number][] = [
+  ['Casque de vélo', 60, 140], ['Antivol', 25, 80], ['Pneu', 30, 70], ['Sacoche', 40, 110], ['Éclairage LED', 20, 60], ['Gourde isotherme', 15, 35],
+];
+const dateAuHasard = (h: Hasard): DateISO => `2026-${String(entier(h, 1, 10)).padStart(2, '0')}-${String(entier(h, 2, 25)).padStart(2, '0')}`;
+
+/** Établir une facture : montant hors TVA après rabais, TVA, total TTC, échéance (et montant avec escompte). */
+function factureCalcul(h: Hasard): QuestionCalcul {
+  const articles = melanger(h, ARTICLES_FACTURE).slice(0, 2).map(([designation, a, b]) => ({ designation, quantite: entier(h, 1, 6), prixUnitaire: entier(h, a, b) * 100 }));
+  const rabais = tirer(h, [0, 0, 50, 100]);
+  const escompte = h() < 0.5 ? { taux: 20, jours: 10 } : undefined;
+  const date = dateAuHasard(h);
+  const f: FactureAEtablir = { numero: 'F-1', date, client: { nom: tirer(h, CLIENTS) }, consigne: '', articles, rabais, tauxTva: 81, delaiNet: 30, ...(escompte ? { escompte } : {}) };
+  const c = calculFacture(f);
+  const [a, mo, j] = date.split('-').map(Number) as [number, number, number];
+  const memeJour = `${mo === 12 ? a + 1 : a}-${String((mo % 12) + 1).padStart(2, '0')}-${String(j).padStart(2, '0')}` as DateISO;
+  const dates = melanger(h, [...new Set([c.echeance, memeJour, ajouterJours(date, 31), ajouterJours(date, 29), ajouterJours(date, 10)])].slice(0, 4));
+  const champs: ChampCalcul[] = [
+    chf(rabais ? 'Montant hors TVA, après rabais' : 'Montant hors TVA', c.ht),
+    chf('TVA 8,1 %', c.tva),
+    chf('Total TTC', c.ttc),
+    { libelle: 'Échéance', type: 'choix', attendu: dates.indexOf(c.echeance), choix: dates.map(formatDate) },
+  ];
+  if (c.aPayerAvecEscompte !== null) champs.push(chf('Montant à payer avec l’escompte', c.aPayerAvecEscompte));
+  return {
+    format: 'calcul',
+    sujet: 'Établir une facture',
+    enonce: [
+      `Facture du ${formatDate(date)} à ${f.client.nom}.${rabais ? ` Rabais de ${rabais / 10} %.` : ''} TVA 8,1 %. Payable à 30 jours${escompte ? ', 2 % d’escompte à 10 jours' : ''}.`,
+      'Arrondissez la TVA et l’escompte aux 5 centimes.',
+    ],
+    tableau: { entetes: ['Article', 'Quantité', 'Prix unitaire'], lignes: articles.map((a) => [a.designation, String(a.quantite), m(a.prixUnitaire)]) },
+    champs,
+    explication: [
+      `Montant brut : ${articles.map((a, i) => `${a.quantite} × ${m(a.prixUnitaire)} = ${m(c.lignes[i]!)}`).join(' ; ')} ; total ${m(c.brut)}.`,
+      ...(rabais ? [`Rabais de ${rabais / 10} % : ${m(c.rabais)} ; hors TVA : ${m(c.brut)} − ${m(c.rabais)} = ${m(c.ht)}.`] : []),
+      `TVA : ${m(c.ht)} × 8,1 % = ${m(c.tva)}, arrondie aux 5 centimes ; total TTC : ${m(c.ht)} + ${m(c.tva)} = ${m(c.ttc)}.`,
+      `Échéance : date de la facture + 30 jours = ${formatDate(c.echeance)}.`,
+      ...(c.aPayerAvecEscompte !== null ? [`Escompte : 2 % de ${m(c.ttc)} = ${m(c.ttc - c.aPayerAvecEscompte)}, arrondi aux 5 centimes ; à payer dans les 10 jours : ${m(c.aPayerAvecEscompte)}.`] : []),
+    ],
+  };
+}
+
+const EXPLICATIONS_SITUATION: Record<Situation, string> = {
+  payee: 'Le montant reçu couvre toute la facture : elle est réglée.',
+  'escompte-justifie': 'Le client a déduit l’escompte et a payé dans le délai d’escompte : la facture est réglée.',
+  'escompte-hors-delai': 'Le client a déduit l’escompte, mais a payé après le délai d’escompte : on lui réclame le montant de l’escompte.',
+  partiel: 'Le montant reçu ne couvre pas la facture : on relance le client pour le solde.',
+  echue: 'Aucun paiement et l’échéance est passée : on envoie un rappel.',
+  'pas-echue': 'Aucun paiement, mais l’échéance n’est pas encore atteinte : on attend.',
+};
+
+/** Contrôle des paiements : situation d'une facture client d'après le relevé bancaire. */
+function paiementSituation(h: Hasard): QuestionQcm {
+  const cible = tirer(h, ['payee', 'escompte-justifie', 'escompte-hors-delai', 'partiel', 'echue', 'pas-echue'] as const);
+  const avecEscompte = cible.startsWith('escompte') || h() < 0.3;
+  const escompte = avecEscompte ? { taux: 20, jours: 10 } : undefined;
+  const date = dateAuHasard(h);
+  const total = entier(h, 30, 400) * 1000;
+  const facture: FactureOuverte = { numero: 'F-1', client: tirer(h, CLIENTS), date, total, delaiNet: 30, ...(escompte ? { escompte } : {}) };
+  const avecEsc = escompte ? total - montantEscompte(total, escompte) : total;
+  const versements: Record<Situation, [number, number] | null> = {
+    payee: [entier(h, 5, 28), total],
+    'escompte-justifie': [entier(h, 3, 10), avecEsc],
+    'escompte-hors-delai': [entier(h, 12, 28), avecEsc],
+    partiel: [entier(h, 5, 28), Math.round((total * entier(h, 3, 7)) / 1000) * 100],
+    echue: null,
+    'pas-echue': null,
+  };
+  const v = versements[cible];
+  const controle = ajouterJours(date, cible === 'pas-echue' ? entier(h, 12, 25) : entier(h, 35, 45));
+  const c: ControlePaiements = { date: controle, factures: [facture], credits: v ? [{ id: '1', date: ajouterJours(date, v[0]), donneur: facture.client, montant: v[1], facture: 'F-1' }] : [] };
+  const s = situationFacture(c, facture);
+  const JUMELLE: Record<Situation, Situation> = { payee: 'escompte-justifie', 'escompte-justifie': 'escompte-hors-delai', 'escompte-hors-delai': 'escompte-justifie', partiel: 'escompte-hors-delai', echue: 'pas-echue', 'pas-echue': 'echue' };
+  const jumelle = JUMELLE[s.situation];
+  const autres = [jumelle, ...melanger(h, (Object.keys(LIBELLES_SITUATION) as Situation[]).filter((x) => x !== s.situation && x !== jumelle)).slice(0, 2)];
+  const choix = melanger(h, [s.situation, ...autres]);
+  const paiement = v ? `Relevé bancaire : versement de ${m(v[1])} le ${formatDate(ajouterJours(date, v[0]))}.` : 'Relevé bancaire : aucun versement de ce client.';
+  return {
+    format: 'qcm',
+    sujet: 'Contrôle des paiements',
+    question:
+      `Facture du ${formatDate(date)} à ${facture.client}, ${m(total)}, payable à 30 jours${escompte ? ', 2 % d’escompte à 10 jours' : ''}. ` +
+      `${paiement} Quelle est la situation de cette facture au ${formatDate(controle)} ?`,
+    choix: choix.map((x) => LIBELLES_SITUATION[x]),
+    reponse: choix.indexOf(s.situation),
+    explication:
+      `${escompte ? `Délai d’escompte jusqu’au ${formatDate(ajouterJours(date, 10))} ; ` : ''}échéance ${formatDate(ajouterJours(date, 30))} ; ` +
+      `${v ? `versement le ${formatDate(ajouterJours(date, v[0]))}` : 'aucun versement'} ; contrôle au ${formatDate(controle)}. ` +
+      `${EXPLICATIONS_SITUATION[s.situation]}${s.reste ? ` Reste à encaisser : ${m(s.reste)}.` : ''}`,
+  };
+}
+
+const POSTES_BUDGET: [string, NaturePoste, number, number][] = [
+  ['Ventes de marchandises', 'produit', 300, 900], ['Prestations de services', 'produit', 50, 200], ['Achats de marchandises', 'charge', 150, 500],
+  ['Loyer', 'charge', 30, 60], ['Publicité', 'charge', 5, 30], ['Électricité', 'charge', 3, 12],
+];
+
+/** Budget et décompte : écart en francs et en pour cent, appréciation. */
+function budgetEcart(h: Hasard): QuestionCalcul {
+  const [poste, nature, a, b] = tirer(h, POSTES_BUDGET);
+  const budget = entier(h, a, b) * 10000;
+  let variation = entier(h, -15, 15);
+  if (variation === 0) variation = 4;
+  let effectif = Math.round((budget * (100 + variation)) / 100 / 1000) * 1000;
+  if (effectif === budget) effectif += 1000; // jamais d'écart nul : l'appréciation serait « conforme »
+  const ecart = effectif - budget;
+  const app = appreciation(nature, ecart);
+  const pct = (ecart / budget) * 100;
+  return {
+    format: 'calcul',
+    sujet: 'Budget et décompte',
+    enonce: [`${poste} : budget ${m(budget)}, effectif ${m(effectif)}.`, 'Calculez l’écart en francs et en pour cent (au dixième), puis appréciez-le.'],
+    champs: [chf('Écart en CHF (signe − si négatif)', ecart), pc('Écart en %', pct), { libelle: 'Appréciation', type: 'choix', attendu: app === 'favorable' ? 0 : 1, choix: ['Favorable', 'Défavorable'] }],
+    explication: [
+      `Écart = effectif − budget = ${m(effectif)} − ${m(budget)} = ${m(ecart)}.`,
+      `Écart en % = écart ÷ budget × 100 = ${fr(pc1(pct))} %.`,
+      nature === 'produit'
+        ? `${poste} est un produit : pour un produit, un effectif ${ecart > 0 ? 'plus élevé' : 'plus bas'} que le budget est ${ecart > 0 ? 'favorable' : 'défavorable'}.`
+        : `${poste} est une charge : pour une charge, un effectif ${ecart > 0 ? 'plus élevé' : 'plus bas'} que le budget est ${ecart > 0 ? 'défavorable' : 'favorable'}.`,
+    ],
+  };
+}
+
 export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => QuestionGeneree> = {
   trier,
   'livres-auxiliaires': livresAuxiliaires,
@@ -811,6 +939,9 @@ export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => Quest
   'amortissement-calcul': amortissementCalcul,
   'ducroire-calcul': ducroireCalcul,
   'salaire-net': salaireNet,
+  'facture-calcul': factureCalcul,
+  'paiement-situation': paiementSituation,
+  'budget-ecart': budgetEcart,
 };
 
 export function genererCalcul(id: string, h: Hasard, x: ContexteCalcul): QuestionGeneree {

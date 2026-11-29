@@ -104,7 +104,7 @@ export const GUIDE: PartieGuide[] = [
             texte:
               "Avant les exercices complets, « Apprendre » (espace « Cours », depuis la page d'accueil ou la barre latérale) reprend les notions " +
               'une à une, dans l’ordre du cours : écritures de la 1ère CFC, écritures composées de la 2ème CFC (amortissements, ' +
-              'transitoires, créances), de l’option Finances (TVA, salaires) et de la maturité (société anonyme, titres), calculs de l’option ' +
+              'transitoires, créances) et ses calculs (budget et décompte, factures et paiements), de l’option Finances (TVA, salaires) et de la maturité (société anonyme, titres), calculs de l’option ' +
               'Finances (livres auxiliaires, déclaration de salaire, marge contributive, répartition des coûts) et de la ' +
               'maturité (intérêts, compte courant, devises, calcul des prix à rebours, cession, perte de capital, titres et ' +
               'immeubles, point mort, flux de trésorerie, comptabilité analytique, normes).',

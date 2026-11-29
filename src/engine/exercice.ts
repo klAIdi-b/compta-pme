@@ -190,6 +190,10 @@ export function planSelonForme(plan: Compte[], forme: FormeJuridique): Compte[] 
 /** Fonctions visibles pour un exercice : celles du niveau, plus les options choisies par l'enseignant. */
 export function fonctionsExercice(ex: Exercice): Set<Fonction> {
   const f = fonctionsDuNiveau(ex.niveau);
+  // Fiche sans journal (budget, facturation de 2ème CFC) : pas de décompte de TVA à établir (29.11.2026). Un énoncé
+  // papier ou un exercice vierge, sans opérations eux aussi, gardent la TVA.
+  const ficheSeule = ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length && !ex.papier;
+  if (ficheSeule && (ex.parametres.budget || ex.parametres.facturation)) f.delete('tva');
   if (ex.parametres.ficheBilanOuverture) f.add('bilanOuverture');
   if (ex.parametres.ficheMargeBrute) f.add('margeBrute');
   if (ex.parametres.echellePrix) f.add('echelle');
