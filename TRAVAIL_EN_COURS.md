@@ -40,8 +40,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   l'ordre du cours, « Classer les pièces » avant la synthèse ; 2ème CFC dans l'ordre des chapitres, livres auxiliaires
   après les créances, déclaration de salaire après les salaires, synthèse en dernier ; maturité dans l'ordre du plan
   d'études MP (1.1 à 9.4). Progression par identifiant : rien n'est perdu. Test ajouté.
-- Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 publiées sur `/apercu/` le 29.11.2026, pas encore dans
-  `main`) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
+- Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
+  l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
   (3e année). Maquette `public/maquettes/parcours-orfo23.html` validée le 29.11.2026, avec les décisions : « Option
   Finances (3e année) » ; « Pour aller plus loin » replié ; rabais, escomptes, stock et marge en « pour aller plus
@@ -76,7 +76,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   deuxième étape, texte des opérations gardé tel quel, corrigé saisi dans le journal) ; réalisé sur `apercu`, publié
   sur la prévisualisation : `src/engine/import-enonce.ts` (reconnaissance, rattachement aux comptes, contrôle des montants),
   `src/io/lire-document.ts` (Word, LibreOffice, texte, PDF par pdf.js « legacy »), `ImportEnonce.svelte`, montants à
-  vérifier dans l'éditeur, guide. Reste : accord de l'enseignant sur l'import, fusion dans `main`, puis OCR si demandé.
+  vérifier dans l'éditeur, guide. Fusionné dans `main` le 29.11.2026 avec les parcours ORFO 23 (PR 36), sur l'accord de l'enseignant. Reste : OCR si demandé.
 
 ## Prochaine étape
 
