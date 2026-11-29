@@ -155,7 +155,7 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   `revision.ts` ; simulateur `src/engine/simulation/`.
 - Contenus : exercices `src/data/demos.ts` et fichiers voisins ; dossiers de pièces `src/data/dossiers/` ; théorie
   `src/data/theorie*.ts` ; leçons `src/data/lecons*.ts` ; modules `src/data/apprendre.ts`.
-- Documents : `VISION_LOGICIEL.md` (feuille de route V1 à V12), `AUDIT_COMPTA_PME.md` et `AUDIT_COMPTA_PME_2.md`,
+- Documents : `VISION_LOGICIEL.md` (feuille de route V1 à V12), `AUDIT_COMPTA_PME.md`, `AUDIT_COMPTA_PME_2.md`, `AVIS_PEDAGOGUE.md`,
   `docs/simulateur-cahier-des-charges.md`, `docs/historique.md`.
 - Maquettes validées : `public/maquettes/` (les plus anciennes montrent des numéros de comptes LPG : archives).
 
