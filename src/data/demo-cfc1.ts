@@ -57,7 +57,7 @@ export const demoCfc1: Exercice = {
   },
   mode: 'entrainement',
   parametres: {
-    libellesT: 'SI/SF',
+    libellesT: 'San/Spb',
     modificationDirecte: false,
     corrigerBouclement: true,
     modeBouclement: 'compteDeResultat',

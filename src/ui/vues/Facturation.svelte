@@ -14,6 +14,8 @@
   import { dt, m } from '../format';
 
   const donnees = $derived(etat.exercice.parametres.facturation!);
+  /** Fiche sans journal (2ème CFC) : pas de renvoi au journal. */
+  const avecJournal = $derived(etat.exercice.operations.length > 0);
   const entrainement = $derived(etat.retour);
   const ferme = $derived(etat.verrouille);
   const an = $derived(annee(etat.exercice.debut));
@@ -150,7 +152,7 @@
         </div>
       </section>
     </div>
-    <p class="discret note">Ensuite, comptabilisez la facture au journal (pièce du bon de commande).</p>
+    {#if avecJournal}<p class="discret note">Ensuite, comptabilisez la facture au journal (pièce du bon de commande).</p>{/if}
   {/if}
 {:else if onglet === 'paiements'}
   <div class="choix-doc" role="group" aria-label="Facture à payer">
@@ -204,7 +206,7 @@
         </div>
       </section>
     </div>
-    <p class="discret note">Ensuite, comptabilisez le paiement au journal (pièce « Ordre de paiement exécuté »).</p>
+    {#if avecJournal}<p class="discret note">Ensuite, comptabilisez le paiement au journal (pièce « Ordre de paiement exécuté »).</p>{/if}
   {/if}
 {:else if onglet === 'controle' && donnees.controle}
   {@const c = donnees.controle}
@@ -276,7 +278,7 @@
       </label>
     </div>
   </section>
-  <p class="discret note">Ensuite, comptabilisez chaque encaissement au journal, d'après les avis de crédit.</p>
+  {#if avecJournal}<p class="discret note">Ensuite, comptabilisez chaque encaissement au journal, d'après les avis de crédit.</p>{/if}
 {/if}
 
 <style>

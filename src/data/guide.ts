@@ -37,7 +37,8 @@ export const GUIDE: PartieGuide[] = [
               'Le site a deux espaces, en haut de la page : « Comptabilité », où vous tenez la comptabilité d’entreprises, ' +
                 'et « Cours », où vous apprenez les notions (Apprendre, Théorie). La page d’accueil mène à l’un ou à l’autre.',
               "Dans « Comptabilité », la rubrique « Exercices » présente les exercices du logiciel : choisissez votre formation " +
-                "(CFC ou maturité professionnelle), puis ouvrez un niveau et choisissez l'exercice. " +
+                "(CFC ou maturité professionnelle), puis, en CFC, votre année (1ère CFC, 2ème CFC ou option Finances), et choisissez " +
+                "l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +
                 "La recherche trouve un exercice par sujet (« TVA », « salaires »…). Un fichier reçu de votre enseignant " +
                 "s'ouvre avec le bouton « Ouvrir un exercice reçu… ».",
               'Indiquez votre prénom, votre nom et votre classe (« Vos informations »), puis cliquez sur « Commencer ». ' +
@@ -102,8 +103,8 @@ export const GUIDE: PartieGuide[] = [
             type: 'p',
             texte:
               "Avant les exercices complets, « Apprendre » (espace « Cours », depuis la page d'accueil ou la barre latérale) reprend les notions " +
-              'une à une, dans l’ordre du cours : écritures de la 1ère CFC, écritures composées de la 2ème CFC (TVA, ' +
-              'amortissements, transitoires, créances, salaires) et de la maturité (société anonyme, titres), calculs de la 2ème CFC et de l’option ' +
+              'une à une, dans l’ordre du cours : écritures de la 1ère CFC, écritures composées de la 2ème CFC (amortissements, ' +
+              'transitoires, créances) et ses calculs (budget et décompte, factures et paiements), de l’option Finances (TVA, salaires) et de la maturité (société anonyme, titres), calculs de l’option ' +
               'Finances (livres auxiliaires, déclaration de salaire, marge contributive, répartition des coûts) et de la ' +
               'maturité (intérêts, compte courant, devises, calcul des prix à rebours, cession, perte de capital, titres et ' +
               'immeubles, point mort, flux de trésorerie, comptabilité analytique, normes).',
@@ -155,7 +156,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'liste',
             items: [
-              'Dans la Théorie ouverte sans exercice, choisissez votre année : 1ère CFC, 2ème CFC ou Maturité professionnelle. Chaque année reprend les chapitres des précédentes.',
+              'Dans la Théorie ouverte sans exercice, choisissez votre année : 1ère CFC, 2ème CFC et option Finances, ou Maturité professionnelle. Chaque année reprend les chapitres des précédentes ; le sommaire les range par parcours, et une étiquette signale ce qui est au programme de l’année suivante ou va plus loin que le programme.',
               'Chaque chapitre annonce ses objectifs, définit les termes à connaître, puis explique la règle avec des exemples résolus pas à pas.',
               '« Erreurs fréquentes » montre les pièges habituels et comment les éviter.',
               '« Vérifiez vos connaissances » : cherchez la réponse, puis cliquez sur la question pour l’afficher. Rien n’est noté ni enregistré.',
@@ -334,7 +335,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'liste',
             items: [
-              'Comptes : chaque compte en T, avec le solde initial (SI) et le solde final (SF), un compte à la fois ou tous ensemble.',
+              'Comptes : chaque compte en T, avec le solde à nouveau (SÀN) et le solde pour balance (SPB), un compte à la fois ou tous ensemble.',
               'Grand livre : le détail de chaque compte avec le solde après chaque écriture.',
               'Balance : contrôle que le total des débits égale le total des crédits.',
               "Bilan et compte de résultat : présentés en forme de compte ; le bilan d'ouverture est aussi consultable.",
@@ -530,7 +531,7 @@ export const GUIDE: PartieGuide[] = [
               "Bilan d'ouverture : choisissez les comptes et tapez les montants ; l'équilibre actif = passif est contrôlé.",
               "Opérations de l'énoncé : pour chacune, un numéro, une date, le texte et les points en évaluation. Le numéro " +
                 "de l'opération est le numéro de pièce que l'élève inscrit dans le journal.",
-              'Options : SI/SF ou San/Spb dans les comptes en T, bouclement par le compte 9000 ou intégration à la ' +
+              'Options : SÀN / SPB (par défaut) ou SI / SF dans les comptes en T, bouclement par le compte 9000 ou intégration à la ' +
                 'réouverture, correction des écritures de bouclement, TVA au net ou au brut, fiche « Décompte de salaire », ' +
                 'calculatrice de TVA, répartition du bénéfice (sociétés), saisie rapide et modèles d’écritures permis ' +
                 '(décochez pour imposer la saisie guidée ou masquer les modèles, par exemple en 1ère CFC ou pour une évaluation).',
@@ -584,6 +585,41 @@ export const GUIDE: PartieGuide[] = [
               '« Version enseignant » : fichier complet, corrigé en clair. Conservez-le : il sert à corriger les copies, à ' +
                 'retrouver l’exercice sur un autre ordinateur et à le partager avec un collègue.',
             ],
+          },
+        ],
+      },
+      {
+        id: 'import-enonce',
+        titre: 'Importer un énoncé (PDF, Word, texte)',
+        blocs: [
+          {
+            type: 'p',
+            texte:
+              'Un exercice que vous avez déjà (repris d’un manuel, d’un ancien support) devient un exercice du logiciel, ' +
+              'que vos élèves font à l’écran plutôt que sur papier.',
+          },
+          {
+            type: 'etapes',
+            items: [
+              'Onglet « Exercices », « Importer un énoncé (PDF, Word, texte)… » : déposez le fichier (PDF avec texte, Word ' +
+                '.docx, LibreOffice .odt, texte .txt) ou collez le texte.',
+              'Relisez ce que le logiciel a reconnu : l’entreprise, la forme juridique, la période, l’année de l’élève et ' +
+                'les opérations (une ligne qui commence par un numéro). Les montants sont surlignés pour être relus ; une ' +
+                'ligne non reconnue va dans la consigne. Tout se corrige ici.',
+              'Bilan d’ouverture : chaque poste est rattaché à un compte du plan du cours. Un nom identique est rattaché ' +
+                'd’office ; un nom proche est proposé, à confirmer ; sinon, choisissez le compte. Aucun compte n’est créé.',
+              '« Créer l’exercice » l’ouvre dans l’éditeur. Saisissez le corrigé dans le journal, puis relisez « Montants à ' +
+                'vérifier » : un montant du corrigé absent du texte de son opération y est signalé (marquez-le « Justifié » ' +
+                's’il est juste).',
+            ],
+          },
+          {
+            type: 'retenir',
+            texte:
+              'Le document est lu dans votre navigateur, il n’est envoyé nulle part. L’exercice importé reste dans vos ' +
+              'exercices et dans les fichiers que vous distribuez, jamais sur le site public. Un PDF scanné (sans texte) ' +
+              'n’est pas encore lu : ouvrez-le dans Word, qui le convertit en texte, puis importez le fichier Word. Un ancien ' +
+              'fichier .doc s’enregistre d’abord en .docx ou en PDF.',
           },
         ],
       },
@@ -709,7 +745,7 @@ export const GUIDE: PartieGuide[] = [
             texte:
               'Le parcours « Apprendre pas à pas » compte huit modules pour la 1ère CFC : le bilan, débit et crédit, ' +
               'charges et produits, factures, dettes et créances, le compte privé, achats et ventes de marchandises, ' +
-              'une synthèse, puis « Classer les pièces ». La 2ème CFC a en plus une synthèse de l’année (opérations courantes et de clôture). ' +
+              '« Classer les pièces », puis une synthèse. L’option Finances (3e année) a en plus une synthèse de l’année (opérations courantes et de clôture). ' +
               'Chaque module correspond à un chapitre de la théorie.',
           },
           {

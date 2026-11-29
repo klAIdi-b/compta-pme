@@ -7,7 +7,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 - Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
   écrit, non commité (accord de l'enseignant attendu). Dix actions prioritaires, menées une à une sur `apercu` dans
-  l'ordre choisi par l'enseignant.
+  l'ordre choisi par l'enseignant. Actions 1 à 5 fusionnées dans `main` le 29.11.2026 à la demande de l'enseignant
+  (PR 35) ; actions 6 à 10 à venir.
   Action 1 (29.11.2026) : rabais obtenu en 4209 Déductions obtenues, règle du cours, dans le corrigé de
   Maison Vuilleumier (op. 8), la leçon 6 de 2ème CFC et le générateur TVA d'Apprendre ; 4209 ajouté aux comptes des
   modules `tva-ecritures` et `synthese-cfc2`. 4200 admis en variante de l'op. 8 (décision de l'enseignant du
@@ -35,6 +36,47 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   (tableau de l'effet d'une opération) ou marquées dans les chapitres de 1ère CFC ; contraste 1520 / 1521 au chapitre
   Bilan (photocopieuse gardée en 1520, décision de l'enseignant) ; renvoi du chapitre Salaires précisé ; Mme Favre
   devenue Mme Golay (théorie et leçon de 1ère CFC). Vérifié par l'expert-comptable.
+  Action 6 (29.11.2026, commitée) : ordre explicite des modules d'Apprendre (`ORDRE_MODULES`) : 1ère CFC dans
+  l'ordre du cours, « Classer les pièces » avant la synthèse ; 2ème CFC dans l'ordre des chapitres, livres auxiliaires
+  après les créances, déclaration de salaire après les salaires, synthèse en dernier ; maturité dans l'ordre du plan
+  d'études MP (1.1 à 9.4). Progression par identifiant : rien n'est perdu. Test ajouté.
+- Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 publiées sur `/apercu/` le 29.11.2026, pas encore dans
+  `main`) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
+  seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
+  (3e année). Maquette `public/maquettes/parcours-orfo23.html` validée le 29.11.2026, avec les décisions : « Option
+  Finances (3e année) » ; « Pour aller plus loin » replié ; rabais, escomptes, stock et marge en « pour aller plus
+  loin » en 1ère CFC ; SÀN / SPB par défaut. Étape 1 faite et commitée : parcours des exercices et des chapitres,
+  catalogue CFC en trois onglets, Apprendre et Théorie rangés par parcours, SÀN / SPB, guide.
+  Étape 2 (29.11.2026, commitée) : textes de 1ère CFC alignés sur CREME, vérifiés par l'expert-comptable :
+  SÀN (solde à nouveau) et SPB (solde pour balance, et non « pour bilan ») dans la théorie, les leçons, Apprendre
+  et le guide ; V/R pour les charges et les produits ; revenu global du propriétaire dans le chapitre Privé (en
+  1ère CFC, seul le résultat passe au Privé) ; tableau « Effet d'une opération » rétabli (amortissement, intérêts).
+  À trancher : 1520 (absent du manuel de 1re année, contraste 1520 / 1521 au chapitre Bilan) ; 6800 et 6950 au
+  niveau CFC2 dans le plan alors que le manuel de 1re année les cite ; Horlogerie Perrin (option Finances) passe
+  5200/2850 et 6900/2850, rémunération du propriétaire classée en maturité.
+  Étape 3 (29.11.2026, commitée) : classement revu d'après CREME, vol. 3 (2e année, Partie VIII) : ch. 22
+  (marchandises, CAB à marge brute) et ch. 23 (transitoires, provisions et ducroire, amortissements direct ou indirect,
+  linéaire ou dégressif) sont au programme commun de 2e année ; ch. 24 budgets, ch. 25 facturation et paiements.
+  2ème CFC : 6 exercices au programme, 7 « pour aller plus loin » (prorata, créances douteuses, 8510, salaire du
+  propriétaire) ; modules et chapitres Amortissements, Transitoires, Créances ; sections avancées de Marchandises
+  « Au programme de 2ème CFC ». Option Finances : TVA comptabilisée, salaires, coûts, synthèses.
+  Questions à l'enseignant : groupe Option Finances d'Apprendre ouvert pour un élève de niveau 2ème CFC ; Transports
+  Monnier (intérêt couru au prorata) au programme de 2ème CFC ; provisions (vol. 3 : ducroire et entretien) rangées en
+  maturité dans le logiciel.
+  Étape 4 (29.11.2026, commitée ; contenus choisis par l'enseignant) : exercice « fiche sans journal »
+  `facturation-cfc2-cycles-du-leman-mars` (mêmes données que le dossier de maturité) ; modules Apprendre « Budget et
+  décompte » et « Factures et paiements » (générateurs `budgetEcart`, `factureCalcul`, `paiementSituation`) et leurs
+  leçons ; section « Les documents d'une vente » du chapitre Facturation ; rubrique TVA masquée sans opérations.
+  Vérifié par l'expert-comptable et le pédagogue. À proposer : exercer le niveau C4 (recommandation, mesure) dans les
+  deux modules ; l'exemple du chapitre Facturation passe une écriture avec TVA (notion de l'option Finances).
+  Manuel de l'option Finances non disponible : contenus E&S gardés.
+- Logiciel comptable professionnel (`VISION_LOGICIEL.md`) : V1 à V5 dans `main`. Maquette V6 (variantes par élève,
+  `public/maquettes/variantes-eleve.html`) en attente de validation. Import d'un énoncé (demande du 29.11.2026) :
+  maquette `public/maquettes/import-enonce.html` validée le 29.11.2026 (pdf.js accepté, OCR des PDF scannés en
+  deuxième étape, texte des opérations gardé tel quel, corrigé saisi dans le journal) ; réalisé sur `apercu`, publié
+  sur la prévisualisation : `src/engine/import-enonce.ts` (reconnaissance, rattachement aux comptes, contrôle des montants),
+  `src/io/lire-document.ts` (Word, LibreOffice, texte, PDF par pdf.js « legacy »), `ImportEnonce.svelte`, montants à
+  vérifier dans l'éditeur, guide. Reste : accord de l'enseignant sur l'import, fusion dans `main`, puis OCR si demandé.
 
 ## Prochaine étape
 

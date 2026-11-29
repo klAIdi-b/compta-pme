@@ -22,8 +22,10 @@ function horsLigne(): Plugin {
         './',
         './index.html',
         ...fichiersPublics().map((f) => `./${f}`),
+        // pdf.js (import d'un énoncé PDF par l'enseignant, chargé à la demande) n'est pas mis en cache pour tous les
+        // visiteurs : il pèse environ 1,7 Mo et ne sert qu'à l'enseignant, en ligne.
         ...Object.keys(bundle)
-          .filter((f) => !f.endsWith('.map'))
+          .filter((f) => !f.endsWith('.map') && !/^assets\/pdf(\.worker)?(\.min)?-[\w-]+\.m?js$/.test(f))
           .map((f) => `./${f}`),
       ];
       const version = createHash('sha256').update(fichiers.join('\n')).digest('hex').slice(0, 12);

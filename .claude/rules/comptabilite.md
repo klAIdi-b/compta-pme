@@ -155,7 +155,13 @@ maturité niveau 1 (escompte avec TVA).
 ## Classement des exercices
 
 `filiere` (CFC ou MP), `difficulte` (niveau) et `chapitres` du manuel. CFC : 1 Bases, 2 TVA, 3 Clôture, 4 Synthèse ;
-contenus CFC de niveau 2 à 4 marqués « option Finances ». MP : 1 Opérations financières et commerciales, 2 Clôture de
+parcours (décision du 29.11.2026, d'après le manuel CREME, vol. 3) : 2ème CFC (`parcours: 'cfc2'`) pour le budget, les
+marchandises (Cave des Eaux-Vives, Son & Image Servette) et la clôture (transitoires, provisions et ducroire,
+amortissements) ; `plusLoin` pour ce qui dépasse le volume 3 (prorata, créances douteuses, 8510, salaire du
+propriétaire : Mandement, Délices, Grandjean, Sport-Évasion, Jaquier, Meubles Confort, Perrin) ; option Finances par
+défaut pour les autres contenus CFC de niveau 2 à 4 (TVA comptabilisée, salaires, synthèses). Théorie : Amortissements,
+Transitoires et Créances en 2ème CFC ; sections avancées de Marchandises « Au programme de 2ème CFC » ; Échelle des prix,
+vente d'une immobilisation et créances douteuses « Pour aller plus loin ». MP : 1 Opérations financières et commerciales, 2 Clôture de
 l'entreprise individuelle, 3 Société anonyme, 4 Titres et immeubles, 5 Analyse financière, 6 Synthèse. Exercices de
 démonstration : Cycles du Léman (1ère CFC, bénéfice 3'530.00), Papeterie de l'Arve (2ème CFC, 9'582.20), Lémantec SA
 (maturité, 76'415.00).

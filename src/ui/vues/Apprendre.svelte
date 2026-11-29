@@ -1,7 +1,8 @@
 <!-- Parcours « Apprendre » : modules par notion (découvrir, exemple travaillé, série d'exercices courts, maîtrise). -->
 <script lang="ts">
   import { etat } from '../etat.svelte';
-  import { LIBELLES_NIVEAU_APPRENDRE, MODULES, modeleParId, type ModuleApprendre, type NiveauApprendre } from '../../data/apprendre';
+  import { MODULES, modeleParId, parcoursModule, type ModuleApprendre, type NiveauApprendre } from '../../data/apprendre';
+  import { LIBELLES_PARCOURS, type Parcours } from '../../engine/exercice';
   import { champJuste, genererCalcul, SUJET_TRI, valeurLisible, type QuestionGeneree } from '../../engine/calculs';
   import { genererEcriture } from '../../engine/ecritures-generees';
   import { CHAPITRES } from '../../data/theorie';
@@ -78,7 +79,15 @@
   const niveauEleve: NiveauApprendre = etat.session ? etat.exercice.niveau : etat.prefs.filiere === 'MP' ? 'MP' : 'CFC1';
   const replie = (niv: NiveauApprendre) => NIVEAUX.indexOf(niv) > NIVEAUX.indexOf(niveauEleve);
   // Ordre affiché dans la liste : par formation, puis dans l'ordre du cours.
-  const ORDRE = NIVEAUX.flatMap((niv) => MODULES.filter((x) => x.niveau === niv));
+  /** Groupes affichés : parcours ORFO 23 (maquette parcours-orfo23.html), repliés selon l'année de l'élève. */
+  const GROUPES: { cle: Parcours; niv: NiveauApprendre }[] = [
+    { cle: 'cfc1', niv: 'CFC1' },
+    { cle: 'cfc2', niv: 'CFC2' },
+    { cle: 'finances', niv: 'CFC2' },
+    { cle: 'mp', niv: 'MP' },
+  ];
+  const modulesDe = (cle: Parcours) => MODULES.filter((x) => parcoursModule(x) === cle);
+  const ORDRE = GROUPES.flatMap((g) => modulesDe(g.cle));
   const indexModule = $derived(module ? ORDRE.indexOf(module) : -1);
   const suivant = $derived(indexModule >= 0 && indexModule < ORDRE.length - 1 ? ORDRE[indexModule + 1]! : null);
   const precedent = $derived(indexModule > 0 ? ORDRE[indexModule - 1]! : null);
@@ -167,7 +176,7 @@
       case 'ecriture': return { consigne: "Quelle est l'écriture ?", enonce: [x.texte], choix: [], reponse: [`Débit ${nom(x.reponse.debit)}`, `Crédit ${nom(x.reponse.credit)}`, ...raisonnement(plan, x.reponse.debit, x.reponse.credit)] };
       case 'operation': return { consigne: 'Quelle opération correspond à cette écriture ?', enonce: [`Débit ${nom(x.debit)} / Crédit ${nom(x.credit)} · ${m(x.montant)}`], choix: x.choix, reponse: [x.choix[x.reponse]!] };
       case 'erreur': return { consigne: 'Une seule de ces écritures est fausse. Laquelle ?', enonce: [], choix: x.lignes.map((l) => `${l.texte} → débit ${nom(l.debit)}, crédit ${nom(l.credit)}`), reponse: [`L'écriture fausse : ${x.lignes[x.reponse]!.texte}`] };
-      case 'solde': return { consigne: 'Quel est le solde final de ce compte ?', enonce: [nom(x.compte), `Solde initial ${m(x.initial)} · débits ${x.debits.map(m).join(', ') || '—'} · crédits ${x.credits.map(m).join(', ') || '—'}`], choix: [], reponse: [`${m(x.reponse.montant)}, solde ${x.reponse.cote === 'debiteur' ? 'débiteur' : 'créditeur'}`] };
+      case 'solde': return { consigne: 'Quel est le SPB (solde pour balance) de ce compte ?', enonce: [nom(x.compte), `SÀN ${m(x.initial)} · débits ${x.debits.map(m).join(', ') || '—'} · crédits ${x.credits.map(m).join(', ') || '—'}`], choix: [], reponse: [`${m(x.reponse.montant)}, solde ${x.reponse.cote === 'debiteur' ? 'débiteur' : 'créditeur'}`] };
       case 'composee': return { consigne: 'Quels comptes pour cette écriture ?', enonce: [x.texte, ...x.lignes.map((l) => `${l.cote === 'debit' ? 'Débit' : 'Crédit'} … ${m(l.montant)}`)], choix: [], reponse: module?.chapitreMasque ? [`Chapitre : ${x.sujet}`, ...x.lignes.map(cotes)] : x.lignes.map(cotes) };
       case 'calcul': return { consigne: x.sujet, enonce: [...x.enonce, ...x.champs.map((c) => `→ ${c.libelle} ?`)], tableau: x.tableau, choix: [], reponse: [...x.champs.map((c) => `${c.libelle} : ${valeurLisible(c)}`), ...x.explication] };
       case 'qcm': return { consigne: x.sujet, enonce: [x.question], choix: x.choix, reponse: [x.choix[x.reponse]!, x.explication] };
@@ -308,9 +317,9 @@
   }
 </script>
 
-{#snippet listeModules(niv: NiveauApprendre)}
+{#snippet listeModules(cle: Parcours)}
       <ol class="modules">
-        {#each MODULES.filter((x) => x.niveau === niv) as mod, i (mod.id)}
+        {#each modulesDe(cle) as mod, i (mod.id)}
           {@const p = progression[mod.id]}
           {@const en = etatNotion(p)}
           <li class="carte module">
@@ -367,15 +376,15 @@
           </div>
         </section>
       {/if}
-      {#each NIVEAUX as niv (niv)}
-      {#if replie(niv)}
+      {#each GROUPES as g (g.cle)}
+      {#if replie(g.niv)}
         <details class="niveau-replie">
-          <summary><h2 class="niveau">{LIBELLES_NIVEAU_APPRENDRE[niv]}</h2></summary>
-          {@render listeModules(niv)}
+          <summary><h2 class="niveau">{LIBELLES_PARCOURS[g.cle]}</h2></summary>
+          {@render listeModules(g.cle)}
         </details>
       {:else}
-        <h2 class="niveau">{LIBELLES_NIVEAU_APPRENDRE[niv]}</h2>
-        {@render listeModules(niv)}
+        <h2 class="niveau">{LIBELLES_PARCOURS[g.cle]}</h2>
+        {@render listeModules(g.cle)}
       {/if}
       {/each}
       <details class="carte envoi">
@@ -691,15 +700,15 @@
               </tbody>
             </table>
           {:else if q.format === 'solde'}
-            <p class="consigne">Calculez le solde final de ce compte.</p>
+            <p class="consigne">Calculez le SPB (solde pour balance) de ce compte.</p>
             <p class="enonce">{nom(q.compte)}</p>
             {@const actif = plan.find((c) => c.numero === q.compte)?.type === 'actif'}
             <table class="compte-t">
               <thead><tr><th colspan="2">Débit</th><th colspan="2">Crédit</th></tr></thead>
               <tbody>
                 {#each Array.from({ length: Math.max(q.debits.length + (actif ? 1 : 0), q.credits.length + (actif ? 0 : 1)) }) as _, i}
-                  {@const gauche = actif ? (i === 0 ? ['SI', q.initial] : ['', q.debits[i - 1]]) : ['', q.debits[i]]}
-                  {@const droite = actif ? ['', q.credits[i]] : i === 0 ? ['SI', q.initial] : ['', q.credits[i - 1]]}
+                  {@const gauche = actif ? (i === 0 ? ['SÀN', q.initial] : ['', q.debits[i - 1]]) : ['', q.debits[i]]}
+                  {@const droite = actif ? ['', q.credits[i]] : i === 0 ? ['SÀN', q.initial] : ['', q.credits[i - 1]]}
                   <tr>
                     <td class="abrev">{gauche[1] !== undefined ? gauche[0] : ''}</td><td class="montant num">{gauche[1] !== undefined ? m(gauche[1] as number) : ''}</td>
                     <td class="abrev">{droite[1] !== undefined ? droite[0] : ''}</td><td class="montant num">{droite[1] !== undefined ? m(droite[1] as number) : ''}</td>
@@ -708,7 +717,7 @@
               </tbody>
             </table>
             <div class="grille-solde">
-              <label>Solde final (SF) <input class="num" inputmode="decimal" bind:value={montantSaisi} disabled={corrigee} placeholder="0.00" /></label>
+              <label>SPB (solde pour balance) <input class="num" inputmode="decimal" bind:value={montantSaisi} disabled={corrigee} placeholder="0.00" /></label>
               <div class="choix-ligne" role="group" aria-label="Solde">
                 <button class="btn" aria-pressed={cote === 'debiteur'} disabled={corrigee} onclick={() => (cote = 'debiteur')}>Solde débiteur</button>
                 <button class="btn" aria-pressed={cote === 'crediteur'} disabled={corrigee} onclick={() => (cote = 'crediteur')}>Solde créditeur</button>
@@ -742,7 +751,7 @@
                   {#if typique}<p class="pourquoi"><b>Pourquoi ?</b> {typique.explication}</p>{/if}
                   <ol class="raisonnement">{#each raisonnement(plan, q.reponse.debit, q.reponse.credit) as e}<li>{e}</li>{/each}</ol>
                 {:else if q.format === 'solde'}
-                  Solde final : {m(q.reponse.montant)}, {q.reponse.cote === 'debiteur' ? 'débiteur' : 'créditeur'}. Total du côté le plus fort − total de l'autre côté.
+                  SPB : {m(q.reponse.montant)}, {q.reponse.cote === 'debiteur' ? 'débiteur' : 'créditeur'}. Total du côté le plus fort − total de l'autre côté.
                 {/if}
               {/if}
               <!-- Explication de la réponse, juste ou fausse (second audit, 26.11.2026) : le raisonnement, pas seulement la réponse. -->

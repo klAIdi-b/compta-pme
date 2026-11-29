@@ -22,7 +22,7 @@ export function periode(debut: string, fin: string): string {
 export function libellesSoldes(l: LibellesT) {
   return l === 'SI/SF'
     ? { initial: 'SI', final: 'SF', initialLong: 'Solde initial', finalLong: 'Solde final' }
-    : { initial: 'San', final: 'Spb', initialLong: 'Solde à nouveau', finalLong: 'Solde pour bilan' };
+    : { initial: 'SÀN', final: 'SPB', initialLong: 'Solde à nouveau', finalLong: 'Solde pour balance' };
 }
 
 /** Recherche insensible à la casse et aux accents. */

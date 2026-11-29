@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Compta PME · Variantes par élève (phase V6)</title>
+<style>
+/* Maquette du 27.11.2026 (VISION_LOGICIEL.md, phases V1 et V2). Variables du design system validé (theme.css).
+   Chaque écran est écrit une fois (<template>) et affiché dans deux cadres : ordinateur (1100 px) et téléphone (360 px) ;
+   la mise en page du téléphone vient des requêtes de conteneur (@container). Maquette statique. */
+:root {
+  --c-structure: #1f4e78; --c-structure-2: #163a5a; --c-nuit: #11304d; --c-encre: #0f2742;
+  --c-selection: #d6e4f0; --c-bleu-doux: #eaf1f8; --c-fond-tete: #f8fafc; --c-fond-page: #f6f7f9; --c-fond: #ffffff;
+  --c-zebra: #fafbfd;
+  --c-action: #c4501a; --c-action-fonce: #a8420f; --c-accent: #e8601c; --c-orange-doux: #fdf0e8;
+  --c-texte: #1b2430; --c-texte-2: #56616f; --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6;
+  --c-succes: #1d6b3a; --c-succes-fond: #e6f3ea; --c-erreur: #b00020; --c-erreur-fond: #fdecee;
+  --c-avert: #7a5200; --c-avert-fond: #fff5db; --c-avert-trait: #c98a00; --c-info-fond: #eaf1f8;
+  --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  --r-1: 4px; --r-2: 6px; --r-3: 8px;
+  --ombre-haute: 0 10px 30px rgba(15, 39, 66, 0.1), 0 2px 6px rgba(15, 39, 66, 0.06);
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-15); line-height: 1.5; color: var(--c-texte); background: var(--c-fond-page); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.num, .montant { font-variant-numeric: tabular-nums lining-nums; }
+.montant { text-align: right; white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+button, input, select { font: inherit; }
+
+/* ---------- Page de présentation ---------- */
+.doc { max-width: 1560px; margin: 0 auto; padding: var(--e-6) var(--e-5) var(--e-7); }
+.doc > header { max-width: 82ch; margin-bottom: var(--e-5); }
+.doc > header h1 { font-size: var(--t-26); color: var(--c-encre); letter-spacing: -0.015em; }
+.doc > header p { margin-top: var(--e-2); }
+.sommaire { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-4); }
+.sommaire a { font-size: var(--t-14); color: var(--c-structure); background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); padding: 6px 10px; text-decoration: none; }
+.phase { margin-top: var(--e-7); font-size: var(--t-20); color: var(--c-encre); padding-bottom: var(--e-2); border-bottom: 2px solid var(--c-structure); }
+.ecran-doc { margin-top: var(--e-6); }
+.ecran-doc > h3 { font-size: var(--t-17); color: var(--c-encre); }
+.ecran-doc > p.explication { max-width: 90ch; margin: var(--e-2) 0 var(--e-4); color: var(--c-texte); }
+.cadres { display: flex; gap: var(--e-5); align-items: flex-start; flex-wrap: wrap; }
+.etiq { font-size: var(--t-12); color: var(--c-texte-2); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: var(--e-2); }
+.cadre { container-type: inline-size; background: var(--c-fond-page); border: 1px solid #c3ccd7; border-radius: var(--r-3); overflow: hidden; box-shadow: var(--ombre-haute); }
+.cadre.ordi { width: 1100px; max-width: 100%; }
+.cadre.tel { width: 360px; border-radius: 22px; }
+.question { max-width: 90ch; margin-top: var(--e-4); background: var(--c-orange-doux); border-left: 4px solid var(--c-accent); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); }
+.question b { display: block; }
+
+/* ---------- Composants de l'application ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 40px; padding: 0 var(--e-4); border-radius: var(--r-2); border: 1px solid var(--c-bordure); background: var(--c-fond); color: var(--c-structure); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn.principal { background: var(--c-action); border-color: var(--c-action); color: #fff; }
+.btn.petit { min-height: 32px; padding: 0 var(--e-3); font-size: var(--t-14); }
+.lien { color: var(--c-structure); font-weight: 550; text-decoration: underline; text-underline-offset: 2px; }
+.discret { color: var(--c-texte-2); }
+.pastille { display: inline-block; font-size: var(--t-12); font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--c-bleu-doux); color: var(--c-structure); white-space: nowrap; }
+.pastille.papier { background: var(--c-orange-doux); color: var(--c-action-fonce); }
+.pastille.fichier { background: #eef0f3; color: var(--c-texte-2); }
+.pastille.ok { background: var(--c-succes-fond); color: var(--c-succes); }
+.message { border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); border: 1px solid; }
+.message.information { background: var(--c-info-fond); border-color: #c6d7ea; color: var(--c-encre); }
+.message.avert { background: var(--c-avert-fond); border-color: var(--c-avert-trait); color: var(--c-avert); }
+.message.succes { background: var(--c-succes-fond); border-color: #a9d3b6; color: var(--c-succes); }
+.message.erreur { background: var(--c-erreur-fond); border-color: #f0b3bc; color: var(--c-erreur); }
+.carte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
+.carte > header { padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; }
+.carte > header h2 { font-size: var(--t-17); color: var(--c-encre); }
+.carte > .corps { padding: var(--e-4); }
+table.t { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
+table.t th { text-align: left; font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); background: var(--c-fond-tete); padding: 8px 12px; border-bottom: 1px solid var(--c-bordure-2); }
+table.t td { padding: 8px 12px; border-bottom: 1px solid var(--c-bordure-3); vertical-align: top; }
+table.t tbody tr:nth-child(even) td { background: var(--c-zebra); }
+table.t th.montant, table.t td.montant { text-align: right; }
+table.t td.num:first-child { white-space: nowrap; }
+table.t tfoot td { font-weight: 650; border-top: 2px solid var(--c-bordure-2); }
+.no { font-size: var(--t-12); color: var(--c-texte-2); margin-left: 6px; }
+.champ { display: flex; flex-direction: column; gap: 4px; }
+.champ label { font-size: var(--t-13); font-weight: 600; color: var(--c-texte); }
+.champ .aide { font-size: var(--t-12); color: var(--c-texte-2); }
+.saisie { min-height: 40px; border: 1px solid var(--c-bordure); border-radius: var(--r-1); padding: 0 10px; background: #fff; display: flex; align-items: center; color: var(--c-texte); }
+.saisie.vide { color: var(--c-texte-2); }
+.saisie.actif { outline: 2px solid var(--c-accent); outline-offset: 0; }
+.saisie.montant { justify-content: flex-end; }
+
+/* Bandeau commun aux trois espaces */
+.bandeau { display: flex; align-items: center; gap: var(--e-3); min-height: 56px; padding: 0 var(--e-5); background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: var(--e-2); font-weight: 700; color: var(--c-encre); }
+.marque i { width: 28px; height: 28px; border-radius: var(--r-2); background: var(--c-action); color: #fff; display: grid; place-items: center; font-size: var(--t-12); font-style: normal; }
+.onglets { display: flex; gap: var(--e-1); margin-left: var(--e-4); }
+.onglets a { color: var(--c-structure); text-decoration: none; font-weight: 600; padding: 16px 12px 14px; border-bottom: 3px solid transparent; font-size: var(--t-15); }
+.onglets a.actif { border-bottom-color: var(--c-accent); color: var(--c-encre); }
+.annexes { margin-left: auto; display: flex; gap: var(--e-1); }
+.annexes a { color: var(--c-structure); text-decoration: none; font-weight: 550; padding: 8px 10px; border-radius: var(--r-2); font-size: var(--t-14); }
+.initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-bleu-doux); color: var(--c-structure); display: grid; place-items: center; font-size: var(--t-13); font-weight: 700; }
+.page { padding: var(--e-5); display: flex; flex-direction: column; gap: var(--e-5); }
+.titre-page { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap; }
+.titre-page h1 { font-size: var(--t-26); color: var(--c-encre); letter-spacing: -0.015em; }
+.titre-page .sous { color: var(--c-texte-2); margin-top: 2px; }
+.actions { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+
+/* Accueil */
+.portes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-4); }
+.porte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-2); }
+.porte .espace { font-size: var(--t-12); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c-action-fonce); }
+.porte h2 { font-size: var(--t-17); color: var(--c-encre); }
+.porte p { font-size: var(--t-14); color: var(--c-texte-2); flex: 1; }
+.reprise { display: grid; grid-template-columns: 1fr auto; gap: var(--e-4); align-items: center; background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-left: 4px solid var(--c-structure); border-radius: var(--r-3); padding: var(--e-4) var(--e-5); }
+.barre-av { height: 8px; background: var(--c-bordure-3); border-radius: 999px; overflow: hidden; margin-top: var(--e-2); max-width: 420px; }
+.barre-av span { display: block; height: 100%; background: var(--c-structure); }
+
+/* Mes dossiers */
+.liste-dossiers .ligne-dossier { display: grid; grid-template-columns: 1.6fr 1fr 0.9fr 1fr auto; gap: var(--e-3); align-items: center; padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); }
+.liste-dossiers .ligne-dossier.tete { font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); background: var(--c-fond-tete); }
+.ligne-dossier .nom b { display: block; color: var(--c-encre); }
+.ligne-dossier .nom span { font-size: var(--t-13); color: var(--c-texte-2); }
+.ligne-dossier .av { font-size: var(--t-13); color: var(--c-texte-2); }
+.ligne-dossier .av .barre-av { margin-top: 4px; height: 6px; }
+.menu-nouveau { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-3); }
+.choix { border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); background: var(--c-fond); }
+.choix b { display: block; color: var(--c-encre); }
+.choix span { font-size: var(--t-13); color: var(--c-texte-2); }
+.choix.mis-en-avant { border-color: var(--c-accent); background: var(--c-orange-doux); }
+
+/* Dans un dossier : cadre de logiciel */
+.appli { display: grid; grid-template-columns: 220px 1fr; min-height: 640px; }
+.laterale { background: var(--c-nuit); color: #dce6f0; padding: var(--e-4) 0; font-size: var(--t-14); }
+.laterale .dossier-nom { padding: 0 var(--e-4) var(--e-3); border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: var(--e-2); }
+.laterale .dossier-nom b { display: block; color: #fff; font-size: var(--t-15); }
+.laterale .dossier-nom span { font-size: var(--t-12); color: #a9bccf; }
+.laterale .groupe { padding: var(--e-3) var(--e-4) 4px; font-size: var(--t-12); text-transform: uppercase; letter-spacing: .06em; color: #8fa6bd; font-weight: 600; }
+.laterale a { display: flex; justify-content: space-between; align-items: center; padding: 7px var(--e-4); color: #dce6f0; text-decoration: none; border-left: 3px solid transparent; }
+.laterale a.actif { background: rgba(255,255,255,.08); border-left-color: var(--c-accent); color: #fff; font-weight: 600; }
+.laterale a .coche { font-size: var(--t-12); color: #9fd3b0; }
+.tete-dossier { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-5); background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); flex-wrap: wrap; }
+.tete-dossier .fil { font-size: var(--t-14); color: var(--c-texte-2); }
+.tete-dossier .fil b { color: var(--c-encre); }
+.tete-dossier .droite { margin-left: auto; display: flex; gap: var(--e-2); align-items: center; }
+.bouton-menu { display: none; }
+.corps-dossier { display: grid; grid-template-columns: 1fr 300px; gap: var(--e-4); padding: var(--e-4) var(--e-5); align-items: start; }
+.corps-dossier.plein { grid-template-columns: 1fr; }
+.enonce { font-size: var(--t-14); }
+.enonce ol { margin: 0; padding-left: 0; list-style: none; }
+.enonce li { padding: 6px 0; border-bottom: 1px solid var(--c-bordure-3); display: grid; grid-template-columns: 28px 1fr auto; gap: 6px; }
+.enonce li .n { font-weight: 700; color: var(--c-structure); }
+.enonce li.courante { background: var(--c-bleu-doux); margin: 0 -16px; padding: 6px 16px; }
+.enonce li .fait { font-size: var(--t-12); color: var(--c-succes); }
+.grille { display: grid; grid-template-columns: 80px 110px 1fr; gap: var(--e-3); }
+.lignes-saisie { display: grid; grid-template-columns: 1fr 1fr 120px; gap: var(--e-2) var(--e-3); margin-top: var(--e-3); }
+.lignes-saisie .entete-col { font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); }
+.equilibre { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); margin-top: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--c-bordure-3); flex-wrap: wrap; }
+.equilibre .ok { color: var(--c-succes); font-weight: 600; font-size: var(--t-14); }
+.saisie-carte { box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.07); }
+
+/* Ouverture */
+.deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); }
+.bilan-saisie td .saisie { min-height: 34px; }
+.etapes { display: flex; gap: var(--e-2); font-size: var(--t-13); flex-wrap: wrap; }
+.etapes span { padding: 4px 10px; border-radius: 999px; background: var(--c-bordure-3); color: var(--c-texte-2); font-weight: 600; }
+.etapes span.fait { background: var(--c-succes-fond); color: var(--c-succes); }
+.etapes span.encours { background: var(--c-structure); color: #fff; }
+.formulaire { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); }
+.formulaire .large { grid-column: 1 / -1; }
+
+/* Corriger */
+.etats-copies td .pastille { margin-right: 4px; }
+.statut-juste { color: var(--c-succes); font-weight: 600; }
+.statut-faux { color: var(--c-erreur); font-weight: 600; }
+.statut-partiel { color: var(--c-avert); font-weight: 600; }
+.note { font-size: var(--t-20); font-weight: 700; color: var(--c-encre); }
+
+/* Impression */
+.feuille { background: #fff; border: 1px solid var(--c-bordure-2); box-shadow: 0 2px 10px rgba(15,39,66,.1); width: 100%; max-width: 520px; aspect-ratio: 210 / 297; padding: 28px 30px; font-family: Helvetica, Arial, sans-serif; font-size: 10px; line-height: 1.4; overflow: hidden; }
+.feuille h4 { font-size: 15px; margin: 0 0 2px; color: #0f2742; }
+.feuille .code { float: right; border: 1.5px solid #0f2742; padding: 4px 8px; font-weight: 700; font-size: 11px; }
+.feuille table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+.feuille td, .feuille th { border-bottom: 0.5px solid #c3ccd7; padding: 2px 4px; text-align: left; }
+.feuille .m { text-align: right; }
+.feuille .sect { font-weight: 700; margin-top: 8px; color: #1f4e78; }
+.imprimer-grille { display: grid; grid-template-columns: 320px 1fr; gap: var(--e-5); align-items: start; }
+.options-impr label { display: flex; gap: var(--e-2); align-items: flex-start; padding: 6px 0; font-size: var(--t-14); }
+.case { width: 18px; height: 18px; border: 1.5px solid var(--c-bordure); border-radius: 3px; flex: none; margin-top: 2px; display: grid; place-items: center; font-size: 12px; color: #fff; }
+.case.cochee { background: var(--c-structure); border-color: var(--c-structure); }
+
+/* Cours */
+.sous-onglets { display: flex; gap: var(--e-2); border-bottom: 1px solid var(--c-bordure-2); }
+.sous-onglets a { padding: 8px 12px; text-decoration: none; color: var(--c-structure); font-weight: 600; border-bottom: 3px solid transparent; font-size: var(--t-14); }
+.sous-onglets a.actif { border-bottom-color: var(--c-accent); color: var(--c-encre); }
+.modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e-3); }
+.module { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); display: flex; flex-direction: column; gap: 4px; }
+.module b { color: var(--c-encre); }
+.module .etat { font-size: var(--t-13); color: var(--c-texte-2); }
+.module .etat.reussi { color: var(--c-succes); }
+.pont { display: flex; justify-content: space-between; align-items: center; gap: var(--e-4); flex-wrap: wrap; background: var(--c-bleu-doux); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); }
+
+/* ---------- Téléphone (cadre étroit) ---------- */
+@container (max-width: 600px) {
+  .bandeau { padding: var(--e-2) var(--e-4) 0; gap: var(--e-2); }
+  .onglets { order: 3; width: 100%; margin-left: 0; }
+  .onglets a { padding: 10px 8px 9px; font-size: var(--t-14); }
+  .onglets a.cache-tel { display: none; }
+  .annexes a.texte { display: none; }
+  .page { padding: var(--e-4); gap: var(--e-4); }
+  .titre-page h1 { font-size: var(--t-20); }
+  .portes, .menu-nouveau, .modules, .deux-colonnes, .formulaire, .imprimer-grille { grid-template-columns: 1fr; }
+  .reprise { grid-template-columns: 1fr; padding: var(--e-4); }
+  .reprise .btn { width: 100%; }
+  .liste-dossiers .ligne-dossier { grid-template-columns: 1fr auto; gap: 4px var(--e-3); }
+  .liste-dossiers .ligne-dossier.tete { display: none; }
+  .liste-dossiers .ligne-dossier .origine, .liste-dossiers .ligne-dossier .av { grid-column: 1; }
+  .liste-dossiers .ligne-dossier .modif { display: none; }
+  .liste-dossiers .ligne-dossier .ouvrir { grid-column: 2; grid-row: 1 / span 3; }
+  .actions { width: 100%; }
+  .actions .btn { flex: 1; }
+  .appli { grid-template-columns: 1fr; min-height: 0; }
+  .laterale { display: none; }
+  .bouton-menu { display: inline-flex; }
+  .tete-dossier { padding: var(--e-2) var(--e-4); }
+  .tete-dossier .droite .pastille.mode { display: none; }
+  .corps-dossier { grid-template-columns: 1fr; padding: var(--e-3) var(--e-4); }
+  .corps-dossier .enonce-colonne { order: -1; }
+  .enonce li:not(.courante) { display: none; }
+  .enonce .tout { display: block; }
+  .grille { grid-template-columns: 1fr 1fr; }
+  .grille .large-tel { grid-column: 1 / -1; }
+  .lignes-saisie { grid-template-columns: 1fr; }
+  .lignes-saisie .entete-col { display: none; }
+  .lignes-saisie .etiquette-tel { display: block; }
+  table.empile thead { display: none; }
+  table.empile tr { display: block; border-bottom: 1px solid var(--c-bordure-2); padding: 6px 0; }
+  table.empile td { display: flex; justify-content: space-between; gap: var(--e-3); border: none; padding: 3px 12px; }
+  table.empile td::before { content: attr(data-etiquette); font-size: var(--t-12); color: var(--c-texte-2); font-weight: 600; }
+  table.empile td.libre::before { content: none; }
+  table.empile tbody tr:nth-child(even) td { background: none; }
+  .feuille { max-width: 100%; padding: 14px; font-size: 8px; }
+  .cache-tel { display: none !important; }
+}
+.etiquette-tel { display: none; font-size: var(--t-12); font-weight: 600; color: var(--c-texte-2); margin-bottom: -4px; }
+.seul-tel { display: none; }
+@container (max-width: 600px) { .seul-tel { display: revert; } }
+</style>
+<style>
+/* Écrans de la phase V6 (s'ajoutent aux styles de la maquette V1 et V2). */
+.aide { font-size: var(--t-13); color: var(--c-texte-2); margin: 0; }
+.var { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--c-orange-doux); color: var(--c-action-fonce); font-weight: 700; font-size: var(--t-13); border: 1px solid #f2c7ad; }
+.montant-eleve { font-weight: 700; background: var(--c-bleu-doux); padding: 0 4px; border-radius: var(--r-1); font-variant-numeric: tabular-nums; }
+.ops-var { margin: 0; padding: var(--e-3) var(--e-4); list-style: none; display: flex; flex-direction: column; gap: var(--e-2); font-size: var(--t-14); }
+.ops-var b { color: var(--c-structure); margin-right: 6px; }
+.origine { min-height: 32px; display: inline-flex; gap: 4px; }
+tr.trouve td { background: var(--c-succes-fond) !important; }
+.petit-texte { font-size: var(--t-12); }
+@container (max-width: 600px) { table.empile td { flex-wrap: wrap; text-align: right; } table.empile td .pastille { white-space: normal; } }
+.controles { list-style: none; margin: 0; padding: 0; }
+.controles li { display: grid; grid-template-columns: 28px 1fr; gap: var(--e-3); align-items: center; padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); font-size: var(--t-14); }
+.marque-etat { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: var(--t-13); }
+.controles li.ok .marque-etat { background: var(--c-succes-fond); color: var(--c-succes); }
+.controles li.a-faire .marque-etat { background: var(--c-avert-fond); color: var(--c-avert); }
+.options { display: flex; flex-direction: column; gap: var(--e-2); }
+.options label { display: flex; gap: var(--e-2); align-items: center; font-size: var(--t-14); }
+.feuille-mini { background: #fff; border: 1px solid var(--c-bordure-2); box-shadow: 0 2px 10px rgba(15,39,66,.1); padding: 18px 20px; max-width: 420px; font-family: Helvetica, Arial, sans-serif; font-size: 11px; }
+.feuille-mini .code { float: right; border: 1.5px solid #0f2742; padding: 3px 7px; font-weight: 700; }
+.feuille-mini p { margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header>
+    <h1>Variantes par élève : maquettes de la phase V6</h1>
+    <p>Maquette du 29.11.2026, d'après <code>VISION_LOGICIEL.md</code> (section e.3). Chaque écran est montré sur ordinateur (1100 px) et sur téléphone (360 px). Contenu réel : les opérations de Cycles du Léman (1ère CFC) ; les montants tirés pour Léa Martin et Noah Rossier (élèves fictifs) et les résultats du contrôle sont des exemples. Maquette statique : les boutons ne fonctionnent pas.</p>
+    <p><b>Le problème :</b> les corrigés des exercices fournis sont publics, et la « variante d'évaluation » actuelle multiplie tous les montants par 2 ou 3 : il suffit de diviser. <b>L'idée :</b> l'enseignant rend certains montants variables ; chaque élève reçoit ses propres montants, tirés d'après son nom ; le corrigé de chaque élève est recalculé avec les règles du moteur (arrondi aux 5 centimes compris). Recopier l'écriture d'un camarade donne des montants faux. <b>Ce qui ne change pas :</b> les comptes, les règles, le barème, la note, la correction par pièce ; aucune donnée en ligne.</p>
+    <nav class="sommaire" aria-label="Écrans">
+      <a href="#v6-montants">V6.1 Montants variables</a><a href="#v6-corrige">V6.2 Le corrigé suit</a><a href="#v6-controle">V6.3 Contrôle des variantes</a><a href="#v6-eleve">V6.4 Chez l'élève</a><a href="#v6-correction">V6.5 Correction</a><a href="#v6-papier">V6.6 Une feuille par élève</a>
+    </nav>
+  </header>
+
+  <h2 class="phase">Préparer l'exercice (éditeur)</h2>
+
+  <section class="ecran-doc" id="v6-montants" data-modele="m-montants">
+    <h3>V6.1 Rendre des montants variables</h3>
+    <p class="explication">Nouvelle section de l'éditeur, « Montants variables ». Le logiciel repère les montants écrits dans les opérations et propose d'en faire des variables, chacune avec un nom court (A, B…), une plage et un pas (« entre 3'000.00 et 6'000.00, par 100.00 »). Un même montant cité dans deux opérations (la facture de l'opération 1, payée à l'opération 6) devient la même variable : les opérations restent cohérentes. Dans le texte, la variable apparaît comme une étiquette ; l'élève verra son propre montant à la place.</p>
+    <div class="question"><b>À trancher</b>Le bilan d'ouverture reste-t-il fixe ? Ma recommandation : oui, dans un premier temps. Il garde l'équilibre sans calcul, et les montants variables des opérations suffisent à rendre chaque copie différente.</div>
+  </section>
+
+  <section class="ecran-doc" id="v6-corrige" data-modele="m-corrige">
+    <h3>V6.2 Le corrigé suit les variables</h3>
+    <p class="explication">Le corrigé se saisit comme aujourd'hui, avec les montants de base. Le logiciel propose ensuite, pour chaque montant du corrigé, d'où il vient : une variable (« = A »), une différence ou une somme de variables (« = C − D », l'opération 14), un montant fixe, ou une TVA (« A × 8,1 %, arrondi aux 5 centimes », la règle validée). Les propositions sont vérifiées sur les montants de base ; l'enseignant confirme ou corrige. Un montant sans origine trouvée est signalé.</p>
+  </section>
+
+  <section class="ecran-doc" id="v6-controle" data-modele="m-controle">
+    <h3>V6.3 Contrôle des variantes avant de distribuer</h3>
+    <p class="explication">Avant l'export, le logiciel tire 200 variantes et vérifie chacune : chaque écriture du corrigé équilibrée, aucun montant nul ou négatif, et les comptes de liquidités qui deviendraient créditeurs (une caisse « négative ») signalés pour que l'enseignant resserre une plage. Trois variantes d'exemple montrent ce que verront des élèves. Un exercice qui ne passe pas le contrôle ne peut pas être distribué en variantes.</p>
+  </section>
+
+  <h2 class="phase">Chez l'élève et pour la correction</h2>
+
+  <section class="ecran-doc" id="v6-eleve" data-modele="m-eleve">
+    <h3>V6.4 Chaque élève a ses montants</h3>
+    <p class="explication">L'élève ouvre l'exercice comme d'habitude (lien, code QR, fichier). Ses montants sont tirés d'après son prénom, son nom et l'exercice : ils sont les mêmes à chaque ouverture, sur n'importe quel ordinateur. En entraînement, la correction et la solution utilisent ses montants. Une mention discrète dit « Vos montants vous sont propres ». Les montants tirés sont enregistrés dans sa copie.</p>
+    <div class="question"><b>À trancher</b>Sur quoi fonder le tirage ? Ma recommandation : le prénom et le nom (sans accent ni majuscule), sans rien demander de plus. Autre possibilité : un numéro de variante donné par l'enseignant d'après la liste de « Ma classe » ; plus sûr contre une faute de frappe, mais une étape de plus pour chacun.</div>
+  </section>
+
+  <section class="ecran-doc" id="v6-correction" data-modele="m-correction">
+    <h3>V6.5 Correction : le corrigé de chaque élève</h3>
+    <p class="explication">Dans « Copies », chaque copie est corrigée avec le corrigé recalculé pour ses montants ; le détail les affiche. Le bilan par opération et par notion reste le même. Deux contrôles nouveaux : les montants enregistrés dans la copie doivent être ceux du tirage pour ce nom ; et une copie qui contient les montants d'un autre élève est signalée (écritures recopiées).</p>
+  </section>
+
+  <section class="ecran-doc" id="v6-papier" data-modele="m-papier">
+    <h3>V6.6 Énoncé papier : une feuille par élève</h3>
+    <p class="explication">Avec un fichier de classe ouvert, « Imprimer une feuille par élève » produit un seul PDF, une page d'énoncé par élève, avec son nom et ses montants. L'élève tape le code de l'exercice et son nom : le logiciel retrouve les mêmes montants. Sans liste de classe, l'impression d'un seul énoncé reste possible (montants de base).</p>
+    <div class="question"><b>À trancher</b>Que devient la « variante d'évaluation » actuelle (montants × 2 ou 3) ? Ma recommandation : la remplacer par « Variante par élève » dans les onglets Exercices et Dossiers ; les variantes déjà créées restent dans vos exercices et fonctionnent comme avant. Pour cette phase, les variantes par élève portent sur les exercices de journal ; les dossiers de pièces (factures calculées ligne par ligne) viendraient dans un second temps.</div>
+  </section>
+</div>
+
+<template id="m-montants">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="titre-page"><div><h1>Cycles du Léman · variante par élève</h1><p class="sous">Éditeur d'exercice › Montants variables</p></div></div>
+    <div class="carte"><header><h2>Montants variables</h2><a class="btn petit" href="#">Proposer les variables</a></header>
+      <table class="t empile"><thead><tr><th>Variable</th><th>Montant de base</th><th>Entre</th><th>et</th><th>Par</th><th>Utilisée dans</th></tr></thead><tbody>
+        <tr><td data-etiquette="Variable"><span class="var">A</span></td><td data-etiquette="Base" class="num">4'800.00</td><td data-etiquette="Entre"><div class="saisie num">3'000.00</div></td><td data-etiquette="Et"><div class="saisie num">6'000.00</div></td><td data-etiquette="Par"><div class="saisie num">100.00</div></td><td data-etiquette="Opérations">1, 6</td></tr>
+        <tr><td data-etiquette="Variable"><span class="var">B</span></td><td data-etiquette="Base" class="num">12'350.00</td><td data-etiquette="Entre"><div class="saisie num">10'000.00</div></td><td data-etiquette="Et"><div class="saisie num">14'000.00</div></td><td data-etiquette="Par"><div class="saisie num">50.00</div></td><td data-etiquette="Opérations">2</td></tr>
+        <tr><td data-etiquette="Variable"><span class="var">C</span></td><td data-etiquette="Base" class="num">3'000.00</td><td data-etiquette="Entre"><div class="saisie num">2'500.00</div></td><td data-etiquette="Et"><div class="saisie num">3'500.00</div></td><td data-etiquette="Par"><div class="saisie num">100.00</div></td><td data-etiquette="Opérations">14</td></tr>
+        <tr><td data-etiquette="Variable"><span class="var">D</span></td><td data-etiquette="Base" class="num">1'000.00</td><td data-etiquette="Entre"><div class="saisie num">800.00</div></td><td data-etiquette="Et"><div class="saisie num">1'200.00</div></td><td data-etiquette="Par"><div class="saisie num">100.00</div></td><td data-etiquette="Opérations">14</td></tr>
+      </tbody></table>
+    </div>
+    <div class="carte"><header><h2>Opérations</h2><span class="discret" style="font-size:var(--t-13)">les montants variables sont des étiquettes</span></header>
+      <ol class="ops-var">
+        <li><b>1</b> Achat de marchandises à crédit chez un fournisseur, <span class="var">A</span>.</li>
+        <li><b>2</b> Ventes au comptant de la période, <span class="var">B</span>.</li>
+        <li><b>6</b> Paiement par la banque de la facture du fournisseur de l'opération 1, <span class="var">A</span>.</li>
+        <li><b>14</b> Achat de marchandises pour <span class="var">C</span> : <span class="var">D</span> payés en espèces, le solde à crédit.</li>
+      </ol>
+    </div>
+  </div>
+</template>
+
+<template id="m-corrige">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="carte"><header><h2>D'où vient chaque montant du corrigé ?</h2><span class="discret" style="font-size:var(--t-13)">propositions vérifiées sur les montants de base</span></header>
+      <table class="t empile"><thead><tr><th>Pièce</th><th>Ligne du corrigé</th><th class="montant">Base</th><th>Origine</th></tr></thead><tbody>
+        <tr><td data-etiquette="Pièce" class="num">1</td><td data-etiquette="Ligne">Achats de marchandises / Dettes fournisseurs</td><td data-etiquette="Base" class="montant num">4'800.00</td><td data-etiquette="Origine"><span class="saisie origine">= <span class="var">A</span></span></td></tr>
+        <tr><td data-etiquette="Pièce" class="num">6</td><td data-etiquette="Ligne">Dettes fournisseurs / Banque (n/avoir)</td><td data-etiquette="Base" class="montant num">4'800.00</td><td data-etiquette="Origine"><span class="saisie origine">= <span class="var">A</span></span></td></tr>
+        <tr><td data-etiquette="Pièce" class="num">14</td><td data-etiquette="Ligne">Achats de marchandises (débit)</td><td data-etiquette="Base" class="montant num">3'000.00</td><td data-etiquette="Origine"><span class="saisie origine">= <span class="var">C</span></span></td></tr>
+        <tr><td data-etiquette="Pièce" class="num">14</td><td data-etiquette="Ligne">Caisse (crédit)</td><td data-etiquette="Base" class="montant num">1'000.00</td><td data-etiquette="Origine"><span class="saisie origine">= <span class="var">D</span></span></td></tr>
+        <tr class="trouve"><td data-etiquette="Pièce" class="num">14</td><td data-etiquette="Ligne">Dettes fournisseurs (crédit)</td><td data-etiquette="Base" class="montant num">2'000.00</td><td data-etiquette="Origine"><span class="saisie origine">= <span class="var">C</span> − <span class="var">D</span></span> <span class="discret petit-texte">trouvé : 3'000.00 − 1'000.00</span></td></tr>
+        <tr><td data-etiquette="Pièce" class="num">5</td><td data-etiquette="Ligne">Loyers / Banque (n/avoir)</td><td data-etiquette="Base" class="montant num">1'850.00</td><td data-etiquette="Origine"><span class="saisie origine">montant fixe</span></td></tr>
+      </tbody></table>
+      <p class="aide" style="padding:var(--e-3) var(--e-4)">Origines possibles : une variable ; somme ou différence de variables ; un montant fixe ; une variable × un taux, arrondie aux 5 centimes (TVA, en 2ème CFC et en maturité). Rien d'autre : les règles de calcul restent celles du moteur.</p>
+    </div>
+  </div>
+</template>
+
+<template id="m-controle">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="carte"><header><h2>Contrôle des variantes</h2><span class="discret" style="font-size:var(--t-13)">200 variantes tirées (exemple)</span></header>
+      <ul class="controles">
+        <li class="ok"><span class="marque-etat">✓</span><span><b>Écritures équilibrées</b> · dans les 200 variantes</span></li>
+        <li class="ok"><span class="marque-etat">✓</span><span><b>Montants</b> · aucun nul ni négatif</span></li>
+        <li class="a-faire"><span class="marque-etat">!</span><span><b>Caisse</b> · solde créditeur dans 14 variantes sur 200, quand <span class="var">B</span> est petit et <span class="var">D</span> grand. Resserrez une plage (par exemple <span class="var">B</span> dès 11'000.00).</span></li>
+      </ul>
+    </div>
+    <div class="carte"><header><h2>Trois variantes d'exemple</h2></header>
+      <table class="t empile"><thead><tr><th>Élève (exemple)</th><th class="montant">A</th><th class="montant">B</th><th class="montant">C</th><th class="montant">D</th></tr></thead><tbody>
+        <tr><td data-etiquette="Élève">Martin Léa</td><td data-etiquette="A" class="montant num">5'200.00</td><td data-etiquette="B" class="montant num">11'800.00</td><td data-etiquette="C" class="montant num">3'400.00</td><td data-etiquette="D" class="montant num">1'200.00</td></tr>
+        <tr><td data-etiquette="Élève">Rossier Noah</td><td data-etiquette="A" class="montant num">3'900.00</td><td data-etiquette="B" class="montant num">13'450.00</td><td data-etiquette="C" class="montant num">2'800.00</td><td data-etiquette="D" class="montant num">900.00</td></tr>
+        <tr><td data-etiquette="Élève">Dupraz Inès</td><td data-etiquette="A" class="montant num">5'900.00</td><td data-etiquette="B" class="montant num">10'650.00</td><td data-etiquette="C" class="montant num">2'500.00</td><td data-etiquette="D" class="montant num">1'100.00</td></tr>
+      </tbody></table>
+    </div>
+    <div class="actions"><a class="btn" href="#">Revenir aux plages</a><a class="btn principal" href="#">Distribuer en variantes par élève</a></div>
+  </div>
+</template>
+
+<template id="m-eleve">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#" class="actif">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><span class="initiales">LM</span></span></div>
+  <div class="page">
+    <div class="deux-colonnes">
+      <div class="carte enonce"><header><h2>Énoncé · Léa Martin</h2><span class="pastille">Vos montants vous sont propres</span></header>
+        <ol class="ops-var">
+          <li><b>1</b> Achat de marchandises à crédit chez un fournisseur, <span class="montant-eleve">5'200.00</span>.</li>
+          <li><b>2</b> Ventes au comptant de la période, <span class="montant-eleve">11'800.00</span>.</li>
+          <li><b>14</b> Achat de marchandises pour <span class="montant-eleve">3'400.00</span> : <span class="montant-eleve">1'200.00</span> payés en espèces, le solde à crédit.</li>
+        </ol>
+      </div>
+      <div class="carte enonce cache-tel"><header><h2>Énoncé · Noah Rossier</h2><span class="pastille">Vos montants vous sont propres</span></header>
+        <ol class="ops-var">
+          <li><b>1</b> Achat de marchandises à crédit chez un fournisseur, <span class="montant-eleve">3'900.00</span>.</li>
+          <li><b>2</b> Ventes au comptant de la période, <span class="montant-eleve">13'450.00</span>.</li>
+          <li><b>14</b> Achat de marchandises pour <span class="montant-eleve">2'800.00</span> : <span class="montant-eleve">900.00</span> payés en espèces, le solde à crédit.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="aide">Même exercice, deux élèves : les comptes et les opérations sont les mêmes, les montants diffèrent. En entraînement, la solution de Léa à l'opération 14 est 3'400.00 au débit des Achats de marchandises, 1'200.00 au crédit de la Caisse et 2'200.00 au crédit des Dettes fournisseurs.</p>
+  </div>
+</template>
+
+<template id="m-correction">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="carte"><header><h2>Résultats · variantes par élève</h2></header>
+      <table class="t empile"><thead><tr><th>Élève</th><th>Montants</th><th>Alertes</th><th class="montant">Note</th></tr></thead><tbody>
+        <tr><td data-etiquette="Élève"><b>Martin Léa</b></td><td data-etiquette="Montants" class="petit-texte">A 5'200.00 · B 11'800.00 · C 3'400.00 · D 1'200.00</td><td data-etiquette="Alertes" class="discret">aucune</td><td data-etiquette="Note" class="montant num"><b>5,5</b></td></tr>
+        <tr><td data-etiquette="Élève"><b>Rossier Noah</b></td><td data-etiquette="Montants" class="petit-texte">A 3'900.00 · B 13'450.00 · C 2'800.00 · D 900.00</td><td data-etiquette="Alertes" class="discret">aucune</td><td data-etiquette="Note" class="montant num"><b>6</b></td></tr>
+        <tr><td data-etiquette="Élève"><b>Weber Tom</b></td><td data-etiquette="Montants" class="petit-texte">A 4'400.00 · B 12'100.00 · C 3'100.00 · D 1'000.00</td><td data-etiquette="Alertes"><span class="pastille" style="background:var(--c-erreur-fond);color:var(--c-erreur)">Opérations 1, 2 et 14 avec les montants de Martin Léa</span></td><td data-etiquette="Note" class="montant num"><b>2,5</b></td></tr>
+      </tbody></table>
+      <p class="aide" style="padding:var(--e-3) var(--e-4)">Chaque copie est corrigée avec le corrigé recalculé pour ses montants. La copie est aussi signalée si les montants qu'elle contient ne sont pas ceux du tirage pour ce nom.</p>
+    </div>
+  </div>
+</template>
+
+<template id="m-papier">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="carte"><header><h2>Imprimer · variantes par élève</h2><span class="discret" style="font-size:var(--t-13)">fichier de classe 1CA ouvert · 24 élèves</span></header>
+      <div class="corps options">
+        <label><span class="case cochee">✓</span>Une page d'énoncé par élève, avec son nom et ses montants</label>
+        <label><span class="case cochee">✓</span>Bilan d'ouverture fourni par le code (à saisir sinon)</label>
+        <label><span class="case"></span>Corrigés individuels (un PDF pour l'enseignant)</label>
+        <div class="actions"><a class="btn principal" href="#">Imprimer 24 feuilles (PDF)</a></div>
+      </div>
+    </div>
+    <div class="feuille-mini"><span class="code">CYCLES-PT5</span><b>Cycles du Léman · Martin Léa (1CA)</b><p>1 · Achat de marchandises à crédit chez un fournisseur, 5'200.00.</p><p>2 · Ventes au comptant de la période, 11'800.00.</p><p class="discret">… page suivante : Rossier Noah</p></div>
+  </div>
+</template>
+
+<script>
+// Chaque section de la page reçoit son écran dans deux cadres : ordinateur et téléphone.
+for (const section of document.querySelectorAll('.ecran-doc')) {
+  const modele = document.getElementById(section.dataset.modele);
+  const cadres = document.createElement('div');
+  cadres.className = 'cadres';
+  for (const [classe, etiquette] of [['ordi', 'Ordinateur · 1100 px'], ['tel', 'Téléphone · 360 px']]) {
+    const bloc = document.createElement('div');
+    const etiq = document.createElement('div');
+    etiq.className = 'etiq';
+    etiq.textContent = etiquette;
+    const cadre = document.createElement('div');
+    cadre.className = `cadre ${classe}`;
+    cadre.appendChild(modele.content.cloneNode(true));
+    bloc.append(etiq, cadre);
+    cadres.appendChild(bloc);
+  }
+  const question = section.querySelector('.question');
+  section.insertBefore(cadres, question);
+}
+</script>
+</body>
+</html>

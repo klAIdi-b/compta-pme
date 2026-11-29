@@ -4,12 +4,13 @@
 
 import type { FormatQuestion, ModeleOperation } from '../engine/exercices-courts';
 import type { TypeCompte } from '../engine/plan';
+import type { Parcours } from '../engine/exercice';
 
 export type NiveauApprendre = 'CFC1' | 'CFC2' | 'MP';
 
 export const LIBELLES_NIVEAU_APPRENDRE: Record<NiveauApprendre, string> = {
   CFC1: '1ère CFC',
-  CFC2: '2ème CFC et option Finances',
+  CFC2: 'Option Finances (3e année)',
   MP: 'Maturité professionnelle',
 };
 
@@ -92,7 +93,7 @@ const BILAN = ['retrait-caisse', 'versement-banque', 'virement-poste-banque', 'c
 const COMPTES_BILAN = ['1000', '1010', '1020', '1100', '1200', '1500', '1510', '1521', '1530', '1600', '2000', '2010', '2400', '2800'];
 const COMPTES_GESTION = ['3200', '4200', '5200', '6000', '6200', '6300', '6400', '6500', '6510', '6600'];
 
-export const MODULES: ModuleApprendre[] = [
+const MODULES_DEFINIS: ModuleApprendre[] = [
   {
     id: 'bilan',
     niveau: 'CFC1',
@@ -221,6 +222,42 @@ export const MODULES: ModuleApprendre[] = [
   ...MODULES_CALCUL(),
 ];
 
+/**
+ * Ordre des modules dans chaque année (avis pédagogique, action 6, 29.11.2026) : les prérequis d'abord, la synthèse
+ * en dernier. 1ère CFC : ordre du cours, « Classer les pièces » quand les quatre catégories sont connues ; 2ème CFC :
+ * ordre des chapitres de la théorie, chaque calcul après sa notion ; maturité : numérotation du plan d'études MP.
+ * La progression est enregistrée par identifiant : changer l'ordre ne fait rien perdre.
+ */
+export const ORDRE_MODULES = [
+  'bilan', 'comptes', 'charges-produits', 'factures', 'prive', 'marchandises', 'classer-pieces', 'synthese-cfc1',
+  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+  'tva-ecritures', 'livres-auxiliaires',
+  'salaires-ecritures', 'declaration-salaire', 'marge-contributive', 'repartition-couts', 'synthese-cfc2',
+  'classes-pme', 'interets', 'compte-courant', 'devises', 'prix-inverse', 'amortissements-mp', 'societes-ecritures',
+  'perte-capital', 'normes', 'titres-ecritures', 'titres-immeubles', 'flux-direct', 'analytique', 'point-mort',
+];
+
+/**
+ * Parcours ORFO 23 d'un module (CREME, vol. 3, ch. 23 : transitoires, provisions et ducroire, amortissements au
+ * programme commun de 2e année ; TVA comptabilisée, salaires et coûts dans l'option Finances).
+ */
+const MODULES_2EME_CFC = new Set([
+  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+]);
+export function parcoursModule(m: Pick<ModuleApprendre, 'id' | 'niveau'>): Parcours {
+  if (m.niveau === 'CFC1') return 'cfc1';
+  if (m.niveau === 'MP') return 'mp';
+  return MODULES_2EME_CFC.has(m.id) ? 'cfc2' : 'finances';
+}
+
+export const MODULES: ModuleApprendre[] = [...MODULES_DEFINIS].sort(
+  (a, b) => rang(a.id) - rang(b.id),
+);
+function rang(id: string): number {
+  const i = ORDRE_MODULES.indexOf(id);
+  return i < 0 ? ORDRE_MODULES.length : i;
+}
+
 /** Module de calcul : pas d'écriture, des questions générées par src/engine/calculs.ts. */
 function calcul(
   id: string, niveau: NiveauApprendre, titre: string, objectif: string, rappel: string[], calculs: string[], plan: string[],
@@ -287,6 +324,15 @@ function MODULES_CALCUL(): ModuleApprendre[] {
         ['trier'], ['CFC c5.ep1a', 'CFC c5.ep1b'], 'journal', 20),
       modeles: ['achat-credit', 'ordinateur-banque', 'mobilier-credit', 'vehicule-credit', 'machine-credit', 'loyer', 'electricite', 'assurance', 'fournitures', 'telephone', 'publicite-credit', 'carburant', 'prive-caisse', 'prive-poste', 'prive-facture'],
     },
+    // 2ème CFC (manuel CREME, vol. 3, ch. 24 et 25 ; décision de l'enseignant du 29.11.2026).
+    calcul('budget-decompte', 'CFC2', 'Budget et décompte',
+      'Comparer un budget et les chiffres effectifs : écart en francs et en pour cent, et l’apprécier.',
+      ['Écart = effectif − budget ; écart en % = écart ÷ budget × 100, au dixième.', 'Produit plus élevé que prévu : favorable ; charge plus élevée que prévu : défavorable.'],
+      ['budget-ecart'], ['CFC c5.ep1d'], 'budget', 20),
+    calcul('factures-paiements', 'CFC2', 'Factures et paiements',
+      'Établir une facture (TVA, total, échéance, escompte) et contrôler la situation d’un paiement.',
+      ['Facture : montant brut − rabais = hors TVA ; TVA 8,1 %, arrondie aux 5 centimes ; échéance = date + délai de paiement.', 'Contrôle : chaque versement est rapproché de sa facture ; une facture échue non payée, un paiement partiel ou un escompte déduit hors délai demandent un rappel.'],
+      ['facture-calcul', 'paiement-situation'], ['CFC c5.ep3a', 'CFC c5.ep5a'], 'facturation', 30),
     calcul('livres-auxiliaires', 'CFC2', 'Livres auxiliaires des clients',
       'Tenir les comptes individuels des clients et les rapprocher du compte collectif Créances clients.',
       ['Chaque client a son compte dans le livre auxiliaire : solde initial + factures − paiements.', 'La somme des soldes des clients est égale au solde du compte collectif Créances clients.'],

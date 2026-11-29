@@ -74,10 +74,22 @@ export interface Exercice {
   /** Niveau de difficulté dans la formation : 1 = le plus simple. */
   difficulte?: number;
   /**
+   * Parcours du programme ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026) ; par défaut d'après la
+   * formation et la difficulté (`parcoursDe`).
+   */
+  parcours?: Parcours;
+  /** Contenu des anciens manuels E&S qui dépasse le programme de son parcours : groupe « Pour aller plus loin ». */
+  plusLoin?: boolean;
+  /**
    * Variante d'évaluation : opérations que l'enseignant doit réécrire (texte et corrigé) avant de l'exporter, avec leur
    * texte d'origine (assistant de réécriture, 26.11.2026).
    */
   aReecrire?: { numero: string; texte: string }[];
+  /**
+   * Exercice importé d'un document par l'enseignant (import d'un énoncé, 29.11.2026) : nom du fichier, date, et montants
+   * du corrigé absents du texte que l'enseignant a marqués « justifiés » (`cleJustifie` dans `import-enonce.ts`).
+   */
+  importe?: { fichier: string; le: string; justifies?: string[] };
   /**
    * Code imprimé sur l'énoncé papier, choisi par l'enseignant (sinon calculé : `codeExercice` dans `papier.ts`). Il
    * associe la copie d'un élève qui a travaillé sur la feuille au bon corrigé.
@@ -178,6 +190,10 @@ export function planSelonForme(plan: Compte[], forme: FormeJuridique): Compte[] 
 /** Fonctions visibles pour un exercice : celles du niveau, plus les options choisies par l'enseignant. */
 export function fonctionsExercice(ex: Exercice): Set<Fonction> {
   const f = fonctionsDuNiveau(ex.niveau);
+  // Fiche sans journal (budget, facturation de 2ème CFC) : pas de décompte de TVA à établir (29.11.2026). Un énoncé
+  // papier ou un exercice vierge, sans opérations eux aussi, gardent la TVA.
+  const ficheSeule = ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length && !ex.papier;
+  if (ficheSeule && (ex.parametres.budget || ex.parametres.facturation)) f.delete('tva');
   if (ex.parametres.ficheBilanOuverture) f.add('bilanOuverture');
   if (ex.parametres.ficheMargeBrute) f.add('margeBrute');
   if (ex.parametres.echellePrix) f.add('echelle');
@@ -362,7 +378,7 @@ export function exerciceVierge(id: string, annee: number): Exercice {
     ouverturePassif: {},
     mode: 'entrainement',
     parametres: {
-      libellesT: 'SI/SF',
+      libellesT: 'San/Spb',
       modificationDirecte: false,
       modeBouclement: 'compteDeResultat',
       comptesAjoutes: [],
@@ -433,8 +449,27 @@ export function difficulteDe(ex: Pick<Exercice, 'difficulte'>): number {
  * Contenu de l'option Finances du plan de formation CFC (c6 : TVA comptabilisée, clôture, salaires) : niveaux CFC 2 à 4.
  * Décision de l'enseignant du 26.11.2026 : ces contenus sont marqués « option Finances », sans être déplacés.
  */
-export function estOptionFinances(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte'>): boolean {
-  return filiereDe(ex) === 'CFC' && difficulteDe(ex) >= 2;
+export function estOptionFinances(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte' | 'parcours'>): boolean {
+  return parcoursDe(ex) === 'finances';
+}
+
+/**
+ * Parcours depuis la réforme ORFO 23 (plan d'études cantonal 2025, manuel CREME) : 1ère CFC (bases), 2ème CFC (budget,
+ * facturation, paiements), option Finances de 3e année (TVA comptabilisée, clôture, salaires), maturité. Les niveaux
+ * internes ne changent pas : sans indication, CFC niveau 1 = 1ère CFC, niveaux 2 à 4 = option Finances.
+ */
+export type Parcours = 'cfc1' | 'cfc2' | 'finances' | 'mp';
+export const PARCOURS_CFC: Parcours[] = ['cfc1', 'cfc2', 'finances'];
+export const LIBELLES_PARCOURS: Record<Parcours, string> = {
+  cfc1: '1ère CFC',
+  cfc2: '2ème CFC',
+  finances: 'Option Finances (3e année)',
+  mp: 'Maturité professionnelle',
+};
+export function parcoursDe(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte' | 'parcours'>): Parcours {
+  if (ex.parcours) return ex.parcours;
+  if (filiereDe(ex) === 'MP') return 'mp';
+  return difficulteDe(ex) >= 2 ? 'finances' : 'cfc1';
 }
 
 export function etiquetteNiveau(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte'>): string {

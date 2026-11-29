@@ -76,6 +76,8 @@ export const dossierMeubles = construireDossier(
   {
     id: 'dossier-cfc3-meubles-confort-creances',
     titre: 'Meubles Confort — dossier de pièces, créances et ducroire',
+    parcours: 'cfc2',
+    plusLoin: true,
     niveau: 'CFC2',
     filiere: 'CFC',
     difficulte: 3,

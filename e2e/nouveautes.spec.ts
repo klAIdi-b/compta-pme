@@ -58,7 +58,7 @@ test('apprendre pas à pas : un module, son exemple, une question corrigée tout
   await expect(page.getByRole('heading', { name: 'Apprendre pas à pas' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Maturité professionnelle' })).toBeVisible();
   // Les années suivantes sont repliées (second audit, 26.11.2026) : on ouvre la 2ème CFC.
-  await page.getByText('2ème CFC et option Finances').click();
+  await page.getByText('Option Finances (3e année)').click();
   await page.getByRole('button', { name: 'TVA : comptabilisation au net' }).click();
   await expect(page.getByRole('heading', { name: 'Exemple travaillé' }).first()).toBeVisible();
   await page.getByRole('button', { name: /Commencer la série/ }).click();
@@ -235,7 +235,7 @@ test('module d’Apprendre : le chapitre de théorie s’ouvre par un lien dans 
   await page.goto('./');
   await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Cours' }).click();
   await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Apprendre' }).click();
-  await page.getByText('2ème CFC et option Finances').click();
+  await page.getByText('Option Finances (3e année)').click();
   await page.getByRole('button', { name: 'TVA : comptabilisation au net', exact: true }).click();
   // Le chapitre n'est plus déplié sous la leçon : un lien y mène.
   await expect(page.getByRole('button', { name: /Lire la théorie/ })).toHaveCount(0);

@@ -67,7 +67,7 @@ export const demoMp: Exercice = {
   },
   mode: 'entrainement',
   parametres: {
-    libellesT: 'SI/SF',
+    libellesT: 'San/Spb',
     modificationDirecte: false,
     modeBouclement: 'compteDeResultat',
     comptesAjoutes: [],

@@ -255,3 +255,39 @@ export const complementFacturationLeman: TableauComplement[] = [
     }),
   },
 ];
+
+/**
+ * 2ème CFC (manuel CREME, vol. 3, ch. 25 ; plan d'études c5.ep3a et c5.ep5a) : la même facturation de mars, sans
+ * écritures au journal, donc sans escompte avec TVA à comptabiliser (décision de l'enseignant du 29.11.2026).
+ * Données identiques au dossier de maturité : aucun montant nouveau.
+ */
+export const facturationLemanCfc2 = construireDossier(
+  {
+    id: 'facturation-cfc2-cycles-du-leman-mars',
+    titre: 'Cycles du Léman — factures et paiements de mars',
+    niveau: 'CFC2',
+    filiere: 'CFC',
+    difficulte: 2,
+    parcours: 'cfc2',
+    sujets: ['Établir une facture', 'Ordre de paiement', 'Contrôle des paiements'],
+    raisonSociale: 'Cycles du Léman',
+    formeJuridique: 'raison individuelle',
+    debut: '2026-01-01',
+    fin: '2026-12-31',
+    introduction:
+      "L'entreprise est assujettie à la TVA (8,1 %) : la TVA figure sur ses factures. Dans la rubrique Facturation, " +
+      'établissez les factures d’après les bons de commande, remplissez les ordres de paiement des factures de ' +
+      'fournisseurs et contrôlez les paiements des clients au 31 mars. Arrondissez la TVA et les escomptes aux ' +
+      "5 centimes. Cet exercice n'a pas d'écritures à passer au journal.",
+    situation:
+      "Vous travaillez au bureau de Cycles du Léman, le magasin de vélos de Sandra Rochat à Carouge. " +
+      "Depuis le début de l'année, c'est vous qui vous occupez des factures.\n\n" +
+      "En mars, trois clients ont passé commande : à vous d'établir leurs factures. Il faut aussi payer trois factures de " +
+      "fournisseurs, en profitant de l'escompte quand c'est encore possible. Le 31 mars, Sandra vous demande de contrôler " +
+      'le relevé de la banque : qui a payé, qui a déduit un escompte auquel il n\'avait pas droit, et qui faut-il relancer ?',
+    ouvertureActif: { '1000': f(1500), '1020': f(25000), '1100': f(2680), '1200': f(18000), '1510': f(15000), '1530': f(22000) },
+    ouverturePassif: { '2400': f(25000), '2800': f(59180) },
+    parametres: { corrigerBouclement: false, facturation: facturationLeman },
+  },
+  [],
+);

@@ -35,6 +35,8 @@
   let message = $state('');
   let nouveauCode = $state('');
   let modeleId = $state('');
+  /** Import d'un énoncé (PDF, Word, texte), maquette validée le 29.11.2026. */
+  let importOuvert = $state(false);
 
   function deverrouiller(e: SubmitEvent) {
     e.preventDefault();
@@ -208,6 +210,9 @@
       </div>
       {#if message}<p class="info" role="status">{message}</p>{/if}
 
+      {#if enseignant.onglet === 'exercices' && importOuvert}
+        <Differe charger={() => import('./ImportEnonce.svelte')} props={{ fermer: () => (importOuvert = false) }} />
+      {/if}
       {#if enseignant.onglet === 'exercices' && enseignant.distribuer && enseignant.trouver(enseignant.distribuer)}
         <Distribuer ex={enseignant.trouver(enseignant.distribuer)!} fermer={() => (enseignant.distribuer = null)} />
       {/if}
@@ -257,6 +262,7 @@
           >
           {#if modeleId}<BoutonLien exerciceId={modeleId} classe="btn" />{/if}
           <button class="btn" onclick={importer}>Importer un exercice…</button>
+          <button class="btn" onclick={() => { importOuvert = true; window.scrollTo(0, 0); }}>Importer un énoncé (PDF, Word, texte)…</button>
         </div>
         <div class="barre sauvegarde" role="group" aria-label="Sauvegarde">
           <button class="btn" onclick={sauvegarder} disabled={enseignant.exercices.length === 0}>Sauvegarder tous mes exercices</button>

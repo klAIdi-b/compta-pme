@@ -396,6 +396,83 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
     },
   ],
 
+  // ------------------------------------------------ 2ème CFC : budget, factures et paiements (CREME, vol. 3, ch. 24 et 25)
+  'budget-decompte': [
+    {
+      titre: '1. Prévoir, puis comparer',
+      texte: [
+        "Avant une période ou un projet, l'entreprise chiffre ce qu'elle prévoit de gagner et de dépenser : c'est le budget. Une fois l'activité terminée, elle réunit les montants réels : c'est le décompte.",
+        'La comparaison des deux montre ce qui s’est passé comme prévu, et ce qui doit être expliqué.',
+      ],
+      definitions: [
+        { terme: 'Budget', definition: 'prévision chiffrée des produits et des charges d’une période ou d’un projet.' },
+        { terme: 'Décompte', definition: 'montants effectifs, une fois l’activité terminée.' },
+        { terme: 'Écart', definition: 'différence entre l’effectif et le budget.' },
+      ],
+    },
+    {
+      titre: '2. Calculer et apprécier un écart',
+      texte: ['On compare chaque poste : produits d’abord, puis charges, puis le résultat.'],
+      methode: ['Écart = effectif − budget.', 'Écart en % = écart ÷ budget × 100, au dixième.', 'Apprécier : un produit plus élevé que prévu est favorable ; une charge plus élevée que prévu est défavorable.'],
+      exemple: ex("Publicité : budget 1'200.00, effectif 1'350.00.", {
+        lignes: ["Écart : 1'350.00 − 1'200.00 = 150.00.", "Écart en % : 150.00 ÷ 1'200.00 × 100 = 12,5 %.", 'Une charge plus élevée que prévu : écart défavorable.'],
+      }),
+      exemples: [
+        ex("Ventes : budget 53'000.00, effectif 50'350.00.", {
+          lignes: ["Écart : 50'350.00 − 53'000.00 = −2'650.00, soit −5,0 %.", 'Un produit plus bas que prévu : écart défavorable.'],
+        }),
+      ],
+      retenir: 'Le signe de l’écart ne suffit pas : il faut savoir si le poste est un produit ou une charge.',
+    },
+    {
+      titre: '3. Tirer une recommandation',
+      texte: ['Un écart important s’explique : prix, quantités, imprévu, oubli dans le budget. On en tire une mesure pour la prochaine fois, par exemple prévoir une réserve ou changer de fournisseur.'],
+      questions: [{ question: 'Électricité : budget 300.00, effectif 270.00. Écart et appréciation ?', reponse: '270.00 − 300.00 = −30.00, soit −10,0 % : une charge plus basse que prévu, écart favorable.' }],
+    },
+  ],
+
+  'factures-paiements': [
+    {
+      titre: '1. Les documents d’une vente',
+      texte: ['Une vente laisse une suite de documents. Ceux qui servent de pièces justificatives se conservent dix ans (CO art. 958f).'],
+      definitions: [
+        { terme: 'Bon de commande', definition: 'ce que le client demande : articles, quantités, prix.' },
+        { terme: 'Bulletin de livraison', definition: 'ce qui a été livré : seule la marchandise livrée est facturée.' },
+        { terme: 'Facture', definition: 'document qui demande le paiement ; il sert de pièce justificative.' },
+        { terme: 'Note de crédit', definition: 'facture négative, par exemple après un retour de marchandises.' },
+      ],
+      questions: [{ question: 'Le client a commandé 5 casques ; le bulletin de livraison en indique 4. Combien en facturer ?', reponse: '4 : seule la marchandise livrée est facturée. Le cinquième sera facturé à sa livraison.' }],
+    },
+    {
+      titre: '2. Établir une facture',
+      texte: ['La facture se prépare d’après le bon de commande et le bulletin de livraison, avec les conditions de paiement du client.'],
+      methode: [
+        'Montant brut : quantité × prix unitaire pour chaque article, puis le total.',
+        'Rabais éventuel : le déduire du montant brut ; on obtient le montant hors TVA.',
+        'TVA : montant hors TVA × 8,1 %, arrondie aux 5 centimes ; total TTC = hors TVA + TVA.',
+        'Échéance : date de la facture + délai de paiement. Escompte éventuel : calculé sur le total TTC, arrondi aux 5 centimes.',
+      ],
+      exemple: ex('Facture du 05.03.2026 : 2 casques à 120.00 et 3 antivols à 45.00, rabais 10 %, TVA 8,1 %, payable à 30 jours, 2 % d’escompte à 10 jours.', {
+        lignes: [
+          'Brut : 240.00 + 135.00 = 375.00 ; rabais 10 % : 37.50 ; hors TVA : 337.50.',
+          'TVA : 337.50 × 8,1 % = 27.35 (arrondie aux 5 centimes) ; total TTC : 364.85.',
+          'Échéance : 05.03.2026 + 30 jours = 04.04.2026.',
+          'Escompte : 2 % de 364.85 = 7.30 ; à payer jusqu’au 15.03.2026 : 357.55.',
+        ],
+      }),
+      retenir: 'Le rabais se déduit avant la TVA ; l’escompte, accordé pour un paiement rapide, se calcule sur le total TTC.',
+      questions: [{ question: "Total TTC 540.00, 2 % d'escompte à 10 jours. Combien le client paie-t-il s'il règle le 8e jour ?", reponse: "Escompte : 540.00 × 2 % = 10.80 ; il paie 529.20." }],
+    },
+    {
+      titre: '3. Contrôler les paiements',
+      texte: ['Chaque versement du relevé bancaire est rapproché de sa facture. Une facture échue et non payée, un paiement partiel ou un escompte déduit après le délai demandent un rappel au client.'],
+      exemple: ex('Facture de 860.00 du 26.02.2026, payable à 30 jours. Le relevé montre un versement de 500.00 le 28.03.2026. Contrôle au 31.03.2026.', {
+        lignes: ['Le versement ne couvre pas la facture : paiement partiel.', 'Reste à encaisser : 860.00 − 500.00 = 360.00 ; on relance le client.'],
+      }),
+      questions: [{ question: "Facture de 1'000.00 du 02.03, 2 % d’escompte à 10 jours. Le client verse 980.00 le 20.03. Que faire ?", reponse: 'Il a déduit l’escompte après le délai (12.03) : on lui réclame les 20.00 d’escompte.' }],
+    },
+  ],
+
   'livres-auxiliaires': [
     {
       titre: '1. Un compte pour tous, un compte pour chacun',

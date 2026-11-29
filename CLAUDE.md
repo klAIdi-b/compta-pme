@@ -55,7 +55,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 ## Code
 
 - Svelte 5, Vite, TypeScript strict, Vitest. Pas de bibliothèque d'interface, pas de routeur.
-- Dépendances admises : `jspdf`, `jspdf-autotable`, `qrcode-generator` (chargées à la demande),
+- Dépendances admises : `jspdf`, `jspdf-autotable`, `qrcode-generator`, `pdfjs-dist` (version « legacy », import
+  d'un énoncé PDF, accord du 29.11.2026, exclue du cache hors ligne) (chargées à la demande),
   `@fontsource-variable/inter`. Toute autre dépendance doit être justifiée et acceptée.
 - `src/engine/` : moteur pur (aucun import d'interface ni du DOM), entièrement testé dans `tests/`.
   `src/ui/` : composants Svelte. `src/io/` : fichiers, localStorage. `src/data/` : plan, exercices, contenus.
@@ -82,19 +83,27 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   ou « Capital social » (Sàrl).
 - États financiers en forme de compte (art. 959a et 959b CO adaptés au niveau). Bilan avant bouclement : bénéfice
   dans les capitaux propres, perte à l'actif sur une ligne séparée.
-- Comptes en T : SI / SF par défaut, San / Spb en paramètre. Vocabulaire : « extourner », « extourne ».
+- Comptes en T : SÀN / SPB par défaut, comme le manuel CREME (décision du 29.11.2026), SI / SF en paramètre.
+  Vocabulaire : « extourner », « extourne ».
 - Bouclement par 9000 par défaut (mode « à la réouverture » en option). Les élèves ne soldent pas les charges et
   produits au journal. Raison individuelle : B1 résultat au privé (9000/2850 ou 2850/9000), B2 privé au capital
   (absent si soldé). Société : B1 9000/2970. Une clôture complète des comptes de gestion par 9000 reste juste.
 - TVA méthode effective, 8,1 % / 2,6 % / 3,8 %, arrondi aux 5 centimes ; au net par défaut, au brut en option
   d'exercice. Décompte 2200/1170, 2200/1171, solde 2200/2205, paiement 2205/1020.
-- Rabais, remises, retours, escomptes et frais d'achat ou de ventes dès la 1ère CFC ; rabais et remises avec
-  correction de la TVA en 2ème CFC ; escompte avec correction de la TVA en maturité seulement.
+- Rabais, remises, retours, escomptes, frais d'achat ou de ventes et variation du stock : comptes ouverts dès la
+  1ère CFC, au programme de la 2ème CFC (manuel CREME, vol. 3, ch. 22) ; rabais et remises avec correction de la TVA
+  dans l'option Finances ; escompte avec correction de la TVA en maturité seulement.
 - Répartition du bénéfice selon l'art. 672 CO révisé ; impôt anticipé 35 % en 2205.
 - Niveaux : 1ère CFC (bilan, comptes, journal, comptes en T, balance, bouclement de la raison individuelle, privé) ;
   2ème CFC (+ TVA, amortissements, transitoires, pertes sur créances et ducroire, salaires) ; maturité (+ sociétés,
   répartition, provisions, titres, analyse, intérêts, escompte avec TVA, rémunération du propriétaire, devises).
   Une fonction non activée pour un exercice n'apparaît pas.
+- Parcours depuis l'ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026 ; plan d'études cantonal 2025,
+  manuel CREME « L'entreprise et moi ») : 1ère CFC (CREME, vol. 1, Partie IV) ; 2ème CFC (CREME, vol. 3 :
+  marchandises, transitoires, provisions et ducroire, amortissements, budget, facturation, paiements) ; option
+  Finances de 3e année (TVA comptabilisée, salaires, coûts : contenus E&S, niveau interne CFC2) ; maturité inchangée.
+  Ce qui dépasse le programme d'une année reste disponible sous « Pour aller plus loin ». Les niveaux
+  internes ne changent pas (`parcoursDe`, `parcoursChapitre`).
 
 ## Correction et notation
 
@@ -141,7 +150,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 
 - Moteur : écritures et contrôles `journal.ts`, `dossier.ts` ; exercices `exercice.ts` ; correction
   `correction.ts`, `correction-bouclement.ts`, `notation.ts` ; TVA `tva.ts`, `formulaire-tva.ts` ; reprise
-  `reprise.ts` ; énoncé papier `papier.ts` ; clôture `cloture.ts` ; Apprendre `exercices-courts.ts`, `calculs.ts`,
+  `reprise.ts` ; énoncé papier `papier.ts` ; import d'un énoncé `import-enonce.ts` (lecture des fichiers
+  `src/io/lire-document.ts`, écran `ImportEnonce.svelte`) ; clôture `cloture.ts` ; Apprendre `exercices-courts.ts`, `calculs.ts`,
   `revision.ts` ; simulateur `src/engine/simulation/`.
 - Contenus : exercices `src/data/demos.ts` et fichiers voisins ; dossiers de pièces `src/data/dossiers/` ; théorie
   `src/data/theorie*.ts` ; leçons `src/data/lecons*.ts` ; modules `src/data/apprendre.ts`.
