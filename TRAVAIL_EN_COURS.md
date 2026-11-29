@@ -5,6 +5,13 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Refonte de la page d'accueil (demande du 29.11.2026 ; maquette `accueil-reference.html` validée le 29.11.2026),
+  commitée sur `apercu`, ni publiée ni fusionnée : « Votre année » (1ère CFC, 2ème CFC, option Finances, maturité,
+  choix retenu dans `prefs.parcours`) ; programme de l'année d'après le sommaire de la théorie (`src/data/programme.ts`,
+  Marchandises repris en 2ème CFC, CREME vol. 3, ch. 22), avec le nombre d'exercices par chapitre et l'état des notions
+  d'Apprendre ; portes chiffrées par année ; frise Cycles du Léman (« 1ère CFC », « 2ème CFC ») avec le simulateur ;
+  bandeau « Pour les enseignants » visible pour tous ; pied de page factuel, sans lien vers le code (licence non
+  décidée). Seuil du test de hauteur sur téléphone relevé de 2400 à 3600 px (accord de l'enseignant).
 - Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
   écrit, commité le 29.11.2026 sur l'accord de l'enseignant. Dix actions prioritaires, menées une à une sur `apercu` dans
   l'ordre choisi par l'enseignant. Actions 1 à 5 fusionnées dans `main` le 29.11.2026 à la demande de l'enseignant

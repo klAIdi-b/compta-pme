@@ -35,7 +35,8 @@ export const GUIDE: PartieGuide[] = [
             type: 'etapes',
             items: [
               'Le site a deux espaces, en haut de la page : « Comptabilité », où vous tenez la comptabilité d’entreprises, ' +
-                'et « Cours », où vous apprenez les notions (Apprendre, Théorie). La page d’accueil mène à l’un ou à l’autre.',
+                'et « Cours », où vous apprenez les notions (Apprendre, Théorie). La page d’accueil mène à l’un ou à l’autre. ' +
+                'Sous « Votre année », elle montre le programme de votre année, chapitre par chapitre, avec le nombre d’exercices et les notions déjà réussies dans « Apprendre ».',
               "Dans « Comptabilité », la rubrique « Exercices » présente les exercices du logiciel : choisissez votre formation " +
                 "(CFC ou maturité professionnelle), puis, en CFC, votre année (1ère CFC, 2ème CFC ou option Finances), et choisissez " +
                 "l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +

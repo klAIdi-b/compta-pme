@@ -374,9 +374,11 @@ test('téléphone : le menu se ferme avec Échap, rend le focus, et la liste des
   await page.getByTitle("Retour à la page d'accueil").click();
   await expect(page.getByRole('button', { name: 'Reprendre' }).first()).toBeVisible();
   // La liste des exercices n'est plus sur l'accueil : la page reste courte, la liste a sa propre page.
+  // Seuil relevé de 2400 à 3600 px avec l'accord de l'enseignant (29.11.2026) : refonte de l'accueil (votre année,
+  // programme, frise, bandeau des enseignants, pied de page).
   await expect(page.getByLabel('Rechercher un exercice')).toHaveCount(0);
   const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
-  expect(hauteur).toBeLessThan(2400);
+  expect(hauteur).toBeLessThan(3600);
   // Un élève qui a déjà commencé : « Tenir une comptabilité » ouvre « Mes dossiers », où son exercice l'attend.
   await page.getByRole('button', { name: /Tenir une comptabilité/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Mes dossiers' })).toBeVisible();
