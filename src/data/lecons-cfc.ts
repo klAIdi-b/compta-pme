@@ -426,8 +426,14 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
     },
     {
       titre: '3. Tirer une recommandation',
-      texte: ['Un écart important s’explique : prix, quantités, imprévu, oubli dans le budget. On en tire une mesure pour la prochaine fois, par exemple prévoir une réserve ou changer de fournisseur.'],
-      questions: [{ question: 'Électricité : budget 300.00, effectif 270.00. Écart et appréciation ?', reponse: '270.00 − 300.00 = −30.00, soit −10,0 % : une charge plus basse que prévu, écart favorable.' }],
+      texte: ['On commence par le plus grand écart défavorable en francs. On en cherche la cause, puis on recommande une mesure. Attention : des ventes plus basses entraînent aussi des achats plus bas ; la baisse du résultat est donc plus petite que celle des ventes.'],
+      exemple: ex("Ventes : budget 50'000.00, effectif 46'000.00 ; publicité : budget 800.00, effectif 1'000.00. La direction note que le magasin a vendu moins d'articles que prévu.", {
+        lignes: ["Écarts défavorables : ventes −4'000.00 (−8,0 %), publicité +200.00. On examine d'abord les ventes.", 'Cause : quantités vendues inférieures aux prévisions.', 'Mesure : revoir l’objectif de ventes et soutenir les ventes.'],
+        tableau: T(['Cause', 'Mesure à recommander'], ['Quantités vendues inférieures aux prévisions', 'Revoir l’objectif de ventes et soutenir les ventes'], ['Prix d’achat plus élevés que prévu', 'Négocier avec le fournisseur ou en comparer d’autres'], ['Dépense imprévue', 'Prévoir une réserve pour imprévus'], ['Poste oublié dans le budget', 'L’ajouter au prochain budget']),
+      }),
+      questions: [{ question: 'Électricité : budget 300.00, effectif 270.00. Écart et appréciation ?', reponse: '270.00 − 300.00 = −30.00, soit −10,0 % : une charge plus basse que prévu, écart favorable.' },
+        { question: "Achats de marchandises : écart défavorable de 1'800.00 ; le fournisseur a augmenté ses prix. Quelle mesure recommander ?", reponse: 'Négocier avec le fournisseur ou en comparer d’autres : la cause est un prix d’achat plus élevé que prévu.' },
+      ],
     },
   ],
 
@@ -465,7 +471,14 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
     },
     {
       titre: '3. Contrôler les paiements',
-      texte: ['Chaque versement du relevé bancaire est rapproché de sa facture. Une facture échue et non payée, un paiement partiel ou un escompte déduit après le délai demandent un rappel au client.'],
+      texte: ['Chaque versement du relevé bancaire est rapproché de sa facture. Selon la situation, on choisit la mesure à prendre.'],
+      methode: [
+        'Facture réglée (montant entier, ou escompte déduit dans le délai) : la classer.',
+        'Pas de paiement, échéance pas encore atteinte : attendre.',
+        'Pas de paiement, échéance passée : envoyer un rappel pour le montant total.',
+        'Paiement partiel : relancer le client pour le solde.',
+        'Escompte déduit après le délai : réclamer l’escompte au client.',
+      ],
       exemple: ex('Facture de 860.00 du 26.02.2026, payable à 30 jours. Le relevé montre un versement de 500.00 le 28.03.2026. Contrôle au 31.03.2026.', {
         lignes: ['Le versement ne couvre pas la facture : paiement partiel.', 'Reste à encaisser : 860.00 − 500.00 = 360.00 ; on relance le client.'],
       }),

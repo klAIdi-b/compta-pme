@@ -67,8 +67,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   `facturation-cfc2-cycles-du-leman-mars` (mêmes données que le dossier de maturité) ; modules Apprendre « Budget et
   décompte » et « Factures et paiements » (générateurs `budgetEcart`, `factureCalcul`, `paiementSituation`) et leurs
   leçons ; section « Les documents d'une vente » du chapitre Facturation ; rubrique TVA masquée sans opérations.
-  Vérifié par l'expert-comptable et le pédagogue. À proposer : exercer le niveau C4 (recommandation, mesure) dans les
-  deux modules ; l'exemple du chapitre Facturation passe une écriture avec TVA (notion de l'option Finances).
+  Vérifié par l'expert-comptable et le pédagogue. Niveau C4 ajouté le 29.11.2026 (commité) à la demande de
+  l'enseignant : `budgetAnalyse` (poste à examiner, son écart, cause déduite des chiffres pour quantités et prix,
+  mesure à recommander ; une question sur trois) et `paiementMesure` (mesure selon la situation, libellés sans
+  justification, mesure voisine toujours proposée) ; leçons complétées. Proposé par le pédagogue, non fait : un cas à
+  deux factures du même client. L'exemple du chapitre Facturation passe une écriture avec TVA (notion de l'option Finances).
   Manuel de l'option Finances non disponible : contenus E&S gardés.
 - Logiciel comptable professionnel (`VISION_LOGICIEL.md`) : V1 à V5 dans `main`. Maquette V6 (variantes par élève,
   `public/maquettes/variantes-eleve.html`) en attente de validation. Import d'un énoncé (demande du 29.11.2026) :
