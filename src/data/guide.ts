@@ -589,6 +589,41 @@ export const GUIDE: PartieGuide[] = [
         ],
       },
       {
+        id: 'import-enonce',
+        titre: 'Importer un énoncé (PDF, Word, texte)',
+        blocs: [
+          {
+            type: 'p',
+            texte:
+              'Un exercice que vous avez déjà (repris d’un manuel, d’un ancien support) devient un exercice du logiciel, ' +
+              'que vos élèves font à l’écran plutôt que sur papier.',
+          },
+          {
+            type: 'etapes',
+            items: [
+              'Onglet « Exercices », « Importer un énoncé (PDF, Word, texte)… » : déposez le fichier (PDF avec texte, Word ' +
+                '.docx, LibreOffice .odt, texte .txt) ou collez le texte.',
+              'Relisez ce que le logiciel a reconnu : l’entreprise, la forme juridique, la période, l’année de l’élève et ' +
+                'les opérations (une ligne qui commence par un numéro). Les montants sont surlignés pour être relus ; une ' +
+                'ligne non reconnue va dans la consigne. Tout se corrige ici.',
+              'Bilan d’ouverture : chaque poste est rattaché à un compte du plan du cours. Un nom identique est rattaché ' +
+                'd’office ; un nom proche est proposé, à confirmer ; sinon, choisissez le compte. Aucun compte n’est créé.',
+              '« Créer l’exercice » l’ouvre dans l’éditeur. Saisissez le corrigé dans le journal, puis relisez « Montants à ' +
+                'vérifier » : un montant du corrigé absent du texte de son opération y est signalé (marquez-le « Justifié » ' +
+                's’il est juste).',
+            ],
+          },
+          {
+            type: 'retenir',
+            texte:
+              'Le document est lu dans votre navigateur, il n’est envoyé nulle part. L’exercice importé reste dans vos ' +
+              'exercices et dans les fichiers que vous distribuez, jamais sur le site public. Un PDF scanné (sans texte) ' +
+              'n’est pas encore lu : ouvrez-le dans Word, qui le convertit en texte, puis importez le fichier Word. Un ancien ' +
+              'fichier .doc s’enregistre d’abord en .docx ou en PDF.',
+          },
+        ],
+      },
+      {
         id: 'enonce-papier',
         titre: 'Énoncés sur papier',
         blocs: [

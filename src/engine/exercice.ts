@@ -86,6 +86,11 @@ export interface Exercice {
    */
   aReecrire?: { numero: string; texte: string }[];
   /**
+   * Exercice importé d'un document par l'enseignant (import d'un énoncé, 29.11.2026) : nom du fichier, date, et montants
+   * du corrigé absents du texte que l'enseignant a marqués « justifiés » (`cleJustifie` dans `import-enonce.ts`).
+   */
+  importe?: { fichier: string; le: string; justifies?: string[] };
+  /**
    * Code imprimé sur l'énoncé papier, choisi par l'enseignant (sinon calculé : `codeExercice` dans `papier.ts`). Il
    * associe la copie d'un élève qui a travaillé sur la feuille au bon corrigé.
    */

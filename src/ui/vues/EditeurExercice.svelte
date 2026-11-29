@@ -23,10 +23,11 @@
   import { comptesDuNiveau, NIVEAUX, type Niveau } from '../../engine/plan';
   import { lireDate } from '../../engine/dates';
   import type { Centimes } from '../../engine/money';
-  import { dt, m, normaliser, TITRES_CLASSES } from '../format';
+  import { dateHeure, dt, m, normaliser, TITRES_CLASSES } from '../format';
   import ChampCompte from '../composants/ChampCompte.svelte';
   import ImprimerExercice from '../composants/ImprimerExercice.svelte';
   import { codeExercice } from '../../engine/papier';
+  import { cleJustifie, montantsHorsTexte, type MontantAVerifier } from '../../engine/import-enonce';
   import ChampMontant from '../composants/ChampMontant.svelte';
   import BoutonRetirer from '../composants/BoutonRetirer.svelte';
   import { PIECE_BOUCLEMENT, POINTS_BOUCLEMENT_PAR_DEFAUT } from '../../engine/correction-bouclement';
@@ -240,6 +241,14 @@
   const controle = $derived(controlerExercice(construire(), plan));
   /** Exercice tel qu'il est à l'écran, pour l'impression de l'énoncé et du corrigé. */
   const aImprimer = $derived(construire());
+  /** Exercice importé d'un document : montants du corrigé absents du texte de leur opération (garde-fou de l'import). */
+  const importe = $derived(enseignant.trouver(id)?.importe);
+  const aVerifier = $derived(importe ? montantsHorsTexte(aImprimer.operations, aImprimer.corrige ?? [], importe.justifies ?? []) : []);
+  function justifier(mv: MontantAVerifier) {
+    const actuel = enseignant.trouver(id);
+    if (!actuel?.importe) return;
+    enseignant.enregistrer({ ...actuel, importe: { ...actuel.importe, justifies: [...(actuel.importe.justifies ?? []), cleJustifie(mv)] } });
+  }
 
   function enregistrer() {
     enseignant.enregistrer(construire());
@@ -303,6 +312,31 @@
   </div>
 </div>
 {#if message}<p class="info" role="status">{message}</p>{/if}
+{#if importe}
+  <section class="carte importe" aria-label="Exercice importé">
+    <div class="corps-carte">
+      <p class="message information">
+        Exercice importé de « {importe.fichier} » le {dateHeure(importe.le)} · {aImprimer.operations.length} opération{aImprimer.operations.length > 1 ? 's' : ''}.
+        {(aImprimer.corrige?.length ?? 0) === 0 ? 'Il reste à saisir le corrigé dans le journal, puis à vérifier le contrôle de l’exercice.' : ''}
+      </p>
+      {#if aVerifier.length}
+        <h2>Montants à vérifier</h2>
+        <p class="discret petit">Ces montants du corrigé ne figurent pas dans le texte de leur opération : un montant mal lu ou mal recopié ? S'il est juste (repris d'une autre opération, calculé), marquez-le « Justifié ».</p>
+        <ul class="a-verifier">
+          {#each aVerifier as mv (cleJustifie(mv))}
+            <li>
+              <span><b>Opération {mv.piece}</b> · {m(mv.centimes)} · « {aImprimer.operations.find((o) => o.numero === mv.piece)?.texte} »</span>
+              <button class="btn btn-petit" onclick={() => justifier(mv)}>Justifié</button>
+            </li>
+          {/each}
+        </ul>
+      {:else if (aImprimer.corrige?.length ?? 0) > 0}
+        <p class="ok">Montants du corrigé : chacun figure dans le texte de son opération (ou a été justifié).</p>
+      {/if}
+    </div>
+  </section>
+{/if}
+
 {#if aReecrire.length}
   <section class="carte reecrire" aria-label="Opérations à réécrire">
     <div class="corps-carte">
@@ -660,6 +694,10 @@
 {/if}
 
 <style>
+  .importe h2 { margin: var(--e-3) 0 var(--e-1); }
+  .a-verifier { list-style: none; margin: 0; padding: 0; }
+  .a-verifier li { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); padding: var(--e-2) 0; border-bottom: 1px solid var(--c-bordure-3); }
+  .petit { font-size: var(--t-13); }
   .aide-seuil { padding: 0 14px 12px; margin: 0; }
   .aide-code { margin: 4px 0 0; }
   .boutons { display: flex; gap: 8px; }

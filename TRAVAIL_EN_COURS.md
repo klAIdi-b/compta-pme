@@ -56,6 +56,13 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Étape suivante : contenus de 2ème CFC (facturation sans escompte avec TVA, contrôle des paiements, modules
   Apprendre) d'après le volume 3 de CREME (Partie VIII), déposé le 29.11.2026. Manuel de l'option Finances non
   disponible : contenus E&S gardés.
+- Logiciel comptable professionnel (`VISION_LOGICIEL.md`) : V1 à V5 dans `main`. Maquette V6 (variantes par élève,
+  `public/maquettes/variantes-eleve.html`) en attente de validation. Import d'un énoncé (demande du 29.11.2026) :
+  maquette `public/maquettes/import-enonce.html` validée le 29.11.2026 (pdf.js accepté, OCR des PDF scannés en
+  deuxième étape, texte des opérations gardé tel quel, corrigé saisi dans le journal) ; réalisé sur `apercu`, publié
+  sur la prévisualisation : `src/engine/import-enonce.ts` (reconnaissance, rattachement aux comptes, contrôle des montants),
+  `src/io/lire-document.ts` (Word, LibreOffice, texte, PDF par pdf.js « legacy »), `ImportEnonce.svelte`, montants à
+  vérifier dans l'éditeur, guide. Reste : accord de l'enseignant sur l'import, fusion dans `main`, puis OCR si demandé.
 
 ## Prochaine étape
 

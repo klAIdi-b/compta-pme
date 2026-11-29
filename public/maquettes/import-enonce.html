@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Compta PME · Importer un énoncé</title>
+<style>
+/* Maquette du 27.11.2026 (VISION_LOGICIEL.md, phases V1 et V2). Variables du design system validé (theme.css).
+   Chaque écran est écrit une fois (<template>) et affiché dans deux cadres : ordinateur (1100 px) et téléphone (360 px) ;
+   la mise en page du téléphone vient des requêtes de conteneur (@container). Maquette statique. */
+:root {
+  --c-structure: #1f4e78; --c-structure-2: #163a5a; --c-nuit: #11304d; --c-encre: #0f2742;
+  --c-selection: #d6e4f0; --c-bleu-doux: #eaf1f8; --c-fond-tete: #f8fafc; --c-fond-page: #f6f7f9; --c-fond: #ffffff;
+  --c-zebra: #fafbfd;
+  --c-action: #c4501a; --c-action-fonce: #a8420f; --c-accent: #e8601c; --c-orange-doux: #fdf0e8;
+  --c-texte: #1b2430; --c-texte-2: #56616f; --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6;
+  --c-succes: #1d6b3a; --c-succes-fond: #e6f3ea; --c-erreur: #b00020; --c-erreur-fond: #fdecee;
+  --c-avert: #7a5200; --c-avert-fond: #fff5db; --c-avert-trait: #c98a00; --c-info-fond: #eaf1f8;
+  --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  --r-1: 4px; --r-2: 6px; --r-3: 8px;
+  --ombre-haute: 0 10px 30px rgba(15, 39, 66, 0.1), 0 2px 6px rgba(15, 39, 66, 0.06);
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-15); line-height: 1.5; color: var(--c-texte); background: var(--c-fond-page); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.num, .montant { font-variant-numeric: tabular-nums lining-nums; }
+.montant { text-align: right; white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+button, input, select { font: inherit; }
+
+/* ---------- Page de présentation ---------- */
+.doc { max-width: 1560px; margin: 0 auto; padding: var(--e-6) var(--e-5) var(--e-7); }
+.doc > header { max-width: 82ch; margin-bottom: var(--e-5); }
+.doc > header h1 { font-size: var(--t-26); color: var(--c-encre); letter-spacing: -0.015em; }
+.doc > header p { margin-top: var(--e-2); }
+.sommaire { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-4); }
+.sommaire a { font-size: var(--t-14); color: var(--c-structure); background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); padding: 6px 10px; text-decoration: none; }
+.phase { margin-top: var(--e-7); font-size: var(--t-20); color: var(--c-encre); padding-bottom: var(--e-2); border-bottom: 2px solid var(--c-structure); }
+.ecran-doc { margin-top: var(--e-6); }
+.ecran-doc > h3 { font-size: var(--t-17); color: var(--c-encre); }
+.ecran-doc > p.explication { max-width: 90ch; margin: var(--e-2) 0 var(--e-4); color: var(--c-texte); }
+.cadres { display: flex; gap: var(--e-5); align-items: flex-start; flex-wrap: wrap; }
+.etiq { font-size: var(--t-12); color: var(--c-texte-2); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: var(--e-2); }
+.cadre { container-type: inline-size; background: var(--c-fond-page); border: 1px solid #c3ccd7; border-radius: var(--r-3); overflow: hidden; box-shadow: var(--ombre-haute); }
+.cadre.ordi { width: 1100px; max-width: 100%; }
+.cadre.tel { width: 360px; border-radius: 22px; }
+.question { max-width: 90ch; margin-top: var(--e-4); background: var(--c-orange-doux); border-left: 4px solid var(--c-accent); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); }
+.question b { display: block; }
+
+/* ---------- Composants de l'application ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 40px; padding: 0 var(--e-4); border-radius: var(--r-2); border: 1px solid var(--c-bordure); background: var(--c-fond); color: var(--c-structure); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn.principal { background: var(--c-action); border-color: var(--c-action); color: #fff; }
+.btn.petit { min-height: 32px; padding: 0 var(--e-3); font-size: var(--t-14); }
+.lien { color: var(--c-structure); font-weight: 550; text-decoration: underline; text-underline-offset: 2px; }
+.discret { color: var(--c-texte-2); }
+.pastille { display: inline-block; font-size: var(--t-12); font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--c-bleu-doux); color: var(--c-structure); white-space: nowrap; }
+.pastille.papier { background: var(--c-orange-doux); color: var(--c-action-fonce); }
+.pastille.fichier { background: #eef0f3; color: var(--c-texte-2); }
+.pastille.ok { background: var(--c-succes-fond); color: var(--c-succes); }
+.message { border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); border: 1px solid; }
+.message.information { background: var(--c-info-fond); border-color: #c6d7ea; color: var(--c-encre); }
+.message.avert { background: var(--c-avert-fond); border-color: var(--c-avert-trait); color: var(--c-avert); }
+.message.succes { background: var(--c-succes-fond); border-color: #a9d3b6; color: var(--c-succes); }
+.message.erreur { background: var(--c-erreur-fond); border-color: #f0b3bc; color: var(--c-erreur); }
+.carte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
+.carte > header { padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; }
+.carte > header h2 { font-size: var(--t-17); color: var(--c-encre); }
+.carte > .corps { padding: var(--e-4); }
+table.t { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
+table.t th { text-align: left; font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); background: var(--c-fond-tete); padding: 8px 12px; border-bottom: 1px solid var(--c-bordure-2); }
+table.t td { padding: 8px 12px; border-bottom: 1px solid var(--c-bordure-3); vertical-align: top; }
+table.t tbody tr:nth-child(even) td { background: var(--c-zebra); }
+table.t th.montant, table.t td.montant { text-align: right; }
+table.t td.num:first-child { white-space: nowrap; }
+table.t tfoot td { font-weight: 650; border-top: 2px solid var(--c-bordure-2); }
+.no { font-size: var(--t-12); color: var(--c-texte-2); margin-left: 6px; }
+.champ { display: flex; flex-direction: column; gap: 4px; }
+.champ label { font-size: var(--t-13); font-weight: 600; color: var(--c-texte); }
+.champ .aide { font-size: var(--t-12); color: var(--c-texte-2); }
+.saisie { min-height: 40px; border: 1px solid var(--c-bordure); border-radius: var(--r-1); padding: 0 10px; background: #fff; display: flex; align-items: center; color: var(--c-texte); }
+.saisie.vide { color: var(--c-texte-2); }
+.saisie.actif { outline: 2px solid var(--c-accent); outline-offset: 0; }
+.saisie.montant { justify-content: flex-end; }
+
+/* Bandeau commun aux trois espaces */
+.bandeau { display: flex; align-items: center; gap: var(--e-3); min-height: 56px; padding: 0 var(--e-5); background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: var(--e-2); font-weight: 700; color: var(--c-encre); }
+.marque i { width: 28px; height: 28px; border-radius: var(--r-2); background: var(--c-action); color: #fff; display: grid; place-items: center; font-size: var(--t-12); font-style: normal; }
+.onglets { display: flex; gap: var(--e-1); margin-left: var(--e-4); }
+.onglets a { color: var(--c-structure); text-decoration: none; font-weight: 600; padding: 16px 12px 14px; border-bottom: 3px solid transparent; font-size: var(--t-15); }
+.onglets a.actif { border-bottom-color: var(--c-accent); color: var(--c-encre); }
+.annexes { margin-left: auto; display: flex; gap: var(--e-1); }
+.annexes a { color: var(--c-structure); text-decoration: none; font-weight: 550; padding: 8px 10px; border-radius: var(--r-2); font-size: var(--t-14); }
+.initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-bleu-doux); color: var(--c-structure); display: grid; place-items: center; font-size: var(--t-13); font-weight: 700; }
+.page { padding: var(--e-5); display: flex; flex-direction: column; gap: var(--e-5); }
+.titre-page { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap; }
+.titre-page h1 { font-size: var(--t-26); color: var(--c-encre); letter-spacing: -0.015em; }
+.titre-page .sous { color: var(--c-texte-2); margin-top: 2px; }
+.actions { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+
+/* Accueil */
+.portes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-4); }
+.porte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-2); }
+.porte .espace { font-size: var(--t-12); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c-action-fonce); }
+.porte h2 { font-size: var(--t-17); color: var(--c-encre); }
+.porte p { font-size: var(--t-14); color: var(--c-texte-2); flex: 1; }
+.reprise { display: grid; grid-template-columns: 1fr auto; gap: var(--e-4); align-items: center; background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-left: 4px solid var(--c-structure); border-radius: var(--r-3); padding: var(--e-4) var(--e-5); }
+.barre-av { height: 8px; background: var(--c-bordure-3); border-radius: 999px; overflow: hidden; margin-top: var(--e-2); max-width: 420px; }
+.barre-av span { display: block; height: 100%; background: var(--c-structure); }
+
+/* Mes dossiers */
+.liste-dossiers .ligne-dossier { display: grid; grid-template-columns: 1.6fr 1fr 0.9fr 1fr auto; gap: var(--e-3); align-items: center; padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); }
+.liste-dossiers .ligne-dossier.tete { font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); background: var(--c-fond-tete); }
+.ligne-dossier .nom b { display: block; color: var(--c-encre); }
+.ligne-dossier .nom span { font-size: var(--t-13); color: var(--c-texte-2); }
+.ligne-dossier .av { font-size: var(--t-13); color: var(--c-texte-2); }
+.ligne-dossier .av .barre-av { margin-top: 4px; height: 6px; }
+.menu-nouveau { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-3); }
+.choix { border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); background: var(--c-fond); }
+.choix b { display: block; color: var(--c-encre); }
+.choix span { font-size: var(--t-13); color: var(--c-texte-2); }
+.choix.mis-en-avant { border-color: var(--c-accent); background: var(--c-orange-doux); }
+
+/* Dans un dossier : cadre de logiciel */
+.appli { display: grid; grid-template-columns: 220px 1fr; min-height: 640px; }
+.laterale { background: var(--c-nuit); color: #dce6f0; padding: var(--e-4) 0; font-size: var(--t-14); }
+.laterale .dossier-nom { padding: 0 var(--e-4) var(--e-3); border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: var(--e-2); }
+.laterale .dossier-nom b { display: block; color: #fff; font-size: var(--t-15); }
+.laterale .dossier-nom span { font-size: var(--t-12); color: #a9bccf; }
+.laterale .groupe { padding: var(--e-3) var(--e-4) 4px; font-size: var(--t-12); text-transform: uppercase; letter-spacing: .06em; color: #8fa6bd; font-weight: 600; }
+.laterale a { display: flex; justify-content: space-between; align-items: center; padding: 7px var(--e-4); color: #dce6f0; text-decoration: none; border-left: 3px solid transparent; }
+.laterale a.actif { background: rgba(255,255,255,.08); border-left-color: var(--c-accent); color: #fff; font-weight: 600; }
+.laterale a .coche { font-size: var(--t-12); color: #9fd3b0; }
+.tete-dossier { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-5); background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); flex-wrap: wrap; }
+.tete-dossier .fil { font-size: var(--t-14); color: var(--c-texte-2); }
+.tete-dossier .fil b { color: var(--c-encre); }
+.tete-dossier .droite { margin-left: auto; display: flex; gap: var(--e-2); align-items: center; }
+.bouton-menu { display: none; }
+.corps-dossier { display: grid; grid-template-columns: 1fr 300px; gap: var(--e-4); padding: var(--e-4) var(--e-5); align-items: start; }
+.corps-dossier.plein { grid-template-columns: 1fr; }
+.enonce { font-size: var(--t-14); }
+.enonce ol { margin: 0; padding-left: 0; list-style: none; }
+.enonce li { padding: 6px 0; border-bottom: 1px solid var(--c-bordure-3); display: grid; grid-template-columns: 28px 1fr auto; gap: 6px; }
+.enonce li .n { font-weight: 700; color: var(--c-structure); }
+.enonce li.courante { background: var(--c-bleu-doux); margin: 0 -16px; padding: 6px 16px; }
+.enonce li .fait { font-size: var(--t-12); color: var(--c-succes); }
+.grille { display: grid; grid-template-columns: 80px 110px 1fr; gap: var(--e-3); }
+.lignes-saisie { display: grid; grid-template-columns: 1fr 1fr 120px; gap: var(--e-2) var(--e-3); margin-top: var(--e-3); }
+.lignes-saisie .entete-col { font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); }
+.equilibre { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); margin-top: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--c-bordure-3); flex-wrap: wrap; }
+.equilibre .ok { color: var(--c-succes); font-weight: 600; font-size: var(--t-14); }
+.saisie-carte { box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.07); }
+
+/* Ouverture */
+.deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); }
+.bilan-saisie td .saisie { min-height: 34px; }
+.etapes { display: flex; gap: var(--e-2); font-size: var(--t-13); flex-wrap: wrap; }
+.etapes span { padding: 4px 10px; border-radius: 999px; background: var(--c-bordure-3); color: var(--c-texte-2); font-weight: 600; }
+.etapes span.fait { background: var(--c-succes-fond); color: var(--c-succes); }
+.etapes span.encours { background: var(--c-structure); color: #fff; }
+.formulaire { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); }
+.formulaire .large { grid-column: 1 / -1; }
+
+/* Corriger */
+.etats-copies td .pastille { margin-right: 4px; }
+.statut-juste { color: var(--c-succes); font-weight: 600; }
+.statut-faux { color: var(--c-erreur); font-weight: 600; }
+.statut-partiel { color: var(--c-avert); font-weight: 600; }
+.note { font-size: var(--t-20); font-weight: 700; color: var(--c-encre); }
+
+/* Impression */
+.feuille { background: #fff; border: 1px solid var(--c-bordure-2); box-shadow: 0 2px 10px rgba(15,39,66,.1); width: 100%; max-width: 520px; aspect-ratio: 210 / 297; padding: 28px 30px; font-family: Helvetica, Arial, sans-serif; font-size: 10px; line-height: 1.4; overflow: hidden; }
+.feuille h4 { font-size: 15px; margin: 0 0 2px; color: #0f2742; }
+.feuille .code { float: right; border: 1.5px solid #0f2742; padding: 4px 8px; font-weight: 700; font-size: 11px; }
+.feuille table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+.feuille td, .feuille th { border-bottom: 0.5px solid #c3ccd7; padding: 2px 4px; text-align: left; }
+.feuille .m { text-align: right; }
+.feuille .sect { font-weight: 700; margin-top: 8px; color: #1f4e78; }
+.imprimer-grille { display: grid; grid-template-columns: 320px 1fr; gap: var(--e-5); align-items: start; }
+.options-impr label { display: flex; gap: var(--e-2); align-items: flex-start; padding: 6px 0; font-size: var(--t-14); }
+.case { width: 18px; height: 18px; border: 1.5px solid var(--c-bordure); border-radius: 3px; flex: none; margin-top: 2px; display: grid; place-items: center; font-size: 12px; color: #fff; }
+.case.cochee { background: var(--c-structure); border-color: var(--c-structure); }
+
+/* Cours */
+.sous-onglets { display: flex; gap: var(--e-2); border-bottom: 1px solid var(--c-bordure-2); }
+.sous-onglets a { padding: 8px 12px; text-decoration: none; color: var(--c-structure); font-weight: 600; border-bottom: 3px solid transparent; font-size: var(--t-14); }
+.sous-onglets a.actif { border-bottom-color: var(--c-accent); color: var(--c-encre); }
+.modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e-3); }
+.module { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); display: flex; flex-direction: column; gap: 4px; }
+.module b { color: var(--c-encre); }
+.module .etat { font-size: var(--t-13); color: var(--c-texte-2); }
+.module .etat.reussi { color: var(--c-succes); }
+.pont { display: flex; justify-content: space-between; align-items: center; gap: var(--e-4); flex-wrap: wrap; background: var(--c-bleu-doux); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); }
+
+/* ---------- Téléphone (cadre étroit) ---------- */
+@container (max-width: 600px) {
+  .bandeau { padding: var(--e-2) var(--e-4) 0; gap: var(--e-2); }
+  .onglets { order: 3; width: 100%; margin-left: 0; }
+  .onglets a { padding: 10px 8px 9px; font-size: var(--t-14); }
+  .onglets a.cache-tel { display: none; }
+  .annexes a.texte { display: none; }
+  .page { padding: var(--e-4); gap: var(--e-4); }
+  .titre-page h1 { font-size: var(--t-20); }
+  .portes, .menu-nouveau, .modules, .deux-colonnes, .formulaire, .imprimer-grille { grid-template-columns: 1fr; }
+  .reprise { grid-template-columns: 1fr; padding: var(--e-4); }
+  .reprise .btn { width: 100%; }
+  .liste-dossiers .ligne-dossier { grid-template-columns: 1fr auto; gap: 4px var(--e-3); }
+  .liste-dossiers .ligne-dossier.tete { display: none; }
+  .liste-dossiers .ligne-dossier .origine, .liste-dossiers .ligne-dossier .av { grid-column: 1; }
+  .liste-dossiers .ligne-dossier .modif { display: none; }
+  .liste-dossiers .ligne-dossier .ouvrir { grid-column: 2; grid-row: 1 / span 3; }
+  .actions { width: 100%; }
+  .actions .btn { flex: 1; }
+  .appli { grid-template-columns: 1fr; min-height: 0; }
+  .laterale { display: none; }
+  .bouton-menu { display: inline-flex; }
+  .tete-dossier { padding: var(--e-2) var(--e-4); }
+  .tete-dossier .droite .pastille.mode { display: none; }
+  .corps-dossier { grid-template-columns: 1fr; padding: var(--e-3) var(--e-4); }
+  .corps-dossier .enonce-colonne { order: -1; }
+  .enonce li:not(.courante) { display: none; }
+  .enonce .tout { display: block; }
+  .grille { grid-template-columns: 1fr 1fr; }
+  .grille .large-tel { grid-column: 1 / -1; }
+  .lignes-saisie { grid-template-columns: 1fr; }
+  .lignes-saisie .entete-col { display: none; }
+  .lignes-saisie .etiquette-tel { display: block; }
+  table.empile thead { display: none; }
+  table.empile tr { display: block; border-bottom: 1px solid var(--c-bordure-2); padding: 6px 0; }
+  table.empile td { display: flex; justify-content: space-between; gap: var(--e-3); border: none; padding: 3px 12px; }
+  table.empile td::before { content: attr(data-etiquette); font-size: var(--t-12); color: var(--c-texte-2); font-weight: 600; }
+  table.empile td.libre::before { content: none; }
+  table.empile tbody tr:nth-child(even) td { background: none; }
+  .feuille { max-width: 100%; padding: 14px; font-size: 8px; }
+  .cache-tel { display: none !important; }
+}
+.etiquette-tel { display: none; font-size: var(--t-12); font-weight: 600; color: var(--c-texte-2); margin-bottom: -4px; }
+.seul-tel { display: none; }
+@container (max-width: 600px) { .seul-tel { display: revert; } }
+</style>
+<style>
+/* Écrans de l'import d'un énoncé (s'ajoutent aux styles de la maquette V1 et V2). */
+.aide { font-size: var(--t-13); color: var(--c-texte-2); margin: 0; }
+.zone-depot { border: 2px dashed var(--c-bordure); border-radius: var(--r-3); background: var(--c-fond); padding: var(--e-6) var(--e-4); display: flex; flex-direction: column; align-items: center; gap: var(--e-2); text-align: center; }
+.zone-texte { min-height: 90px; border: 1px solid var(--c-bordure); border-radius: var(--r-1); padding: var(--e-2) var(--e-3); font-size: var(--t-14); }
+.source p { margin: 0 0 var(--e-2); font-size: var(--t-14); }
+.source .non-reconnu { background: var(--c-avert-fond); padding: 2px 4px; border-radius: var(--r-1); }
+mark { background: #fff1b8; color: inherit; padding: 0 2px; border-radius: 2px; font-variant-numeric: tabular-nums; }
+.pastille.propose { background: var(--c-avert-fond); color: var(--c-avert); }
+.controles { list-style: none; margin: 0; padding: 0; }
+.controles li { display: grid; grid-template-columns: 28px 1fr auto; gap: var(--e-3); align-items: center; padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); font-size: var(--t-14); }
+.marque-etat { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: var(--t-13); }
+.controles li.ok .marque-etat { background: var(--c-succes-fond); color: var(--c-succes); }
+.controles li.a-faire .marque-etat { background: var(--c-avert-fond); color: var(--c-avert); }
+.deux-colonnes { align-items: start; }
+@container (max-width: 600px) {
+  .controles li { grid-template-columns: 28px 1fr; }
+  .controles li > :last-child { grid-column: 2; justify-self: start; }
+  table.empile td { flex-wrap: wrap; text-align: right; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+  <header>
+    <h1>Importer un énoncé (PDF, Word, texte) : maquettes</h1>
+    <p>Maquette du 29.11.2026, demande de l'enseignant : importer ses propres exercices, par exemple un exercice repris d'un manuel, pour que les élèves le fassent dans le logiciel plutôt que sur papier. Chaque écran est montré sur ordinateur (1100 px) et sur téléphone (360 px). L'exemple est un énoncé inventé (« Fleurs du Bourg ») ; les comptes proposés viennent du plan du cours. Maquette statique : les boutons ne fonctionnent pas.</p>
+    <p><b>Décisions du 29.11.2026 :</b> PDF avec texte lus par pdf.js (bibliothèque libre de Mozilla, chargée seulement au moment d'importer) ; Word (.docx), LibreOffice (.odt) et texte collé sans dépendance ; PDF scannés et photos (reconnaissance de caractères) dans une deuxième étape. <b>Ce qui ne change pas :</b> tout se passe dans le navigateur de l'enseignant, rien n'est envoyé en ligne ; un exercice importé reste dans « Mes exercices » et dans les fichiers distribués à la classe, jamais sur le site public ; aucun compte n'est créé : chaque nom du document est rattaché à un compte du plan du cours, choisi ou confirmé par l'enseignant.</p>
+    <nav class="sommaire" aria-label="Écrans">
+      <a href="#i-depot">I.1 Déposer le document</a><a href="#i-releture">I.2 Relire ce qui est reconnu</a><a href="#i-bilan">I.3 Bilan d'ouverture et comptes</a><a href="#i-editeur">I.4 Dans l'éditeur</a><a href="#i-controle">I.5 Contrôle du corrigé</a>
+    </nav>
+  </header>
+
+  <h2 class="phase">Du document à l'exercice</h2>
+
+  <section class="ecran-doc" id="i-depot" data-modele="m-depot">
+    <h3>I.1 Déposer le document</h3>
+    <p class="explication">Espace enseignant, onglet « Exercices » : « Importer un énoncé… ». On dépose le fichier (glisser ou choisir), ou on colle le texte. Formats : PDF avec texte, Word (.docx), LibreOffice (.odt), texte (.txt). Un ancien fichier Word (.doc) est refusé avec un conseil (« Enregistrez-le en .docx ou en PDF »). Un PDF sans texte (scan, photo) est reconnu comme tel : le logiciel explique comment obtenir le texte (ouvrir le PDF dans Word, ou copier le texte d'une photo avec le téléphone) en attendant la deuxième étape.</p>
+  </section>
+
+  <section class="ecran-doc" id="i-releture" data-modele="m-relecture">
+    <h3>I.2 Relire ce qui est reconnu</h3>
+    <p class="explication">À gauche, le texte tiré du document ; à droite, ce que le logiciel en a reconnu : l'entreprise, la forme juridique, la période, les opérations (une ligne qui commence par un numéro), leur date et leurs montants. Tous les montants reconnus sont surlignés, des deux côtés, pour être relus. Une ligne non reconnue n'est jamais perdue : elle va dans la consigne, et l'enseignant peut la déplacer. Tout se corrige ici, avant de créer l'exercice. L'année de l'élève (1ère CFC, 2ème CFC, maturité) se choisit : elle fixe les comptes proposés.</p>
+  </section>
+
+  <section class="ecran-doc" id="i-bilan" data-modele="m-bilan">
+    <h3>I.3 Bilan d'ouverture : rattacher chaque nom à un compte du plan</h3>
+    <p class="explication">Les postes du bilan d'ouverture trouvés dans le document sont rattachés aux comptes du plan du cours. Nom identique : rattaché d'office (« Caisse »). Nom proche : le logiciel propose, l'enseignant confirme (« Fournisseurs » → Dettes fournisseurs). Rien de trouvé : l'enseignant choisit dans la liste habituelle des comptes, par leur nom. Un compte hors du niveau choisi peut être ajouté à l'exercice, comme dans l'éditeur. L'équilibre actif = passif est contrôlé avant de continuer.</p>
+    <div class="question"><b>À trancher</b>Les noms des comptes de l'énoncé importé : le logiciel remplace-t-il dans le texte des opérations un ancien nom (« Fournisseurs ») par celui du plan du cours (« Dettes fournisseurs ») ? Ma recommandation : non. Le texte des opérations reste celui du document ; seuls les comptes du bilan d'ouverture et du corrigé sont ceux du plan. Les élèves apprennent ainsi à passer du vocabulaire d'un énoncé au plan du cours.</div>
+  </section>
+
+  <section class="ecran-doc" id="i-editeur" data-modele="m-editeur">
+    <h3>I.4 L'exercice dans l'éditeur, puis le corrigé</h3>
+    <p class="explication">« Créer l'exercice » l'ouvre dans l'éditeur habituel, avec un bandeau qui rappelle sa source et ce qui reste à faire. Le corrigé se saisit dans le journal, comme aujourd'hui. Ensuite, tout ce qui existe s'applique : aperçu, distribution par lien, code QR ou fichier, énoncé papier, correction des copies.</p>
+    <div class="question"><b>À trancher</b>Faut-il aussi reconnaître un corrigé présent dans le document (tableau « débit, crédit, montant ») ? Ma recommandation : pas dans cette étape. Les tableaux de corrigés varient beaucoup d'un manuel à l'autre et un compte mal reconnu fausserait toute la correction ; la saisie dans le journal, avec le contrôle ci-dessous, est plus sûre.</div>
+  </section>
+
+  <section class="ecran-doc" id="i-controle" data-modele="m-controle">
+    <h3>I.5 Contrôle : le corrigé et le texte disent-ils la même chose ?</h3>
+    <p class="explication">Garde-fou contre un montant mal lu ou mal recopié : pour chaque opération, un montant du corrigé qui n'apparaît pas dans son texte est signalé. L'enseignant vérifie ; s'il est justifié (un montant repris d'une autre opération, un calcul), il le marque « justifié ». Ce contrôle servira aussi à la reconnaissance de caractères de la deuxième étape.</p>
+  </section>
+</div>
+
+<template id="m-depot">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="titre-page"><div><h1>Importer un énoncé</h1><p class="sous">Exercices › Importer un énoncé</p></div></div>
+    <div class="zone-depot">
+      <b>Déposez le document ici</b>
+      <span class="discret">PDF avec texte · Word (.docx) · LibreOffice (.odt) · texte (.txt)</span>
+      <a class="btn" href="#">Choisir un fichier…</a>
+    </div>
+    <div class="carte"><header><h2>Ou collez le texte de l'énoncé</h2></header><div class="corps"><div class="zone-texte discret">Collez ici le texte copié depuis un document, une page web ou une photo…</div></div></div>
+    <p class="message information">Le document est lu dans ce navigateur : il n'est envoyé nulle part. L'exercice créé reste dans vos exercices et dans les fichiers que vous distribuez.</p>
+    <p class="message avert">Exemple : « Page 12.pdf » ne contient pas de texte (page scannée). Ouvrez-le dans Word, qui le convertit en texte, ou copiez le texte d'une photo avec votre téléphone, puis collez-le ci-dessus.</p>
+  </div>
+</template>
+
+<template id="m-relecture">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="titre-page"><div><h1>Relire · Exercice 7.docx</h1><p class="sous">Étape 1 sur 2 · énoncé et opérations</p></div><div class="actions"><a class="btn" href="#">Recommencer</a><a class="btn principal" href="#">Continuer : bilan d'ouverture</a></div></div>
+    <div class="deux-colonnes">
+      <div class="carte"><header><h2>Texte du document</h2></header>
+        <div class="corps source">
+          <p>Exercice 7 · Fleurs du Bourg</p>
+          <p>Mme Anne Dubois exploite en raison individuelle le magasin Fleurs du Bourg. Exercice du 01.01.2026 au 31.12.2026.</p>
+          <p>Bilan d'ouverture : Caisse <mark>2'400.00</mark> ; Banque <mark>15'600.00</mark> ; Stock de marchandises <mark>8'000.00</mark> ; Mobilier <mark>12'000.00</mark> ; Fournisseurs <mark>4'500.00</mark> ; Capital <mark>33'500.00</mark>.</p>
+          <p>1. 03.01 Achat de fleurs à crédit, <mark>1'200.00</mark>.</p>
+          <p>2. 05.01 Ventes au comptant, <mark>2'850.00</mark>.</p>
+          <p>3. 10.01 Versement de la caisse à la banque, <mark>2'000.00</mark>.</p>
+          <p>4. 15.01 Paiement du loyer par la banque, <mark>1'400.00</mark>.</p>
+          <p>5. 20.01 Mme Dubois prélève <mark>300.00</mark> en espèces pour ses besoins privés.</p>
+          <p>6. 31.01 Paiement par la banque de la facture de l'opération 1.</p>
+          <p class="non-reconnu">Travail à faire : passez les écritures au journal, puis établissez le bilan.</p>
+        </div>
+      </div>
+      <div class="carte"><header><h2>Reconnu</h2></header>
+        <div class="corps formulaire">
+          <div class="champ large"><label>Entreprise</label><div class="saisie">Fleurs du Bourg</div></div>
+          <div class="champ"><label>Forme juridique</label><div class="saisie">Raison individuelle ▾</div></div>
+          <div class="champ"><label>Année de l'élève</label><div class="saisie">1ère CFC ▾</div></div>
+          <div class="champ"><label>Début</label><div class="saisie num">01.01.2026</div></div>
+          <div class="champ"><label>Fin</label><div class="saisie num">31.12.2026</div></div>
+          <div class="champ large"><label>Consigne</label><div class="saisie">Travail à faire : passez les écritures au journal, puis établissez le bilan.</div><span class="aide">Ligne non reconnue comme opération, placée dans la consigne.</span></div>
+        </div>
+        <table class="t empile"><thead><tr><th>N°</th><th>Date</th><th>Opération</th></tr></thead><tbody>
+          <tr><td data-etiquette="N°" class="num">1</td><td data-etiquette="Date" class="num">03.01.2026</td><td data-etiquette="Opération">Achat de fleurs à crédit, <mark>1'200.00</mark>.</td></tr>
+          <tr><td data-etiquette="N°" class="num">2</td><td data-etiquette="Date" class="num">05.01.2026</td><td data-etiquette="Opération">Ventes au comptant, <mark>2'850.00</mark>.</td></tr>
+          <tr><td data-etiquette="N°" class="num">3</td><td data-etiquette="Date" class="num">10.01.2026</td><td data-etiquette="Opération">Versement de la caisse à la banque, <mark>2'000.00</mark>.</td></tr>
+          <tr><td data-etiquette="N°" class="num">4</td><td data-etiquette="Date" class="num">15.01.2026</td><td data-etiquette="Opération">Paiement du loyer par la banque, <mark>1'400.00</mark>.</td></tr>
+          <tr><td data-etiquette="N°" class="num">5</td><td data-etiquette="Date" class="num">20.01.2026</td><td data-etiquette="Opération">Mme Dubois prélève <mark>300.00</mark> en espèces pour ses besoins privés.</td></tr>
+          <tr><td data-etiquette="N°" class="num">6</td><td data-etiquette="Date" class="num">31.01.2026</td><td data-etiquette="Opération">Paiement par la banque de la facture de l'opération 1.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="m-bilan">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="titre-page"><div><h1>Relire · bilan d'ouverture</h1><p class="sous">Étape 2 sur 2 · rattacher chaque poste à un compte du plan du cours</p></div></div>
+    <div class="carte">
+      <table class="t empile"><thead><tr><th>Dans le document</th><th class="montant">Montant</th><th>Compte du plan du cours</th><th>État</th></tr></thead><tbody>
+        <tr><td data-etiquette="Document">Caisse</td><td data-etiquette="Montant" class="montant num">2'400.00</td><td data-etiquette="Compte"><div class="saisie">Caisse <span class="no">1000</span></div></td><td data-etiquette="État"><span class="pastille ok">Identique</span></td></tr>
+        <tr><td data-etiquette="Document">Banque</td><td data-etiquette="Montant" class="montant num">15'600.00</td><td data-etiquette="Compte"><div class="saisie">Banque (n/avoir) <span class="no">1020</span></div></td><td data-etiquette="État"><span class="pastille propose">Proposé · confirmer</span></td></tr>
+        <tr><td data-etiquette="Document">Stock de marchandises</td><td data-etiquette="Montant" class="montant num">8'000.00</td><td data-etiquette="Compte"><div class="saisie">Stock de marchandises <span class="no">1200</span></div></td><td data-etiquette="État"><span class="pastille ok">Identique</span></td></tr>
+        <tr><td data-etiquette="Document">Mobilier</td><td data-etiquette="Montant" class="montant num">12'000.00</td><td data-etiquette="Compte"><div class="saisie">Mobilier et installations <span class="no">1510</span></div></td><td data-etiquette="État"><span class="pastille propose">Proposé · confirmer</span></td></tr>
+        <tr><td data-etiquette="Document">Fournisseurs</td><td data-etiquette="Montant" class="montant num">4'500.00</td><td data-etiquette="Compte"><div class="saisie">Dettes fournisseurs <span class="no">2000</span></div></td><td data-etiquette="État"><span class="pastille propose">Proposé · confirmer</span></td></tr>
+        <tr><td data-etiquette="Document">Capital</td><td data-etiquette="Montant" class="montant num">33'500.00</td><td data-etiquette="Compte"><div class="saisie">Capital <span class="no">2800</span></div></td><td data-etiquette="État"><span class="pastille ok">Identique</span></td></tr>
+      </tbody></table>
+      <p class="aide" style="padding:var(--e-3) var(--e-4)">Côté actif ou passif : celui du compte choisi. Aucun compte n'est créé ; un compte hors de l'année choisie peut être ajouté à l'exercice.</p>
+    </div>
+    <div class="actions" style="justify-content:space-between"><span class="message succes">Actif 38'000.00 = Passif 38'000.00 · le bilan d'ouverture est équilibré.</span><a class="btn principal" href="#">Créer l'exercice</a></div>
+  </div>
+</template>
+
+<template id="m-editeur">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <p class="message information">Exercice importé de « Exercice 7.docx » le 29.11.2026 · 6 opérations, bilan d'ouverture équilibré. Il reste à saisir le corrigé, puis à vérifier le contrôle de l'exercice.</p>
+    <div class="titre-page"><div><h1>Fleurs du Bourg</h1><p class="sous">Éditeur d'exercice · 1ère CFC · entraînement</p></div><div class="actions"><a class="btn" href="#">Aperçu</a><a class="btn principal" href="#">Saisir le corrigé dans le journal</a></div></div>
+    <div class="carte"><header><h2>Contrôle de l'exercice</h2></header><div class="corps">
+      <p class="message avert">Opérations sans corrigé : 1, 2, 3, 4, 5, 6. Aucun retour ne sera donné aux élèves pour ces opérations.</p>
+    </div></div>
+  </div>
+</template>
+
+<template id="m-controle">
+  <div class="bandeau"><span class="marque"><i>CP</i>Compta PME</span><nav class="onglets"><a href="#" class="cache-tel">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><span class="annexes"><a href="#" class="texte" style="color:var(--c-encre);font-weight:700">Espace enseignant</a></span></div>
+  <div class="page">
+    <div class="carte"><header><h2>Contrôle de l'exercice</h2><span class="discret" style="font-size:var(--t-13)">corrigé saisi</span></header>
+      <ul class="controles">
+        <li class="ok"><span class="marque-etat">✓</span><span><b>Corrigé</b> · 6 opérations sur 6</span><span></span></li>
+        <li class="ok"><span class="marque-etat">✓</span><span><b>Montants</b> · opérations 1 à 5 : le montant du corrigé figure dans le texte</span><span></span></li>
+        <li class="a-faire"><span class="marque-etat">!</span><span><b>Opération 6</b> · le montant du corrigé (1'200.00) ne figure pas dans son texte : « Paiement par la banque de la facture de l'opération 1. »</span><a class="btn petit" href="#">Justifié</a></li>
+      </ul>
+      <p class="aide" style="padding:var(--e-3) var(--e-4)">Ici, 1'200.00 vient de l'opération 1 : l'enseignant le marque « justifié ». Un montant mal lu ou mal recopié (1'350.00 au lieu de 1'850.00) serait signalé de la même façon.</p>
+    </div>
+  </div>
+</template>
+
+<script>
+// Chaque section de la page reçoit son écran dans deux cadres : ordinateur et téléphone.
+for (const section of document.querySelectorAll('.ecran-doc')) {
+  const modele = document.getElementById(section.dataset.modele);
+  const cadres = document.createElement('div');
+  cadres.className = 'cadres';
+  for (const [classe, etiquette] of [['ordi', 'Ordinateur · 1100 px'], ['tel', 'Téléphone · 360 px']]) {
+    const bloc = document.createElement('div');
+    const etiq = document.createElement('div');
+    etiq.className = 'etiq';
+    etiq.textContent = etiquette;
+    const cadre = document.createElement('div');
+    cadre.className = `cadre ${classe}`;
+    cadre.appendChild(modele.content.cloneNode(true));
+    bloc.append(etiq, cadre);
+    cadres.appendChild(bloc);
+  }
+  const question = section.querySelector('.question');
+  section.insertBefore(cadres, question);
+}
+</script>
+</body>
+</html>

@@ -55,7 +55,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 ## Code
 
 - Svelte 5, Vite, TypeScript strict, Vitest. Pas de bibliothèque d'interface, pas de routeur.
-- Dépendances admises : `jspdf`, `jspdf-autotable`, `qrcode-generator` (chargées à la demande),
+- Dépendances admises : `jspdf`, `jspdf-autotable`, `qrcode-generator`, `pdfjs-dist` (version « legacy », import
+  d'un énoncé PDF, accord du 29.11.2026, exclue du cache hors ligne) (chargées à la demande),
   `@fontsource-variable/inter`. Toute autre dépendance doit être justifiée et acceptée.
 - `src/engine/` : moteur pur (aucun import d'interface ni du DOM), entièrement testé dans `tests/`.
   `src/ui/` : composants Svelte. `src/io/` : fichiers, localStorage. `src/data/` : plan, exercices, contenus.
@@ -148,7 +149,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 
 - Moteur : écritures et contrôles `journal.ts`, `dossier.ts` ; exercices `exercice.ts` ; correction
   `correction.ts`, `correction-bouclement.ts`, `notation.ts` ; TVA `tva.ts`, `formulaire-tva.ts` ; reprise
-  `reprise.ts` ; énoncé papier `papier.ts` ; clôture `cloture.ts` ; Apprendre `exercices-courts.ts`, `calculs.ts`,
+  `reprise.ts` ; énoncé papier `papier.ts` ; import d'un énoncé `import-enonce.ts` (lecture des fichiers
+  `src/io/lire-document.ts`, écran `ImportEnonce.svelte`) ; clôture `cloture.ts` ; Apprendre `exercices-courts.ts`, `calculs.ts`,
   `revision.ts` ; simulateur `src/engine/simulation/`.
 - Contenus : exercices `src/data/demos.ts` et fichiers voisins ; dossiers de pièces `src/data/dossiers/` ; théorie
   `src/data/theorie*.ts` ; leçons `src/data/lecons*.ts` ; modules `src/data/apprendre.ts`.
