@@ -27,6 +27,14 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   pour les classes 3 à 8 ; créance amortie récupérée (8510 sans immobilisation) vers les pertes sur créances ;
   escompte ou rabais avec TVA en maturité vers le chapitre Intérêts, escomptes et frais d'achat. En 1ère CFC, le
   chapitre générique du journal passe de 85 à 17 opérations sur 122. Tests ajoutés.
+  Action 5 (29.11.2026, commitée) : petites corrections de la théorie, dont douze blocs de `CHAPITRES_VALIDES`
+  (accord de l'enseignant par le choix de l'action). Art. 957 CO : « dépasse 500'000 francs » et « recettes et
+  dépenses ainsi que du patrimoine » (décision « normes suisses » ; texte de Fedlex, état au 01.10.2026) ;
+  propriétaire « rémunéré par le bénéfice » ; tableau des types de comptes avec « SF inscrit au » et « Solde »,
+  comptes correctifs 3209, 3210, 3805 et 4209 ; trois questions aussi au journal ; notions de 2ème CFC remplacées
+  (tableau de l'effet d'une opération) ou marquées dans les chapitres de 1ère CFC ; contraste 1520 / 1521 au chapitre
+  Bilan (photocopieuse gardée en 1520, décision de l'enseignant) ; renvoi du chapitre Salaires précisé ; Mme Favre
+  devenue Mme Golay (théorie et leçon de 1ère CFC). Vérifié par l'expert-comptable.
 
 ## Prochaine étape
 

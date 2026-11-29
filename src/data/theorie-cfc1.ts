@@ -110,7 +110,7 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
             {
               type: 'contraste',
               cas: [
-                { titre: 'Comptabilité complète', texte: ["Raison individuelle ou société de personnes dont le chiffre d'affaires atteint 500'000 francs ; toutes les personnes morales.", 'Bilan, compte de résultat, journal, pièces justificatives.'] },
+                { titre: 'Comptabilité complète', texte: ["Raison individuelle ou société de personnes dont le chiffre d'affaires dépasse 500'000 francs ; toutes les personnes morales.", 'Bilan, compte de résultat, journal, pièces justificatives.'] },
                 { titre: 'Comptabilité simplifiée', texte: ["Raison individuelle ou société de personnes en dessous de 500'000 francs.", 'Recettes, dépenses et patrimoine. Elle doit être tenue avec le même soin.'] },
               ],
             },
@@ -124,7 +124,7 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
         questions: [
           { question: 'Citez deux personnes ou organismes extérieurs à l’entreprise qui consultent ses comptes.', reponse: 'La banque, avant un crédit, et l’administration fiscale, pour l’impôt. On peut aussi citer un fournisseur ou un repreneur.' },
           { question: 'Combien de temps faut-il conserver les pièces et les comptes annuels ?', reponse: 'Dix ans (CO art. 958f).' },
-          { question: "Une raison individuelle réalise un chiffre d'affaires de 320'000.00. Quelle comptabilité doit-elle tenir ?", reponse: "Une comptabilité des recettes, des dépenses et du patrimoine suffit : le seuil de 500'000 francs n'est pas atteint." },
+          { question: "Une raison individuelle réalise un chiffre d'affaires de 320'000.00. Quelle comptabilité doit-elle tenir ?", reponse: "Une comptabilité des recettes, des dépenses et du patrimoine suffit : le seuil de 500'000 francs n'est pas dépassé." },
           { question: 'Pourquoi les comptes sont-ils établis pour une période déterminée ?', reponse: "Pour mesurer un résultat : le bénéfice ou la perte n'a de sens que rapporté à une période, l'exercice comptable." },
         ],
         liens: { module: 'classer-pieces', exercices: ['dossier-cfc1-saveurs-de-carouge'] },
@@ -173,6 +173,14 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
               cas: [
                 { titre: 'Actif circulant', texte: ['Il se transforme en argent rapidement, en moins d’un an.', 'Une voiture chez un garagiste qui la revend : c’est de la marchandise.'] },
                 { titre: 'Actif immobilisé', texte: ['Il sert durablement à l’entreprise, plus d’un an.', 'La même voiture chez un boulanger qui livre son pain : c’est un véhicule.'] },
+              ],
+            },
+            // Avis pédagogique, action 5 (29.11.2026) : deux comptes voisins que la liste propose côte à côte.
+            {
+              type: 'contraste',
+              cas: [
+                { titre: '1520 Machines de bureau', texte: ['Les appareils de bureau qui ne sont pas du matériel informatique.', "Exemple : une photocopieuse, 3'200.00, payable à 30 jours."], lignes: s('1520', '2010', 3200) },
+                { titre: '1521 Infrastructure informatique', texte: ['Ordinateurs, écrans, imprimantes, serveurs : jamais en 1520.', "Exemple : deux ordinateurs portables, 2'800.00, payables à 30 jours."], lignes: s('1521', '2010', 2800) },
               ],
             },
           ],

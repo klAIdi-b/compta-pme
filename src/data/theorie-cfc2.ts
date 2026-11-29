@@ -354,7 +354,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           Comptabilisation: [
             {
               type: 'exemple',
-              enonce: 'Le salaire ci-dessus, versé par la banque, en une écriture composée.',
+              enonce: "Le salaire brut de 6'200.00 vu plus haut, versé par la banque, en une écriture composée.",
               raisonnement: r3('Salaires, Dette AVS, Dette LPP et Banque.', 'Une charge, deux passifs et un actif.', 'La charge augmente au débit pour le brut ; les dettes augmentent et la banque diminue au crédit.'),
               lignes: [D('5200', 6200), C('2170', 396.8), C('2171', 310), C('1020', 5493.2)],
               effets: { actif: "Banque − 5'493.20", passif: 'Dettes envers les assurances + 706.80', resultat: "Charges + 6'200.00" },
