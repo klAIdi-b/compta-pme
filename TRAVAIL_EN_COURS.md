@@ -40,7 +40,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   l'ordre du cours, « Classer les pièces » avant la synthèse ; 2ème CFC dans l'ordre des chapitres, livres auxiliaires
   après les créances, déclaration de salaire après les salaires, synthèse en dernier ; maturité dans l'ordre du plan
   d'études MP (1.1 à 9.4). Progression par identifiant : rien n'est perdu. Test ajouté.
-- Programme ORFO 23 (demande du 29.11.2026) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
+- Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 publiées sur `/apercu/` le 29.11.2026, pas encore dans
+  `main`) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
   (3e année). Maquette `public/maquettes/parcours-orfo23.html` validée le 29.11.2026, avec les décisions : « Option
   Finances (3e année) » ; « Pour aller plus loin » replié ; rabais, escomptes, stock et marge en « pour aller plus
