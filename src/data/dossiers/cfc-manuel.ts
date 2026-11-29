@@ -195,6 +195,7 @@ export const dossierSonImage = construireDossier(
     niveau: 'CFC1',
     filiere: 'CFC',
     difficulte: 1,
+    plusLoin: true,
     sujets: [
       'Achats et ventes de marchandises',
       'Note de crédit (retour, rabais)',

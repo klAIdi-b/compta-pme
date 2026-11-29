@@ -110,7 +110,7 @@ export function exercicePapier(id: string, infos: InfosPapier, source?: { exerci
     ouverturePassif: fourni ? { ...s!.ouverturePassif } : {},
     mode: 'entrainement',
     parametres: {
-      libellesT: s?.parametres.libellesT ?? 'SI/SF',
+      libellesT: s?.parametres.libellesT ?? 'San/Spb',
       modificationDirecte: false,
       modeBouclement: s?.parametres.modeBouclement ?? 'compteDeResultat',
       comptesAjoutes: [...(s?.parametres.comptesAjoutes ?? [])],

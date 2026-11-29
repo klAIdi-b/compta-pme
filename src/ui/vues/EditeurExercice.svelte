@@ -412,8 +412,8 @@
     <div>
       <label class="bloc" for="ex-t">Comptes en T</label>
       <select id="ex-t" class="champ" bind:value={libellesT}>
+        <option value="San/Spb">SÀN / SPB (manuel CREME)</option>
         <option value="SI/SF">SI / SF</option>
-        <option value="San/Spb">San / Spb</option>
       </select>
     </div>
     <div>

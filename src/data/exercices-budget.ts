@@ -11,7 +11,7 @@ const C = (compte: string, francs: number) => ({ debit: null, credit: compte, mo
 const s = (debit: string, credit: string, francs: number) => [{ debit, credit, montant: f(francs) }];
 
 const PARAMETRES: Exercice['parametres'] = {
-  libellesT: 'SI/SF',
+  libellesT: 'San/Spb',
   modificationDirecte: false,
   modeBouclement: 'compteDeResultat',
   comptesAjoutes: [],
@@ -78,6 +78,7 @@ export const budgetJournee: Exercice = {
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 2,
+  parcours: 'cfc2',
   sujets: ['Budget', 'Écarts budget et effectif', 'Recommandation'],
   raisonSociale: 'Cycles du Léman',
   formeJuridique: 'raison individuelle',
@@ -136,6 +137,7 @@ export const budgetTrimestre: Exercice = {
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 2,
+  parcours: 'cfc2',
   sujets: ['Budget', 'Écarts budget et effectif', 'TVA au net'],
   raisonSociale: 'Cycles du Léman',
   formeJuridique: 'raison individuelle',

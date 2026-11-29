@@ -3,6 +3,7 @@
      questions à réponse masquée, liens pour s'exercer. -->
 <script lang="ts">
   import type { Chapitre, ExempleEcriture, LigneExemple, PosteSchema } from '../../data/theorie';
+  import { SECTIONS_PLUS_LOIN } from '../../data/theorie-index';
   import { formatMontant } from '../../engine/money';
   import { MODULES } from '../../data/apprendre';
   import { exercicesDemo } from '../../data/demos';
@@ -43,7 +44,7 @@
 
 <div class="chapitre-theorie">
   {#each chapitre.sections as sec}
-    <h3>{sec.titre}</h3>
+    <h3>{sec.titre}{#if SECTIONS_PLUS_LOIN.has(`${chapitre.id}|${sec.titre}`)} <span class="plus-loin">Pour aller plus loin</span>{/if}</h3>
     {#each sec.blocs as b}
       {#if b.type === 'p'}
         <p>{ins(b.texte)}</p>
@@ -184,6 +185,7 @@
 <style>
   .chapitre-theorie :global(p), .chapitre-theorie :global(li) { max-width: 80ch; line-height: 1.5; }
   h3 { font-size: var(--t-15); color: var(--c-structure); margin: 20px 0 6px; }
+  .plus-loin { display: inline-block; font-size: var(--t-12); font-weight: var(--graisse-fort); color: var(--c-structure); background: var(--c-bleu-doux); border: 1px solid var(--c-selection); border-radius: var(--r-1); padding: 0 8px; vertical-align: middle; }
   h4 { font-size: var(--t-15); color: var(--c-encre); margin: 0; }
   .retenir { border-left: 4px solid var(--c-structure); background: var(--c-zebra); padding: 8px 12px; }
   .titre-ex { font-weight: bold; margin-bottom: 4px; }

@@ -36,6 +36,20 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   (tableau de l'effet d'une opération) ou marquées dans les chapitres de 1ère CFC ; contraste 1520 / 1521 au chapitre
   Bilan (photocopieuse gardée en 1520, décision de l'enseignant) ; renvoi du chapitre Salaires précisé ; Mme Favre
   devenue Mme Golay (théorie et leçon de 1ère CFC). Vérifié par l'expert-comptable.
+  Action 6 (29.11.2026, commitée) : ordre explicite des modules d'Apprendre (`ORDRE_MODULES`) : 1ère CFC dans
+  l'ordre du cours, « Classer les pièces » avant la synthèse ; 2ème CFC dans l'ordre des chapitres, livres auxiliaires
+  après les créances, déclaration de salaire après les salaires, synthèse en dernier ; maturité dans l'ordre du plan
+  d'études MP (1.1 à 9.4). Progression par identifiant : rien n'est perdu. Test ajouté.
+- Programme ORFO 23 (demande du 29.11.2026) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
+  seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
+  (3e année). Maquette `public/maquettes/parcours-orfo23.html` validée le 29.11.2026, avec les décisions : « Option
+  Finances (3e année) » ; « Pour aller plus loin » replié ; rabais, escomptes, stock et marge en « pour aller plus
+  loin » en 1ère CFC ; SÀN / SPB par défaut. Étape 1 faite et commitée : parcours des exercices et des chapitres,
+  catalogue CFC en trois onglets, Apprendre et Théorie rangés par parcours, SÀN / SPB, guide.
+  Étapes suivantes : aligner la 1ère CFC sur CREME (revenu global du propriétaire dès la 1re année, deux lignes du
+  tableau « Effet d'une opération » à remettre, 1520 absent du manuel de 1re année, textes SI / SF) ; contenus de
+  2ème CFC (facturation sans escompte avec TVA, contrôle des paiements, modules Apprendre) après réception du
+  volume 3 de CREME (Partie VIII). Manuel de l'option Finances non disponible : contenus E&S gardés.
 
 ## Prochaine étape
 

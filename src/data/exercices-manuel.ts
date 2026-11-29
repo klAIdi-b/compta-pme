@@ -11,7 +11,7 @@ const C = (compte: string, francs: number) => ({ debit: null, credit: compte, mo
 const montants = (r: Record<string, number>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, f(v)]));
 
 const parametresBase = {
-  libellesT: 'SI/SF' as const,
+  libellesT: 'San/Spb' as const,
   modificationDirecte: false,
   modeBouclement: 'compteDeResultat' as const,
   comptesAjoutes: [] as string[],
@@ -105,6 +105,7 @@ export const manuelCaveEauxVives: Exercice = {
   niveau: 'CFC1',
   filiere: 'CFC',
   difficulte: 1,
+  plusLoin: true,
   sujets: [
     'Achats et ventes de marchandises',
     'Retours, rabais, remises et escomptes',

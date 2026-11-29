@@ -385,8 +385,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Abréviations utilisées : SI (solde initial) et SF (solde final). Selon le choix de l'enseignant, on " +
-              'peut aussi rencontrer San (solde à nouveau) et Spb (solde pour bilan).',
+              "Abréviations du manuel : SÀN (solde à nouveau) et SPB (solde pour bilan). On rencontre aussi SI (solde " +
+              'initial) et SF (solde final), qui désignent les mêmes soldes.',
           },
         ],
       },
@@ -433,8 +433,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "Au début de l'exercice, chaque poste du bilan d'ouverture devient un compte. Un compte d'actif s'ouvre au " +
               "débit, du même côté que l'actif au bilan ; un compte de passif s'ouvre au crédit. Ce premier montant est le " +
-              "solde initial (SI, ou solde à nouveau, San). En fin d'exercice, le solde final (SF, ou solde pour bilan, " +
-              "Spb) de chaque compte est reporté au bilan final, qui sert de bilan d'ouverture à l'exercice suivant.",
+              "solde initial (SI, ou solde à nouveau, SÀN). En fin d'exercice, le solde final (SF, ou solde pour bilan, " +
+              "SPB) de chaque compte est reporté au bilan final, qui sert de bilan d'ouverture à l'exercice suivant.",
           },
         ],
       },
@@ -2374,4 +2374,4 @@ export function chapitresDuNiveau(niveau: Niveau): Chapitre[] {
   return CHAPITRES.filter((c) => ordre.indexOf(c.niveau) <= ordre.indexOf(niveau));
 }
 
-export { chapitrePourComptes } from './theorie-index';
+export { chapitrePourComptes, parcoursChapitre, CHAPITRES_PLUS_LOIN, SECTIONS_PLUS_LOIN } from './theorie-index';

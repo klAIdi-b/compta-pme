@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Compta PME · maquette : parcours selon le programme ORFO 23</title>
+<style>
+/* Maquette du 29.11.2026 : contenus rangés par parcours (programme CREME après l'ORFO 23, option Finances, maturité),
+   avec un groupe « Pour aller plus loin ». Variables du design system (theme.css). Rien n'est appliqué au logiciel. */
+:root {
+  --c-structure: #1f4e78; --c-encre: #0f2742; --c-selection: #d6e4f0; --c-bleu-doux: #eaf1f8;
+  --c-fond-page: #f6f7f9; --c-fond: #fff; --c-zebra: #fafbfd;
+  --c-action: #c4501a; --c-accent: #e8601c; --c-texte: #1b2430; --c-texte-2: #56616f;
+  --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6;
+  --c-succes: #1d6b3a; --c-succes-fond: #e6f3ea; --c-avert: #7a5200; --c-avert-fond: #fff5db; --c-avert-trait: #c98a00;
+  --t-12: .75rem; --t-13: .8125rem; --t-14: .875rem; --t-15: .9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --r-1: 4px; --r-2: 6px; --r-3: 8px;
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-15); line-height: 1.55; color: var(--c-texte); background: var(--c-fond-page); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.page { max-width: 960px; margin: 0 auto; padding: var(--e-6) var(--e-4) var(--e-7); display: grid; gap: var(--e-6); }
+.note-maquette { background: var(--c-avert-fond); border: 1px solid var(--c-avert-trait); border-left-width: 4px; border-radius: var(--r-2); padding: var(--e-3) var(--e-4); color: var(--c-avert); font-size: var(--t-14); display: grid; gap: var(--e-2); }
+.surtitre { font-size: var(--t-12); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--c-action); }
+h1 { font-size: var(--t-26); color: var(--c-encre); line-height: 1.25; }
+h2 { font-size: var(--t-20); color: var(--c-encre); }
+h3 { font-size: var(--t-15); color: var(--c-encre); }
+.intro { color: var(--c-texte-2); max-width: 70ch; }
+.bloc { display: grid; gap: var(--e-4); }
+.ecran { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); box-shadow: 0 1px 2px rgba(15, 39, 66, .06); padding: var(--e-5); display: grid; gap: var(--e-4); }
+.legende { font-size: var(--t-13); color: var(--c-texte-2); }
+.onglets { display: flex; flex-wrap: wrap; gap: var(--e-1); border-bottom: 1px solid var(--c-bordure-2); }
+.onglet { font: inherit; font-size: var(--t-14); background: none; border: 0; border-bottom: 3px solid transparent; padding: var(--e-2) var(--e-3); color: var(--c-texte-2); cursor: pointer; min-height: 44px; }
+.onglet[aria-selected="true"] { color: var(--c-encre); font-weight: 650; border-bottom-color: var(--c-accent); }
+.panneau[hidden] { display: none; }
+.panneau { display: grid; gap: var(--e-4); }
+.groupe-titre { display: flex; align-items: baseline; gap: var(--e-2); flex-wrap: wrap; }
+.source { font-size: var(--t-12); color: var(--c-texte-2); }
+.liste { list-style: none; padding: 0; display: grid; gap: var(--e-2); }
+.carte { border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); display: grid; gap: 2px; background: var(--c-fond); }
+.carte b { color: var(--c-encre); font-weight: 600; }
+.carte span { font-size: var(--t-13); color: var(--c-texte-2); }
+.etiquette { display: inline-block; font-size: var(--t-12); font-weight: 600; border-radius: var(--r-1); padding: 0 var(--e-2); vertical-align: middle; }
+.e-loin { background: var(--c-bleu-doux); color: var(--c-structure); border: 1px solid var(--c-selection); }
+.e-creer { background: var(--c-avert-fond); color: var(--c-avert); border: 1px solid var(--c-avert-trait); }
+.e-option { background: var(--c-succes-fond); color: var(--c-succes); border: 1px solid #b9dcc5; }
+.carte.a-creer { border-style: dashed; background: var(--c-zebra); }
+details.loin { border: 1px solid var(--c-selection); border-radius: var(--r-2); background: var(--c-bleu-doux); }
+details.loin > summary { cursor: pointer; padding: var(--e-3) var(--e-4); font-weight: 600; color: var(--c-structure); min-height: 44px; display: flex; align-items: center; gap: var(--e-2); }
+details.loin > div { padding: 0 var(--e-4) var(--e-4); display: grid; gap: var(--e-2); }
+details.loin p { font-size: var(--t-13); color: var(--c-texte-2); }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--e-4); }
+table { border-collapse: collapse; width: 100%; font-size: var(--t-14); }
+th, td { text-align: left; padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--c-bordure-3); vertical-align: top; }
+th { background: var(--c-structure); color: #fff; font-weight: 600; font-size: var(--t-13); }
+tbody tr:nth-child(even) td { background: var(--c-zebra); }
+.decisions { list-style: decimal; padding-left: var(--e-5); display: grid; gap: var(--e-3); }
+.decisions li p { color: var(--c-texte-2); font-size: var(--t-14); }
+.entete-dossier { display: flex; flex-wrap: wrap; gap: var(--e-2); align-items: center; font-size: var(--t-14); }
+.pastille { background: var(--c-selection); color: var(--c-encre); border-radius: 999px; padding: 0 var(--e-3); font-size: var(--t-13); font-weight: 600; }
+@media (max-width: 700px) { .page { padding: var(--e-5) var(--e-3) var(--e-6); } .ecran { padding: var(--e-4); } table, thead, tbody, tr, th, td { font-size: var(--t-13); } }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <div class="note-maquette" role="note">
+    <p><b>Maquette du 29.11.2026, rien n'est appliqué au logiciel.</b> Les contenus sont rangés par parcours, d'après le
+      plan d'études cantonal ORFO 23 (DCO C et option Finances, édition 2025) et le manuel CREME « L'entreprise et moi ».</p>
+    <p>Les niveaux internes (1ère CFC, 2ème CFC, maturité), les identifiants des exercices, les liens déjà distribués et
+      la progression des élèves ne changent pas : on ajoute seulement, à chaque contenu, le parcours auquel il appartient.</p>
+  </div>
+
+  <header class="bloc">
+    <p class="surtitre">Proposition</p>
+    <h1>Suivre le programme d'aujourd'hui sans perdre les contenus E&amp;S</h1>
+    <p class="intro">Chaque année montre d'abord ce qui est au programme. Les exercices des anciens manuels E&amp;S qui
+      vont plus loin restent disponibles dans un groupe replié « Pour aller plus loin ». L'option Finances reprend les
+      contenus E&amp;S de clôture. La maturité ne change pas.</p>
+  </header>
+
+  <!-- 1. Catalogue des exercices -->
+  <section class="bloc" aria-labelledby="t-catalogue">
+    <h2 id="t-catalogue">1. Choisir un exercice (formation CFC)</h2>
+    <p class="legende">Les onglets remplacent les catégories actuelles « 1 Bases, 2 TVA, 3 Clôture, 4 Synthèse ». Cliquez sur
+      un onglet pour voir chaque parcours.</p>
+    <div class="ecran">
+      <div class="onglets" role="tablist" aria-label="Année">
+        <button class="onglet" role="tab" id="o-1" aria-selected="true" aria-controls="p-1">1ère CFC</button>
+        <button class="onglet" role="tab" id="o-2" aria-selected="false" aria-controls="p-2" tabindex="-1">2ème CFC</button>
+        <button class="onglet" role="tab" id="o-3" aria-selected="false" aria-controls="p-3" tabindex="-1">Option Finances (3e année)</button>
+      </div>
+
+      <div class="panneau" role="tabpanel" id="p-1" aria-labelledby="o-1">
+        <div class="groupe-titre"><h3>Au programme</h3><span class="source">CREME, vol. 1, Partie IV : bilan, résultat, journal, étapes de la comptabilité</span></div>
+        <ul class="liste">
+          <li class="carte"><b>Golay Événements · bilan et comptes de bilan</b><span>15 opérations · fiche « Bilan d'ouverture »</span></li>
+          <li class="carte"><b>Cycles du Léman · premier trimestre</b><span>15 opérations · journal, bilan, bouclement</span></li>
+          <li class="carte"><b>La Bouquinerie du Bourg · premier trimestre</b><span>14 opérations</span></li>
+          <li class="carte"><b>Atelier Lumen · graphisme, premier trimestre</b><span>13 opérations</span></li>
+          <li class="carte"><b>Saveurs de Carouge · dossier de pièces</b><span>12 pièces</span></li>
+          <li class="carte"><b>Traductions Polyglotte · dossier de pièces</b><span>12 pièces</span></li>
+          <li class="carte"><b>Garage de la Praille · dossier de pièces</b><span>12 pièces</span></li>
+        </ul>
+        <details class="loin">
+          <summary><span class="etiquette e-loin">Pour aller plus loin</span> 2 exercices des manuels E&amp;S</summary>
+          <div>
+            <p>Rabais, remises, escomptes, variation du stock et marge brute : hors du manuel CREME de 1re année, utiles aux
+              élèves rapides et à ceux qui préparent l'option Finances.</p>
+            <ul class="liste">
+              <li class="carte"><b>Cave des Eaux-Vives · marchandises, rabais et escomptes</b><span>17 opérations · fiches « Marge brute » et « Échelle des prix »</span></li>
+              <li class="carte"><b>Son &amp; Image Servette · dossier de pièces, marchandises</b><span>12 pièces</span></li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <div class="panneau" role="tabpanel" id="p-2" aria-labelledby="o-2" hidden>
+        <div class="groupe-titre"><h3>Au programme</h3><span class="source">Plan d'études c5.ep1d, c5.ep3a, c5.ep5a ; CREME, Partie VIII (volume 3, à recevoir)</span></div>
+        <ul class="liste">
+          <li class="carte"><b>Cycles du Léman · budget de la Journée du vélo électrique</b><span>Fiche Budget · écarts · recommandation</span></li>
+          <li class="carte"><b>Cycles du Léman · budget du 2e trimestre et comptes</b><span>10 opérations · budget et effectif</span></li>
+          <li class="carte a-creer"><b>Cycles du Léman · facturation de mars <span class="etiquette e-creer">À adapter</span></b><span>Le dossier actuel est en maturité (escompte avec TVA) ; une version sans escompte avec TVA : établir les factures, les ordres de paiement, contrôler les paiements</span></li>
+          <li class="carte a-creer"><b>Contrôle des paiements <span class="etiquette e-creer">À créer</span></b><span>Relevé bancaire à rapprocher des factures ouvertes, mesures d'optimisation</span></li>
+        </ul>
+        <p class="legende">La comptabilisation (TVA, clôture, salaires) n'est plus au programme commun de 2e année : elle passe dans l'option Finances.</p>
+      </div>
+
+      <div class="panneau" role="tabpanel" id="p-3" aria-labelledby="o-3" hidden>
+        <div class="groupe-titre"><h3>Au programme de l'option</h3><span class="source">Plan d'études c6 ; contenus des manuels E&amp;S (manuel Finances non disponible)</span></div>
+        <div class="deux">
+          <div class="bloc">
+            <h3>TVA</h3>
+            <ul class="liste">
+              <li class="carte"><b>Électro Salève · TVA du premier trimestre</b><span>13 opérations</span></li>
+              <li class="carte"><b>Maison Vuilleumier · TVA du premier trimestre</b><span>15 opérations</span></li>
+              <li class="carte"><b>Outils &amp; Cie · dossier de pièces, TVA</b><span>11 pièces</span></li>
+            </ul>
+          </div>
+          <div class="bloc">
+            <h3>Clôture</h3>
+            <ul class="liste">
+              <li class="carte"><b>Imprimerie du Mandement · amortissements et transitoires</b><span>et 10 autres exercices et dossiers : créances, salaires…</span></li>
+            </ul>
+            <h3>Synthèse</h3>
+            <ul class="liste">
+              <li class="carte"><b>Papeterie de l'Arve · exercice complet</b><span>et Horlogerie Perrin, Fleurs &amp; Jardins Mermoud</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="legende">En-tête d'un exercice ouvert, avec le parcours en clair :</p>
+    <div class="ecran entete-dossier">
+      <b>Imprimerie du Mandement</b><span class="pastille">CFC · option Finances</span><span class="legende">Entraînement</span>
+      <span class="legende">·</span>
+      <b>Cave des Eaux-Vives</b><span class="pastille">1ère CFC</span><span class="etiquette e-loin">Pour aller plus loin</span>
+    </div>
+  </section>
+
+  <!-- 2. Apprendre -->
+  <section class="bloc" aria-labelledby="t-apprendre">
+    <h2 id="t-apprendre">2. Apprendre</h2>
+    <div class="ecran">
+      <div class="deux">
+        <div class="bloc">
+          <h3>1ère CFC</h3>
+          <ul class="liste">
+            <li class="carte"><b>1. Le bilan : actif ou passif</b></li>
+            <li class="carte"><b>2. Débit et crédit</b></li>
+            <li class="carte"><b>3. Charges et produits</b></li>
+            <li class="carte"><b>4. Factures, dettes et créances</b></li>
+            <li class="carte"><b>5. Le compte privé</b><span>avec le revenu global du propriétaire, comme le manuel</span></li>
+            <li class="carte"><b>6. Achats et ventes de marchandises</b></li>
+            <li class="carte"><b>7. Classer les pièces</b></li>
+            <li class="carte"><b>8. Synthèse</b></li>
+          </ul>
+        </div>
+        <div class="bloc">
+          <h3>2ème CFC</h3>
+          <ul class="liste">
+            <li class="carte a-creer"><b>Établir une facture <span class="etiquette e-creer">À créer</span></b><span>TVA, rabais, total, échéance</span></li>
+            <li class="carte a-creer"><b>Ordres de paiement et contrôle <span class="etiquette e-creer">À créer</span></b></li>
+            <li class="carte a-creer"><b>Budget et écarts <span class="etiquette e-creer">À créer</span></b><span>écart en francs et en %, favorable ou non</span></li>
+          </ul>
+          <h3>Option Finances <span class="etiquette e-option">3e année</span></h3>
+          <ul class="liste">
+            <li class="carte"><b>TVA, amortissements, transitoires, créances, livres auxiliaires, salaires…</b><span>les 10 modules actuels de « 2ème CFC », synthèse en dernier</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legende">La maturité garde ses 14 modules, sans changement. Les années suivantes restent repliées, comme aujourd'hui.</p>
+    </div>
+  </section>
+
+  <!-- 3. Théorie -->
+  <section class="bloc" aria-labelledby="t-theorie">
+    <h2 id="t-theorie">3. Théorie</h2>
+    <div class="ecran">
+      <div class="deux">
+        <div class="bloc">
+          <h3>1ère CFC</h3>
+          <ul class="liste">
+            <li class="carte"><b>Le cadre légal · Le bilan · Les comptes · Le journal</b></li>
+            <li class="carte"><b>Achats et ventes à crédit · Charges et produits · Compte privé</b></li>
+            <li class="carte"><b>Marchandises et stock</b><span>Achats et ventes au programme ; rabais, escomptes, stock et marge marqués « pour aller plus loin » dans le chapitre</span></li>
+          </ul>
+          <details class="loin">
+            <summary><span class="etiquette e-loin">Pour aller plus loin</span> 1 chapitre</summary>
+            <div><ul class="liste"><li class="carte"><b>Échelle des prix et nombre clé</b></li></ul></div>
+          </details>
+        </div>
+        <div class="bloc">
+          <h3>2ème CFC</h3>
+          <ul class="liste">
+            <li class="carte"><b>Facturation et paiements · Budget et analyse des écarts</b></li>
+          </ul>
+          <h3>Option Finances <span class="etiquette e-option">3e année</span></h3>
+          <ul class="liste">
+            <li class="carte"><b>TVA · Amortissements · Transitoires · Créances et ducroire · Salaires · Marge contributive et répartition</b></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legende">Dans un chapitre, une section qui dépasse le programme reçoit la même étiquette, sans être masquée :</p>
+      <div class="carte"><b>Rabais, remises et escomptes <span class="etiquette e-loin">Pour aller plus loin</span></b><span>Section du chapitre Marchandises et stock</span></div>
+    </div>
+  </section>
+
+  <!-- 4. Classement -->
+  <section class="bloc" aria-labelledby="t-classement">
+    <h2 id="t-classement">4. Classement proposé</h2>
+    <div class="ecran">
+      <table>
+        <thead><tr><th>Contenu actuel</th><th>Parcours proposé</th><th>Changement</th></tr></thead>
+        <tbody>
+          <tr><td>Exercices CFC « 1 Bases » (9)</td><td>1ère CFC : 7 au programme, 2 pour aller plus loin</td><td>Étiquette seulement</td></tr>
+          <tr><td>Budget (2 exercices, aujourd'hui « option Finances »)</td><td>2ème CFC</td><td>Étiquette seulement</td></tr>
+          <tr><td>Facturation Cycles du Léman (passée en maturité le 25.11)</td><td>Maturité, et une variante 2ème CFC sans escompte avec TVA</td><td>Contenu à adapter</td></tr>
+          <tr><td>Exercices CFC « 2 TVA » (hors budget), « 3 Clôture », « 4 Synthèse » (17)</td><td>Option Finances</td><td>Étiquette seulement</td></tr>
+          <tr><td>Modules Apprendre « 2ème CFC » (10)</td><td>Option Finances</td><td>Étiquette seulement</td></tr>
+          <tr><td>Modules Apprendre de 2ème CFC (budget, facture, paiements)</td><td>2ème CFC</td><td>À créer, après réception du volume 3</td></tr>
+          <tr><td>Théorie de 1ère CFC</td><td>1ère CFC, à aligner sur CREME (revenu global du propriétaire, vocabulaire)</td><td>Textes à corriger</td></tr>
+          <tr><td>Maturité (17 exercices, 14 modules, 13 chapitres)</td><td>Maturité</td><td>Aucun</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. Décisions -->
+  <section class="bloc" aria-labelledby="t-decisions">
+    <h2 id="t-decisions">5. Ce que vous décidez</h2>
+    <ol class="decisions">
+      <li><b>Les noms des parcours.</b><p>« 1ère CFC », « 2ème CFC », « Option Finances (3e année) », « Maturité professionnelle » ? Ou « 3ème CFC option Finances » ?</p></li>
+      <li><b>Le groupe « Pour aller plus loin ».</b><p>Replié par défaut, comme dans cette maquette, ou ouvert ? Les exercices qu'il contient restent notés de la même façon.</p></li>
+      <li><b>Les marchandises en 1ère CFC.</b><p>Le manuel CREME de 1re année n'a que 3200, 4200 et 4270. Le module « Achats et ventes de marchandises » reste au programme, et rabais, escomptes et stock passent « pour aller plus loin » ?</p></li>
+      <li><b>Le vocabulaire des comptes.</b><p>Le manuel écrit SÀN, SPB et V/R, avec les côtés « + » et « − ». Le logiciel affiche SI / SF par défaut (San / Spb en option). Faut-il passer à SÀN / SPB par défaut ?</p></li>
+      <li><b>Comment l'élève arrive dans son parcours.</b><p>Comme aujourd'hui, d'après l'exercice qu'il ouvre ou sa formation mémorisée, avec un choix de l'année en haut du catalogue.</p></li>
+    </ol>
+  </section>
+
+</main>
+<script>
+// Onglets de la maquette (flèches gauche et droite, comme le logiciel).
+const onglets = [...document.querySelectorAll('[role="tab"]')];
+function choisir(o) {
+  for (const x of onglets) {
+    const actif = x === o;
+    x.setAttribute('aria-selected', String(actif));
+    x.tabIndex = actif ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !actif;
+  }
+  o.focus();
+}
+for (const o of onglets) {
+  o.addEventListener('click', () => choisir(o));
+  o.addEventListener('keydown', (e) => {
+    const i = onglets.indexOf(o);
+    if (e.key === 'ArrowRight') choisir(onglets[(i + 1) % onglets.length]);
+    if (e.key === 'ArrowLeft') choisir(onglets[(i - 1 + onglets.length) % onglets.length]);
+  });
+}
+</script>
+</body>
+</html>

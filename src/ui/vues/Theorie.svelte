@@ -2,8 +2,8 @@
      bandeau (`libre`), elle n'a pas d'exercice : l'élève choisit l'année, et les comptes viennent du plan du cours. -->
 <script lang="ts">
   import { etat } from '../etat.svelte';
-  import { CHAPITRES, chapitresDuNiveau, THEORIE_VALIDEE } from '../../data/theorie';
-  import { etiquetteNiveau } from '../../engine/exercice';
+  import { CHAPITRES, CHAPITRES_PLUS_LOIN, chapitresDuNiveau, parcoursChapitre, THEORIE_VALIDEE } from '../../data/theorie';
+  import { etiquetteNiveau, LIBELLES_PARCOURS, type Parcours } from '../../engine/exercice';
   import ChapitreTheorie from '../composants/ChapitreTheorie.svelte';
   import { plan } from '../../data/plan';
   import { LIBELLES_ANNEE } from '../../engine/exercice';
@@ -22,6 +22,11 @@
   const niveau = $derived(libre ? niveauLibre : etat.exercice.niveau);
 
   const chapitres = $derived(chapitresDuNiveau(niveau));
+  /** Sommaire rangé par parcours ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026). */
+  const ORDRE_PARCOURS: Parcours[] = ['cfc1', 'cfc2', 'finances', 'mp'];
+  const groupesSommaire = $derived(
+    ORDRE_PARCOURS.map((p) => ({ parcours: p, chapitres: chapitres.filter((c) => parcoursChapitre(c) === p) })).filter((g) => g.chapitres.length),
+  );
   const intitules = $derived(new Map((libre ? plan : etat.dossier.plan).map((c) => [c.numero, c.intitule])));
   let choisi = $state<string | null>(etat.chapitreCible);
   etat.chapitreCible = null;
@@ -45,7 +50,7 @@
     <span class="discret" id="libelle-annee">Votre année</span>
     <div class="segments" role="group" aria-labelledby="libelle-annee">
       {#each NIVEAUX as n (n)}
-        <button type="button" aria-pressed={niveauLibre === n} onclick={() => { niveauLibre = n; choisi = null; }}>{LIBELLES_ANNEE[n]}</button>
+        <button type="button" aria-pressed={niveauLibre === n} onclick={() => { niveauLibre = n; choisi = null; }}>{n === 'CFC2' ? '2ème CFC et option Finances' : LIBELLES_ANNEE[n]}</button>
       {/each}
     </div>
     <span class="discret petit">Chaque année reprend les chapitres des précédentes.</span>
@@ -59,14 +64,17 @@
 {#if !chapitre}
   <section class="carte">
     <h2>Sommaire</h2>
-    <ol class="sommaire">
-      {#each chapitres as c}
-        <li>
-          <button class="lien-chapitre" onclick={() => ouvrir(c.id)}>{c.titre}</button>{#if c.aRelire} <span class="a-relire">À relire</span>{/if}
-          <span class="discret">{c.resume}</span>
-        </li>
-      {/each}
-    </ol>
+    {#each groupesSommaire as g (g.parcours)}
+      <h3 class="parcours">{LIBELLES_PARCOURS[g.parcours]}</h3>
+      <ol class="sommaire">
+        {#each g.chapitres as c}
+          <li>
+            <button class="lien-chapitre" onclick={() => ouvrir(c.id)}>{c.titre}</button>{#if c.aRelire} <span class="a-relire">À relire</span>{/if}{#if CHAPITRES_PLUS_LOIN.has(c.id)} <span class="plus-loin">Pour aller plus loin</span>{/if}
+            <span class="discret">{c.resume}</span>
+          </li>
+        {/each}
+      </ol>
+    {/each}
   </section>
 {:else}
   <nav class="fil" aria-label="Chapitres">
@@ -120,6 +128,8 @@
   .sommaire { margin: 0; padding: 10px 14px 14px 36px; }
   .sommaire li { padding: 6px 0; }
   .sommaire li span { display: block; font-size: var(--t-13); }
+  h3.parcours { font-size: var(--t-14); color: var(--c-structure); margin: var(--e-3) 14px 0; }
+  .sommaire li span.plus-loin, .plus-loin { display: inline-block; font-size: var(--t-12); font-weight: var(--graisse-fort); color: var(--c-structure); background: var(--c-bleu-doux); border: 1px solid var(--c-selection); border-radius: var(--r-1); padding: 0 8px; vertical-align: middle; }
   .lien-chapitre {
     border: none; background: none; padding: 0; font: inherit; font-weight: bold; color: var(--c-structure);
     cursor: pointer; text-align: left;

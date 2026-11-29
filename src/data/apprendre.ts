@@ -9,7 +9,7 @@ export type NiveauApprendre = 'CFC1' | 'CFC2' | 'MP';
 
 export const LIBELLES_NIVEAU_APPRENDRE: Record<NiveauApprendre, string> = {
   CFC1: '1ère CFC',
-  CFC2: '2ème CFC et option Finances',
+  CFC2: 'Option Finances (3e année)',
   MP: 'Maturité professionnelle',
 };
 
@@ -92,7 +92,7 @@ const BILAN = ['retrait-caisse', 'versement-banque', 'virement-poste-banque', 'c
 const COMPTES_BILAN = ['1000', '1010', '1020', '1100', '1200', '1500', '1510', '1521', '1530', '1600', '2000', '2010', '2400', '2800'];
 const COMPTES_GESTION = ['3200', '4200', '5200', '6000', '6200', '6300', '6400', '6500', '6510', '6600'];
 
-export const MODULES: ModuleApprendre[] = [
+const MODULES_DEFINIS: ModuleApprendre[] = [
   {
     id: 'bilan',
     niveau: 'CFC1',
@@ -220,6 +220,28 @@ export const MODULES: ModuleApprendre[] = [
   },
   ...MODULES_CALCUL(),
 ];
+
+/**
+ * Ordre des modules dans chaque année (avis pédagogique, action 6, 29.11.2026) : les prérequis d'abord, la synthèse
+ * en dernier. 1ère CFC : ordre du cours, « Classer les pièces » quand les quatre catégories sont connues ; 2ème CFC :
+ * ordre des chapitres de la théorie, chaque calcul après sa notion ; maturité : numérotation du plan d'études MP.
+ * La progression est enregistrée par identifiant : changer l'ordre ne fait rien perdre.
+ */
+export const ORDRE_MODULES = [
+  'bilan', 'comptes', 'charges-produits', 'factures', 'prive', 'marchandises', 'classer-pieces', 'synthese-cfc1',
+  'tva-ecritures', 'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'livres-auxiliaires',
+  'salaires-ecritures', 'declaration-salaire', 'marge-contributive', 'repartition-couts', 'synthese-cfc2',
+  'classes-pme', 'interets', 'compte-courant', 'devises', 'prix-inverse', 'amortissements-mp', 'societes-ecritures',
+  'perte-capital', 'normes', 'titres-ecritures', 'titres-immeubles', 'flux-direct', 'analytique', 'point-mort',
+];
+
+export const MODULES: ModuleApprendre[] = [...MODULES_DEFINIS].sort(
+  (a, b) => rang(a.id) - rang(b.id),
+);
+function rang(id: string): number {
+  const i = ORDRE_MODULES.indexOf(id);
+  return i < 0 ? ORDRE_MODULES.length : i;
+}
 
 /** Module de calcul : pas d'écriture, des questions générées par src/engine/calculs.ts. */
 function calcul(

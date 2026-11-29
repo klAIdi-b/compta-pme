@@ -3,6 +3,7 @@
 // de la rubrique Théorie. tests/theorie.test.ts vérifie que ce sommaire reste identique aux chapitres.
 
 import type { Niveau } from '../engine/plan';
+import type { Parcours } from '../engine/exercice';
 
 export interface EntreeSommaire {
   id: string;
@@ -101,3 +102,24 @@ export function chapitrePourComptes(comptes: readonly string[], niveau: Niveau):
   }
   return dispo.find((c) => c.id === 'journal') ?? null;
 }
+
+/**
+ * Parcours de chaque chapitre depuis l'ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026). Le niveau
+ * (`Chapitre.niveau`) règle toujours l'affichage ; le parcours range le sommaire. Facturation et budget : 2ème CFC
+ * (c5.ep1d, c5.ep3a, c5.ep5a) ; TVA, clôture, salaires et coûts : option Finances (c6).
+ */
+const PARCOURS_CFC2: Record<string, Parcours> = { facturation: 'cfc2', budget: 'cfc2' };
+export function parcoursChapitre(c: Pick<EntreeSommaire, 'id' | 'niveau'>): Parcours {
+  if (c.niveau === 'CFC1') return 'cfc1';
+  if (c.niveau === 'MP') return 'mp';
+  return PARCOURS_CFC2[c.id] ?? 'finances';
+}
+/** Contenus des anciens manuels E&S qui dépassent le manuel CREME de 1re année : étiquette « Pour aller plus loin ». */
+export const CHAPITRES_PLUS_LOIN = new Set(['prix']);
+export const SECTIONS_PLUS_LOIN = new Set([
+  'marchandises|Rabais, remises et escomptes',
+  "marchandises|Variation du stock en fin d'exercice",
+  'marchandises|Le compte de résultat à deux degrés',
+  'marchandises|CAB, CAN, PRAMA, PRAMV et marge brute',
+  'marchandises|Inventaire intermittent ou permanent',
+]);

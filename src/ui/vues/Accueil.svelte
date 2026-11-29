@@ -5,7 +5,7 @@
   import { MODULES } from '../../data/apprendre';
   import { aRevoir } from '../../engine/revision';
   import { estDossier, exercicesDemo } from '../../data/demos';
-  import { classerExercices, etiquetteNiveau, filiereDe, LIBELLES_FILIERE, LIBELLES_MODE, type Exercice, type Filiere } from '../../engine/exercice';
+  import { classerExercices, etiquetteNiveau, filiereDe, LIBELLES_FILIERE, LIBELLES_MODE, LIBELLES_PARCOURS, PARCOURS_CFC, parcoursDe, type Exercice, type Filiere, type Parcours } from '../../engine/exercice';
   import { EXT_COPIE, EXT_EXERCICE, ErreurFichier, importerCopie, importerExercice, statutExport, type Copie } from '../../io/fichiers';
   import { dossierDeCopie } from '../../engine/reprise';
   import { dossierDeLEnonce } from '../../engine/cloture';
@@ -228,13 +228,39 @@
   const importesVisibles = $derived(importes.filter((ex) => typeDe(ex) === typeListe));
   /** Exercice choisi, rappelé dans la barre « Commencer » toujours visible en bas de la liste. */
   const exChoisi = $derived(tous.find((x) => x.id === choix));
-  const groupes = $derived(
-    classerExercices(exercicesDemo)
-      .filter((g) => g.filiere === filiere)
-      .map((g) => ({ ...g, visibles: g.exercices.filter(visible) }))
-      .filter((g) => g.visibles.length > 0),
-  );
   const rechercheActive = $derived(recherche.trim().length > 0);
+  /**
+   * Parcours CFC depuis l'ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026) : un onglet par année ;
+   * en 1ère CFC, les contenus E&S qui dépassent le manuel CREME vont dans « Pour aller plus loin », replié.
+   */
+  const departCfc = exLien ?? depart?.exercice;
+  let parcoursChoisi = $state<Parcours>(departCfc && filiereDe(departCfc) === 'CFC' ? parcoursDe(departCfc) : 'cfc1');
+  type Groupe = { cle: string; num: string; titre: string; detail: string; plusLoin: boolean; visibles: Exercice[] };
+  const groupes = $derived.by((): Groupe[] => {
+    const nb = (n: number) => `${n} ${n > 1 ? 'exercices' : 'exercice'}`;
+    if (filiere === 'MP') {
+      return classerExercices(exercicesDemo)
+        .filter((g) => g.filiere === 'MP')
+        .map((g) => ({ cle: `MP|${g.difficulte}`, num: String(g.difficulte), titre: g.titre || `Niveau ${g.difficulte}`, detail: `Niveau ${g.difficulte}`, plusLoin: false, visibles: g.exercices.filter(visible) }))
+        .filter((g) => g.visibles.length > 0)
+        .map((g) => ({ ...g, detail: `${g.detail} · ${nb(g.visibles.length)}` }));
+    }
+    // Une recherche porte sur les trois années CFC.
+    const parcours = rechercheActive ? PARCOURS_CFC : [parcoursChoisi];
+    const out: Groupe[] = [];
+    for (const p of parcours) {
+      const exs = exercicesDemo.filter((ex) => filiereDe(ex) === 'CFC' && parcoursDe(ex) === p);
+      if (p === 'finances') {
+        for (const g of classerExercices(exs)) {
+          out.push({ cle: `${p}|${g.difficulte}`, num: String(g.difficulte - 1), titre: g.titre.replace(' (option Finances)', ''), detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: g.exercices.filter(visible) });
+        }
+      } else {
+        out.push({ cle: p, num: '', titre: rechercheActive ? `${LIBELLES_PARCOURS[p]} · au programme` : 'Au programme', detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: exs.filter((x) => !x.plusLoin && visible(x)) });
+        out.push({ cle: `${p}|loin`, num: '', titre: 'Pour aller plus loin', detail: `${LIBELLES_PARCOURS[p]} · anciens manuels E&S`, plusLoin: true, visibles: exs.filter((x) => x.plusLoin && visible(x)) });
+      }
+    }
+    return out.filter((g) => g.visibles.length > 0).map((g) => ({ ...g, detail: `${g.detail} · ${nb(g.visibles.length)}` }));
+  });
 
   function etatExercice(ex: Exercice): { texte: string; classe: string } {
     const s = etat.sessionDe(ex.id);
@@ -379,6 +405,7 @@
     .filter((x): x is { id: string; etape: string; ex: Exercice } => !!x.ex);
   function choisirFilRouge(ex: Exercice) {
     choisirFiliere(filiereDe(ex));
+    if (filiereDe(ex) === 'CFC') parcoursChoisi = parcoursDe(ex);
     montrer(typeDe(ex));
     recherche = '';
     choix = ex.id;
@@ -740,13 +767,20 @@
       {/if}
 
       <div class="bloc-niveaux">
-        {#each groupes as g (g.difficulte)}
-          {@const ouvert = rechercheActive || g.visibles.some((x) => x.id === choix)}
-          <details class="niveau" open={ouvert}>
+        {#if filiere === 'CFC' && !rechercheActive}
+          <div class="onglets annees" role="group" aria-label="Année">
+            {#each PARCOURS_CFC as p}
+              <button type="button" aria-pressed={parcoursChoisi === p} onclick={() => (parcoursChoisi = p)}>{LIBELLES_PARCOURS[p]}</button>
+            {/each}
+          </div>
+        {/if}
+        {#each groupes as g (g.cle)}
+          {@const ouvert = rechercheActive || g.visibles.some((x) => x.id === choix) || (filiere === 'CFC' && !g.plusLoin && parcoursChoisi !== 'finances')}
+          <details class="niveau" class:plus-loin={g.plusLoin} open={ouvert}>
             <summary>
-              <span class="niveau-num">{g.difficulte}</span>
-              <strong>{g.titre ?? `Niveau ${g.difficulte}`}</strong>
-              <span class="discret petit">Niveau {g.difficulte} · {g.visibles.length} {g.visibles.length > 1 ? 'exercices' : 'exercice'}</span>
+              {#if g.num}<span class="niveau-num">{g.num}</span>{/if}
+              <strong>{g.titre}</strong>
+              <span class="discret petit">{g.detail}</span>
             </summary>
             <div class="cartes-exo">{#each g.visibles as ex (ex.id)}{@render ligne(ex)}{/each}</div>
           </details>
@@ -902,6 +936,9 @@
   .onglets button { font: inherit; border: 0; background: transparent; color: var(--c-texte-2); padding: 0 16px; min-height: 34px; cursor: pointer; border-radius: var(--r-2); font-weight: 500; }
   @media (pointer: coarse) { .onglets button { min-height: 44px; } }
   .onglets button[aria-pressed='true'] { background: #fff; color: var(--c-structure); font-weight: 650; box-shadow: var(--ombre); }
+  .onglets.annees { display: flex; flex-wrap: wrap; margin: var(--e-3) 20px var(--e-2); width: fit-content; max-width: calc(100% - 40px); }
+  details.niveau.plus-loin > summary { background: var(--c-bleu-doux); }
+  details.niveau.plus-loin > summary strong { color: var(--c-structure); }
   .recherche { width: 240px; max-width: 100%; }
   .cases { display: inline-flex; gap: 14px; }
   .case { display: inline-flex; gap: 6px; align-items: center; font-size: var(--t-14); }

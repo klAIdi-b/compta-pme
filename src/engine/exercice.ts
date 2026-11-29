@@ -74,6 +74,13 @@ export interface Exercice {
   /** Niveau de difficulté dans la formation : 1 = le plus simple. */
   difficulte?: number;
   /**
+   * Parcours du programme ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026) ; par défaut d'après la
+   * formation et la difficulté (`parcoursDe`).
+   */
+  parcours?: Parcours;
+  /** Contenu des anciens manuels E&S qui dépasse le programme de son parcours : groupe « Pour aller plus loin ». */
+  plusLoin?: boolean;
+  /**
    * Variante d'évaluation : opérations que l'enseignant doit réécrire (texte et corrigé) avant de l'exporter, avec leur
    * texte d'origine (assistant de réécriture, 26.11.2026).
    */
@@ -362,7 +369,7 @@ export function exerciceVierge(id: string, annee: number): Exercice {
     ouverturePassif: {},
     mode: 'entrainement',
     parametres: {
-      libellesT: 'SI/SF',
+      libellesT: 'San/Spb',
       modificationDirecte: false,
       modeBouclement: 'compteDeResultat',
       comptesAjoutes: [],
@@ -433,8 +440,27 @@ export function difficulteDe(ex: Pick<Exercice, 'difficulte'>): number {
  * Contenu de l'option Finances du plan de formation CFC (c6 : TVA comptabilisée, clôture, salaires) : niveaux CFC 2 à 4.
  * Décision de l'enseignant du 26.11.2026 : ces contenus sont marqués « option Finances », sans être déplacés.
  */
-export function estOptionFinances(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte'>): boolean {
-  return filiereDe(ex) === 'CFC' && difficulteDe(ex) >= 2;
+export function estOptionFinances(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte' | 'parcours'>): boolean {
+  return parcoursDe(ex) === 'finances';
+}
+
+/**
+ * Parcours depuis la réforme ORFO 23 (plan d'études cantonal 2025, manuel CREME) : 1ère CFC (bases), 2ème CFC (budget,
+ * facturation, paiements), option Finances de 3e année (TVA comptabilisée, clôture, salaires), maturité. Les niveaux
+ * internes ne changent pas : sans indication, CFC niveau 1 = 1ère CFC, niveaux 2 à 4 = option Finances.
+ */
+export type Parcours = 'cfc1' | 'cfc2' | 'finances' | 'mp';
+export const PARCOURS_CFC: Parcours[] = ['cfc1', 'cfc2', 'finances'];
+export const LIBELLES_PARCOURS: Record<Parcours, string> = {
+  cfc1: '1ère CFC',
+  cfc2: '2ème CFC',
+  finances: 'Option Finances (3e année)',
+  mp: 'Maturité professionnelle',
+};
+export function parcoursDe(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte' | 'parcours'>): Parcours {
+  if (ex.parcours) return ex.parcours;
+  if (filiereDe(ex) === 'MP') return 'mp';
+  return difficulteDe(ex) >= 2 ? 'finances' : 'cfc1';
 }
 
 export function etiquetteNiveau(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte'>): string {
