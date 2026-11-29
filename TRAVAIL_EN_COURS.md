@@ -5,8 +5,17 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Refonte de la page d'accueil (demande du 29.11.2026 ; maquette `accueil-reference.html` validée le 29.11.2026),
+  publiée sur la prévisualisation le 29.11.2026, pas encore dans `main` : « Votre année » (1ère CFC, 2ème CFC, option Finances, maturité,
+  choix retenu dans `prefs.parcours`) ; programme de l'année d'après le sommaire de la théorie (`src/data/programme.ts`,
+  Marchandises repris en 2ème CFC, CREME vol. 3, ch. 22), avec le nombre d'exercices par chapitre et l'état des notions
+  d'Apprendre ; portes chiffrées par année ; frise Cycles du Léman (« 1ère CFC », « 2ème CFC ») avec le simulateur ;
+  bandeau « Pour les enseignants » visible pour tous ; pied de page factuel, sans lien vers le code (licence non
+  décidée). Seuil du test de hauteur sur téléphone relevé de 2400 à 3600 px (accord de l'enseignant). `presentation.html`
+  (ancienne page de présentation, orpheline et périmée) remplacée par une redirection vers l'accueil (décision du
+  29.11.2026), publiée sur la prévisualisation, pas encore dans `main`.
 - Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
-  écrit, non commité (accord de l'enseignant attendu). Dix actions prioritaires, menées une à une sur `apercu` dans
+  écrit, commité le 29.11.2026 sur l'accord de l'enseignant. Dix actions prioritaires, menées une à une sur `apercu` dans
   l'ordre choisi par l'enseignant. Actions 1 à 5 fusionnées dans `main` le 29.11.2026 à la demande de l'enseignant
   (PR 35) ; actions 6 à 10 à venir.
   Action 1 (29.11.2026) : rabais obtenu en 4209 Déductions obtenues, règle du cours, dans le corrigé de
@@ -40,6 +49,25 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   l'ordre du cours, « Classer les pièces » avant la synthèse ; 2ème CFC dans l'ordre des chapitres, livres auxiliaires
   après les créances, déclaration de salaire après les salaires, synthèse en dernier ; maturité dans l'ordre du plan
   d'études MP (1.1 à 9.4). Progression par identifiant : rien n'est perdu. Test ajouté.
+  Action 7 (29.11.2026, commitée) : une notion d'Apprendre n'est réussie qu'avec au moins la moitié des écritures
+  composées entièrement justes (le prorata reste la règle des points) ; message du bilan de série, guide et CLAUDE.md
+  à jour. Notions déjà réussies : rien n'est retiré.
+  Action 9 (29.11.2026) : chapitre Transitoires d'après CREME, vol. 3, ch. 23 : les quatre cas avec une
+  écriture chacun, le raisonnement en quatre questions, la contrepartie toujours une charge ou un produit, un exemple
+  résolu sur un produit (intérêt couru), phrase sur l'extourne corrigée, une question sur un produit reçu d'avance.
+  Vérifié par l'expert-comptable. Action 10 (29.11.2026) : paliers des écritures composées d'Apprendre
+  d'après la maquette `public/maquettes/paliers-ecritures.html` validée le 29.11.2026 : palier 1 (comptes, inchangé),
+  palier 2 (côté et compte), palier 3 (côté, compte et montant d'après un énoncé chiffré, lignes dans n'importe quel
+  ordre, 5 centimes de tolérance) pour TVA, amortissements, transitoires, créances et ducroire, salaires. Paliers
+  facultatifs : réussite, meilleur score et révision restent au palier 1 ; plus haut palier gardé dans la progression
+  (`palier`, champ facultatif : anciennes progressions lues). Tests `tests/paliers.test.ts`.
+  Actions 7, 9 et 10 commitées et publiées sur la prévisualisation le 29.11.2026 (pas encore dans `main`).
+  Action 8 (29.11.2026, commitée, pas encore publiée) : chapitre TVA, section « Rabais, remises et retours avec TVA » (exemple
+  achat avec variante retour, exemple vente avec variante retour, 1171 et 2010 pour un investissement, contraste avec
+  l'escompte, à retenir), une erreur fréquente, un objectif ; question 648.60 remplacée par une question sur un retour
+  d'un client (cinq questions au plus). Vérifié par l'expert-comptable et le pédagogue.
+  Question ouverte : escomptes à accorder du palier 3, ventes
+  de décembre TVA comprise ou hors taxe.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
@@ -67,7 +95,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   `facturation-cfc2-cycles-du-leman-mars` (mêmes données que le dossier de maturité) ; modules Apprendre « Budget et
   décompte » et « Factures et paiements » (générateurs `budgetEcart`, `factureCalcul`, `paiementSituation`) et leurs
   leçons ; section « Les documents d'une vente » du chapitre Facturation ; rubrique TVA masquée sans opérations.
-  Vérifié par l'expert-comptable et le pédagogue. Niveau C4 ajouté le 29.11.2026 (commité) à la demande de
+  Vérifié par l'expert-comptable et le pédagogue. Niveau C4 ajouté le 29.11.2026 (fusionné dans `main`, PR 37) à la demande de
   l'enseignant : `budgetAnalyse` (poste à examiner, son écart, cause déduite des chiffres pour quantités et prix,
   mesure à recommander ; une question sur trois) et `paiementMesure` (mesure selon la situation, libellés sans
   justification, mesure voisine toujours proposée) ; leçons complétées. Proposé par le pédagogue, non fait : un cas à

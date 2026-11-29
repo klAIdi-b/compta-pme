@@ -106,6 +106,8 @@ interface Preferences {
   numerosComptes: boolean;
   /** Formation affichée à l'accueil (mémorisée). */
   filiere?: 'CFC' | 'MP';
+  /** Année choisie dans « Votre année » sur l'accueil (refonte du 29.11.2026). */
+  parcours?: 'cfc1' | 'cfc2' | 'finances' | 'mp';
   /** Journal : saisie rapide choisie par l'élève (phase V4), sinon saisie guidée. */
   saisieRapide?: boolean;
 }

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Compta PME · accueil de référence</title>
+<style>
+/* Maquette du 29.11.2026 : refonte de la page d'accueil. Variables du design system validé (theme.css). */
+:root {
+  --c-structure: #1f4e78; --c-nuit: #11304d; --c-encre: #0f2742;
+  --c-selection: #d6e4f0; --c-bleu-doux: #eaf1f8; --c-fond-tete: #f8fafc; --c-fond-page: #f6f7f9; --c-fond: #ffffff;
+  --c-action: #c4501a; --c-action-fonce: #a8420f; --c-accent: #e8601c; --c-orange-doux: #fdf0e8; --c-alerte-texte: #b34a12;
+  --c-texte: #1b2430; --c-texte-2: #56616f; --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6;
+  --c-succes: #1d6b3a; --c-succes-fond: #e6f3ea;
+  --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --t-titre: clamp(1.875rem, 1.2rem + 2.6cqi, 3rem);
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  --r-1: 4px; --r-2: 6px; --r-3: 8px;
+  --ombre: 0 1px 2px rgba(15, 39, 66, 0.06);
+  --ombre-haute: 0 10px 30px rgba(15, 39, 66, 0.1), 0 2px 6px rgba(15, 39, 66, 0.06);
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-15); line-height: 1.5; color: var(--c-texte); background: #e9edf2; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+button { font: inherit; }
+
+/* ---------- Présentation de la maquette ---------- */
+.doc { max-width: 1400px; margin: 0 auto; padding: var(--e-6) var(--e-5) var(--e-7); }
+.doc > header { max-width: 82ch; margin-bottom: var(--e-6); }
+.doc > header h1 { font-size: var(--t-26); color: var(--c-encre); letter-spacing: -0.015em; }
+.doc > header p { margin-top: var(--e-2); }
+.doc h2.ecran { font-size: var(--t-20); color: var(--c-encre); margin: var(--e-7) 0 var(--e-3); padding-bottom: var(--e-2); border-bottom: 2px solid var(--c-structure); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--e-3); margin: var(--e-4) 0; }
+.notes div { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-left: 4px solid var(--c-structure); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); }
+.notes div.nouveau { border-left-color: var(--c-accent); }
+.notes b { display: block; margin-bottom: 2px; color: var(--c-encre); }
+.cadres { display: flex; gap: var(--e-5); align-items: flex-start; flex-wrap: wrap; }
+.etiq-cadre { font-size: var(--t-12); color: var(--c-texte-2); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: var(--e-2); }
+.cadre { container-type: inline-size; background: var(--c-fond-page); border: 1px solid #c3ccd7; border-radius: var(--r-3); overflow: hidden; box-shadow: var(--ombre-haute); }
+.cadre.ordi { width: 1240px; max-width: 100%; }
+.cadre.tel { width: 360px; border-radius: 22px; }
+.questions { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-4) var(--e-5); margin-top: var(--e-5); }
+.questions h3 { font-size: var(--t-17); color: var(--c-encre); margin-bottom: var(--e-2); }
+.questions ol { list-style: decimal; padding-left: var(--e-5); display: grid; gap: var(--e-2); }
+
+/* ---------- Application : barre ---------- */
+.barre { display: flex; align-items: center; gap: var(--e-3); min-height: 56px; padding: 0 var(--e-5); background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); }
+.marque { display: flex; align-items: center; gap: var(--e-2); font-weight: 700; color: var(--c-encre); white-space: nowrap; }
+.marque i { width: 28px; height: 28px; border-radius: var(--r-2); background: var(--c-action); color: #fff; display: grid; place-items: center; font-size: var(--t-12); font-style: normal; }
+.barre nav { display: flex; gap: var(--e-1); }
+.barre nav a { color: var(--c-texte); text-decoration: none; font-weight: 550; padding: 16px 12px; font-size: var(--t-14); border-bottom: 2px solid transparent; }
+.barre nav a.actif { color: var(--c-encre); border-bottom-color: var(--c-accent); }
+.barre .droite { margin-left: auto; }
+.barre .droite a { color: var(--c-structure); }
+.menu { display: none; margin-left: auto; border: 1px solid var(--c-bordure); background: var(--c-fond); border-radius: var(--r-2); min-height: 44px; padding: 0 var(--e-3); color: var(--c-structure); font-weight: 600; }
+@container (max-width: 700px) { .barre nav { display: none; } .menu { display: inline-flex; align-items: center; } .barre { padding: 0 var(--e-4); } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 44px; padding: 0 var(--e-5); border-radius: var(--r-2); border: 1px solid var(--c-bordure); background: var(--c-fond); color: var(--c-structure); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--c-fond-tete); }
+.btn.principal { background: var(--c-action); border-color: var(--c-action); color: #fff; }
+.btn.principal:hover { background: var(--c-action-fonce); }
+.btn.grand { min-height: 48px; font-size: var(--t-15); }
+.btn-lien { border: 0; background: none; color: var(--c-structure); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 0; }
+.surtitre { font-size: var(--t-12); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--c-alerte-texte); }
+.discret { color: var(--c-texte-2); }
+.petit { font-size: var(--t-13); }
+
+.contenu { padding: var(--e-6) var(--e-6) var(--e-5); display: grid; gap: var(--e-7); }
+@container (max-width: 700px) { .contenu { padding: var(--e-5) var(--e-4); gap: var(--e-6); } }
+
+/* ---------- 1. Premier écran ---------- */
+.premier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--e-6); align-items: center; }
+.premier h1 { font-size: var(--t-titre); line-height: 1.08; letter-spacing: -0.025em; color: var(--c-encre); margin: var(--e-3) 0 var(--e-4); }
+.premier .accroche { font-size: var(--t-17); color: var(--c-texte-2); max-width: 46ch; }
+.actions-hero { display: flex; gap: var(--e-3); flex-wrap: wrap; margin-top: var(--e-5); }
+.garanties { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); margin-top: var(--e-5); font-size: var(--t-13); color: var(--c-texte-2); }
+.garanties li { display: flex; align-items: center; gap: 6px; }
+.garanties li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c-succes); }
+@container (max-width: 900px) { .premier { grid-template-columns: 1fr; } }
+
+.demo { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); box-shadow: var(--ombre-haute); overflow: hidden; }
+.demo-tete { display: flex; justify-content: space-between; gap: var(--e-2); padding: var(--e-2) var(--e-4); background: var(--c-fond-tete); border-bottom: 1px solid var(--c-bordure-2); font-size: var(--t-13); color: var(--c-texte-2); font-weight: 550; }
+.operation { padding: var(--e-3) var(--e-4); background: var(--c-bleu-doux); font-size: var(--t-14); }
+.ecriture { display: grid; grid-template-columns: 1fr 1fr 104px; gap: var(--e-2); padding: var(--e-3) var(--e-4); }
+.ecriture .etiq { display: block; font-size: var(--t-12); color: var(--c-texte-2); font-weight: 550; margin-bottom: 2px; }
+.ecriture .champ { border: 1px solid var(--c-bordure); border-radius: var(--r-1); min-height: 38px; padding: 0 var(--e-2); display: flex; align-items: center; font-size: var(--t-14); background: var(--c-fond); white-space: nowrap; overflow: hidden; }
+.ecriture .champ.num { justify-content: flex-end; }
+.bilan { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); padding: var(--e-3) var(--e-4); border-top: 1px solid var(--c-bordure-3); }
+.cote-tete { display: flex; justify-content: space-between; font-size: var(--t-13); font-weight: 700; margin-bottom: 4px; }
+.pile { display: flex; flex-direction: column; gap: 3px; height: 150px; }
+.bloc { border-radius: var(--r-2); color: #fff; font-size: var(--t-12); font-weight: 600; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); min-height: 26px; white-space: nowrap; overflow: hidden; }
+.ac { background: #2a6aa0; flex: 56 1 0; } .ai { background: var(--c-structure); flex: 42 1 0; box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--c-accent); }
+.ct { background: #b3541e; flex: 9 1 0; box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--c-accent); } .lt { background: #8f3f12; flex: 25 1 0; } .cp { background: var(--c-succes); flex: 64 1 0; }
+.verdict { margin: 0 var(--e-4) var(--e-4); padding: var(--e-2) var(--e-3); border-radius: var(--r-2); background: var(--c-succes-fond); color: var(--c-succes); font-size: var(--t-14); }
+@container (max-width: 700px) { .ecriture { grid-template-columns: 1fr 1fr; } .ecriture > div:last-child { grid-column: 1 / -1; } .pile { height: 120px; } }
+
+/* ---------- 2. Votre année ---------- */
+.titre-section { font-size: var(--t-20); color: var(--c-encre); letter-spacing: -0.01em; }
+.tete-section { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); flex-wrap: wrap; margin-bottom: var(--e-4); }
+.annees { display: inline-flex; background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: 3px; gap: 2px; flex-wrap: wrap; }
+.annees button { border: 0; background: none; border-radius: var(--r-2); min-height: 40px; padding: 0 var(--e-4); font-weight: 600; color: var(--c-texte-2); cursor: pointer; }
+.annees button[aria-pressed='true'] { background: var(--c-structure); color: #fff; }
+@container (max-width: 700px) { .annees { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .annees button { min-height: 44px; padding: 0 var(--e-2); } }
+
+.annee { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--e-4); }
+@container (max-width: 900px) { .annee { grid-template-columns: 1fr; } }
+.carte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); box-shadow: var(--ombre); }
+.programme { align-self: start; }
+.programme .tete { display: flex; justify-content: space-between; gap: var(--e-3); align-items: baseline; padding: var(--e-4) var(--e-5) var(--e-3); flex-wrap: wrap; }
+.programme h3 { font-size: var(--t-17); color: var(--c-encre); }
+.programme .source { font-size: var(--t-13); color: var(--c-texte-2); }
+.chapitres { border-top: 1px solid var(--c-bordure-3); }
+.chapitres li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: var(--e-3); align-items: center; padding: 10px var(--e-5); border-bottom: 1px solid var(--c-bordure-3); }
+.chapitres li:nth-child(even) { background: #f1f6fb; }
+.chapitres li:last-child { border-bottom: 0; }
+.chapitres .rang { font-size: var(--t-13); color: var(--c-texte-2); font-weight: 600; }
+.chapitres .nom { font-weight: 550; }
+.chapitres .nb { font-size: var(--t-13); color: var(--c-texte-2); white-space: nowrap; }
+.etat { font-size: var(--t-12); font-weight: 650; padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.etat.confirmee { background: var(--c-succes-fond); color: var(--c-succes); }
+.etat.une-fois { background: #eef6f0; color: var(--c-succes); border-color: #b9d9c3; }
+.etat.raviver { background: var(--c-orange-doux); color: var(--c-alerte-texte); }
+.etat.vide { color: var(--c-texte-2); border-color: var(--c-bordure-2); }
+.plus-loin { padding: 10px var(--e-5) var(--e-4); font-size: var(--t-13); color: var(--c-texte-2); border-top: 1px solid var(--c-bordure-3); }
+@container (max-width: 700px) {
+  .chapitres li { grid-template-columns: 22px minmax(0, 1fr) auto; padding: 10px var(--e-4); }
+  .chapitres .nb { grid-column: 2; grid-row: 2; }
+  .programme .tete { padding: var(--e-4) var(--e-4) var(--e-3); }
+}
+
+.colonne { display: grid; gap: var(--e-4); align-content: start; }
+.porte { display: block; width: 100%; text-align: left; padding: var(--e-4) var(--e-5); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; color: inherit; }
+.porte:hover { border-color: var(--c-structure); box-shadow: var(--ombre-haute); transform: translateY(-2px); }
+.porte .espace { font-size: var(--t-12); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--c-alerte-texte); }
+.porte .titre { display: block; font-size: var(--t-17); font-weight: 700; color: var(--c-encre); margin: 2px 0 4px; }
+.porte .texte { display: block; font-size: var(--t-14); color: var(--c-texte-2); }
+.porte .action { display: inline-block; margin-top: var(--e-2); font-weight: 650; color: var(--c-structure); font-size: var(--t-14); }
+.porte.principale { border-left: 4px solid var(--c-action); }
+.revision { display: flex; flex-wrap: wrap; gap: 2px var(--e-3); align-items: baseline; padding: var(--e-3) var(--e-4); background: var(--c-orange-doux); border: 1px solid #f2c7ad; border-radius: var(--r-3); font-size: var(--t-14); }
+.revision b { color: var(--c-alerte-texte); }
+
+/* ---------- 3. Fil rouge ---------- */
+.fil { padding: var(--e-4) var(--e-5); }
+.fil .tete { display: flex; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; align-items: baseline; margin-bottom: var(--e-3); }
+.fil h3 { font-size: var(--t-17); color: var(--c-encre); }
+.etapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; position: relative; }
+.etapes li { position: relative; padding: 0 var(--e-3) 0 0; }
+.etapes li::before { content: ''; position: absolute; top: 14px; left: 28px; right: 0; height: 2px; background: var(--c-bordure-2); }
+.etapes li:last-child::before { display: none; }
+.etapes .pastille { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-13); font-weight: 700; background: var(--c-fond); border: 2px solid var(--c-structure); color: var(--c-structure); }
+.etapes .fait .pastille { background: var(--c-succes); border-color: var(--c-succes); color: #fff; }
+.etapes .fait::before { background: var(--c-succes); }
+.etapes .ici .pastille { background: var(--c-structure); color: #fff; }
+.etapes b { display: block; margin-top: var(--e-2); font-size: var(--t-14); }
+.etapes span.petit { display: block; }
+@container (max-width: 700px) {
+  .etapes { grid-template-columns: 1fr; gap: var(--e-3); }
+  .etapes li { display: grid; grid-template-columns: 28px 1fr; column-gap: var(--e-3); }
+  .etapes li::before { top: 28px; bottom: -12px; left: 13px; right: auto; width: 2px; height: auto; }
+  .etapes b { margin-top: 3px; }
+  .etapes span.petit { grid-column: 2; }
+  .fil { padding: var(--e-4); }
+}
+
+/* ---------- 4. Enseignants ---------- */
+.enseignants { background: var(--c-nuit); color: #fff; border-radius: var(--r-3); padding: var(--e-6); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: var(--e-6); }
+.enseignants .surtitre { color: #f6b48d; }
+.enseignants h2 { font-size: var(--t-26); letter-spacing: -0.015em; margin: var(--e-2) 0 var(--e-3); line-height: 1.15; }
+.enseignants p.intro { color: #c9d6e3; font-size: var(--t-15); }
+.enseignants .btn { margin-top: var(--e-5); }
+.etapes-prof { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
+.etapes-prof li { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: var(--r-3); padding: var(--e-4); }
+.etapes-prof .rang { font-size: var(--t-12); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: #f6b48d; }
+.etapes-prof b { display: block; font-size: var(--t-17); margin: 2px 0 4px; }
+.etapes-prof span { display: block; color: #c9d6e3; font-size: var(--t-14); }
+@container (max-width: 900px) { .enseignants { grid-template-columns: 1fr; padding: var(--e-5); } }
+@container (max-width: 700px) { .etapes-prof { grid-template-columns: 1fr; } .enseignants { padding: var(--e-5) var(--e-4); } }
+
+/* ---------- 5. Pied de page ---------- */
+.pied { border-top: 1px solid var(--c-bordure-2); padding-top: var(--e-5); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-5); font-size: var(--t-13); color: var(--c-texte-2); }
+.pied b { display: block; color: var(--c-encre); font-size: var(--t-14); margin-bottom: 4px; }
+.pied a { color: var(--c-structure); }
+@container (max-width: 900px) { .pied { grid-template-columns: 1fr 1fr; } }
+@container (max-width: 500px) { .pied { grid-template-columns: 1fr; } }
+
+/* ---------- Élève qui revient ---------- */
+.retour { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-6); align-items: center; }
+.retour h1 { font-size: var(--t-titre); line-height: 1.08; letter-spacing: -0.025em; color: var(--c-encre); margin: var(--e-3) 0 var(--e-3); }
+.prochaine { padding: var(--e-5); border-left: 4px solid var(--c-action); }
+.prochaine h2 { font-size: var(--t-20); color: var(--c-encre); margin: 2px 0; }
+.barre-av { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--c-bordure-3); margin: var(--e-3) 0 var(--e-2); max-width: 320px; }
+.barre-av i { display: block; }
+.legende { display: flex; gap: var(--e-4); flex-wrap: wrap; font-size: var(--t-13); color: var(--c-texte-2); margin-bottom: var(--e-4); }
+.legende span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--p); vertical-align: 0; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header>
+    <p class="surtitre">Maquette · 29.11.2026 · à valider</p>
+    <h1>Page d'accueil : la refonte</h1>
+    <p>
+      Une page d'accueil qui montre ce que fait le logiciel, et rien d'autre : elle ne fait pas de publicité, elle
+      montre. La démonstration d'écriture validée le 24.11.2026 reste en tête. Ce qui change : la page s'organise
+      autour de <b>l'année de l'élève</b> (parcours ORFO 23 validé le 29.11.2026), elle montre le programme de l'année
+      avec la maîtrise prouvée de chaque notion, et elle s'adresse enfin aussi aux <b>enseignants</b>. Les montants et
+      les états des notions de cet écran sont fictifs.
+    </p>
+  </header>
+
+  <div class="notes">
+    <div class="nouveau"><b>1. Votre année</b>Quatre onglets : 1ère CFC, 2ème CFC, option Finances, Maturité
+      professionnelle. Le choix est retenu dans ce navigateur. Toute la page s'adapte : le programme, les nombres et le
+      fil rouge.</div>
+    <div class="nouveau"><b>2. Le programme de l'année</b>Les chapitres de l'année, dans l'ordre du manuel du cours. Pour
+      chacun : le nombre d'exercices et l'état de la notion dans Apprendre (réussie une fois, confirmée, à raviver).
+      C'est la « carte de progression » permise par la décision du 27.11.2026 : elle ne récompense que la maîtrise prouvée.</div>
+    <div class="nouveau"><b>3. Pour les enseignants</b>Un bandeau en quatre étapes : préparer, distribuer, corriger,
+      suivre la classe. Aujourd'hui, un enseignant qui arrive sur le site ne voit rien qui le concerne avant le bandeau.</div>
+    <div><b>4. Ce qui reste</b>La démonstration d'écriture et le bilan qui bouge, le fil rouge Cycles du Léman (en frise),
+      le simulateur, les trois actions de l'élève, l'accueil « Bon retour » de l'élève qui revient.</div>
+    <div><b>5. Ce qui est corrigé</b>Le fil rouge affichait « CFC · niveau 1 » au lieu de « 1ère CFC ». La démonstration
+      laissait un vide sous le bilan avant la validation. Le pied de page tenait en une ligne : il dit maintenant, en faits
+      vérifiables, ce que le logiciel garantit.</div>
+    <div><b>6. Interdits respectés</b>Ni émoji, ni illustration, ni dégradé, ni point, ni badge, ni classement. Tout ce
+      qui est affiché se vérifie dans le logiciel : nombres réels, sources citées.</div>
+  </div>
+
+  <!-- ===================== Écran 1 : nouvel élève, ordinateur ===================== -->
+  <h2 class="ecran">Écran 1 · nouvel élève, ordinateur (1240 px)</h2>
+  <div class="cadres">
+    <div>
+      <div class="etiq-cadre">Ordinateur · 2ème CFC choisie</div>
+      <div class="cadre ordi">
+        <div class="barre">
+          <span class="marque"><i>CP</i>Compta PME</span>
+          <nav aria-label="Espaces"><a class="actif" href="#">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav>
+          <nav class="droite" aria-label="Aide"><a href="#">Guide d'utilisation</a><a href="#">Espace enseignant</a></nav>
+          <button class="menu">Menu</button>
+        </div>
+        <main class="contenu">
+          <section class="premier">
+            <div>
+              <p class="surtitre">CFC employé·e de commerce · Maturité professionnelle</p>
+              <h1>Passez votre première écriture.</h1>
+              <p class="accroche">Une opération, deux comptes, et le bilan bouge sous vos yeux. Chaque écriture est corrigée aussitôt, avec la raison de l'erreur.</p>
+              <div class="actions-hero">
+                <button class="btn principal grand">Valider cette écriture</button>
+                <button class="btn grand">Choisir un exercice →</button>
+              </div>
+              <ul class="garanties">
+                <li>Plan comptable PME suisse</li>
+                <li>Correction à chaque écriture</li>
+                <li>Rien n'est envoyé en ligne</li>
+                <li>Fonctionne hors ligne</li>
+              </ul>
+            </div>
+            <div class="demo">
+              <div class="demo-tete"><span>Journal · Cycles du Léman</span><span class="num">Opération 1 sur 15</span></div>
+              <p class="operation"><b>Opération.</b> Le magasin achète une camionnette à crédit, 5'000.00.</p>
+              <div class="ecriture">
+                <div><span class="etiq">Compte au débit</span><div class="champ">Véhicules</div></div>
+                <div><span class="etiq">Compte au crédit</span><div class="champ">Autres dettes</div></div>
+                <div><span class="etiq">Montant CHF</span><div class="champ num">5'000.00</div></div>
+              </div>
+              <div class="bilan">
+                <div><div class="cote-tete"><span>Actif</span><span class="num">98'000.00</span></div>
+                  <div class="pile"><div class="bloc ac"><span>Actifs circulants</span><span class="num">56'000.00</span></div><div class="bloc ai"><span>Actifs immobilisés</span><span class="num">42'000.00</span></div></div></div>
+                <div><div class="cote-tete"><span>Passif</span><span class="num">98'000.00</span></div>
+                  <div class="pile"><div class="bloc ct"><span>Dettes à court terme</span><span class="num">9'000.00</span></div><div class="bloc lt"><span>Dettes à long terme</span><span class="num">25'000.00</span></div><div class="bloc cp"><span>Capitaux propres</span><span class="num">64'000.00</span></div></div></div>
+              </div>
+              <p class="verdict"><b>Juste.</b> L'actif et le passif augmentent tous les deux de 5'000.00 : le bilan reste équilibré.</p>
+            </div>
+          </section>
+
+          <section>
+            <div class="tete-section">
+              <div>
+                <h2 class="titre-section">Votre année</h2>
+                <p class="discret petit">Le programme, les exercices et votre progression, pour votre année de formation.</p>
+              </div>
+              <div class="annees" role="group" aria-label="Année de formation" data-annees>
+                <button aria-pressed="false" data-a="cfc1">1ère CFC</button>
+                <button aria-pressed="true" data-a="cfc2">2ème CFC</button>
+                <button aria-pressed="false" data-a="fin">Option Finances</button>
+                <button aria-pressed="false" data-a="mp">Maturité professionnelle</button>
+              </div>
+            </div>
+            <div class="annee">
+              <div class="carte programme">
+                <div class="tete">
+                  <h3 data-titre>Programme de la 2ème CFC</h3>
+                  <span class="source" data-source>Manuel CREME, vol. 3 · 14 exercices · 12 notions</span>
+                </div>
+                <ol class="chapitres" data-chapitres></ol>
+                <p class="plus-loin" data-loin>Pour aller plus loin : TVA comptabilisée, salaires (option Finances). <button class="btn-lien">Voir</button></p>
+              </div>
+              <div class="colonne">
+                <div class="revision"><b>2 notions à raviver aujourd'hui</b><button class="btn-lien" style="margin-left:auto">Réviser</button></div>
+                <button class="carte porte principale"><span class="espace">Comptabilité</span><span class="titre">Tenir une comptabilité</span><span class="texte">Journal, comptes, bilan et bouclement d'une entreprise, avec une correction à chaque écriture.</span><span class="action" data-nb-exo>14 exercices et dossiers de pièces →</span></button>
+                <button class="carte porte"><span class="espace">Cours</span><span class="titre">Apprendre une notion</span><span class="texte">L'essentiel, un exemple travaillé et dix questions courtes.</span><span class="action" data-nb-notion>5 notions réussies sur 12 →</span></button>
+                <button class="carte porte"><span class="espace">Comptabilité</span><span class="titre">Faire une évaluation</span><span class="texte">Ouvrez le fichier remis par votre enseignant, puis rendez votre copie dans Google Classroom.</span><span class="action">Ouvrir une évaluation →</span></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="carte fil">
+            <div class="tete">
+              <h3>Suivre une entreprise : Cycles du Léman</h3>
+              <span class="discret petit">Le même magasin de vélos, de la 1ère à la 2ème CFC</span>
+            </div>
+            <ol class="etapes">
+              <li class="fait"><span class="pastille">✓</span><b>Le premier trimestre</b><span class="petit discret">Journal, bilan, bouclement · 1ère CFC · terminé</span></li>
+              <li class="ici"><span class="pastille">2</span><b>La Journée du vélo électrique</b><span class="petit discret">Budget · 2ème CFC · en cours, 3 / 8</span></li>
+              <li><span class="pastille">3</span><b>Le 2e trimestre et les comptes</b><span class="petit discret">Budget et comptes · 2ème CFC</span></li>
+              <li><span class="pastille">4</span><b>Simulateur en groupe</b><span class="petit discret">La situation remise par l'enseignant · <button class="btn-lien">ouvrir</button></span></li>
+            </ol>
+          </section>
+
+          <section class="enseignants">
+            <div>
+              <p class="surtitre">Pour les enseignants</p>
+              <h2>De l'énoncé à la note, sans rien mettre en ligne.</h2>
+              <p class="intro">Les copies circulent par fichiers et par Google Classroom. Aucun compte, aucune donnée d'élève sur un serveur.</p>
+              <button class="btn principal grand">Ouvrir l'espace enseignant →</button>
+            </div>
+            <ol class="etapes-prof">
+              <li><span class="rang">1 · Préparer</span><b>Créer ou importer un énoncé</b><span>Éditeur d'exercice, import d'un énoncé PDF ou Word, variante réécrite pour l'évaluation notée.</span></li>
+              <li><span class="rang">2 · Distribuer</span><b>Lien, fichier ou papier</b><span>Un lien d'exercice, un fichier pour Google Classroom, ou un énoncé papier avec son code.</span></li>
+              <li><span class="rang">3 · Corriger</span><b>Toutes les copies d'un coup</b><span>Copies rejouées et contrôlées, barème et note au demi-point, copies identiques signalées.</span></li>
+              <li><span class="rang">4 · Suivre</span><b>La classe, notion par notion</b><span>Réussite par notion, élèves à reprendre, erreur la plus fréquente, défi de classe à projeter.</span></li>
+            </ol>
+          </section>
+
+          <footer class="pied">
+            <div><b>Comptabilité suisse</b>Plan comptable PME, TVA 8,1 % · 2,6 % · 3,8 %, états financiers selon les art. 959a et 959b CO.</div>
+            <div><b>Conforme au cours</b>Programme ORFO 23 et maturité professionnelle, d'après les manuels du cours.</div>
+            <div><b>Données protégées</b>Tout reste dans ce navigateur et dans vos fichiers (LPD, LIPAD). Fonctionne hors ligne.</div>
+            <div><b>Aide</b><a href="#">Guide d'utilisation</a> · <a href="#">Code source ouvert</a><br />Accessible (WCAG AA), ordinateur, tablette, téléphone, projecteur.</div>
+          </footer>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Écran 2 : téléphone ===================== -->
+  <h2 class="ecran">Écran 2 · même page, téléphone (360 px)</h2>
+  <div class="cadres">
+    <div>
+      <div class="etiq-cadre">Téléphone · 1ère CFC choisie</div>
+      <div class="cadre tel">
+        <div class="barre"><span class="marque"><i>CP</i>Compta PME</span><button class="menu">Menu</button></div>
+        <main class="contenu">
+          <section class="premier">
+            <div>
+              <p class="surtitre">Comptabilité financière</p>
+              <h1>Passez votre première écriture.</h1>
+              <p class="accroche">Une opération, deux comptes, et le bilan bouge sous vos yeux.</p>
+              <div class="actions-hero"><button class="btn principal grand">Valider cette écriture</button><button class="btn grand">Choisir un exercice →</button></div>
+            </div>
+            <div class="demo">
+              <div class="demo-tete"><span>Journal · Cycles du Léman</span><span class="num">1 / 15</span></div>
+              <p class="operation"><b>Opération.</b> Le magasin achète une camionnette à crédit, 5'000.00.</p>
+              <div class="ecriture">
+                <div><span class="etiq">Débit</span><div class="champ">Véhicules</div></div>
+                <div><span class="etiq">Crédit</span><div class="champ">Autres dettes</div></div>
+                <div><span class="etiq">Montant CHF</span><div class="champ num">5'000.00</div></div>
+              </div>
+              <p class="verdict"><b>Juste.</b> L'actif et le passif augmentent de 5'000.00.</p>
+            </div>
+          </section>
+          <section>
+            <div class="tete-section"><h2 class="titre-section">Votre année</h2>
+              <div class="annees" role="group" aria-label="Année de formation">
+                <button aria-pressed="true">1ère CFC</button><button aria-pressed="false">2ème CFC</button><button aria-pressed="false">Option Finances</button><button aria-pressed="false">Maturité</button>
+              </div>
+            </div>
+            <div class="annee">
+              <div class="carte programme">
+                <div class="tete"><h3>Programme de la 1ère CFC</h3><span class="source">Manuel CREME, vol. 1, partie IV</span></div>
+                <ol class="chapitres">
+                  <li><span class="rang">1</span><span class="nom">Le bilan</span><span class="etat confirmee">Confirmée</span><span class="nb">2 exercices</span></li>
+                  <li><span class="rang">2</span><span class="nom">Les comptes et le journal</span><span class="etat une-fois">Réussie une fois</span><span class="nb">3 exercices</span></li>
+                  <li><span class="rang">3</span><span class="nom">Charges et produits</span><span class="etat vide">Pas commencée</span><span class="nb">2 exercices</span></li>
+                </ol>
+                <p class="plus-loin">Et 2 autres chapitres. <button class="btn-lien">Tout voir</button></p>
+              </div>
+              <div class="colonne">
+                <button class="carte porte principale"><span class="espace">Comptabilité</span><span class="titre">Tenir une comptabilité</span><span class="action">7 exercices et dossiers →</span></button>
+                <button class="carte porte"><span class="espace">Cours</span><span class="titre">Apprendre une notion</span><span class="action">2 notions réussies sur 8 →</span></button>
+              </div>
+            </div>
+          </section>
+          <section class="enseignants">
+            <div><p class="surtitre">Pour les enseignants</p><h2>De l'énoncé à la note, sans rien mettre en ligne.</h2><button class="btn principal grand">Espace enseignant →</button></div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <div style="max-width:440px">
+      <div class="notes" style="grid-template-columns:1fr">
+        <div><b>Sur téléphone</b>La démonstration garde l'écriture et le verdict ; les blocs du bilan passent sous l'écriture
+          seulement après la validation, pour que l'effet se voie sans défiler.</div>
+        <div><b>Programme replié</b>Trois chapitres visibles, « Tout voir » déplie la liste. L'onglet de l'année passe sur
+          deux lignes, cibles de 44 px.</div>
+        <div><b>Enseignants</b>Le bandeau se réduit au titre et au bouton : un enseignant sur téléphone veut surtout
+          ouvrir son espace.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Écran 3 : élève qui revient ===================== -->
+  <h2 class="ecran">Écran 3 · l'élève revient (ordinateur, haut de page)</h2>
+  <div class="cadres">
+    <div>
+      <div class="etiq-cadre">Ordinateur · un dossier en cours</div>
+      <div class="cadre ordi">
+        <div class="barre"><span class="marque"><i>CP</i>Compta PME</span><nav aria-label="Espaces"><a class="actif" href="#">Accueil</a><a href="#">Comptabilité</a><a href="#">Cours</a></nav><nav class="droite" aria-label="Aide"><a href="#">Guide d'utilisation</a><a href="#">Espace enseignant</a></nav></div>
+        <main class="contenu">
+          <section class="retour">
+            <div>
+              <p class="surtitre">2ème CFC</p>
+              <h1>Bon retour, Léa.</h1>
+              <p class="accroche discret" style="font-size:var(--t-17)">Vous avez saisi 9 pièces sur 14 chez Fiduciaire Rive-Droite. Il vous en reste une à revoir avant de continuer.</p>
+              <ul class="garanties"><li>Copie exportée le 28.11.2026 à 16:40</li></ul>
+            </div>
+            <div class="carte prochaine">
+              <p class="surtitre">Votre prochaine étape</p>
+              <h2>Transitoires et amortissements</h2>
+              <p class="discret petit">2ème CFC · Entraînement · dossier de pièces</p>
+              <div class="barre-av"><i style="width:57%;background:var(--c-succes)"></i><i style="width:7%;background:var(--c-accent)"></i></div>
+              <div class="legende"><span style="--p:var(--c-succes)">8 justes</span><span style="--p:var(--c-accent)">1 à revoir</span><span style="--p:var(--c-bordure-2)">5 pas encore saisies</span></div>
+              <button class="btn principal grand">Reprendre →</button>
+              <p class="petit discret" style="margin-top:var(--e-3)">Aussi : <b>2 notions à raviver</b> dans Apprendre · <button class="btn-lien">Réviser</button></p>
+            </div>
+          </section>
+          <p class="discret petit">Plus bas, la même page que l'écran 1 : votre année, Cycles du Léman, enseignants.</p>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="questions">
+    <h3>Points à trancher</h3>
+    <ol>
+      <li>Les intitulés des chapitres de chaque année : je propose de reprendre les titres des chapitres de la théorie du
+        logiciel, dans l'ordre du manuel du cours (CREME pour la 1ère et la 2ème CFC, E&amp;S pour l'option Finances et la
+        maturité). Les intitulés de cette maquette sont provisoires.</li>
+      <li>Le bandeau « Pour les enseignants » sur la page des élèves : le garder visible pour tous, ou le réduire à une
+        ligne quand le navigateur contient déjà un travail d'élève.</li>
+      <li>Le lien « Code source ouvert » dans le pied de page : à mettre seulement quand la licence du dépôt sera décidée
+        (point en attente).</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+// Démonstration de l'onglet de l'année, écran 1 seulement (données fictives de maquette).
+const ANNEES = {
+  cfc1: { t: 'Programme de la 1ère CFC', s: 'Manuel CREME, vol. 1, partie IV · 7 exercices · 8 notions', exo: 7, n: '2 notions réussies sur 8', loin: 'Pour aller plus loin : marchandises, rabais et escomptes (2ème CFC).',
+    c: [['Le bilan', 'confirmee', 2], ['Les comptes et le journal', 'une-fois', 3], ['Charges et produits', 'vide', 2], ['Le compte privé', 'vide', 1], ['Le bouclement de la raison individuelle', 'vide', 2]] },
+  cfc2: { t: 'Programme de la 2ème CFC', s: 'Manuel CREME, vol. 3 · 14 exercices · 12 notions', exo: 14, n: '5 notions réussies sur 12', loin: 'Pour aller plus loin : TVA comptabilisée, salaires (option Finances).',
+    c: [['Les marchandises', 'confirmee', 4], ['Les transitoires', 'raviver', 3], ['Provisions et ducroire', 'une-fois', 2], ['Les amortissements', 'raviver', 3], ['Le budget', 'vide', 2], ['Facturation et paiements', 'vide', 2]] },
+  fin: { t: "Programme de l'option Finances", s: 'Manuel E&S · 8 exercices', exo: 8, n: '0 notion réussie sur 4', loin: '',
+    c: [['La TVA comptabilisée', 'vide', 3], ['Salaires et charges sociales', 'vide', 3], ['Synthèse de plusieurs chapitres', 'vide', 2]] },
+  mp: { t: 'Programme de la maturité professionnelle', s: 'Manuel E&S · 17 exercices · 14 notions', exo: 17, n: '0 notion réussie sur 14', loin: '',
+    c: [['Les sociétés et la répartition du bénéfice', 'vide', 4], ['Provisions et titres', 'vide', 3], ['Intérêts et devises', 'vide', 3], ["L'escompte avec TVA", 'vide', 2], ['Analyse des états financiers', 'vide', 3]] },
+};
+const ETAT = { confirmee: 'Confirmée', 'une-fois': 'Réussie une fois', raviver: 'À raviver', vide: 'Pas commencée' };
+function montrer(a) {
+  const d = ANNEES[a];
+  document.querySelectorAll('[data-annees] button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === a)));
+  document.querySelector('[data-titre]').textContent = d.t;
+  document.querySelector('[data-source]').textContent = d.s;
+  document.querySelector('[data-chapitres]').innerHTML = d.c.map(([nom, e, nb], i) =>
+    `<li><span class="rang">${i + 1}</span><span class="nom">${nom}</span><span class="etat ${e}">${ETAT[e]}</span><span class="nb">${nb} exercice${nb > 1 ? 's' : ''}</span></li>`).join('');
+  const loin = document.querySelector('[data-loin]');
+  loin.style.display = d.loin ? '' : 'none';
+  loin.firstChild.textContent = d.loin + ' ';
+  document.querySelector('[data-nb-exo]').textContent = `${d.exo} exercices et dossiers de pièces →`;
+  document.querySelector('[data-nb-notion]').textContent = `${d.n} →`;
+}
+document.querySelectorAll('[data-annees] button').forEach((b) => b.addEventListener('click', () => montrer(b.dataset.a)));
+montrer('cfc2');
+</script>
+</body>
+</html>

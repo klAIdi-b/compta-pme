@@ -2,7 +2,6 @@
   import { tick } from 'svelte';
   import { etat } from '../etat.svelte';
   import { lireProgression } from '../../io/apprendre';
-  import { MODULES } from '../../data/apprendre';
   import { aRevoir } from '../../engine/revision';
   import { estDossier, exercicesDemo } from '../../data/demos';
   import { classerExercices, etiquetteNiveau, filiereDe, LIBELLES_FILIERE, LIBELLES_MODE, LIBELLES_PARCOURS, PARCOURS_CFC, parcoursDe, type Exercice, type Filiere, type Parcours } from '../../engine/exercice';
@@ -30,6 +29,8 @@
   import BandeauRubriques from '../composants/BandeauRubriques.svelte';
   import Differe from '../composants/Differe.svelte';
   import { exerciceDuLien, oublierLien } from '../lien';
+  import { enseignant } from '../enseignant.svelte';
+  import { programmeDe, LIBELLES_ETAT_CHAPITRE } from '../../data/programme';
 
   /** Page affichée : l'accueil, le choix d'un exercice ou l'évaluation (onglets du bandeau). */
   const page = $derived(etat.pageAccueil);
@@ -389,12 +390,30 @@
   }
 
   // Parcours « Apprendre » : notions maîtrisées dans ce navigateur (relu à chaque ouverture de l'accueil).
-  const NB_MODULES = MODULES.length;
   const progressionApprendre = lireProgression();
-  const maitrises = Object.values(progressionApprendre).filter((p) => p.maitrise).length;
   /** Notions dont la révision est due : rappel sur l'accueil, l'élève n'a pas à y penser (second audit, 26.11.2026). */
   const revisionsDues = aRevoir(progressionApprendre, new Date().toISOString().slice(0, 10)).length;
-  const nbEntrainement = exercicesDemo.filter((e) => e.mode === 'entrainement').length;
+
+  // ---- Votre année (maquette `accueil-reference.html`, validée le 29.11.2026) ----
+  const ANNEES: Parcours[] = ['cfc1', 'cfc2', 'finances', 'mp'];
+  const NOMS_ANNEES: Record<Parcours, string> = { cfc1: '1ère CFC', cfc2: '2ème CFC', finances: 'Option Finances', mp: 'Maturité professionnelle' };
+  const SOURCES: Record<Parcours, string> = { cfc1: 'Manuel CREME, vol. 1', cfc2: 'Manuel CREME, vol. 3', finances: 'Manuel E&S', mp: 'Manuel E&S, F&C profil M' };
+  let annee = $state<Parcours>(etat.prefs.parcours ?? (departCfc ? (filiereDe(departCfc) === 'MP' ? 'mp' : parcoursDe(departCfc)) : etat.prefs.filiere === 'MP' ? 'mp' : 'cfc1'));
+  /** L'année choisie règle aussi la liste des exercices (formation et onglet de l'année). */
+  function choisirAnnee(p: Parcours) {
+    annee = p;
+    etat.prefs.parcours = p;
+    choisirFiliere(p === 'mp' ? 'MP' : 'CFC');
+    if (p !== 'mp') parcoursChoisi = p;
+  }
+  const programme = $derived(programmeDe(annee, exercicesDemo, progressionApprendre));
+  /** Sur téléphone, le programme montre trois chapitres ; « Tout voir » déplie la liste (maquette, écran 2). */
+  let programmeOuvert = $state(false);
+  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  function ouvrirEnseignant() {
+    etat.apprendre = false;
+    enseignant.ouvert = true;
+  }
 
   // Portes d'entrée : l'exercice ou l'évaluation ouvre la liste, déjà filtrée, et la fait défiler à l'écran.
   // Entreprise fil rouge : les exercices de Cycles du Léman dans l'ordre, de la 1re à la 2e année.
@@ -479,6 +498,9 @@
             {:else if exporte === 'jamais'}<span class="a-exporter">Copie jamais exportée</span>{/if}
           </div>
           <button class="btn btn-principal btn-grand" onclick={() => etat.reprendre()}>Reprendre <span class="fleche" aria-hidden="true">→</span></button>
+          {#if revisionsDues > 0}
+            <p class="petit discret aussi-reviser">Aussi : <b>{pluriel(revisionsDues, 'notion')} à réviser</b> dans Apprendre · <button class="btn-lien" onclick={() => etat.ouvrirRubrique('apprendre')}>Réviser</button></p>
+          {/if}
         </div>
       </section>
     {:else}
@@ -500,6 +522,12 @@
               <button class="btn btn-grand" onclick={() => allerAuChoix('entrainement')}>Choisir un exercice&nbsp;<span class="fleche" aria-hidden="true">→</span></button>
             {/if}
           </div>
+          <ul class="garanties">
+            <li>Plan comptable PME suisse</li>
+            <li>Correction à chaque écriture</li>
+            <li>Rien n'est envoyé en ligne</li>
+            <li>Fonctionne hors ligne</li>
+          </ul>
         </div>
         <DemoEcriture joue={demoJouee} />
       </section>
@@ -512,53 +540,112 @@
       </p>
     {/if}
 
-      <section class="choix-depart" aria-labelledby="titre-choix">
-        <h2 id="titre-choix" class="titre-section">{enCours ? 'Ou bien, que voulez-vous faire ?' : 'Par où voulez-vous commencer ?'}</h2>
-        <div class="portes">
-          <button class="porte" onclick={() => etat.ouvrirRubrique(eleveConnu ? 'dossiers' : 'exercices')}>
-            <span class="porte-espace">Comptabilité</span>
-            <span class="porte-titre">Tenir une comptabilité</span>
-            <span class="porte-texte">Tenez la comptabilité d'une entreprise : journal, bilan, bouclement, avec une correction à chaque écriture.</span>
-            <span class="porte-meta">{nbEntrainement} exercices et dossiers de pièces</span>
-            <span class="porte-action">{eleveConnu ? 'Mes dossiers' : 'Choisir un exercice'} <span class="fleche" aria-hidden="true">→</span></span>
-          </button>
-          <button class="porte" onclick={() => etat.ouvrirRubrique('apprendre')}>
-            <span class="porte-espace">Cours</span>
-            <span class="porte-titre">Apprendre une notion</span>
-            <span class="porte-texte">L'essentiel, un exemple travaillé et dix questions courtes, du bilan à la comptabilité analytique.</span>
-            <span class="porte-meta">{maitrises > 0 ? `${maitrises} notion${maitrises > 1 ? 's' : ''} réussie${maitrises > 1 ? 's' : ''} sur ${NB_MODULES}` : `${NB_MODULES} notions`}{revisionsDues > 0 ? ` · ${revisionsDues} à revoir aujourd’hui` : ''}</span>
-            <span class="porte-action">{maitrises > 0 ? 'Continuer le parcours' : 'Ouvrir le cours'} <span class="fleche" aria-hidden="true">→</span></span>
-          </button>
-          <button class="porte" onclick={() => allerAuChoix('evaluation')}>
-            <span class="porte-espace">Comptabilité</span>
-            <span class="porte-titre">Faire une évaluation</span>
-            <span class="porte-texte">Ouvrez l'évaluation remise par votre enseignant, puis rendez votre copie dans Google Classroom.</span>
-            <span class="porte-meta">Fichier remis par l'enseignant</span>
-            <span class="porte-action">Ouvrir une évaluation <span class="fleche" aria-hidden="true">→</span></span>
-          </button>
-        </div>
-        <div class="carte fil-rouge">
-          <div class="tete-fil">
-            <h3>Suivre une entreprise : Cycles du Léman</h3>
-            <span class="discret petit">Le même magasin de vélos, d'étape en étape</span>
+      <section class="votre-annee" aria-labelledby="titre-annee">
+        <div class="tete-annee">
+          <div>
+            <h2 id="titre-annee" class="titre-section">Votre année</h2>
+            <p class="discret petit">Le programme, les exercices et votre progression, pour votre année de formation.</p>
           </div>
-          <ol class="etapes-fil">
-            {#each FIL_ROUGE as x, i (x.id)}
-              {@const st = etatExercice(x.ex)}
-              <li>
-                <button type="button" class="etape-fil" class:choisi={choix === x.id} onclick={() => choisirFilRouge(x.ex)}>
-                  <span class="num-fil" class:fait={st.classe === 'fini'} aria-hidden="true">{st.classe === 'fini' ? '✓' : i + 1}</span>
-                  <span class="texte-fil">{x.etape}<span class="discret petit">{etiquetteNiveau(x.ex)}{st.texte ? ` · ${st.texte}` : ''}</span></span>
-                </button>
-              </li>
+          <div class="annees" role="group" aria-label="Année de formation">
+            {#each ANNEES as p (p)}
+              <button type="button" aria-pressed={annee === p} onclick={() => choisirAnnee(p)}>{NOMS_ANNEES[p]}</button>
             {/each}
-          </ol>
+          </div>
         </div>
-        <p class="aussi">
-          Simulateur d'entreprise en groupe :
-          <button class="btn-lien" onclick={ouvrirSituation}>ouvrir la situation de mon groupe</button>
-        </p>
+        <div class="annee">
+          <section class="carte programme" aria-labelledby="titre-programme">
+            <div class="tete-programme">
+              <h3 id="titre-programme">Programme {annee === 'finances' ? "de l'option Finances" : annee === 'mp' ? 'de la maturité professionnelle' : `de la ${NOMS_ANNEES[annee]}`}</h3>
+              <span class="discret petit">{SOURCES[annee]} · {pluriel(programme.exercices, 'exercice')} · {pluriel(programme.notions, 'notion')}</span>
+            </div>
+            <ol class="chapitres" class:replie={!programmeOuvert && programme.chapitres.length > 3}>
+              {#each programme.chapitres as c, i (c.id)}
+                <li>
+                  <span class="rang num" aria-hidden="true">{i + 1}</span>
+                  <span class="nom">{c.titre}</span>
+                  {#if c.etat}<span class={`etat-ch ${c.etat}`}>{LIBELLES_ETAT_CHAPITRE[c.etat]}</span>{:else}<span></span>{/if}
+                  <span class="nb">{c.exercices ? pluriel(c.exercices, 'exercice') : ''}</span>
+                </li>
+              {/each}
+            </ol>
+            {#if programme.chapitres.length > 3}
+              <button type="button" class="btn-lien tout-voir" onclick={() => (programmeOuvert = !programmeOuvert)} aria-expanded={programmeOuvert}>
+                {programmeOuvert ? 'Voir moins' : `Voir les ${programme.chapitres.length} chapitres`}
+              </button>
+            {/if}
+          </section>
+          <div class="portes">
+            {#if revisionsDues > 0}
+              <p class="revision"><b>{pluriel(revisionsDues, 'notion')} à réviser aujourd'hui</b><button class="btn-lien" onclick={() => etat.ouvrirRubrique('apprendre')}>Réviser</button></p>
+            {/if}
+            <button class="porte principale" onclick={() => { if (eleveConnu) etat.ouvrirRubrique('dossiers'); else allerAuChoix('entrainement'); }}>
+              <span class="porte-espace">Comptabilité</span>
+              <span class="porte-titre">Tenir une comptabilité</span>
+              <span class="porte-texte">Journal, comptes, bilan et bouclement d'une entreprise, avec une correction à chaque écriture.</span>
+              <span class="porte-action">{eleveConnu ? 'Mes dossiers' : `${pluriel(programme.exercices, 'exercice')} et dossiers de pièces`} <span class="fleche" aria-hidden="true">→</span></span>
+            </button>
+            <button class="porte" onclick={() => etat.ouvrirRubrique('apprendre')}>
+              <span class="porte-espace">Cours</span>
+              <span class="porte-titre">Apprendre une notion</span>
+              <span class="porte-texte">L'essentiel, un exemple travaillé et dix questions courtes.</span>
+              <span class="porte-action">{programme.notionsReussies > 0 ? `Continuer le parcours · ${programme.notionsReussies} ${programme.notionsReussies > 1 ? 'notions réussies' : 'notion réussie'} sur ${programme.notions}` : `Ouvrir le cours · ${pluriel(programme.notions, 'notion')}`} <span class="fleche" aria-hidden="true">→</span></span>
+            </button>
+            <button class="porte" onclick={() => allerAuChoix('evaluation')}>
+              <span class="porte-espace">Comptabilité</span>
+              <span class="porte-titre">Faire une évaluation</span>
+              <span class="porte-texte">Ouvrez le fichier remis par votre enseignant, puis rendez votre copie dans Google Classroom.</span>
+              <span class="porte-action">Ouvrir une évaluation <span class="fleche" aria-hidden="true">→</span></span>
+            </button>
+          </div>
+        </div>
       </section>
+
+      <section class="carte fil-rouge" aria-labelledby="titre-fil">
+        <div class="tete-fil">
+          <h2 id="titre-fil">Suivre une entreprise : Cycles du Léman</h2>
+          <span class="discret petit">Le même magasin de vélos, de la 1ère à la 2ème CFC</span>
+        </div>
+        <ol class="etapes-fil">
+          {#each FIL_ROUGE as x, i (x.id)}
+            {@const st = etatExercice(x.ex)}
+            <li class:fait={st.classe === 'fini'}>
+              <button type="button" class="etape-fil" class:choisi={choix === x.id} onclick={() => choisirFilRouge(x.ex)}>
+                <span class="num-fil" class:fait={st.classe === 'fini'} aria-hidden="true">{st.classe === 'fini' ? '✓' : i + 1}</span>
+                <span class="texte-fil">{x.etape}<span class="discret petit">{NOMS_ANNEES[parcoursDe(x.ex)]}{st.texte ? ` · ${st.texte}` : ''}</span></span>
+              </button>
+            </li>
+          {/each}
+          <li>
+            <div class="etape-fil simulateur">
+              <span class="num-fil" aria-hidden="true">{FIL_ROUGE.length + 1}</span>
+              <span class="texte-fil">Simulateur d'entreprise en groupe<span class="discret petit">Situation remise par l'enseignant : <button class="btn-lien" onclick={ouvrirSituation}>ouvrir la situation de mon groupe</button></span></span>
+            </div>
+          </li>
+        </ol>
+      </section>
+      {#if erreurImport}<div class="alerte" role="alert">{erreurImport}</div>{/if}
+
+      <section class="enseignants" aria-labelledby="titre-enseignants">
+        <div>
+          <p class="surtitre">Pour les enseignants</p>
+          <h2 id="titre-enseignants">De l'énoncé à la note, sans rien mettre en ligne.</h2>
+          <p class="intro">Les copies circulent par fichiers et par Google Classroom. Aucun compte, aucune donnée d'élève sur un serveur.</p>
+          <button class="btn btn-principal btn-grand" onclick={ouvrirEnseignant}>Ouvrir l'espace des enseignants <span class="fleche" aria-hidden="true">→</span></button>
+        </div>
+        <ol class="etapes-prof">
+          <li><span class="rang">1 · Préparer</span><b>Créer ou importer un énoncé</b><span>Éditeur d'exercice, import d'un énoncé PDF ou Word, variante réécrite pour l'évaluation notée.</span></li>
+          <li><span class="rang">2 · Distribuer</span><b>Lien, fichier ou papier</b><span>Un lien d'exercice, un fichier pour Google Classroom, ou un énoncé papier avec son code.</span></li>
+          <li><span class="rang">3 · Corriger</span><b>Toutes les copies d'un coup</b><span>Copies rejouées et contrôlées, barème et note au demi-point, copies identiques signalées.</span></li>
+          <li><span class="rang">4 · Suivre</span><b>La classe, notion par notion</b><span>Réussite par notion, élèves à reprendre, erreur la plus fréquente, défi de classe à projeter.</span></li>
+        </ol>
+      </section>
+
+      <footer class="pied-accueil">
+        <div><b>Comptabilité suisse</b>Plan comptable PME, TVA 8,1 % · 2,6 % · 3,8 %, états financiers selon les art. 959a et 959b CO.</div>
+        <div><b>Conforme au cours</b>Programme de l'ORFO 2023 et de la maturité professionnelle, d'après les manuels du cours.</div>
+        <div><b>Données protégées</b>Tout reste dans ce navigateur et dans vos fichiers (LPD, LIPAD). Fonctionne hors ligne.</div>
+        <div><b>Aide</b><button class="btn-lien" onclick={() => (etat.guide = 'eleve')}>Lire le guide</button> · accessible (WCAG AA), sur ordinateur, tablette, téléphone et projecteur.</div>
+      </footer>
     {:else if page === 'dossiers'}
       <!-- Comptabilité · Mes dossiers (phase V1) : tout ce que l'élève a commencé dans ce navigateur. -->
       <section class="tete-page tete-dossiers" aria-labelledby="titre-accueil">
@@ -852,9 +939,9 @@
       {/if}
     </form>
     {/if}
-    <p class="pied-page discret petit">
-      Compta PME · plan comptable PME suisse · aucune donnée envoyée en ligne.
-    </p>
+    {#if page !== 'accueil'}
+      <p class="pied-page discret petit">Compta PME · plan comptable PME suisse · aucune donnée envoyée en ligne.</p>
+    {/if}
   </main>
 </div>
 
@@ -895,35 +982,115 @@
   .pastille.revoir { background: var(--c-accent); }
   .pastille.saisie { background: #8fa9c4; }
   .a-exporter { color: var(--c-alerte-texte); font-weight: bold; }
-  .titre-section { font-size: var(--t-20); letter-spacing: -0.015em; margin-bottom: 14px; }
-  .portes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .titre-section { font-size: var(--t-20); letter-spacing: -0.015em; margin: 0; }
+  /* Garanties sous les actions du premier écran : des faits vérifiables, pas de publicité. */
+  .garanties { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); font-size: var(--t-13); color: var(--c-texte-2); }
+  .garanties li { display: flex; align-items: center; gap: 6px; }
+  .garanties li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c-succes); }
+  .aussi-reviser { margin: var(--e-3) 0 0; }
+
+  /* Votre année : programme de l'année et portes d'entrée (maquette accueil-reference.html). */
+  .votre-annee { margin-top: var(--e-7); }
+  .tete-annee { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); flex-wrap: wrap; margin-bottom: var(--e-4); }
+  .tete-annee p { margin: 2px 0 0; }
+  .annees { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: #fff; border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
+  .annees button { font: inherit; border: 0; background: none; border-radius: var(--r-2); min-height: 40px; padding: 0 var(--e-4); font-weight: 600; color: var(--c-texte-2); cursor: pointer; }
+  .annees button:hover { color: var(--c-structure); background: var(--c-fond-tete); }
+  .annees button[aria-pressed='true'] { background: var(--c-structure); color: #fff; }
+  .annee { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--e-4); align-items: start; }
+  .programme { overflow: hidden; }
+  .tete-programme { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-4) var(--e-5) var(--e-3); }
+  .tete-programme h3 { margin: 0; font-size: var(--t-17); }
+  .chapitres { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-bordure-3); }
+  .chapitres li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 84px; gap: var(--e-3); align-items: center; padding: 10px var(--e-5); border-bottom: 1px solid var(--c-bordure-3); }
+  .chapitres li:nth-child(even) { background: var(--c-zebra); }
+  .chapitres li:last-child { border-bottom: 0; }
+  .chapitres .rang { font-size: var(--t-13); color: var(--c-texte-2); font-weight: 600; }
+  .chapitres .nom { font-weight: 550; }
+  .chapitres .nb { font-size: var(--t-13); color: var(--c-texte-2); text-align: right; white-space: nowrap; }
+  .etat-ch { font-size: var(--t-12); font-weight: 650; padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--c-bordure-2); color: var(--c-texte-2); }
+  .etat-ch.confirme { background: var(--c-ok-fond); border-color: var(--c-ok-fond); color: var(--c-ok); }
+  .etat-ch.reussi { background: #fff; border-color: #9cc7aa; color: var(--c-ok); }
+  .etat-ch.aRaviver { background: var(--c-orange-doux); border-color: var(--c-orange-doux); color: var(--c-alerte-texte); }
+  .etat-ch.enCours { color: var(--c-structure); border-color: #b9cde1; }
+  .portes { display: grid; gap: var(--e-3); }
   .porte {
-    font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 22px 22px 20px;
+    font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: var(--e-4) var(--e-5);
     background: #fff; border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); box-shadow: var(--ombre-carte); color: var(--c-texte);
     transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
   }
+  .porte.principale { border-left: 4px solid var(--c-action); }
   .porte:hover { border-color: #b9cde1; box-shadow: var(--ombre-haute); transform: translateY(-2px); }
-  .porte-titre { font-family: var(--police-titre); font-size: var(--t-20); font-weight: 700; color: var(--c-encre); letter-spacing: -0.01em; }
-  .porte-texte { color: var(--c-texte-2); line-height: 1.5; flex: 1; }
-  .porte-meta { font-size: var(--t-13); color: var(--c-texte-2); }
-  .porte-action { font-weight: 650; color: var(--c-action); margin-top: 4px; }
-  .fil-rouge { margin-top: 16px; }
-  .tete-fil { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 16px 20px 0; }
-  .tete-fil h3 { margin: 0; font-size: var(--t-17); color: var(--c-encre); }
+  .porte.principale:hover { border-left-color: var(--c-action); }
+  .porte-titre { font-family: var(--police-titre); font-size: var(--t-17); font-weight: 700; color: var(--c-encre); letter-spacing: -0.01em; }
+  .porte-texte { color: var(--c-texte-2); line-height: 1.5; font-size: var(--t-14); }
+  .porte-action { font-weight: 650; color: var(--c-structure); margin-top: 4px; font-size: var(--t-14); }
+  .revision { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-3) var(--e-4); background: var(--c-orange-doux); border: 1px solid #f2c7ad; border-radius: var(--r-3); font-size: var(--t-14); }
+  .revision b { color: var(--c-alerte-texte); }
+
+  /* Fil rouge Cycles du Léman, en frise. */
+  .fil-rouge { margin-top: var(--e-6); }
+  .tete-fil { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 16px 20px 0; }
+  .tete-fil h2 { margin: 0; font-size: var(--t-17); }
   .etapes-fil { list-style: none; margin: 0; padding: 12px 14px 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .etapes-fil li { position: relative; }
+  .etapes-fil li:not(:last-child)::after { content: ''; position: absolute; top: 23px; left: 46px; right: -4px; height: 2px; background: var(--c-bordure-2); }
+  .etapes-fil li.fait::after { background: var(--c-ok); }
   .etape-fil {
-    font: inherit; text-align: left; width: 100%; height: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 10px;
+    position: relative; z-index: 1; font: inherit; text-align: left; width: 100%; height: 100%; display: flex; flex-direction: column; gap: var(--e-2); align-items: flex-start; padding: 10px;
     border: 1px solid transparent; border-radius: var(--r-3); background: none; cursor: pointer; color: var(--c-texte);
   }
-  .etape-fil:hover { background: #f5f8fc; }
+  .etape-fil.simulateur { cursor: default; }
+  button.etape-fil:hover { background: #f5f8fc; }
   .etape-fil.choisi { border-color: var(--c-structure); background: #f5f9fd; }
-  .num-fil { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: var(--t-13); background: var(--c-bleu-doux); color: var(--c-structure); }
-  .num-fil.fait { background: var(--c-ok-fond); color: var(--c-ok); }
+  .num-fil { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: var(--t-13); background: #fff; border: 2px solid var(--c-structure); color: var(--c-structure); }
+  .num-fil.fait { background: var(--c-ok); border-color: var(--c-ok); color: #fff; }
   .texte-fil { display: flex; flex-direction: column; gap: 2px; font-weight: 600; line-height: 1.35; }
   .texte-fil .discret { font-weight: normal; }
-  @media (max-width: 860px) { .etapes-fil { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 520px) { .etapes-fil { grid-template-columns: 1fr; } }
-  .aussi { margin: 14px 2px 0; color: var(--c-texte-2); }
+  @media (max-width: 860px) {
+    .etapes-fil { grid-template-columns: 1fr; gap: 0; }
+    .etapes-fil li:not(:last-child)::after { top: 38px; bottom: -4px; left: 22px; right: auto; width: 2px; height: auto; }
+    .etape-fil { flex-direction: row; gap: 10px; }
+  }
+
+  /* Pour les enseignants : bandeau bleu nuit. */
+  .enseignants { margin-top: var(--e-7); background: var(--c-nuit); color: #fff; border-radius: var(--r-3); padding: var(--e-6); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: var(--e-6); }
+  .enseignants .surtitre { color: #f6b48d; }
+  .enseignants h2 { color: #fff; font-size: var(--t-26); letter-spacing: -0.015em; line-height: 1.15; margin: var(--e-2) 0 var(--e-3); }
+  .enseignants .intro { color: #c9d6e3; margin: 0 0 var(--e-5); }
+  .etapes-prof { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
+  .etapes-prof li { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--r-3); padding: var(--e-4); }
+  .etapes-prof .rang { font-size: var(--t-12); font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: #f6b48d; }
+  .etapes-prof b { display: block; font-size: var(--t-17); margin: 2px 0 4px; }
+  .etapes-prof span:not(.rang) { display: block; color: #c9d6e3; font-size: var(--t-14); }
+
+  /* Pied de l'accueil : ce que le logiciel garantit. */
+  .pied-accueil { margin-top: var(--e-6); border-top: 1px solid var(--c-bordure-2); padding-top: var(--e-5); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-5); font-size: var(--t-13); color: var(--c-texte-2); }
+  .pied-accueil b { display: block; color: var(--c-encre); font-size: var(--t-14); margin-bottom: 4px; }
+  @media (max-width: 960px) {
+    .annee { grid-template-columns: minmax(0, 1fr); }
+    .enseignants { grid-template-columns: minmax(0, 1fr); padding: var(--e-5); }
+    .pied-accueil { grid-template-columns: 1fr 1fr; }
+  }
+  .tout-voir { display: none; }
+  @media (max-width: 640px) {
+    .chapitres.replie li:nth-child(n + 4) { display: none; }
+    .tout-voir { display: block; margin: 0; padding: var(--e-3) var(--e-4); min-height: 44px; width: 100%; text-align: left; border-top: 1px solid var(--c-bordure-3); }
+    /* Sur téléphone, un enseignant veut surtout ouvrir son espace : le titre et le bouton suffisent. */
+    .enseignants .intro, .etapes-prof { display: none; }
+    .porte-texte { display: none; }
+    .pied-accueil { gap: var(--e-3); }
+    .annees { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .annees button { min-height: 44px; padding: 0 var(--e-2); }
+    .chapitres li { grid-template-columns: 20px minmax(0, 1fr) auto; padding: 10px var(--e-4); }
+    .chapitres .nb { grid-column: 2; text-align: left; }
+    .chapitres .nb:empty { display: none; }
+    .tete-programme { padding: var(--e-4) var(--e-4) var(--e-3); }
+    .etapes-prof { grid-template-columns: minmax(0, 1fr); }
+    .enseignants { padding: var(--e-5) var(--e-4); }
+    .enseignants h2 { font-size: var(--t-20); }
+    .pied-accueil { grid-template-columns: minmax(0, 1fr); }
+  }
   .choisir { overflow: visible; scroll-margin-top: 80px; }
   .tete-choisir { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 20px; border-bottom: 1px solid var(--c-bordure-3); }
   .tete-choisir h2 { font-size: var(--t-20); }
@@ -1028,7 +1195,6 @@
     .actions-dossiers { width: 100%; }
     .actions-dossiers .btn { flex: 1; justify-content: center; }
   }
-  @media (max-width: 860px) { .portes { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .cartes-exo { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {
     .choisi-texte { white-space: normal; }

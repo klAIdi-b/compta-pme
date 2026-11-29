@@ -4,7 +4,7 @@
   import { MODULES, modeleParId, parcoursModule, type ModuleApprendre, type NiveauApprendre } from '../../data/apprendre';
   import { LIBELLES_PARCOURS, type Parcours } from '../../engine/exercice';
   import { champJuste, genererCalcul, SUJET_TRI, valeurLisible, type QuestionGeneree } from '../../engine/calculs';
-  import { genererEcriture } from '../../engine/ecritures-generees';
+  import { FAMILLES_PALIER_3, genererEcriture } from '../../engine/ecritures-generees';
   import { CHAPITRES } from '../../data/theorie';
   import { plan } from '../../data/plan';
   import {
@@ -18,7 +18,7 @@
   import type { TypeCompte } from '../../engine/plan';
   import { LECONS, exemplesDe } from '../../data/lecons';
   import BandeauRubriques from '../composants/BandeauRubriques.svelte';
-  import { enregistrerRevision, enregistrerSerie, lireProgression, reprendreProgression, type Progression } from '../../io/apprendre';
+  import { enregistrerPalier, enregistrerRevision, enregistrerSerie, lireProgression, reprendreProgression, type Progression } from '../../io/apprendre';
   import { aRevoir, etatNotion, LIBELLES_ETAT_NOTION } from '../../engine/revision';
   import { EXT_PROGRESSION, exporterProgression, importerProgression } from '../../io/progression';
   import { choisirFichiers } from '../fichiers-navigateur';
@@ -57,6 +57,10 @@
   let cote = $state<'debiteur' | 'crediteur' | null>(null);
   let valeurs = $state<string[]>([]);
   let comptesLignes = $state<string[]>([]);
+  /** Paliers des écritures composées (maquette paliers-ecritures.html, validée le 29.11.2026). */
+  let palier = $state<1 | 2 | 3>(1);
+  let cotesLignes = $state<('debit' | 'credit' | '')[]>([]);
+  let montantsLignes = $state<string[]>([]);
 
   const q = $derived(questions[rang] ?? null);
   const chapitre = $derived(module ? CHAPITRES.find((c) => c.id === module!.chapitre) ?? null : null);
@@ -108,6 +112,8 @@
     choix = null; type = null; debit = ''; credit = ''; montantSaisi = ''; cote = null;
     valeurs = q && q.format === 'calcul' ? q.champs.map(() => '') : [];
     comptesLignes = q && q.format === 'composee' ? q.lignes.map(() => '') : [];
+    cotesLignes = q && q.format === 'composee' ? q.lignes.map(() => '') : [];
+    montantsLignes = q && q.format === 'composee' ? q.lignes.map(() => '') : [];
     corrigee = false; juste = false;
   }
 
@@ -134,6 +140,8 @@
     const qs = questions[rang];
     valeurs = qs && qs.format === 'calcul' ? qs.champs.map(() => '') : [];
     comptesLignes = qs && qs.format === 'composee' ? qs.lignes.map(() => '') : [];
+    cotesLignes = qs && qs.format === 'composee' ? qs.lignes.map(() => '') : [];
+    montantsLignes = qs && qs.format === 'composee' ? qs.lignes.map(() => '') : [];
     donne = { debit: false, credit: false, lignes: [] };
     if (mode !== 'guide' || !qs) return;
     // Aide qui s'estompe : question 1 presque résolue, question 2 à moitié, question 3 sans aide.
@@ -184,14 +192,19 @@
   }
   const proj = $derived(qProj ? vueProjection(qProj) : null);
 
-  function commencerSerie() {
+  function commencerSerie(p: 1 | 2 | 3 = 1) {
     if (!module) return;
-    questions = genererSerie(contexte(module), module.formats, NB, graine());
+    palier = p;
+    questions = genererSerie({ ...contexte(module), palier: p }, module.formats, NB, graine());
     lancer('serie');
   }
+  /** Palier le plus haut proposé pour un module : 3 si chacune de ses familles a un énoncé chiffré, sinon 2. */
+  const palierMax = (mod: ModuleApprendre): 1 | 2 | 3 =>
+    !mod.formats.includes('composee') || !mod.ecritures?.length ? 1 : mod.ecritures.every((e) => FAMILLES_PALIER_3.includes(e)) ? 3 : 2;
 
   function commencerGuide() {
     if (!module) return;
+    palier = 1;
     const format = module.formats.includes('composee') ? 'composee' : 'ecriture';
     questions = genererSerie(contexte(module), [format], 3, graine());
     lancer('guide');
@@ -203,6 +216,7 @@
    */
   let partsRevision: Record<string, number[]> = {};
   function commencerRevision() {
+    palier = 1;
     const notions = dus.slice(0, 5);
     if (!notions.length) return;
     const paires = notions.map((mod) => ({ mod, qs: questionsRevision(contexte(mod), mod.formats, graine()) }));
@@ -216,7 +230,11 @@
   function reponse(): Reponse | null {
     if (!q) return null;
     switch (q.format) {
-      case 'composee': return comptesLignes.every((c) => c) ? { format: 'composee', comptes: [...comptesLignes] } : null;
+      case 'composee': {
+        const p = q.palier ?? 1;
+        if (!comptesLignes.every((c) => c) || (p >= 2 && !cotesLignes.every((c) => c)) || (p === 3 && !montantsLignes.every((x) => x.trim()))) return null;
+        return { format: 'composee', comptes: [...comptesLignes], cotes: [...cotesLignes], montants: montantsLignes.map((x) => lireMontant(x)) };
+      }
       case 'calcul': return valeurs.every((v) => (v ?? '').trim() !== '') ? { format: 'calcul', valeurs: [...valeurs] } : null;
       case 'qcm': return choix === null ? null : { format: 'qcm', choix };
       case 'classer': return type ? { format: 'classer', type } : null;
@@ -253,7 +271,8 @@
       preparerQuestion();
       return;
     }
-    if (mode === 'serie') progression = enregistrerSerie(progression, module!.id, justes, questions.length, bilanSerie(parts).reussie);
+    if (mode === 'serie' && palier === 1) progression = enregistrerSerie(progression, module!.id, justes, questions.length, bilanSerie(parts).reussie);
+    if (mode === 'serie' && palier > 1 && bilanSerie(parts).reussie) progression = enregistrerPalier(progression, module!.id, palier as 2 | 3);
     etape = 'bilan';
     haut();
   }
@@ -265,7 +284,12 @@
     q && q.format === 'ecriture' && corrigee && !juste && debit && credit
       ? erreurTypique([{ debit, credit, montant: q.montant }], [{ debit: q.reponse.debit, credit: q.reponse.credit, montant: q.montant }])
       : q && q.format === 'composee' && corrigee && !juste && comptesLignes.every((c) => c)
-        ? erreurTypique(lignesComposee(q.lignes, comptesLignes), lignesComposee(q.lignes, q.lignes.map((l) => l.compte)))
+        ? erreurTypique(
+            (q.palier ?? 1) >= 2
+              ? q.lignes.map((l, i) => ({ debit: cotesLignes[i] === 'debit' ? comptesLignes[i]! : null, credit: cotesLignes[i] === 'credit' ? comptesLignes[i]! : null, montant: l.montant }))
+              : lignesComposee(q.lignes, comptesLignes),
+            lignesComposee(q.lignes, q.lignes.map((l) => l.compte)),
+          )
         : null,
   );
   /** Raisonnement pas à pas d'une écriture composée (null quand il ne s'applique pas, par exemple aux comptes correctifs). */
@@ -276,6 +300,9 @@
   const reussi = $derived(bilan.reussie);
   /** Formats sous le minimum, alors que le total suffit : à expliquer à l'élève. */
   const manques = $derived(bilan.parFormat.filter((f) => !f.atteint));
+  /** La règle des écritures entières ne se mentionne que si la série contient des écritures composées. */
+  const avecComposees = $derived(bilan.parFormat.some((f) => f.entieres));
+  const entiere = (f: { entieres?: { justes: number; minimum: number } }) => !f.entieres || f.entieres.justes >= f.entieres.minimum - 1e-9;
 
   // Envoi de la progression à l'enseignant : un fichier à rendre dans Google Classroom (rien ne passe en ligne).
   const connu = etat.session?.eleve ?? Object.values(etat.autres)[0]?.eleve;
@@ -326,7 +353,7 @@
             <span class="rang" aria-hidden="true">{i + 1}</span>
             <div class="texte">
               <button class="lien-module" onclick={() => ouvrir(mod)}>{mod.titre}</button>
-              <span class="discret">{mod.objectif}</span>
+              <span class="discret">{mod.objectif}{#if p?.palier} · palier {p.palier} atteint{/if}</span>
             </div>
             <span class="etat" class:maitrise={en === "confirmee" || en === "reussieUneFois"}>
               {#if en === 'confirmee'}Confirmée{#if p?.revision}<span class="echeance">&nbsp;· prochaine révision le {dt(p.revision.prochaine).slice(0, 5)}</span>{/if}{:else if en === 'reussieUneFois' || en === 'aRaviver'}{LIBELLES_ETAT_NOTION[en]}{#if p?.revision}<span class="echeance">&nbsp;· {en === 'aRaviver' ? 'à revoir' : 'à confirmer'} le {dt(p.revision.prochaine).slice(0, 5)}{#if en === 'reussieUneFois'}&nbsp;({p.confirmations ?? 0} révision{(p.confirmations ?? 0) > 1 ? 's' : ''} réussie{(p.confirmations ?? 0) > 1 ? 's' : ''} sur 2){/if}</span>{/if}{:else if p}Dernier score {pts(p.dernier ?? p.meilleur)} / {p.dernierSur ?? p.sur}{#if p.dernier !== undefined && p.dernier !== p.meilleur}<span class="echeance">&nbsp;· meilleur {pts(p.meilleur)}</span>{/if}{:else}À faire{/if}
@@ -556,7 +583,7 @@
       <div class="actions-bas">
         {#if guidePossible}<button class="btn" onclick={commencerGuide}>S'entraîner avec aide (3 questions)</button>{/if}
         <button class="btn" onclick={projeter}>Projeter une question pour la classe</button>
-        <button class="btn btn-principal" onclick={commencerSerie}>Commencer la série de {NB} questions</button>
+        <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série de {NB} questions</button>
       </div>
       {@render navigationModules()}
     {:else if etape === 'serie' && q}
@@ -571,23 +598,32 @@
       <section class="carte question">
         <div class="corps-carte">
           {#if q.format === 'composee'}
-            <p class="consigne">{module?.chapitreMasque ? 'Choisissez le compte de chaque ligne' : `${q.sujet} · choisissez le compte de chaque ligne`}</p>
+            {@const tache = q.palier === 3 ? 'pour chaque ligne, choisissez le côté et le compte, puis saisissez le montant' : q.palier === 2 ? 'pour chaque ligne, choisissez le côté et le compte' : 'choisissez le compte de chaque ligne'}
+            <p class="consigne">{#if q.palier}<span class="palier">Palier {q.palier}</span> {/if}{module?.chapitreMasque ? tache.charAt(0).toUpperCase() + tache.slice(1) : `${q.sujet} · ${tache}`}</p>
             <p class="enonce">{q.texte}</p>
             <table class="donnees composee">
               <thead><tr><th>Côté</th><th>Compte</th><th class="montant">Montant</th>{#if corrigee}<th></th>{/if}</tr></thead>
               <tbody>
                 {#each q.lignes as l, i}
-                  {@const juste = lignesMarquees(q, comptesLignes)[i]}
+                  {@const juste = lignesMarquees(q, comptesLignes, { cotes: cotesLignes, montants: montantsLignes.map((x) => lireMontant(x)) })[i]}
                   <tr class:faux-ligne={corrigee && !juste}>
-                    <td>{l.cote === 'debit' ? 'Débit' : 'Crédit'}</td>
                     <td>
-                      <select bind:value={comptesLignes[i]} disabled={corrigee || !!donne.lignes[i]} aria-label={`Compte de la ligne ${i + 1} (${l.cote === 'debit' ? 'débit' : 'crédit'})`}>
+                      {#if q.palier}
+                        <select class="cote" bind:value={cotesLignes[i]} disabled={corrigee} aria-label={`Côté de la ligne ${i + 1}`}>
+                          <option value="">Choisir…</option><option value="debit">Débit</option><option value="credit">Crédit</option>
+                        </select>
+                      {:else}{l.cote === 'debit' ? 'Débit' : 'Crédit'}{/if}
+                    </td>
+                    <td>
+                      <select bind:value={comptesLignes[i]} disabled={corrigee || !!donne.lignes[i]} aria-label={q.palier ? `Compte de la ligne ${i + 1}` : `Compte de la ligne ${i + 1} (${l.cote === 'debit' ? 'débit' : 'crédit'})`}>
                         <option value="">Choisir…</option>
                         {#each comptesModule as n}<option value={n}>{nom(n)}</option>{/each}
                       </select>
                     </td>
-                    <td class="montant num">{m(l.montant)}</td>
-                    {#if corrigee}<td class="attendu">{juste ? 'Juste' : nom(l.compte)}</td>{/if}
+                    <td class="montant num">
+                      {#if q.palier === 3}<input class="num champ-calcul" inputmode="decimal" placeholder="0.00" aria-label={`Montant de la ligne ${i + 1}`} bind:value={montantsLignes[i]} disabled={corrigee} />{:else}{m(l.montant)}{/if}
+                    </td>
+                    {#if corrigee}<td class="attendu">{juste ? 'Juste' : q.palier ? 'À revoir' : nom(l.compte)}</td>{/if}
                   </tr>
                 {/each}
               </tbody>
@@ -734,7 +770,10 @@
               {:else}
                 <b>Pas tout à fait.</b>
                 {#if q.format === 'composee'}
-                  Le compte attendu figure à droite des lignes fausses.
+                  {#if q.palier}
+                    Écriture attendue : {q.lignes.map((l) => `${l.cote === 'debit' ? 'débit' : 'crédit'} ${nom(l.compte)} ${m(l.montant)}`).join(' ; ')}.
+                    {#if q.palier === 3 && q.chiffre}<ol class="raisonnement">{#each q.chiffre.calcul as e}<li>{e}</li>{/each}</ol>{/if}
+                  {:else}Le compte attendu figure à droite des lignes fausses.{/if}
                   {#if typique}<p class="pourquoi"><b>Pourquoi ?</b> {typique.explication}</p>{/if}
                   {#if etapesComposee}<ol class="raisonnement">{#each etapesComposee as e}<li>{e}</li>{/each}</ol>{/if}
                 {:else if q.format === 'calcul'}
@@ -813,7 +852,7 @@
           <div class="corps-carte"><p>Entraînement guidé terminé. À vous maintenant, sans aide : la série compte pour la maîtrise.</p></div>
         </section>
         <div class="actions-bas">
-          <button class="btn btn-principal" onclick={commencerSerie}>Commencer la série de {NB} questions</button>
+          <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série de {NB} questions</button>
           <button class="btn" onclick={commencerGuide}>Refaire l'entraînement guidé</button>
         </div>
       {:else}
@@ -821,17 +860,29 @@
       <section class="carte">
         <div class="corps-carte">
           <p class="score"><b>{pts(justes)} points sur {questions.length}.</b></p>
-          {#if reussi}
+          {#if palier > 1}
+            {#if reussi}
+              <p class="ok">Palier {palier} réussi.</p>
+              <p>Ce palier est un entraînement en plus : la réussite de la notion et la « Révision du jour » ne changent pas.</p>
+            {:else}
+              <p>Il faut {seuilMaitrise(questions.length)} points, et au moins la moitié des écritures composées entièrement justes, pour réussir le palier {palier}. La notion reste réussie. Faites une nouvelle série : les questions et les montants changent.</p>
+            {/if}
+          {:else if reussi}
             <p class="ok">Notion réussie une fois. Vous pouvez passer à la suivante.</p>
             <p>Elle vous sera redemandée dans la « Révision du jour » pour la confirmer.</p>
           {:else if manques.length && bilan.points >= seuilMaitrise(questions.length) - 1e-9}
-            <p>Vous avez les points, mais il faut aussi au moins la moitié des points dans chaque type de question. À revoir :</p>
+            <p>Vous avez les points, mais il faut aussi au moins la moitié des points dans chaque type de question{avecComposees ? ', et la moitié des écritures composées entièrement justes' : ''}. À revoir :</p>
             <ul class="manques">
-              {#each manques as f}<li>{NOM_FORMAT[f.format]} : {pts(f.points)} sur {f.sur}, il en faut {pts(f.minimum)}.</li>{/each}
+              {#each manques as f}
+                <li>
+                  {#if f.entieres && f.entieres.justes < f.entieres.minimum - 1e-9}{NOM_FORMAT[f.format]} : {f.entieres.justes} écriture{f.entieres.justes > 1 ? 's' : ''} entièrement juste{f.entieres.justes > 1 ? 's' : ''} sur {f.sur}, il en faut {Math.ceil(f.entieres.minimum - 1e-9)}.
+                  {:else}{NOM_FORMAT[f.format]} : {pts(f.points)} sur {f.sur}, il en faut {pts(f.minimum)}.{/if}
+                </li>
+              {/each}
             </ul>
             <p>Faites une nouvelle série : les questions et les montants changent.</p>
           {:else}
-            <p>Il faut {seuilMaitrise(questions.length)} points, et au moins la moitié des points dans chaque type de question, pour réussir la notion (une question en plusieurs étapes compte au prorata des étapes justes). Relisez l'essentiel et l'exemple, puis faites une nouvelle série : les questions et les montants changent.</p>
+            <p>Il faut {seuilMaitrise(questions.length)} points, et au moins la moitié des points dans chaque type de question, pour réussir la notion (une question en plusieurs étapes compte au prorata des étapes justes{avecComposees ? ' ; il faut aussi la moitié des écritures composées entièrement justes' : ''}). Relisez l'essentiel et l'exemple, puis faites une nouvelle série : les questions et les montants changent.</p>
           {/if}
           {#if bilan.parFormat.length > 1}
             <table class="par-format">
@@ -842,7 +893,10 @@
                   <tr class:revoir={!f.atteint}>
                     <th scope="row">{NOM_FORMAT[f.format]}</th>
                     <td class="montant">{pts(f.points)} sur {f.sur}</td>
-                    <td class="montant">{pts(f.minimum)}{#if !f.atteint}<span class="sr"> (non atteint)</span>{/if}</td>
+                    <td class="montant">
+                      {pts(f.minimum)}{#if f.points < f.minimum - 1e-9}<span class="sr"> (non atteint)</span>{/if}
+                      {#if f.entieres}<br /><span class="discret petit">et {Math.ceil(f.entieres.minimum - 1e-9)} écritures entières ({f.entieres.justes} faite{f.entieres.justes > 1 ? 's' : ''}){#if !entiere(f)}<span class="sr"> (non atteint)</span>{/if}</span>{/if}
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -851,14 +905,17 @@
         </div>
       </section>
       <div class="actions-bas">
-        {#if reussi && suivant}
+        {#if reussi && module && palier < palierMax(module)}
+          <button class="btn btn-principal" onclick={() => commencerSerie((palier + 1) as 2 | 3)}>Continuer au palier {palier + 1} : {palier === 1 ? 'sans les côtés' : 'avec les montants'}</button>
+          {#if suivant}<button class="btn" onclick={() => ouvrir(suivant)}>Module suivant : {suivant.titre}</button>{/if}
+        {:else if reussi && suivant}
           <button class="btn btn-principal" onclick={() => ouvrir(suivant)}>Module suivant : {suivant.titre}</button>
-          <button class="btn" onclick={commencerSerie}>Nouvelle série</button>
+          <button class="btn" onclick={() => commencerSerie()}>Nouvelle série</button>
         {:else if reussi}
           <button class="btn btn-principal" onclick={() => etat.allerAccueil()}>Passer à un exercice complet</button>
-          <button class="btn" onclick={commencerSerie}>Nouvelle série</button>
+          <button class="btn" onclick={() => commencerSerie()}>Nouvelle série</button>
         {:else}
-          <button class="btn btn-principal" onclick={commencerSerie}>Nouvelle série</button>
+          <button class="btn btn-principal" onclick={() => commencerSerie(palier)}>Nouvelle série{palier > 1 ? ` au palier ${palier}` : ''}</button>
           <button class="btn" onclick={() => ouvrir(module)}>Revoir l'essentiel et l'exemple</button>
         {/if}
       </div>
@@ -958,6 +1015,18 @@
   .reponses td:first-child { width: 55%; }
   .champ-calcul { width: 140px; text-align: right; font-size: var(--t-15); padding: 5px 8px; }
   .composee select { min-width: 300px; font-size: var(--t-14); padding: 5px; }
+  .composee select.cote { min-width: 0; width: 7.5rem; }
+  /* Téléphone : côté et montant sur une rangée, la liste des comptes en pleine largeur dessous (paliers, 29.11.2026). */
+  @media (max-width: 700px) {
+    .composee thead { display: none; }
+    .composee tbody tr { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--e-1) var(--e-2); padding: var(--e-2) 0; border-bottom: 1px solid var(--c-bordure-3); }
+    .composee tbody td { border: 0; padding: 0; }
+    .composee tbody td:nth-child(2) { grid-column: 1 / -1; order: 3; }
+    .composee tbody td:nth-child(3) { order: 2; text-align: right; }
+    .composee tbody td:nth-child(4) { grid-column: 1 / -1; order: 4; }
+    .composee select { min-width: 0; width: 100%; }
+    .composee select.cote { width: 7.5rem; }
+  }
   .reponses select { min-width: 260px; font-size: var(--t-14); padding: 5px; }
   .unite { color: var(--c-texte-2); font-size: var(--t-12); margin-left: 4px; }
   .attendu { color: var(--c-erreur); font-weight: bold; white-space: nowrap; }
@@ -977,6 +1046,7 @@
   .operation, .enonce { font-weight: bold; }
   .enonce { font-size: var(--t-17); margin: 4px 0 14px; }
   .consigne { margin: 0; color: var(--c-texte-2); }
+  .palier { display: inline-block; font-size: var(--t-12); font-weight: var(--graisse-fort); color: var(--c-structure); background: var(--c-bleu-doux); border: 1px solid var(--c-selection); border-radius: var(--r-1); padding: 0 var(--e-2); }
   .raisonnement { margin: 8px 0; padding-left: 22px; }
   .ecriture-ex, .liste-erreurs { width: 100%; }
   .montant { text-align: right; white-space: nowrap; }

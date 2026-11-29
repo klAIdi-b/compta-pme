@@ -35,7 +35,8 @@ export const GUIDE: PartieGuide[] = [
             type: 'etapes',
             items: [
               'Le site a deux espaces, en haut de la page : « Comptabilité », où vous tenez la comptabilité d’entreprises, ' +
-                'et « Cours », où vous apprenez les notions (Apprendre, Théorie). La page d’accueil mène à l’un ou à l’autre.',
+                'et « Cours », où vous apprenez les notions (Apprendre, Théorie). La page d’accueil mène à l’un ou à l’autre. ' +
+                'Sous « Votre année », elle montre le programme de votre année, chapitre par chapitre, avec le nombre d’exercices et les notions déjà réussies dans « Apprendre ».',
               "Dans « Comptabilité », la rubrique « Exercices » présente les exercices du logiciel : choisissez votre formation " +
                 "(CFC ou maturité professionnelle), puis, en CFC, votre année (1ère CFC, 2ème CFC ou option Finances), et choisissez " +
                 "l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +
@@ -117,6 +118,9 @@ export const GUIDE: PartieGuide[] = [
               'Faites la série de 10 questions courtes : classer un compte, passer une écriture, retrouver l’opération, trouver ' +
                 'l’écriture fausse, calculer un solde. Chaque réponse est corrigée tout de suite, avec une explication.',
               'Avec 8 réponses justes sur 10, la notion est maîtrisée. Sinon, recommencez : questions et montants changent.',
+              'Après une série réussie d’écritures composées, « Continuer au palier 2 » retire les côtés (vous choisissez débit ou ' +
+                'crédit), puis le palier 3, pour les notions qui ont un calcul, retire aussi les montants. Ces paliers sont facultatifs : ' +
+                'la notion est déjà maîtrisée.',
               'Une notion maîtrisée vous est redemandée quelques jours plus tard (« Révision du jour »). « Envoyer ma ' +
                 'progression à l’enseignant » télécharge un fichier à rendre dans le devoir Google Classroom.',
             ],
@@ -757,7 +761,7 @@ export const GUIDE: PartieGuide[] = [
                 '(quels comptes, de quel type, augmente ou diminue).',
               '15 à 25 minutes, individuellement : l’entraînement guidé (trois questions avec une aide qui diminue), puis une ' +
                 'série. La notion est réussie à 8 points sur 10, avec au moins la moitié des points dans chaque type de ' +
-                'question ; sinon, nouvelle série. Circulez auprès de ceux qui échouent deux fois.',
+                'question et, pour les écritures composées, au moins la moitié entièrement justes ; sinon, nouvelle série. Circulez auprès de ceux qui échouent deux fois.',
               '5 minutes : projetez une question pour la classe (« Projeter une question »), faites répondre chacun en même ' +
                 'temps sur une ardoise ou une carte A, B, C, D, puis révélez la réponse. Évitez le « qui a réussi ? » à main ' +
                 'levée, qui expose les élèves en difficulté.',

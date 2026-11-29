@@ -26,6 +26,11 @@ export interface ProgressionModule {
   /** Score de la dernière série (le progrès se lit sur le dernier score, pas seulement sur le meilleur). */
   dernier?: number;
   dernierSur?: number;
+  /**
+   * Plus haut palier réussi des écritures composées (maquette `paliers-ecritures.html`, 29.11.2026) : entraînement en
+   * plus, sans effet sur la réussite ni sur la révision. Absent : palier 1.
+   */
+  palier?: 2 | 3;
 }
 
 export type Progression = Record<string, ProgressionModule>;
@@ -51,8 +56,18 @@ export function enregistrerSerie(p: Progression, module: string, justes: number,
       ...(a?.aRaviver ? { aRaviver: true } : {}),
       dernier: justes,
       dernierSur: sur,
+      ...(a?.palier ? { palier: a.palier } : {}),
     },
   };
+  ecrire(r, CLE_APPRENDRE);
+  return r;
+}
+
+/** Enregistre un palier réussi (2 ou 3) ; le plus haut est gardé, rien d'autre ne change. */
+export function enregistrerPalier(p: Progression, module: string, palier: 2 | 3): Progression {
+  const a = p[module];
+  if (!a || (a.palier ?? 1) >= palier) return p;
+  const r: Progression = { ...p, [module]: { ...a, palier } };
   ecrire(r, CLE_APPRENDRE);
   return r;
 }
@@ -111,6 +126,8 @@ export function fusionnerProgression(ici: Progression, fichier: Progression): Pr
     if (confirmations) m.confirmations = confirmations;
     if (derniere) m.derniereConfirmation = derniere;
     if (recent.aRaviver) m.aRaviver = true;
+    const palier = Math.max(a.palier ?? 1, b.palier ?? 1);
+    if (palier === 2 || palier === 3) m.palier = palier;
     if (recent.dernier !== undefined) {
       m.dernier = recent.dernier;
       m.dernierSur = recent.dernierSur;

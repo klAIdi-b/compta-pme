@@ -22,6 +22,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           "Calculer la TVA à partir d'un montant hors taxe ou TVA comprise.",
           'Comptabiliser un achat et une vente avec TVA, au net et au brut.',
           "Établir le décompte d'une période et comptabiliser le paiement à l'AFC.",
+          "Corriger la TVA lors d'un rabais, d'une remise ou d'un retour.",
         ],
         termes: [
           { terme: 'TVA', definition: 'taxe sur la valeur ajoutée, impôt de la Confédération sur la consommation.' },
@@ -109,19 +110,72 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             { type: 'compteT', compte: '2200', debit: [P('IP marchandises', 810), P('IP investissements', 1644.3), P('Dettes AFC', 866.7)], credit: [P('TVA du trimestre', 3321)] },
           ],
         },
+        // Avis pédagogique, action 8 (29.11.2026) : écritures confirmées par l'expert-comptable (AVIS_PEDAGOGUE.md, T1).
+        sections: [
+          {
+            titre: 'Rabais, remises et retours avec TVA',
+            blocs: [
+              p("Un rabais, une remise ou un retour diminue une facture déjà comptabilisée. La TVA de cette facture diminue dans la même proportion : on corrige le compte de TVA en même temps que le hors taxe. Un rabais inscrit sur la facture elle-même se déduit avant la TVA : on comptabilise directement le montant net, sans correction."),
+              {
+                type: 'exemple',
+                enonce: 'Des marchandises achetées à crédit sont abîmées : le fournisseur accorde un rabais de 324.30, TVA 8,1 % comprise.',
+                raisonnement: r3(
+                  'Dettes fournisseurs, Déductions obtenues et IP s/marchandises et services.',
+                  'Un passif, un compte qui corrige les achats (charge) et un actif.',
+                  "La dette diminue au débit ; les déductions obtenues réduisent les achats, au crédit ; l'impôt préalable diminue, au crédit.",
+                ),
+                calcul: ['TVA comprise : 324.30 × 8,1 ÷ 108,1 = 24.30.', 'Hors taxe : 324.30 − 24.30 = 300.00.'],
+                lignes: [D('2000', 324.3), C('4209', 300), C('1170', 24.3)],
+                conclusion: "L'impôt préalable baisse de 24.30 : l'entreprise ne peut déduire que la TVA sur le prix finalement dû au fournisseur.",
+                variante: {
+                  enonce: "Retour au fournisseur de marchandises défectueuses, 1'081.00 TVA 8,1 % comprise.",
+                  texte: ["Un retour défait une partie de l'achat : le hors taxe, 1'000.00, va au crédit des achats de marchandises, la TVA, 81.00, au crédit de l'impôt préalable."],
+                  lignes: [D('2000', 1081), C('4200', 1000), C('1170', 81)],
+                },
+              },
+              {
+                type: 'exemple',
+                enonce: "L'entreprise accorde à un client une remise de 216.20, TVA 8,1 % comprise, sur une vente à crédit.",
+                raisonnement: r3(
+                  'Déductions accordées, TVA due et Créances clients.',
+                  'Un compte qui corrige les ventes (produit), un passif et un actif.',
+                  'Les déductions accordées réduisent les ventes, au débit ; la TVA due diminue, au débit ; la créance diminue, au crédit.',
+                ),
+                calcul: ['TVA comprise : 216.20 × 8,1 ÷ 108,1 = 16.20.', 'Hors taxe : 216.20 − 16.20 = 200.00.'],
+                lignes: [D('3209', 200), D('2200', 16.2), C('1100', 216.2)],
+                variante: {
+                  enonce: 'Un client renvoie des marchandises, 540.50 TVA 8,1 % comprise.',
+                  texte: ['Le retour défait une partie de la vente : le hors taxe, 500.00, au débit des ventes de marchandises, la TVA, 40.50, au débit de la TVA due.'],
+                  lignes: [D('3200', 500), D('2200', 40.5), C('1100', 540.5)],
+                },
+              },
+              p("Pour une facture d'investissement ou d'une autre charge d'exploitation, la dette est en 2010 Autres dettes : le hors taxe diminue le compte de l'investissement ou de la charge, et la TVA se corrige dans 1171 IP s/investissements et AGE."),
+              {
+                type: 'contraste',
+                cas: [
+                  { titre: 'Rabais, remise, retour', texte: ['La TVA se corrige toujours.', "On reprend la ligne de TVA de la facture, de l'autre côté, pour la part réduite."] },
+                  { titre: 'Escompte', texte: ["En droit, l'escompte diminue aussi la TVA, comme un rabais.", "Au cours, cette correction est vue en maturité ; à ce niveau, les exercices avec escompte laissent la TVA de côté."] },
+                ],
+              },
+              { type: 'retenir', texte: "La TVA suit le hors taxe : quand le hors taxe d'une facture diminue, sa TVA diminue aussi, et on l'inscrit du côté opposé à celui de la facture." },
+            ],
+          },
+        ],
         erreurs: [
           { erreur: 'Oublier la TVA.', correction: "Si l'entreprise est assujettie, chaque achat et chaque vente soumis portent une ligne de TVA." },
           { erreur: 'Appliquer le taux au montant TVA comprise.', correction: "8,1 % de 1'081.00 font 87.55, et non 81.00. À partir d'un montant TVA comprise, on multiplie par 8,1 et on divise par 108,1." },
           { erreur: 'Passer la TVA en charge ou en produit.', correction: "La TVA payée n'est pas un coût et la TVA encaissée n'est pas une vente : elles vont dans les comptes de TVA." },
           { erreur: "Se tromper de compte d'impôt préalable.", correction: "Marchandises et services d'un côté, investissements et autres charges d'exploitation de l'autre." },
           { erreur: 'Arrêter le décompte trop tôt.', correction: "Virer l'impôt préalable ne suffit pas : le solde de TVA due doit encore être viré à Dettes AFC." },
+          { erreur: "Passer un rabais ou un retour sans corriger la TVA.", correction: "Le montant TVA comprise se décompose : le hors taxe dans le compte de déductions ou de marchandises, la TVA dans le compte de TVA de la facture d'origine." },
         ],
         questions: [
-          { question: "Une facture s'élève à 648.60 TVA comprise, au taux de 8,1 %. Quelle est la TVA ?", reponse: '648.60 × 8,1 ÷ 108,1 = 48.60. Le montant hors taxe est de 600.00.' },
           { question: "Pourquoi la TVA encaissée auprès d'un client n'augmente-t-elle pas le bénéfice ?", reponse: "Parce qu'elle est due à la Confédération : elle est inscrite au passif, dans TVA due, et non dans un compte de produit." },
           { question: "L'entreprise reçoit une facture d'électricité de 300.00 hors taxe, à payer. Quelle écriture au net ?", reponse: 'Électricité, gaz 300.00 et IP s/investissements et AGE 24.30 au débit ; Autres dettes 324.30 au crédit.' },
           { question: "TVA due 2'430.00, impôt préalable 1'180.00 au total. Quel montant va dans Dettes AFC ?", reponse: "2'430.00 − 1'180.00 = 1'250.00." },
           { question: 'Après le décompte et avant le paiement, quels comptes de TVA ont encore un solde ?', reponse: 'Un seul : Dettes AFC.' },
+
+          { question: "Un client renvoie des marchandises, 270.25 TVA 8,1 % comprise. Quelle écriture au net ?", reponse: 'Ventes de marchandises 250.00 et TVA due 20.25 au débit ; Créances clients 270.25 au crédit.' },
         ],
         liens: { module: 'tva-ecritures', exercices: ['prop-cfc2-electro-saleve-tva', 'dossier-cfc2-outils-et-cie-tva'] },
       }),
@@ -239,12 +293,38 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                 lignes: s('6000', '2300', 2800),
               },
             },
+            // Avis pédagogique, action 9 (29.11.2026) : les quatre cas, d'après le manuel CREME, vol. 3, ch. 23.
             {
               type: 'contraste',
               cas: [
-                { titre: "Payé d'avance", texte: ["L'entreprise a payé pour une prestation qu'elle recevra plus tard : c'est un avoir.", 'Actifs transitoires au débit, la charge au crédit.'] },
-                { titre: 'Pas encore payé', texte: ["L'entreprise a consommé une prestation qu'elle doit encore payer : c'est une dette.", 'La charge au débit, Passifs transitoires au crédit.'] },
+                { titre: "Actif transitoire : charge payée d'avance", texte: ["Payée cette année, elle concerne en partie l'exercice suivant.", "Publicité de 9'600.00 payée le 1er août pour douze mois : sept mois concernent l'exercice suivant."], lignes: s('1300', '6600', 5600) },
+                { titre: 'Actif transitoire : produit à recevoir', texte: ["Gagné cette année, il sera encaissé l'an prochain.", "Intérêt annuel de 4'000.00 d'un prêt accordé, encaissé chaque 31 mars : neuf mois sont courus au 31 décembre."], lignes: s('1300', '6950', 3000) },
+                { titre: 'Passif transitoire : charge à payer', texte: ["Consommée cette année, elle sera payée l'an prochain.", "Salaires de décembre, 6'500.00, versés le 5 janvier."], lignes: s('5200', '2300', 6500) },
+                { titre: "Passif transitoire : produit reçu d'avance", texte: ["Encaissé cette année, il concerne en partie l'exercice suivant.", "Intérêt de 3'000.00 reçu le 1er octobre pour six mois d'avance : trois mois concernent l'exercice suivant."], lignes: s('6950', '2300', 1500) },
               ],
+            },
+            {
+              type: 'liste',
+              items: [
+                '1. Quel compte de charge ou de produit faut-il corriger ?',
+                "2. Qu'a-t-on déjà comptabilisé pendant l'année (un paiement, un encaissement, ou rien) ?",
+                "3. Quelle part concerne l'exercice ? On la calcule au prorata des mois.",
+                '4. Quelle écriture de correction passer, entre ce compte et un compte transitoire ?',
+              ],
+            },
+            p("La contrepartie d'un compte transitoire est toujours un compte de charge ou de produit : aucun argent ne bouge au 31 décembre."),
+            {
+              type: 'exemple',
+              enonce: "Prêt de 60'000.00 accordé le 1er avril à 4 % ; l'intérêt annuel sera encaissé le 31 mars de l'année suivante.",
+              calcul: [
+                '1. Compte à corriger : Produits financiers.',
+                "2. Déjà comptabilisé : rien, l'intérêt n'est pas encore encaissé.",
+                "3. Part de l'exercice : neuf mois, du 1er avril au 31 décembre ; 60'000.00 × 4 % × 9 ÷ 12 = 1'800.00.",
+                '4. Correction : un produit à recevoir, Actifs transitoires au débit, Produits financiers au crédit.',
+              ],
+              lignes: s('1300', '6950', 1800),
+              effets: { actif: "Actifs transitoires + 1'800.00", resultat: "Produits + 1'800.00 : le bénéfice augmente" },
+              conclusion: "L'exercice compte bien neuf mois d'intérêt, même si l'argent n'arrive qu'en mars.",
             },
           ],
           'Extourne au 1er janvier': [
@@ -255,7 +335,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         erreurs: [
           { erreur: 'Confondre actif et passif transitoire.', correction: "Payé d'avance : l'entreprise a un avoir, c'est un actif. Pas encore payé : elle doit, c'est un passif." },
           { erreur: "Régulariser le montant entier au lieu de la part concernée.", correction: "On compte les mois qui concernent l'exercice suivant, et eux seulement." },
-          { erreur: "Oublier l'extourne au 1er janvier.", correction: 'Sans extourne, le compte transitoire reste ouvert et la charge est comptée à double l’année suivante.' },
+          { erreur: "Oublier l'extourne au 1er janvier.", correction: "Sans extourne, le compte transitoire reste ouvert et le résultat de l'année suivante est faux : une charge ou un produit y manque (montant payé ou reçu d'avance) ou y est compté à tort, alors qu'il l'a déjà été dans l'exercice précédent (montant à payer ou à recevoir)." },
           { erreur: 'Créditer la banque au 31 décembre.', correction: "Aucun argent ne bouge à la clôture : l'écriture oppose un compte transitoire et un compte de charge ou de produit." },
         ],
         questions: [
@@ -263,6 +343,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           { question: "L'électricité de décembre, estimée à 380.00, sera facturée en janvier. Quelle écriture ?", reponse: 'Électricité, gaz / Passifs transitoires, 380.00.' },
           { question: "Une prime d'assurance de 960.00 est payée le 1er mars pour douze mois. Quel montant régulariser ?", reponse: "Deux mois concernent l'exercice suivant : 960.00 × 2 ÷ 12 = 160.00." },
           { question: "Quel est l'effet sur le bénéfice d'une charge à payer comptabilisée au 31 décembre ?", reponse: 'La charge augmente : le bénéfice diminue.' },
+          { question: "Le 1er décembre, un emprunteur verse 900.00 d'intérêts pour trois mois d'avance (décembre à février), comptabilisés en Produits financiers. Quelle écriture au 31 décembre ?", reponse: "Deux mois concernent l'exercice suivant : 900.00 × 2 ÷ 3 = 600.00, un produit reçu d'avance : Produits financiers / Passifs transitoires, 600.00." },
         ],
         liens: { module: 'transitoires-ecritures', exercices: ['prop-cfc2-imprimerie-mandement', 'dossier-cfc3-ecole-babel-transitoires'] },
       }),

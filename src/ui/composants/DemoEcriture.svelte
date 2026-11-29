@@ -33,8 +33,10 @@
       </div>
     </div>
   </div>
-  <p class="verdict" role="status">
-    {#if joue}<b>Juste.</b> L'actif et le passif augmentent tous les deux de 5'000.00 : le bilan reste équilibré.{/if}
+  <!-- Avant la validation, la place du verdict annonce ce qui va se passer (refonte de l'accueil, 29.11.2026). -->
+  <p class="verdict" class:attente={!joue} role="status">
+    {#if joue}<b>Juste.</b> L'actif et le passif augmentent tous les deux de 5'000.00 : le bilan reste équilibré.
+    {:else}Validez l'écriture : le verdict s'affiche ici, et les deux masses touchées du bilan grandissent.{/if}
   </p>
 </div>
 
@@ -59,6 +61,7 @@
   .ct { background: #b3541e; } .lt { background: #8f3f12; } .cp { background: var(--c-succes); }
   .bloc.plus { box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--c-accent); }
   .verdict { margin: 0 var(--e-4) var(--e-4); padding: var(--e-2) var(--e-3); border: 1px solid var(--c-succes); border-left-width: 4px; border-radius: var(--r-2); background: var(--c-succes-fond); color: #124526; font-size: var(--t-14); min-height: 3.6em; opacity: 0; }
+  .verdict.attente { opacity: 1; border-color: var(--c-bordure-2); background: var(--c-fond-tete); color: var(--c-texte-2); }
   .joue .champ span { animation: apparait 0.35s ease forwards; }
   .joue .ecriture > div:nth-child(2) .champ span { animation-delay: 0.3s; }
   .joue .ecriture > div:nth-child(3) .champ span { animation-delay: 0.6s; }

@@ -125,9 +125,9 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   les copies sont rejouées et contrôlées (`alertesCopie`, `copiesIdentiques`). Fiches incluses dans la copie.
 - Orthographe jamais évaluée. Copies rendues dans Google Classroom.
 - Apprendre : une question à plusieurs réponses compte au prorata ; maîtrise à 8 points sur 10 avec au moins la
-  moitié des points par type de question ; révision espacée à 1, 3, 7, 14 et 30 jours (un échec ramène à 1 jour),
-  réussie seulement si ses deux questions sont entièrement justes ; états « réussie une fois », « confirmée »,
-  « à raviver » ; rien n'est jamais retiré.
+  moitié des points par type de question et, pour les écritures composées, au moins la moitié entièrement justes ;
+  révision espacée à 1, 3, 7, 14 et 30 jours (un échec ramène à 1 jour), réussie seulement si ses deux questions
+  sont entièrement justes ; états « réussie une fois », « confirmée », « à raviver » ; rien n'est jamais retiré.
 
 ## Pédagogie et interface
 
@@ -155,7 +155,7 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   `revision.ts` ; simulateur `src/engine/simulation/`.
 - Contenus : exercices `src/data/demos.ts` et fichiers voisins ; dossiers de pièces `src/data/dossiers/` ; théorie
   `src/data/theorie*.ts` ; leçons `src/data/lecons*.ts` ; modules `src/data/apprendre.ts`.
-- Documents : `VISION_LOGICIEL.md` (feuille de route V1 à V12), `AUDIT_COMPTA_PME.md` et `AUDIT_COMPTA_PME_2.md`,
+- Documents : `VISION_LOGICIEL.md` (feuille de route V1 à V12), `AUDIT_COMPTA_PME.md`, `AUDIT_COMPTA_PME_2.md`, `AVIS_PEDAGOGUE.md`,
   `docs/simulateur-cahier-des-charges.md`, `docs/historique.md`.
 - Maquettes validées : `public/maquettes/` (les plus anciennes montrent des numéros de comptes LPG : archives).
 
