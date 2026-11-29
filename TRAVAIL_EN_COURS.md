@@ -12,7 +12,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Maison Vuilleumier (op. 8), la leçon 6 de 2ème CFC et le générateur TVA d'Apprendre ; 4209 ajouté aux comptes des
   modules `tva-ecritures` et `synthese-cfc2`. 4200 admis en variante de l'op. 8 (décision de l'enseignant du
   29.11.2026) : les copies déjà rendues en 4200 restent justes. Apprendre n'a pas de variantes : 4209 seul. La version
-  réservée de Maison Lacroix (hors dépôt, 4200) n'est pas modifiée.
+  réservée de Maison Lacroix (hors dépôt, 4200) n'est pas modifiée. Commitée (5027625).
+  Action 2 (29.11.2026, commitée) : dans « Synthèse de la 2ème CFC », le chapitre d'une écriture composée n'est
+  plus affiché avec la question (consigne « Choisissez le compte de chaque ligne ») ; il apparaît dans le retour
+  (« Chapitre : … ») et dans la réponse projetée ; rappel reformulé. Champ `chapitreMasque` du module. Les questions de
+  calcul gardent leur intitulé.
 
 ## Prochaine étape
 

@@ -167,7 +167,7 @@
       case 'operation': return { consigne: 'Quelle opération correspond à cette écriture ?', enonce: [`Débit ${nom(x.debit)} / Crédit ${nom(x.credit)} · ${m(x.montant)}`], choix: x.choix, reponse: [x.choix[x.reponse]!] };
       case 'erreur': return { consigne: 'Une seule de ces écritures est fausse. Laquelle ?', enonce: [], choix: x.lignes.map((l) => `${l.texte} → débit ${nom(l.debit)}, crédit ${nom(l.credit)}`), reponse: [`L'écriture fausse : ${x.lignes[x.reponse]!.texte}`] };
       case 'solde': return { consigne: 'Quel est le solde final de ce compte ?', enonce: [nom(x.compte), `Solde initial ${m(x.initial)} · débits ${x.debits.map(m).join(', ') || '—'} · crédits ${x.credits.map(m).join(', ') || '—'}`], choix: [], reponse: [`${m(x.reponse.montant)}, solde ${x.reponse.cote === 'debiteur' ? 'débiteur' : 'créditeur'}`] };
-      case 'composee': return { consigne: 'Quels comptes pour cette écriture ?', enonce: [x.texte, ...x.lignes.map((l) => `${l.cote === 'debit' ? 'Débit' : 'Crédit'} … ${m(l.montant)}`)], choix: [], reponse: x.lignes.map(cotes) };
+      case 'composee': return { consigne: 'Quels comptes pour cette écriture ?', enonce: [x.texte, ...x.lignes.map((l) => `${l.cote === 'debit' ? 'Débit' : 'Crédit'} … ${m(l.montant)}`)], choix: [], reponse: module?.chapitreMasque ? [`Chapitre : ${x.sujet}`, ...x.lignes.map(cotes)] : x.lignes.map(cotes) };
       case 'calcul': return { consigne: x.sujet, enonce: [...x.enonce, ...x.champs.map((c) => `→ ${c.libelle} ?`)], tableau: x.tableau, choix: [], reponse: [...x.champs.map((c) => `${c.libelle} : ${valeurLisible(c)}`), ...x.explication] };
       case 'qcm': return { consigne: x.sujet, enonce: [x.question], choix: x.choix, reponse: [x.choix[x.reponse]!, x.explication] };
     }
@@ -552,7 +552,7 @@
       <section class="carte question">
         <div class="corps-carte">
           {#if q.format === 'composee'}
-            <p class="consigne">{q.sujet} · choisissez le compte de chaque ligne</p>
+            <p class="consigne">{module?.chapitreMasque ? 'Choisissez le compte de chaque ligne' : `${q.sujet} · choisissez le compte de chaque ligne`}</p>
             <p class="enonce">{q.texte}</p>
             <table class="donnees composee">
               <thead><tr><th>Côté</th><th>Compte</th><th class="montant">Montant</th>{#if corrigee}<th></th>{/if}</tr></thead>
@@ -708,6 +708,7 @@
 
           {#if corrigee}
             <div class="retour" class:ok={juste} role="status">
+              {#if q.format === 'composee' && module?.chapitreMasque}<p class="chapitre-retour">Chapitre : {q.sujet}</p>{/if}
               {#if juste}
                 <b>Juste.</b>
                 {#if q.format === 'calcul'}<ol class="raisonnement">{#each q.explication as e}<li>{e}</li>{/each}</ol>{/if}
@@ -978,6 +979,7 @@
   .abrev { color: var(--c-texte-2); font-size: var(--t-12); }
   .grille-solde { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; }
   .grille-solde input { font-size: var(--t-15); padding: 6px; width: 140px; text-align: right; }
+  .chapitre-retour { margin: 0 0 var(--e-1); }
   .retour { margin-top: 14px; padding: 10px 12px; border-left: 4px solid var(--c-erreur); background: var(--c-erreur-fond); border-radius: var(--r-2); }
   .retour.ok { border-left-color: var(--c-ok); background: var(--c-ok-fond); }
   .pourquoi { margin: 6px 0 0; }
