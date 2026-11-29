@@ -5,8 +5,14 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
-- Rien. Dernier chantier : outillage de Claude Code (CLAUDE.md court, règles dans `.claude/rules/`, garde-fous,
-  sous-agents, commandes), fusionné dans `main` le 27.11.2026 sur l'accord de l'enseignant (PR 32).
+- Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
+  écrit, non commité (accord de l'enseignant attendu). Dix actions prioritaires, menées une à une sur `apercu` dans
+  l'ordre choisi par l'enseignant.
+  Action 1 (29.11.2026, non commitée) : rabais obtenu en 4209 Déductions obtenues, règle du cours, dans le corrigé de
+  Maison Vuilleumier (op. 8), la leçon 6 de 2ème CFC et le générateur TVA d'Apprendre ; 4209 ajouté aux comptes des
+  modules `tva-ecritures` et `synthese-cfc2`. 4200 admis en variante de l'op. 8 (décision de l'enseignant du
+  29.11.2026) : les copies déjà rendues en 4200 restent justes. Apprendre n'a pas de variantes : 4209 seul. La version
+  réservée de Maison Lacroix (hors dépôt, 4200) n'est pas modifiée.
 
 ## Prochaine étape
 

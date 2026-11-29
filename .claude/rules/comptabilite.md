@@ -44,6 +44,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   données par l'énoncé ; taux AVS/AI/APG 5,3 % + 5,3 %, AC 1,1 % + 1,1 % (donnés). LPP d'après les paramètres de
   2022, dits comme tels. Non repris faute de compte : LAA AANP, allocations familiales versées avec le salaire.
 - Abonnements : 6500 et 6700 admis tous les deux (`EcritureCorrigee.variantes`).
+- Rabais ou remise obtenu sur marchandises : 4209 dans les corrigés, la théorie et Apprendre ; 4200 admis en variante
+  dans les exercices (décision de l'enseignant du 29.11.2026, Maison Vuilleumier op. 8).
 - Provisions : dissolution permise, pas obligatoire (art. 960e al. 4 CO) ; dissolution au crédit du compte de charge
   d'origine.
 - Conventions gardées comme telles et écrites dans les énoncés : « la TVA est laissée de côté » ; impôt anticipé

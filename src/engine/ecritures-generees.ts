@@ -46,7 +46,7 @@ const tva: Generateur[] = [
       [D('2200', due), C('1170', ip1), C('1171', ip2), C('2205', due - ip1 - ip2)]);
   },
   // Rabais obtenu avec correction de la TVA (opération 8 de Maison Vuilleumier ; ajouté le 28.11.2026).
-  (h) => { const ttc = entier(h, 20, 200) * 1000 + entier(h, 0, 9) * 100; const t = tvaSurTTC(ttc, TVA); return q('TVA', `Une partie des marchandises achetées à crédit est défectueuse : le fournisseur accorde un rabais de ${fr(ttc)} (TVA 8,1 % comprise).`, [D('2000', ttc), C('4200', ttc - t), C('1170', t)]); },
+  (h) => { const ttc = entier(h, 20, 200) * 1000 + entier(h, 0, 9) * 100; const t = tvaSurTTC(ttc, TVA); return q('TVA', `Une partie des marchandises achetées à crédit est défectueuse : le fournisseur accorde un rabais de ${fr(ttc)} (TVA 8,1 % comprise).`, [D('2000', ttc), C('4209', ttc - t), C('1170', t)]); },
   // Escompte avec correction de la TVA : retiré de la 2ème CFC le 25.11.2026 (enseigné en maturité seulement).
 ];
 

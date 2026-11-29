@@ -99,10 +99,10 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
       exemples: [
         ex("Des marchandises reçues sont défectueuses : le fournisseur accorde un rabais de 648.60 TVA comprise.", {
           lignes: ["Rabais TVA comprise : 648.60, dont 600.00 hors taxe et 48.60 de TVA (8,1 %)."],
-          tableau: T(['Débit', 'Crédit'], ["Dettes fournisseurs 648.60", "Achats de marchandises 600.00 et IP s/marchandises et services 48.60"]),
+          tableau: T(['Débit', 'Crédit'], ["Dettes fournisseurs 648.60", "Déductions obtenues 600.00 et IP s/marchandises et services 48.60"]),
         }),
       ],
-      retenir: "Rabais obtenu : la dette diminue du montant TVA comprise ; l'achat et l'impôt préalable diminuent chacun de leur part.",
+      retenir: "Rabais obtenu : la dette diminue du montant TVA comprise ; la part hors taxe va au crédit de Déductions obtenues, l'impôt préalable diminue de sa part.",
     },
   ],
 

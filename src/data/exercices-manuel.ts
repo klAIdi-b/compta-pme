@@ -258,7 +258,8 @@ export const manuelVuilleumier: Exercice = {
     { piece: '5', lignes: [D('6400', 300), D('6510', 180), D('1171', 38.9), C('1010', 518.9)] },
     { piece: '6', lignes: [D('4200', 28000), D('1170', 2268), C('2000', 30268)] },
     { piece: '7', lignes: [D('1000', 8648), C('3200', 8000), C('2200', 648)] },
-    { piece: '8', lignes: [D('2000', 648.6), C('4200', 600), C('1170', 48.6)] },
+    // Rabais obtenu en 4209 Déductions obtenues, règle du cours ; 4200 admis (décision de l'enseignant du 29.11.2026).
+    { piece: '8', lignes: [D('2000', 648.6), C('4209', 600), C('1170', 48.6)], variantes: [[D('2000', 648.6), C('4200', 600), C('1170', 48.6)]] },
     { piece: '9', lignes: s('2000', '1020', 29619.4) },
     { piece: '10', lignes: [D('4200', 10000), D('1170', 810), C('2000', 10810)] },
     // Abonnement : 6700 ou 6500 admis (décision de l'enseignant du 26.11.2026).
