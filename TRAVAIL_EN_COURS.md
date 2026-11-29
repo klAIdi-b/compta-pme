@@ -67,7 +67,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   `facturation-cfc2-cycles-du-leman-mars` (mêmes données que le dossier de maturité) ; modules Apprendre « Budget et
   décompte » et « Factures et paiements » (générateurs `budgetEcart`, `factureCalcul`, `paiementSituation`) et leurs
   leçons ; section « Les documents d'une vente » du chapitre Facturation ; rubrique TVA masquée sans opérations.
-  Vérifié par l'expert-comptable et le pédagogue. Niveau C4 ajouté le 29.11.2026 (commité) à la demande de
+  Vérifié par l'expert-comptable et le pédagogue. Niveau C4 ajouté le 29.11.2026 (fusionné dans `main`, PR 37) à la demande de
   l'enseignant : `budgetAnalyse` (poste à examiner, son écart, cause déduite des chiffres pour quantités et prix,
   mesure à recommander ; une question sur trois) et `paiementMesure` (mesure selon la situation, libellés sans
   justification, mesure voisine toujours proposée) ; leçons complétées. Proposé par le pédagogue, non fait : un cas à
