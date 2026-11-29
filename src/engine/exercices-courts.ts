@@ -386,6 +386,11 @@ export interface BilanFormat {
   sur: number;
   /** Minimum à atteindre dans ce format : la moitié de ses points. */
   minimum: number;
+  /**
+   * Écritures composées (avis pédagogique, action 7, 29.11.2026) : nombre d'écritures entièrement justes et minimum
+   * (la moitié). Le prorata donne les points, mais on ne réussit pas une notion sans écritures complètes.
+   */
+  entieres?: { justes: number; minimum: number };
   atteint: boolean;
 }
 
@@ -394,7 +399,10 @@ export interface BilanSerie {
   sur: number;
   /** Formats de la série ; le minimum ne s'applique que si la série en mêle plusieurs. */
   parFormat: BilanFormat[];
-  /** 8 points sur 10 et, dans une série à plusieurs formats, au moins la moitié des points de chaque format. */
+  /**
+   * 8 points sur 10 et, dans une série à plusieurs formats, au moins la moitié des points de chaque format ; écritures
+   * composées : au moins la moitié entièrement justes.
+   */
   reussie: boolean;
 }
 
@@ -411,7 +419,10 @@ export function bilanSerie(resultats: readonly { format: Question['format']; par
     const ici = resultats.filter((r) => r.format === format);
     const p = ici.reduce((t, r) => t + r.part, 0);
     const minimum = ici.length / 2;
-    return { format, points: p, sur: ici.length, minimum, atteint: formats.length < 2 || p >= minimum - 1e-9 };
+    const pointsAtteints = formats.length < 2 || p >= minimum - 1e-9;
+    if (format !== 'composee') return { format, points: p, sur: ici.length, minimum, atteint: pointsAtteints };
+    const entieres = { justes: ici.filter((r) => r.part >= 1 - 1e-9).length, minimum: ici.length / 2 };
+    return { format, points: p, sur: ici.length, minimum, entieres, atteint: pointsAtteints && entieres.justes >= entieres.minimum - 1e-9 };
   });
   return { points, sur, parFormat, reussie: sur > 0 && points >= seuilMaitrise(sur) - 1e-9 && parFormat.every((f) => f.atteint) };
 }

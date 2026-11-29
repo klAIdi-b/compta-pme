@@ -757,7 +757,7 @@ export const GUIDE: PartieGuide[] = [
                 '(quels comptes, de quel type, augmente ou diminue).',
               '15 à 25 minutes, individuellement : l’entraînement guidé (trois questions avec une aide qui diminue), puis une ' +
                 'série. La notion est réussie à 8 points sur 10, avec au moins la moitié des points dans chaque type de ' +
-                'question ; sinon, nouvelle série. Circulez auprès de ceux qui échouent deux fois.',
+                'question et, pour les écritures composées, au moins la moitié entièrement justes ; sinon, nouvelle série. Circulez auprès de ceux qui échouent deux fois.',
               '5 minutes : projetez une question pour la classe (« Projeter une question »), faites répondre chacun en même ' +
                 'temps sur une ardoise ou une carte A, B, C, D, puis révélez la réponse. Évitez le « qui a réussi ? » à main ' +
                 'levée, qui expose les élèves en difficulté.',

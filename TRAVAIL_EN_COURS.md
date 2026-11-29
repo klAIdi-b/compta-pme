@@ -40,6 +40,9 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   l'ordre du cours, « Classer les pièces » avant la synthèse ; 2ème CFC dans l'ordre des chapitres, livres auxiliaires
   après les créances, déclaration de salaire après les salaires, synthèse en dernier ; maturité dans l'ordre du plan
   d'études MP (1.1 à 9.4). Progression par identifiant : rien n'est perdu. Test ajouté.
+  Action 7 (29.11.2026, commitée) : une notion d'Apprendre n'est réussie qu'avec au moins la moitié des écritures
+  composées entièrement justes (le prorata reste la règle des points) ; message du bilan de série, guide et CLAUDE.md
+  à jour. Notions déjà réussies : rien n'est retiré.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances

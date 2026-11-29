@@ -276,6 +276,9 @@
   const reussi = $derived(bilan.reussie);
   /** Formats sous le minimum, alors que le total suffit : à expliquer à l'élève. */
   const manques = $derived(bilan.parFormat.filter((f) => !f.atteint));
+  /** La règle des écritures entières ne se mentionne que si la série contient des écritures composées. */
+  const avecComposees = $derived(bilan.parFormat.some((f) => f.entieres));
+  const entiere = (f: { entieres?: { justes: number; minimum: number } }) => !f.entieres || f.entieres.justes >= f.entieres.minimum - 1e-9;
 
   // Envoi de la progression à l'enseignant : un fichier à rendre dans Google Classroom (rien ne passe en ligne).
   const connu = etat.session?.eleve ?? Object.values(etat.autres)[0]?.eleve;
@@ -825,13 +828,18 @@
             <p class="ok">Notion réussie une fois. Vous pouvez passer à la suivante.</p>
             <p>Elle vous sera redemandée dans la « Révision du jour » pour la confirmer.</p>
           {:else if manques.length && bilan.points >= seuilMaitrise(questions.length) - 1e-9}
-            <p>Vous avez les points, mais il faut aussi au moins la moitié des points dans chaque type de question. À revoir :</p>
+            <p>Vous avez les points, mais il faut aussi au moins la moitié des points dans chaque type de question{avecComposees ? ', et la moitié des écritures composées entièrement justes' : ''}. À revoir :</p>
             <ul class="manques">
-              {#each manques as f}<li>{NOM_FORMAT[f.format]} : {pts(f.points)} sur {f.sur}, il en faut {pts(f.minimum)}.</li>{/each}
+              {#each manques as f}
+                <li>
+                  {#if f.entieres && f.entieres.justes < f.entieres.minimum - 1e-9}{NOM_FORMAT[f.format]} : {f.entieres.justes} écriture{f.entieres.justes > 1 ? 's' : ''} entièrement juste{f.entieres.justes > 1 ? 's' : ''} sur {f.sur}, il en faut {Math.ceil(f.entieres.minimum - 1e-9)}.
+                  {:else}{NOM_FORMAT[f.format]} : {pts(f.points)} sur {f.sur}, il en faut {pts(f.minimum)}.{/if}
+                </li>
+              {/each}
             </ul>
             <p>Faites une nouvelle série : les questions et les montants changent.</p>
           {:else}
-            <p>Il faut {seuilMaitrise(questions.length)} points, et au moins la moitié des points dans chaque type de question, pour réussir la notion (une question en plusieurs étapes compte au prorata des étapes justes). Relisez l'essentiel et l'exemple, puis faites une nouvelle série : les questions et les montants changent.</p>
+            <p>Il faut {seuilMaitrise(questions.length)} points, et au moins la moitié des points dans chaque type de question, pour réussir la notion (une question en plusieurs étapes compte au prorata des étapes justes{avecComposees ? ' ; il faut aussi la moitié des écritures composées entièrement justes' : ''}). Relisez l'essentiel et l'exemple, puis faites une nouvelle série : les questions et les montants changent.</p>
           {/if}
           {#if bilan.parFormat.length > 1}
             <table class="par-format">
@@ -842,7 +850,10 @@
                   <tr class:revoir={!f.atteint}>
                     <th scope="row">{NOM_FORMAT[f.format]}</th>
                     <td class="montant">{pts(f.points)} sur {f.sur}</td>
-                    <td class="montant">{pts(f.minimum)}{#if !f.atteint}<span class="sr"> (non atteint)</span>{/if}</td>
+                    <td class="montant">
+                      {pts(f.minimum)}{#if f.points < f.minimum - 1e-9}<span class="sr"> (non atteint)</span>{/if}
+                      {#if f.entieres}<br /><span class="discret petit">et {Math.ceil(f.entieres.minimum - 1e-9)} écritures entières ({f.entieres.justes} faite{f.entieres.justes > 1 ? 's' : ''}){#if !entiere(f)}<span class="sr"> (non atteint)</span>{/if}</span>{/if}
+                    </td>
                   </tr>
                 {/each}
               </tbody>
