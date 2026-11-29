@@ -22,6 +22,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   (`raisonnementEcriture`, absent pour les comptes correctifs), comme l'écriture simple. Aucun texte nouveau. Deux
   règles restreintes (moteur, valable aussi au journal) : « paiement en charge » seulement si le corrigé crédite une
   liquidité (pas pour un rabais obtenu) ; « charge en investissement » jamais pour un amortissement. Tests ajoutés.
+  Action 4 (29.11.2026, commitée) : lien « Revoir la théorie » du journal (`theorie-index.ts`) : thèmes Privé
+  (2850) et Achats et ventes à crédit (1100, 2000, 2010), repli sur « Charges, produits et compte de résultat »
+  pour les classes 3 à 8 ; créance amortie récupérée (8510 sans immobilisation) vers les pertes sur créances ;
+  escompte ou rabais avec TVA en maturité vers le chapitre Intérêts, escomptes et frais d'achat. En 1ère CFC, le
+  chapitre générique du journal passe de 85 à 17 opérations sur 122. Tests ajoutés.
 
 ## Prochaine étape
 
