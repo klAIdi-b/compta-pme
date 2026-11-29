@@ -131,6 +131,11 @@ export interface ContexteSerie {
   calculs?: readonly string[];
   /** Familles d'écritures générées (src/engine/ecritures-generees.ts) pour le format « composee ». */
   ecritures?: readonly string[];
+  /**
+   * Palier des écritures composées (maquette `paliers-ecritures.html`, validée le 29.11.2026) : 1 par défaut (comptes),
+   * 2 (côté et compte), 3 (côté, compte et montant, d'après un énoncé chiffré). La révision reste au palier 1.
+   */
+  palier?: 1 | 2 | 3;
 }
 
 /**
@@ -259,7 +264,10 @@ function questionCalcul(h: Hasard, x: ContexteSerie, t: Tour): Question | null {
 
 function questionComposee(h: Hasard, x: ContexteSerie, t: Tour): Question | null {
   if (!x.ecritures?.length) return null;
-  return genererEcriture(x.ecritures[t.rang++ % x.ecritures.length]!, h);
+  const q = genererEcriture(x.ecritures[t.rang++ % x.ecritures.length]!, h);
+  if (x.palier === 3 && q.chiffre) return { ...q, texte: q.chiffre.texte, palier: 3 };
+  if (x.palier === 2 || x.palier === 3) return { ...q, palier: 2 };
+  return q;
 }
 
 const FABRIQUES: Record<FormatQuestion, (h: Hasard, x: ContexteSerie, t: Tour) => Question | null> = {
@@ -300,7 +308,8 @@ export function genererSerie(x: ContexteSerie, formats: readonly FormatQuestion[
 // ---------- Correction ----------
 
 export type Reponse =
-  | { format: 'composee'; comptes: string[] }
+  /** Palier 2 : `cotes` ; palier 3 : `cotes` et `montants` (centimes, null si vide), lignes dans n'importe quel ordre. */
+  | { format: 'composee'; comptes: string[]; cotes?: ('debit' | 'credit' | '')[]; montants?: (Centimes | null)[] }
   | { format: 'calcul'; valeurs: string[] }
   | { format: 'qcm'; choix: number }
   | { format: 'classer'; type: TypeCompte }
@@ -313,7 +322,31 @@ export type Reponse =
  * l'élève (« mobilier 800.00, véhicules 800.00 ») : leurs comptes sont comparés sans tenir compte de l'ordre
  * (relecture guidée du 28.11.2026, lot 2).
  */
-export function lignesMarquees(q: QuestionComposee, comptes: readonly string[]): boolean[] {
+export function lignesMarquees(q: QuestionComposee, comptes: readonly string[], saisie?: { cotes?: readonly string[]; montants?: readonly (Centimes | null)[] }): boolean[] {
+  if (q.palier === 3) {
+    // Lignes libres : chaque ligne saisie (côté, compte, montant à 5 centimes près) prend une ligne attendue encore libre.
+    const libres = q.lignes.map((l) => ({ ...l, prise: false }));
+    return q.lignes.map((_, i) => {
+      const cote = saisie?.cotes?.[i];
+      const montant = saisie?.montants?.[i];
+      const l = libres.find((x) => !x.prise && x.cote === cote && x.compte === comptes[i] && montant != null && Math.abs(x.montant - montant) <= 5);
+      if (!l) return false;
+      l.prise = true;
+      return true;
+    });
+  }
+  if (q.palier === 2) {
+    // Montants donnés ligne par ligne : le côté choisi et le compte doivent correspondre à une ligne de ce montant.
+    const reste = new Map<string, string[]>();
+    for (const l of q.lignes) reste.set(`${l.cote}|${l.montant}`, [...(reste.get(`${l.cote}|${l.montant}`) ?? []), l.compte]);
+    return q.lignes.map((l, i) => {
+      const libres = reste.get(`${saisie?.cotes?.[i] ?? ''}|${l.montant}`) ?? [];
+      const j = libres.indexOf(comptes[i] ?? '');
+      if (j < 0) return false;
+      libres.splice(j, 1);
+      return true;
+    });
+  }
   // Comptes encore à placer, par côté et montant.
   const reste = new Map<string, string[]>();
   for (const l of q.lignes) {
@@ -329,14 +362,14 @@ export function lignesMarquees(q: QuestionComposee, comptes: readonly string[]):
   });
 }
 
-function lignesJustes(q: QuestionComposee, comptes: readonly string[]): number {
-  return lignesMarquees(q, comptes).filter(Boolean).length;
+function lignesJustes(q: QuestionComposee, comptes: readonly string[], saisie?: { cotes?: readonly string[]; montants?: readonly (Centimes | null)[] }): number {
+  return lignesMarquees(q, comptes, saisie).filter(Boolean).length;
 }
 
 export function estJuste(q: Question, r: Reponse): boolean {
   switch (q.format) {
     case 'composee':
-      return r.format === 'composee' && lignesJustes(q, r.comptes) === q.lignes.length;
+      return r.format === 'composee' && lignesJustes(q, r.comptes, r) === q.lignes.length;
     case 'calcul':
       return r.format === 'calcul' && q.champs.every((c, i) => champJuste(c, r.valeurs[i]));
     case 'qcm':
@@ -360,7 +393,7 @@ export function estJuste(q: Question, r: Reponse): boolean {
  */
 export function credit(q: Question, r: Reponse): number {
   if (q.format === 'calcul' && r.format === 'calcul') return q.champs.filter((c, i) => champJuste(c, r.valeurs[i])).length / q.champs.length;
-  if (q.format === 'composee' && r.format === 'composee') return lignesJustes(q, r.comptes) / q.lignes.length;
+  if (q.format === 'composee' && r.format === 'composee') return lignesJustes(q, r.comptes, r) / q.lignes.length;
   return estJuste(q, r) ? 1 : 0;
 }
 

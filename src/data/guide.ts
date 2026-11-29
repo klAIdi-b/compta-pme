@@ -117,6 +117,9 @@ export const GUIDE: PartieGuide[] = [
               'Faites la série de 10 questions courtes : classer un compte, passer une écriture, retrouver l’opération, trouver ' +
                 'l’écriture fausse, calculer un solde. Chaque réponse est corrigée tout de suite, avec une explication.',
               'Avec 8 réponses justes sur 10, la notion est maîtrisée. Sinon, recommencez : questions et montants changent.',
+              'Après une série réussie d’écritures composées, « Continuer au palier 2 » retire les côtés (vous choisissez débit ou ' +
+                'crédit), puis le palier 3, pour les notions qui ont un calcul, retire aussi les montants. Ces paliers sont facultatifs : ' +
+                'la notion est déjà maîtrisée.',
               'Une notion maîtrisée vous est redemandée quelques jours plus tard (« Révision du jour »). « Envoyer ma ' +
                 'progression à l’enseignant » télécharge un fichier à rendre dans le devoir Google Classroom.',
             ],
