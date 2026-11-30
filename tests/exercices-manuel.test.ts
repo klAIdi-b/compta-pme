@@ -61,6 +61,27 @@ const attendus: Record<string, { resultat: number; soldes: Record<string, number
     resultat: -39930,
     soldes: { '1300': 18640, '2300': -7390, '1020': 48320, '1200': 49000, '2010': -7000, '6200': 0, '6900': 9000, '6950': -1150 },
   },
+  // Produit exceptionnel 1'980 ; Pertes s/créances 5'200 + 5'500 − 5'000 − 8'400 = − 2'700 (un produit net).
+  'exercice-cfc3-quincaillerie-dunand-creances': {
+    resultat: 4680,
+    soldes: { '1100': 107255, '1108': 18000, '1109': -5400, '1020': 66080, '1010': 14945, '3805': -2700 },
+  },
+  // Ventes 1'200'000 − achats nets 664'000 − salaires 260'000 − assurances 17'000 − autres charges 109'000
+  // − amortissements 65'000 + diminution du ducroire 3'000.
+  'exercice-cfc4-epicerie-bonvin-cloture': {
+    resultat: 88000,
+    soldes: { '1020': 169000, '1100': 420000, '1109': -21000, '1200': 186000, '1300': 24000, '1500': 180000, '1600': 495000, '2000': -120000, '2300': -14000 },
+  },
+  // Produits 8'100 − 106 − 110 + 900 + 1'240 = 10'024 ; charges 4'400 + 280 − 132 − 750 + 6'300 + 8'000 = 18'098.
+  'exercice-cfc2-ordinateurs-chevalley-marchandises': {
+    resultat: -8074,
+    soldes: { '1000': 5910, '1020': 30166, '1100': 8800, '1200': 2350, '1521': 9800, '2000': -3000, '2010': -3200, '2850': 900 },
+  },
+  // Produits 20'700 − 135 + 640 + 165 = 21'370 ; charges 11'490 − 360 + 90 + 7'500 + 47'800 + 580 = 67'100.
+  'exercice-cfc2-maroquinerie-favez-marchandises': {
+    resultat: -45730,
+    soldes: { '1000': 2910, '1020': 24690, '1100': 46200, '1200': 88500, '1521': 3840, '1530': 20980, '2000': -14490, '2850': 640 },
+  },
   // Produits 1'713'100.00 − charges 1'295'275.00.
   'exercice-cfc4-horlogerie-perrin-cloture': {
     resultat: 417825,

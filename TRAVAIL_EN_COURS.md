@@ -74,10 +74,17 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   dans le dossier réservé à l'école (`inventaire-cours-2cfc`). Première reprise (commitée le 30.11.2026, pas encore publiée) : exercice du 19 octobre,
   ops 1 à 10, transformé en « Droguerie Mabillard — les quatre cas de transitoires » (2ème CFC, 16 opérations dont l'extourne et le paiement de l'intérêt hypothécaire ; prêts
   hors bilan, prime du véhicule 6200 avec 6300 admis : décisions du 30.11.2026) ; règle des mois de l'enseignant
-  ajoutée au chapitre Transitoires (contraste et erreur fréquente). Vérifié par l'expert-comptable. Restent proposés :
-  ops 11 à 17 (créances, pour aller plus loin), aide aux mois dans Apprendre, synthèse Anthony Favre, module Apprendre
-  marchandises, exercices 12.c et Récit de journalisation, dossier de facturation ; décisions sur le ducroire par
-  utilisation, les provisions et le prorata en 2ème CFC.
+  ajoutée au chapitre Transitoires (contraste et erreur fréquente). Vérifié par l'expert-comptable.
+  Suite (30.11.2026, commitée, pas encore publiée ; décisions de l'enseignant : « oui à tout ») : ducroire par utilisation admis
+  (`correction.ts`, ajustement de clôture corrigé d'après les utilisations de l'élève, contraste dans le chapitre
+  Créances) ; provisions en 2ème CFC (chapitre après Créances, 2600, 2660, 2690 en CFC2, exemple et question impôts
+  remplacés par une provision pour litige 8500 / 2660) ; prorata en 2ème CFC (Délices et Mandement au programme) ;
+  exercices Quincaillerie Dunand (créances, pour aller plus loin), Épicerie Bonvin (synthèse de clôture d'après CREME
+  24.13), Ordinateurs Chevalley (12.c, sans l'op. de rectification) et Maroquinerie Favez (Récit de journalisation) ;
+  Apprendre : calcul « transitoire-calcul » (cas, mois, montant) dans le module Transitoires, module
+  « Marchandises : rabais, escomptes, frais et stock » avec leçon et calcul de marge brute. Maquette
+  `facturation-complements.html` (frais de port, note de crédit, escompte dès la livraison, « Aucune facture » et
+  plusieurs crédits) en attente de validation avant le dossier de facturation.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances

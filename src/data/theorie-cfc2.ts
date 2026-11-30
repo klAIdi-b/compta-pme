@@ -399,6 +399,15 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             },
             { type: 'compteT', compte: '1109', debit: [P('SPB', 3600)], credit: [P('SÀN', 2900), P('Ajustement', 700)] },
             { type: 'tableau', entetes: ['Au bilan', 'CHF'], lignes: [['Créances clients', "72'000.00"], ['Ducroire', "−3'600.00"], ['Créances nettes', "68'400.00"]] },
+            // Décision de l'enseignant du 30.11.2026 : la méthode du manuel (utilisation de la provision) est admise.
+            p("Pendant l'année, une perte de 1'200.00 survient. Deux façons de faire sont admises ; elles donnent le même ducroire et la même charge au 31 décembre."),
+            {
+              type: 'contraste',
+              cas: [
+                { titre: 'Ajustement par différence', texte: ["La perte va en Pertes s/créances. Le ducroire n'est touché qu'au 31 décembre : il passe de 2'900.00 à 3'600.00, soit + 700.00."], lignes: [...s('3805', '1100', 1200), ...s('3805', '1109', 700)] },
+                { titre: 'Utilisation de la provision (manuel)', texte: ["La perte est passée, puis couverte par le ducroire. Il reste 1'700.00 ; au 31 décembre, il faut 3'600.00 − 1'700.00 = 1'900.00."], lignes: [...s('3805', '1100', 1200), ...s('1109', '3805', 1200), ...s('3805', '1109', 1900)] },
+              ],
+            },
           ],
         },
         erreurs: [

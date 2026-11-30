@@ -729,6 +729,108 @@ function ducroireCalcul(h: Hasard): QuestionCalcul {
   };
 }
 
+const MOIS_NOMS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const CAS_TRANSITOIRES = [
+  "Charge payée d'avance (actif transitoire)",
+  'Produit à recevoir (actif transitoire)',
+  'Charge à payer (passif transitoire)',
+  "Produit reçu d'avance (passif transitoire)",
+];
+
+/**
+ * Transitoires : reconnaître le cas, compter les mois à régulariser et calculer le montant, d'après l'aide de
+ * l'enseignant (cours de 2ème CFC, ch. 23, reprise le 30.11.2026) : payé ou reçu d'avance, on compte les mois de
+ * l'exercice suivant à partir du 31.12 ; à payer ou à recevoir, les mois de l'exercice jusqu'au 31.12.
+ */
+function transitoireCalcul(h: Hasard): QuestionCalcul {
+  const cas = entier(h, 0, 3);
+  const taux = tirer(h, [2, 2.5, 3, 3.5, 4]);
+  let enonce: string;
+  let mois: number;
+  let montant: number;
+  let calcul: string;
+  if (cas === 0) {
+    const debut = entier(h, 2, 12); // mois de début de la période de douze mois
+    const prime = entier(h, 6, 40) * 120000;
+    mois = debut - 1;
+    montant = (prime * mois) / 12;
+    enonce = `Le 1er ${MOIS_NOMS[debut - 1]}, l'entreprise a payé la prime d'assurance annuelle, ${m(prime)}, pour douze mois.`;
+    calcul = `${m(prime)} × ${mois} ÷ 12 = ${m(montant)}.`;
+  } else if (cas === 3) {
+    const debut = entier(h, 8, 12); // six mois d'avance à partir de ce mois
+    const recu = entier(h, 3, 30) * 60000;
+    mois = debut - 7;
+    montant = (recu * mois) / 6;
+    enonce = `Le 1er ${MOIS_NOMS[debut - 1]}, l'entreprise a reçu d'un emprunteur l'intérêt de six mois d'avance, ${m(recu)}, comptabilisé en produits financiers.`;
+    calcul = `${m(recu)} × ${mois} ÷ 6 = ${m(montant)}.`;
+  } else {
+    const echeance = entier(h, 1, 11); // l'intérêt annuel échoit à la fin de ce mois
+    const capital = entier(h, 2, 30) * 1200000;
+    mois = 12 - echeance;
+    montant = (capital * taux * mois) / 1200;
+    const fin = `le ${[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][echeance - 1]} ${MOIS_NOMS[echeance - 1]}`;
+    enonce = cas === 1
+      ? `L'entreprise a prêté ${m(capital)} à ${frT(taux)} % à un client ; l'intérêt annuel lui est versé chaque année ${fin}.`
+      : `L'entreprise a une dette hypothécaire de ${m(capital)} à ${frT(taux)} % ; l'intérêt annuel est payable chaque année ${fin}.`;
+    calcul = `${m(capital)} × ${frT(taux)} % × ${mois} ÷ 12 = ${m(montant)}.`;
+  }
+  const avance = cas === 0 || cas === 3;
+  return {
+    format: 'calcul',
+    sujet: 'Transitoires',
+    enonce: [enonce, 'Au 31 décembre : de quel cas s’agit-il ? Combien de mois faut-il régulariser, et pour quel montant ?'],
+    champs: [
+      { libelle: 'Cas', type: 'choix', attendu: cas, choix: CAS_TRANSITOIRES },
+      nb('Nombre de mois à régulariser', mois),
+      chf('Montant à régulariser', montant),
+    ],
+    explication: [
+      `Cas : ${CAS_TRANSITOIRES[cas]!.charAt(0).toLowerCase()}${CAS_TRANSITOIRES[cas]!.slice(1)}.`,
+      avance
+        ? `${cas === 0 ? 'Payé' : 'Reçu'} d'avance : on part du 31 décembre et on compte les mois de l'exercice suivant, soit ${mois}.`
+        : `${cas === 2 ? 'À payer' : 'À recevoir'} : on compte les mois de l'exercice depuis la dernière échéance, jusqu'au 31 décembre, soit ${mois}.`,
+      calcul,
+    ],
+  };
+}
+
+/** Marge brute d'un commerce (théorie Marchandises, « CAB, CAN, PRAMA, PRAMV et marge brute »), sans prestations propres ni pertes. */
+function margeCalcul(h: Hasard): QuestionCalcul {
+  const ventes = entier(h, 300, 900) * 100000;
+  const deducAcc = entier(h, 5, 40) * 10000;
+  const fraisV = entier(h, 5, 30) * 10000;
+  const achats = Math.round((ventes * entier(h, 45, 75)) / 100 / 100000) * 100000;
+  const fraisA = entier(h, 5, 30) * 10000;
+  const deducObt = entier(h, 5, 40) * 10000;
+  const si = entier(h, 30, 90) * 100000;
+  let variation = entier(h, -20, 20) * 100000;
+  if (variation === 0) variation = 500000;
+  const sf = si + variation;
+  const can = ventes - deducAcc - fraisV;
+  const prama = achats + fraisA - deducObt;
+  const pramv = prama - variation;
+  const mb = can - pramv;
+  return {
+    format: 'calcul',
+    sujet: 'Marge brute',
+    enonce: [
+      `Ventes de marchandises ${m(ventes)} ; déductions accordées ${m(deducAcc)} ; frais de ventes ${m(fraisV)}.`,
+      `Achats de marchandises ${m(achats)} ; frais d'achats ${m(fraisA)} ; déductions obtenues ${m(deducObt)}.`,
+      `Stock au 1er janvier ${m(si)} ; stock au 31 décembre ${m(sf)}.`,
+      "Calculez le chiffre d'affaires net, le PRAMA, le PRAMV et la marge brute.",
+    ],
+    champs: [chf("Chiffre d'affaires net (CAN)", can), chf('PRAMA', prama), chf('PRAMV', pramv), chf('Marge brute', mb)],
+    explication: [
+      `CAN = ventes − déductions accordées − frais de ventes = ${m(ventes)} − ${m(deducAcc)} − ${m(fraisV)} = ${m(can)}.`,
+      `PRAMA = achats + frais d'achats − déductions obtenues = ${m(achats)} + ${m(fraisA)} − ${m(deducObt)} = ${m(prama)}.`,
+      variation > 0
+        ? `Le stock a augmenté de ${m(variation)} : PRAMV = PRAMA − augmentation = ${m(prama)} − ${m(variation)} = ${m(pramv)}.`
+        : `Le stock a diminué de ${m(-variation)} : PRAMV = PRAMA + diminution = ${m(prama)} + ${m(-variation)} = ${m(pramv)}.`,
+      `Marge brute = CAN − PRAMV = ${m(can)} − ${m(pramv)} = ${m(mb)}.`,
+    ],
+  };
+}
+
 /** Salaire net : brut moins les retenues (taux donnés), chaque retenue arrondie aux 5 centimes. */
 function salaireNet(h: Hasard): QuestionCalcul {
   const brut = entier(h, 38, 95) * 10000;
@@ -1077,6 +1179,8 @@ export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => Quest
   'tva-calcul': tvaCalcul,
   'amortissement-calcul': amortissementCalcul,
   'ducroire-calcul': ducroireCalcul,
+  'transitoire-calcul': transitoireCalcul,
+  'marge-calcul': margeCalcul,
   'salaire-net': salaireNet,
   'facture-calcul': factureCalcul,
   'paiement-situation': paiementSituation,

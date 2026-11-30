@@ -220,7 +220,6 @@ export const propImprimerie: Exercice = {
   id: 'prop-cfc2-imprimerie-mandement',
   titre: 'Imprimerie du Mandement — amortissements et transitoires',
   parcours: 'cfc2',
-  plusLoin: true,
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 3,

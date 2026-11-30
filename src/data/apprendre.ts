@@ -230,7 +230,7 @@ const MODULES_DEFINIS: ModuleApprendre[] = [
  */
 export const ORDRE_MODULES = [
   'bilan', 'comptes', 'charges-produits', 'factures', 'prive', 'marchandises', 'classer-pieces', 'synthese-cfc1',
-  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+  'marchandises-cfc2', 'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
   'tva-ecritures', 'livres-auxiliaires',
   'salaires-ecritures', 'declaration-salaire', 'marge-contributive', 'repartition-couts', 'synthese-cfc2',
   'classes-pme', 'interets', 'compte-courant', 'devises', 'prix-inverse', 'amortissements-mp', 'societes-ecritures',
@@ -242,7 +242,7 @@ export const ORDRE_MODULES = [
  * programme commun de 2e année ; TVA comptabilisée, salaires et coûts dans l'option Finances).
  */
 const MODULES_2EME_CFC = new Set([
-  'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+  'marchandises-cfc2', 'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
 ]);
 export function parcoursModule(m: Pick<ModuleApprendre, 'id' | 'niveau'>): Parcours {
   if (m.niveau === 'CFC1') return 'cfc1';
@@ -286,6 +286,11 @@ function MODULES_CALCUL(): ModuleApprendre[] {
       'Comptabiliser achats, ventes, charges, investissements et décompte de TVA selon la méthode au net.',
       ['Ventes : la TVA due va au crédit de TVA due ; achats : l’impôt préalable va au débit (marchandises et services, ou investissements et autres charges).', 'Décompte : l’impôt préalable est viré en diminution de la TVA due, le solde va à la dette envers l’AFC.', 'Un rabais accordé ou obtenu après facturation corrige aussi la TVA.', 'Calcul : TVA arrondie aux 5 centimes.'],
       ['tva'], ['2ème CFC (E&S Partie VIII)', 'MP 3.2'], 'tva', ['1000', '1020', '1100', '1170', '1171', '1530', '2000', '2200', '2205', '3200', '4200', '4209', '6400'], 45, ['tva-calcul']),
+    // CREME, vol. 3, ch. 22 et résumés du cours de 2ème CFC de l'enseignant (repris le 30.11.2026).
+    ecritures('marchandises-cfc2', 'CFC2', 'Marchandises : rabais, escomptes, frais et stock',
+      'Comptabiliser rabais, remises, escomptes, retours, frais d’achats et de ventes et la variation du stock, puis calculer la marge brute.',
+      ['Rabais, remises et escomptes obtenus : Déductions obtenues au crédit ; accordés : Déductions accordées au débit.', 'Frais d’achats : au débit de Frais d’achats ; frais de ventes : au débit de Frais de ventes.', 'Clôture : augmentation du stock, Stock au débit et Variation de stocks au crédit ; diminution, l’inverse.', 'Marge brute = CAN − PRAMV.'],
+      ['marchandises'], ['2ème CFC (CREME, vol. 3, ch. 22)'], 'marchandises', ['1020', '1100', '1200', '2000', '3200', '3209', '3210', '4200', '4209', '4270', '4280'], 30, ['marge-calcul']),
     ecritures('amortissements-ecritures', 'CFC2', 'Amortissements : méthode directe ou indirecte',
       'Choisir les comptes de l’amortissement direct et indirect.',
       ['Méthode directe : Amortissements au débit, compte de l’immobilisation au crédit.', 'Méthode indirecte : Amortissements au débit, fonds d’amortissements cumulés (xxx9) au crédit ; l’immobilisation garde sa valeur d’acquisition.'],
@@ -293,7 +298,7 @@ function MODULES_CALCUL(): ModuleApprendre[] {
     ecritures('transitoires-ecritures', 'CFC2', 'Actifs et passifs transitoires',
       'Régulariser charges et produits à la clôture, puis les extourner à la réouverture.',
       ['Charge payée d’avance ou produit à recevoir : Actifs transitoires au débit, la charge ou le produit au crédit.', 'Charge à payer ou produit reçu d’avance (par exemple des escomptes à accorder) : la charge ou la déduction au débit, Passifs transitoires au crédit.', 'À la réouverture, on extourne : écriture inverse.'],
-      ['transitoires'], ['2ème CFC', 'MP 5.1'], 'transitoires', ['1300', '2300', '3209', '5200', '6000', '6100', '6300', '6400', '6950'], 30),
+      ['transitoires'], ['2ème CFC', 'MP 5.1'], 'transitoires', ['1300', '2300', '3209', '5200', '6000', '6100', '6300', '6400', '6950'], 30, ['transitoire-calcul']),
     ecritures('creances-ecritures', 'CFC2', 'Pertes sur créances et ducroire',
       'Comptabiliser une perte, une créance douteuse, un règlement partiel, l’ajustement du ducroire et une récupération.',
       ['Perte définitive : Pertes sur créances au débit, Créances clients au crédit (pas de correction de TVA dans le cours).', 'Créance douteuse : virée de Créances clients à Créances douteuses.', 'Ducroire : on ajuste la différence ; une créance amortie l’an passé puis récupérée est un produit exceptionnel.'],

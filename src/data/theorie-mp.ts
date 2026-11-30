@@ -280,7 +280,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           },
         ],
         questions: [
-          { question: "Provision pour impôts de 6'000.00 à constituer. Quelle écriture ?", reponse: "Impôts / Provision pour impôts, 6'000.00." },
+          { question: "Provision pour un litige de 6'000.00 à constituer. Quelle écriture ?", reponse: "Charges exceptionnelles / Provision pour litiges, 6'000.00." },
           { question: 'La constitution d’une provision augmente-t-elle ou diminue-t-elle le bénéfice ?', reponse: 'Elle le diminue : une charge est comptée.' },
           { question: "Provision pour réparations de 3'000.00 ; la facture payée est de 3'000.00. Quelle écriture ?", reponse: "Provision pour réparations / Banque, 3'000.00." },
           { question: "Quelle différence entre une provision et un passif transitoire ?", reponse: 'Le passif transitoire concerne une charge certaine de l’exercice, à payer peu après ; la provision couvre une dépense probable, au montant ou à la date incertains.' },

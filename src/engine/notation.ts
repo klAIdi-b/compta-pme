@@ -10,7 +10,7 @@
 
 import type { Dossier, Ecriture, LigneEcriture } from './dossier';
 import type { EcritureCorrigee, Exercice } from './exercice';
-import { diagnostiquer, ecrituresRetenues, TOLERANCE, type Diagnostic } from './correction';
+import { contexteCorrection, corrigeAttendu, diagnostiquer, ecrituresRetenues, TOLERANCE, type ContexteCorrection, type Diagnostic } from './correction';
 import {
   bouclementCorrige,
   corrigeBouclement,
@@ -62,8 +62,10 @@ export function pointsOperation(
   corrige: EcritureCorrigee,
   max: number,
   pointsPartiels: boolean,
+  ctx?: ContexteCorrection,
 ): ResultatOperation {
-  const diagnostic = diagnostiquer(eleve, corrige);
+  corrige = corrigeAttendu(eleve, corrige, ctx);
+  const diagnostic = diagnostiquer(eleve, corrige, ctx);
   if (diagnostic === 'juste') return { piece: corrige.piece, diagnostic, points: max, max };
   if (!pointsPartiels || !estMultiple(corrige) || diagnostic === 'manquante') {
     return { piece: corrige.piece, diagnostic, points: 0, max };
@@ -108,7 +110,7 @@ export function corrigerCopie(ex: Exercice, d: Dossier, fiches?: { facturation?:
   const ecritures = ecrituresPourNotation(d, ex);
   const operations = (ex.corrige ?? [])
     .filter((c) => ex.operations.some((o) => o.numero === c.piece))
-    .map((c) => pointsOperation(ecritures, c, bareme[c.piece] ?? pointsParDefaut(c), partiels));
+    .map((c) => pointsOperation(ecritures, c, bareme[c.piece] ?? pointsParDefaut(c), partiels, contexteCorrection(ex)));
   if (bouclementCorrige(ex)) {
     const max = bareme[PIECE_BOUCLEMENT] ?? POINTS_BOUCLEMENT_PAR_DEFAUT;
     const c = corrigeBouclement(d, ex);

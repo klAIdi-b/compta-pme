@@ -1408,6 +1408,41 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
     ],
   },
   {
+    id: 'provisions',
+    titre: 'Provisions',
+    niveau: 'CFC2', // MP jusqu'au 30.11.2026 ; 2ème CFC d'après le manuel CREME, vol. 3 (décision de l'enseignant)
+    resume: 'Prendre en compte une charge probable dont le montant ou l\'échéance est incertain.',
+    sections: [
+      {
+        titre: 'Principe',
+        blocs: [
+          {
+            type: 'p',
+            texte:
+              "Une provision est une dette probable : l'entreprise sait qu'une dépense va survenir à cause d'un fait de " +
+              "l'exercice (réparation prévue, litige, impôts), mais le montant exact ou la date restent incertains. " +
+              "On la constitue au débit du compte de charge concerné et au crédit d'un compte de provision (classe 26).",
+          },
+          {
+            type: 'ecritures',
+            exemples: [
+              { cas: "Provision pour une grosse réparation prévue, 5'000.00", lignes: s('6100', '2600', 5000) },
+              { cas: "Provision pour un litige avec un client, 4'000.00", lignes: s('8500', '2660', 4000) }, // impôts (8900 / 2640) jusqu'au 30.11.2026 : maturité
+            ],
+          },
+          {
+            type: 'p',
+            texte: "Lorsque la dépense survient, on la paie en débitant la provision constituée.",
+          },
+          {
+            type: 'ecritures',
+            exemples: [{ cas: "Paiement de la réparation par la banque, 5'000.00", lignes: s('2600', '1020', 5000) }],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'salaires',
     titre: 'Salaires et assurances sociales',
     niveau: 'CFC2',
@@ -1731,41 +1766,6 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
               { cas: 'Paiement des dividendes, impôt anticipé retenu', lignes: [D('2230', 30000), C('1020', 19500), C('2205', 10500)] },
               { cas: "Versement de l'impôt anticipé à l'AFC", lignes: s('2205', '1020', 10500) },
             ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'provisions',
-    titre: 'Provisions',
-    niveau: 'MP',
-    resume: 'Prendre en compte une charge probable dont le montant ou l\'échéance est incertain.',
-    sections: [
-      {
-        titre: 'Principe',
-        blocs: [
-          {
-            type: 'p',
-            texte:
-              "Une provision est une dette probable : l'entreprise sait qu'une dépense va survenir à cause d'un fait de " +
-              "l'exercice (réparation prévue, litige, impôts), mais le montant exact ou la date restent incertains. " +
-              "On la constitue au débit du compte de charge par nature et au crédit d'un compte de provision (classe 26).",
-          },
-          {
-            type: 'ecritures',
-            exemples: [
-              { cas: "Provision pour une grosse réparation prévue, 5'000.00", lignes: s('6100', '2600', 5000) },
-              { cas: "Provision pour les impôts de l'exercice, 4'000.00", lignes: s('8900', '2640', 4000) },
-            ],
-          },
-          {
-            type: 'p',
-            texte: "Lorsque la dépense survient, on la paie en débitant la provision constituée.",
-          },
-          {
-            type: 'ecritures',
-            exemples: [{ cas: "Paiement de la réparation par la banque, 5'000.00", lignes: s('2600', '1020', 5000) }],
           },
         ],
       },

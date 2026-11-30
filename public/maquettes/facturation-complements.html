@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette — facturation : quatre compléments</title>
+<style>
+  /* Maquette du 30.11.2026 : compléments de la fiche Facturation, d'après le cours de 2ème CFC de l'enseignant
+     (ch. 25). Styles repris de facturation.html. Rien n'est appliqué au logiciel. */
+  :root {
+    --bleu: #1F4E78; --bleu-nuit: #11304D; --selection: #D6E4F0; --zebre: #F7FAFD;
+    --action: #C4501A; --accent: #E8601C; --alerte: #B34A12; --alerte-fond: #FDF3EE; --ok: #1D6B3A; --ok-fond: #E3F2E8; --negatif: #B00020;
+    --fond: #F4F6FA; --carte: #FFFFFF; --texte: #1B2430; --texte-2: #5B6675; --bordure: #E3E8EF; --bordure-2: #EEF2F6;
+    --ombre: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08); --rayon: 8px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: var(--texte); background: #E9EDF3; padding-bottom: 48px; }
+  .intro, .etiquette, .note, .questions { max-width: 1280px; margin-left: auto; margin-right: auto; padding: 0 16px; }
+  .intro { margin-top: 28px; }
+  .intro h1 { font-size: 24px; margin: 0 0 6px; }
+  .etiquette { margin-top: 36px; margin-bottom: 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--texte-2); }
+  .note { margin-top: 10px; font-size: 13px; color: var(--texte-2); line-height: 1.5; }
+  .ecran { max-width: 1280px; margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: 0 8px 30px rgba(16,24,40,.12); background: var(--fond); }
+  .mt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sous { color: var(--texte-2); margin-top: 4px; line-height: 1.5; }
+
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 560px; }
+  .lateral { background: var(--bleu-nuit); color: #fff; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .marque { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; font-weight: bold; font-size: 15px; }
+  .logo { width: 28px; height: 28px; border-radius: 7px; background: var(--action); display: grid; place-items: center; font-size: 12px; }
+  .rubrique { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8FA9C4; padding: 14px 10px 6px; }
+  .nav { padding: 8px 10px; border-radius: 6px; color: #DCE6F0; }
+  .nav.actif { background: rgba(255,255,255,.12); color: #fff; font-weight: bold; box-shadow: inset 3px 0 0 var(--accent); }
+  .nav.nouveau::after { content: 'nouveau'; font-size: 10px; margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: bold; }
+
+  .principal { display: flex; flex-direction: column; min-width: 0; }
+  .barre-haut { height: 60px; background: #fff; border-bottom: 1px solid var(--bordure); display: flex; align-items: center; gap: 14px; padding: 0 24px; }
+  .fil { color: var(--texte-2); } .fil b { color: var(--texte); }
+  .puce { font-size: 12px; font-weight: bold; padding: 3px 9px; border-radius: 999px; background: var(--selection); color: var(--bleu); }
+  .contenu { padding: 24px; display: grid; gap: 18px; }
+  h1.p { margin: 0; font-size: 22px; }
+  .carte { background: var(--carte); border: 1px solid var(--bordure); border-radius: var(--rayon); box-shadow: var(--ombre); }
+  .carte-tete { padding: 12px 16px; border-bottom: 1px solid var(--bordure-2); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .carte-tete h2 { margin: 0; font-size: 15px; }
+  .carte-corps { padding: 14px 16px; }
+  .deux { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .carte { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; font-weight: bold; color: var(--texte-2); background: #F8FAFC; padding: 8px 10px; border-bottom: 1px solid var(--bordure); }
+  th.mt { text-align: right; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--bordure-2); vertical-align: middle; }
+  tbody tr:nth-child(even) td { background: var(--zebre); }
+
+  .btn { font: inherit; border-radius: 6px; padding: 8px 14px; border: 1px solid var(--bordure); background: #fff; color: var(--texte); }
+  .btn-principal { background: var(--action); border-color: var(--action); color: #fff; font-weight: bold; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* Pièce (document papier) */
+  .piece { background: #fff; border: 1px solid #D5DCE5; padding: 16px 18px; font-size: 13px; line-height: 1.45; box-shadow: 0 2px 6px rgba(16,24,40,.08); }
+  .piece h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: .04em; }
+  .piece .emet { font-weight: bold; }
+  .piece table td, .piece table th { padding: 4px 6px; background: none !important; font-size: 12.5px; }
+  .piece .pied { margin-top: 8px; font-size: 12px; color: var(--texte-2); }
+
+  /* Champs à remplir par l'élève */
+  .entree { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 110px; height: 32px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 10px; background: #fff; font-variant-numeric: tabular-nums; }
+  .entree.large { min-width: 260px; justify-content: flex-start; }
+  .entree.ok { border-color: var(--ok); background: var(--ok-fond); }
+  .entree.faux { border-color: var(--accent); background: var(--alerte-fond); }
+  .entree.vide { color: #A5AFBC; }
+  .champs { display: grid; grid-template-columns: 220px 1fr; gap: 10px 14px; align-items: center; }
+  .champs .lib { font-size: 13px; color: var(--texte-2); font-weight: bold; }
+  .retour { border-left: 4px solid var(--accent); background: var(--alerte-fond); padding: 8px 12px; border-radius: 4px; font-size: 13px; }
+  .retour.ok { border-left-color: var(--ok); background: var(--ok-fond); }
+  .select { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 230px; height: 32px; border: 1px solid #CBD5E1; border-radius: 6px; padding: 0 10px; background: #fff; }
+  .select::after { content: '▾'; color: var(--texte-2); }
+  .statut { font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .statut.ok { background: var(--ok-fond); color: var(--ok); }
+  .statut.att { background: #FCEBE2; color: var(--alerte); }
+
+  /* Bulletin QR simplifié */
+  .qr { display: grid; grid-template-columns: 150px 1fr; gap: 14px; border-top: 2px dashed #9AA6B5; margin-top: 12px; padding-top: 10px; font-size: 12px; }
+  .qr .code { width: 130px; height: 130px; background: repeating-linear-gradient(45deg, #DDE3EA 0 6px, #EEF2F6 6px 12px); display: grid; place-items: center; color: var(--texte-2); font-size: 11px; text-align: center; }
+  .qr b { display: block; font-size: 11px; color: var(--texte-2); margin-top: 4px; }
+
+  .questions { margin-top: 36px; }
+  .questions .carte-corps ol { margin: 0; padding-left: 22px; line-height: 1.6; }
+  .questions li { margin-bottom: 8px; }
+  @media (max-width: 1000px) { .app { grid-template-columns: 1fr; } .lateral { display: none; } .deux { grid-template-columns: 1fr; } }
+
+  .nouveau { display: inline-block; font-size: 11px; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; color: var(--action); border: 1px solid var(--action); border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: middle; }
+  tr.ajout td { background: #FFF8F3; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Facturation : quatre compléments</h1>
+  <p class="sous">Maquette du 30.11.2026, d'après votre cours de 2ème CFC (chapitre 25 : factures d'après un bon de commande et un
+  bulletin de livraison, factures fournisseurs avec note de crédit, contrôle des encaissements). Elle prépare un dossier de
+  facturation transformé (commerce genevois fictif). Les éléments nouveaux portent l'étiquette <span class="nouveau">nouveau</span> ;
+  le reste de la fiche ne change pas. Rien n'est encore programmé.</p>
+</div>
+<div class="etiquette">1. Établir une facture : une ligne de frais de port</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="nav">Tableau de bord</div>
+      <div class="rubrique">Saisie</div>
+      <div class="nav">Journal</div>
+      <div class="nav actif">Facturation</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Animalerie du Rhône / Facturation / <b>Établir les factures</b></span><span class="puce">2ème CFC</span></div>
+      <div class="contenu">
+
+        <div class="sous" style="margin:0">Bon de commande et bulletin de livraison : 3 laisses à 18.40 et 2 griffoirs à 64.90 ; frais de port 12.50 (soumis à la TVA comme les articles) ; TVA 8,1 % ; 30 jours net.</div>
+        <div class="carte">
+          <div class="carte-tete"><h2>Votre facture n° 4100</h2><span class="sous" style="margin:0">Les montants arrondis aux 5 centimes</span></div>
+          <table>
+            <thead><tr><th>Désignation</th><th class="mt">Quantité</th><th class="mt">Prix unitaire</th><th class="mt">Montant</th></tr></thead>
+            <tbody>
+              <tr><td>Laisse en nylon</td><td class="mt">3</td><td class="mt">18.40</td><td class="mt"><span class="entree ok">55.20</span></td></tr>
+              <tr><td>Griffoir</td><td class="mt">2</td><td class="mt">64.90</td><td class="mt"><span class="entree ok">129.80</span></td></tr>
+              <tr class="ajout"><td>Frais de port <span class="nouveau">nouveau</span></td><td class="mt"></td><td class="mt"></td><td class="mt"><span class="entree ok">12.50</span></td></tr>
+              <tr><td><b>Total hors TVA</b></td><td></td><td></td><td class="mt"><span class="entree ok">197.50</span></td></tr>
+              <tr><td>TVA 8,1 %</td><td></td><td></td><td class="mt"><span class="entree ok">16.00</span></td></tr>
+              <tr><td><b>Total à payer</b></td><td></td><td></td><td class="mt"><span class="entree ok">213.50</span></td></tr>
+            </tbody>
+          </table>
+          <div class="carte-corps"><div class="sous" style="margin:0">Les frais de port s'ajoutent après un éventuel rabais et avant la TVA : la TVA porte sur la marchandise et sur le port.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="etiquette">2 et 3. Payer une facture fournisseur : note de crédit et départ de l'escompte</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="nav">Tableau de bord</div>
+      <div class="rubrique">Saisie</div>
+      <div class="nav">Journal</div>
+      <div class="nav actif">Facturation</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Animalerie du Rhône / Facturation / <b>Payer les factures</b></span><span class="puce">2ème CFC</span></div>
+      <div class="contenu">
+
+        <div class="sous" style="margin:0">Facture n° 88-120 de Croquettes Léman SA, datée du 04.05.2026, 3'875.00 ; conditions : 30 jours net ou 2 % d'escompte à 10 jours <b>dès la livraison</b> ; livrée le 08.05.2026. Note de crédit n° 88-131 de 375.00 pour un carton abîmé. Consigne : payez le 15.05.2026.</div>
+        <div class="carte">
+          <div class="carte-tete"><h2>Ordre de paiement (e-banking)</h2><span class="sous" style="margin:0">Consigne : payez le 15.05.2026</span></div>
+          <table>
+            <tbody>
+              <tr><td>Montant de la facture</td><td class="mt">3'875.00</td></tr>
+              <tr class="ajout"><td>Moins la note de crédit n° 88-131 <span class="nouveau">nouveau</span></td><td class="mt"><span class="entree ok">− 375.00</span></td></tr>
+              <tr class="ajout"><td>Montant net dû <span class="nouveau">nouveau</span></td><td class="mt"><span class="entree ok">3'500.00</span></td></tr>
+              <tr class="ajout"><td>Dernier jour de l'escompte : livraison + 10 jours <span class="nouveau">nouveau</span></td><td class="mt"><span class="entree ok">18.05.2026</span></td></tr>
+              <tr><td>Escompte 2 % du montant net (le paiement du 15.05 est dans le délai)</td><td class="mt"><span class="entree ok">70.00</span></td></tr>
+              <tr><td><b>Montant à payer</b></td><td class="mt"><span class="entree ok">3'430.00</span></td></tr>
+            </tbody>
+          </table>
+          <div class="carte-corps"><div class="sous" style="margin:0">Par défaut, l'escompte court dès la date de la facture (règle actuelle du site) ; « dès la livraison » serait une condition écrite sur la facture, choisie par l'auteur de l'exercice.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="etiquette">4. Contrôler les encaissements : « Aucune facture » et deux paiements d’un même client</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="nav">Tableau de bord</div>
+      <div class="rubrique">Saisie</div>
+      <div class="nav">Journal</div>
+      <div class="nav actif">Facturation</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Animalerie du Rhône / Facturation / <b>Contrôler les paiements</b></span><span class="puce">2ème CFC</span></div>
+      <div class="contenu">
+
+        <div class="sous" style="margin:0">Consigne : nous sommes le 30.06.2026. Rapprochez le relevé bancaire des factures ouvertes, puis indiquez la situation de chaque facture.</div>
+        <div class="carte">
+          <div class="carte-tete"><h2>Relevé bancaire de juin : crédits</h2></div>
+          <table>
+            <thead><tr><th>Date</th><th>Donneur d'ordre</th><th class="mt">Montant</th><th>Facture payée</th></tr></thead>
+            <tbody>
+              <tr><td>05.06.2026</td><td>Pension canine des Bois</td><td class="mt">1'200.00</td><td><span class="select">4104</span></td></tr>
+              <tr><td>19.06.2026</td><td>Pension canine des Bois</td><td class="mt">842.60</td><td><span class="select">4104</span></td></tr>
+              <tr class="ajout"><td>24.06.2026</td><td>Assurance (remboursement d'un sinistre)</td><td class="mt">310.00</td><td><span class="select">Aucune facture (autre encaissement)</span> <span class="nouveau">nouveau</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="carte">
+          <div class="carte-tete"><h2>Factures ouvertes au 30.06.2026</h2></div>
+          <table>
+            <thead><tr><th>N°</th><th>Client</th><th>Date</th><th>Conditions</th><th class="mt">Montant</th><th>Situation</th><th class="mt">Reste à encaisser</th></tr></thead>
+            <tbody>
+              <tr class="ajout"><td>4104</td><td>Pension canine des Bois</td><td>02.06</td><td>30 jours net</td><td class="mt">2'042.60</td><td><span class="select">Payée</span> <span class="nouveau">deux paiements</span></td><td class="mt"><span class="entree ok">0.00</span></td></tr>
+            </tbody>
+          </table>
+          <div class="carte-corps"><div class="sous" style="margin:0">Deux crédits peuvent payer la même facture : la situation se juge sur leur total (ici 1'200.00 + 842.60 = 2'042.60).</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="questions">
+  <div class="carte">
+    <div class="carte-tete"><h2>Questions à valider avant de programmer</h2></div>
+    <div class="carte-corps">
+      <ol>
+        <li><b>Frais de port.</b> Une ligne facultative, après le rabais et avant la TVA, soumise au même taux que les articles. Votre corrigé ec8c54 les ajoutait sans TVA ; à faire confirmer par l'expert-comptable (contre-prestation, art. 24 LTVA). D'accord ?</li>
+        <li><b>Note de crédit.</b> Déduite du montant de la facture avant l'escompte, l'escompte portant sur le montant net. D'accord ?</li>
+        <li><b>Départ de l'escompte.</b> Garder « dès la date de la facture » par défaut et permettre « dès la livraison » quand la facture le dit. Ou bien toujours la date de la facture ?</li>
+        <li><b>Contrôle des encaissements.</b> Ajouter le choix « Aucune facture (autre encaissement) » et accepter plusieurs crédits pour une même facture. D'accord ?</li>
+        <li><b>Dossier.</b> Ensuite, un dossier de facturation transformé (commerce genevois fictif, une dizaine de pièces) qui suit votre chapitre 25 : factures d'après bon de commande et bulletin de livraison, contrôle des encaissements, factures fournisseurs avec note de crédit, puis les écritures. Fiche seule en 2ème CFC, avec journal pour l'option Finances.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+</body>
+</html>

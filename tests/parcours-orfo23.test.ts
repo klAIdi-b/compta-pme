@@ -21,8 +21,8 @@ describe('parcours des exercices', () => {
     expect(ex('exercice-cfc1-cave-eaux-vives').plusLoin).toBeFalsy();
     expect(parcoursDe(ex('dossier-cfc1-son-image-servette'))).toBe('cfc2');
     const cfc2 = exercicesDemo.filter((e) => parcoursDe(e) === 'cfc2');
-    expect(cfc2.filter((e) => !e.plusLoin)).toHaveLength(8); // + Droguerie Mabillard (30.11.2026)
-    expect(cfc2.filter((e) => e.plusLoin)).toHaveLength(7);
+    expect(cfc2.filter((e) => !e.plusLoin)).toHaveLength(13); // + Mabillard, Bonvin, Chevalley, Favez ; Délices et Mandement (prorata) : 30.11.2026
+    expect(cfc2.filter((e) => e.plusLoin)).toHaveLength(6); // + Dunand (30.11.2026)
   });
   it('1ère CFC : 7 exercices ; option Finances : TVA, salaires et synthèses (8)', () => {
     expect(exercicesDemo.filter((e) => parcoursDe(e) === 'cfc1')).toHaveLength(7);

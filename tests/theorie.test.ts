@@ -74,12 +74,12 @@ describe('théorie enrichie (modèle du 24.11.2026)', () => {
     expect(enrichis.filter((c) => c.niveau === 'CFC1').map((c) => c.id)).toEqual(['cadre-legal', 'bilan', 'comptes', 'journal', 'credit', 'resultat', 'prive', 'marchandises', 'prix']);
   });
 
-  it('les huit chapitres de 2ème CFC sont enrichis, dont trois nouveaux placés après les salaires', () => {
-    expect(enrichis.filter((c) => c.niveau === 'CFC2').map((c) => c.id)).toEqual(['tva', 'amortissements', 'transitoires', 'creances', 'salaires', 'facturation', 'budget', 'couts']);
+  it('les neuf chapitres de 2ème CFC sont enrichis (provisions depuis le 30.11.2026), dont trois nouveaux placés après les salaires', () => {
+    expect(enrichis.filter((c) => c.niveau === 'CFC2').map((c) => c.id)).toEqual(['tva', 'amortissements', 'transitoires', 'creances', 'provisions', 'salaires', 'facturation', 'budget', 'couts']);
   });
 
-  it('les treize chapitres de maturité sont enrichis, dont la comptabilité analytique, et plus aucun chapitre ne reste sans enrichissement', () => {
-    expect(enrichis.filter((c) => c.niveau === 'MP').map((c) => c.id)).toEqual(['monnaies', 'proprietaire', 'societes', 'provisions', 'titres', 'immeubles', 'interets', 'evaluation', 'resultat-degres', 'flux', 'seuil', 'analytique', 'analyse']);
+  it('les douze chapitres de maturité sont enrichis, dont la comptabilité analytique, et plus aucun chapitre ne reste sans enrichissement', () => {
+    expect(enrichis.filter((c) => c.niveau === 'MP').map((c) => c.id)).toEqual(['monnaies', 'proprietaire', 'societes', 'titres', 'immeubles', 'interets', 'evaluation', 'resultat-degres', 'flux', 'seuil', 'analytique', 'analyse']);
     expect(enrichis).toHaveLength(CHAPITRES.length);
   });
 
