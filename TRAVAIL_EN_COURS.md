@@ -14,6 +14,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   décidée). Seuil du test de hauteur sur téléphone relevé de 2400 à 3600 px (accord de l'enseignant). `presentation.html`
   (ancienne page de présentation, orpheline et périmée) remplacée par une redirection vers l'accueil (décision du
   29.11.2026), fusionnée dans `main` (PR 38).
+  Retouches du 30.11.2026 (demande de l'enseignant), publiées sur la prévisualisation, pas encore dans `main` : mention
+  du manuel retirée de l'en-tête du programme ; chaque ligne du programme ouvre son chapitre de théorie.
 - Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
   écrit, commité le 29.11.2026 sur l'accord de l'enseignant. Dix actions prioritaires, menées une à une sur `apercu` dans
   l'ordre choisi par l'enseignant. Actions 1 à 5 fusionnées dans `main` le 29.11.2026 à la demande de l'enseignant
