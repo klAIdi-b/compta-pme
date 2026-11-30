@@ -12,6 +12,7 @@
   import { annee } from '../../engine/dates';
   import PieceVue from '../composants/PieceVue.svelte';
   import DocumentsVente from './DocumentsVente.svelte';
+  import Debiteurs from './Debiteurs.svelte';
   import { dt, m } from '../format';
 
   const donnees = $derived(etat.exercice.parametres.facturation!);
@@ -28,6 +29,7 @@
   for (const p of etat.exercice.parametres.facturation?.paiements ?? []) fiche.paiements[p.id] ??= {};
 
   type Onglet = 'factures' | 'paiements' | 'controle';
+  let ongletModule = $state<'documents' | 'debiteurs'>('documents');
   let onglet = $state<Onglet>('factures');
   let numeroFacture = $state(etat.exercice.parametres.facturation?.factures[0]?.numero ?? '');
   let idPaiement = $state(etat.exercice.parametres.facturation?.paiements[0]?.id ?? '');
@@ -65,7 +67,18 @@
 </script>
 
 {#if donnees.module}
-  <DocumentsVente />
+  {#if donnees.module.documents.length && donnees.module.debiteurs}
+    <div class="segments onglets" role="group" aria-label="Partie de la facturation">
+      <button aria-pressed={ongletModule === 'documents'} onclick={() => (ongletModule = 'documents')}>Documents de vente</button>
+      <button aria-pressed={ongletModule === 'debiteurs'} onclick={() => (ongletModule = 'debiteurs')}>Débiteurs</button>
+    </div>
+  {/if}
+  {#if donnees.module.documents.length && (ongletModule === 'documents' || !donnees.module.debiteurs)}
+    <DocumentsVente />
+  {:else if donnees.module.debiteurs}
+    <div class="titre"><h1>Débiteurs</h1><span class="sous">Encaissements, situation des factures et rappels · montants en CHF</span></div>
+    <Debiteurs />
+  {/if}
 {:else}
 <div class="titre">
   <h1>Facturation</h1>

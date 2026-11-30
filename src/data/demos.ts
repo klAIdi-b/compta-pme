@@ -8,9 +8,9 @@ import { exercicesManuel } from './exercices-manuel';
 import { exercicesBudget } from './exercices-budget';
 import { DOSSIERS } from './dossiers';
 import { facturationLemanCfc2 } from './dossiers/cfc-facturation';
-import { facturationAnimalerie } from './exercices-facturation-module';
+import { debiteursAnimalerie, facturationAnimalerie } from './exercices-facturation-module';
 
-export const exercicesDemo: Exercice[] = [demoCfc1, demoCfc2, demoMp, ...exercicesProposes, ...exercicesBudget, facturationLemanCfc2, facturationAnimalerie, ...exercicesManuel, ...DOSSIERS];
+export const exercicesDemo: Exercice[] = [demoCfc1, demoCfc2, demoMp, ...exercicesProposes, ...exercicesBudget, facturationLemanCfc2, facturationAnimalerie, debiteursAnimalerie, ...exercicesManuel, ...DOSSIERS];
 
 /** Exercice accompagné de pièces comptables (dossier à distribuer). */
 export const estDossier = (ex: Exercice) => ex.operations.length > 0 && ex.operations.every((o) => o.piece);

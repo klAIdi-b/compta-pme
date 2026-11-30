@@ -182,3 +182,77 @@ describe('documents de vente : cas limites (relecture du 30.11.2026)', () => {
     expect(JSON.parse(exporterExercice(facturationAnimalerie)).exercice.parametres.facturation.module.documents[0].attendu.client).toBe('C-021');
   });
 });
+
+describe('débiteurs : contrôle des encaissements et rappels (d’après ec8c57)', async () => {
+  const { debiteursAnimalerie } = await import('../src/data/exercices-facturation-module');
+  const { situationDebiteur, calculRappel, champsDebiteurs } = await import('../src/engine/documents-vente');
+  const { noterFacturation } = await import('../src/engine/facturation');
+  const mod = debiteursAnimalerie.parametres.facturation!.module!;
+  const c = mod.debiteurs!;
+  const f = (n: string) => c.factures.find((x) => x.numero === n)!;
+
+  it('les six situations au 30.06.2026', () => {
+    expect(['4101', '4102', '4103', '4104', '4105', '4106'].map((n) => { const s = situationDebiteur(mod.fichiers, c, f(n)); return [n, s.situation, s.reste]; })).toEqual([
+      ['4101', 'payee', 0],
+      ['4102', 'escompte-hors-delai', chf(25)],
+      ['4103', 'echue', chf(668)],
+      ['4104', 'payee', 0],
+      ['4105', 'escompte-justifie', 0],
+      ['4106', 'partiel', chf(180)],
+    ]);
+  });
+
+  it('rappel : solde + frais TVA comprise, nouveau délai de 10 jours', () => {
+    expect(calculRappel(mod.fichiers, c, f('4103'))).toEqual({ jusquau: '2026-07-10', montant: chf(688), fraisTva: chf(1.5) });
+  });
+
+  it('une copie juste reçoit tous les points ; un rappel inutile coûte un champ', () => {
+    const controle: Record<string, string> = {
+      'c:k1': '4104', 'c:k2': '4101', 'c:k3': '4105', 'c:k4': '4104', 'c:k5': '4102', 'c:k6': 'aucune', 'c:k7': '4106',
+      's:4101': 'payee', 'r:4101': '0', 's:4102': 'escompte-hors-delai', 'r:4102': '25.00', 's:4103': 'echue', 'r:4103': '668.00',
+      's:4104': 'payee', 'r:4104': '0', 's:4105': 'escompte-justifie', 'r:4105': '0', 's:4106': 'partiel', 'r:4106': '180.00',
+      'rp:4103': '1', 'rpj:4103': '10.07.2026', 'rpm:4103': '688.00',
+    };
+    const r = noterFacturation(debiteursAnimalerie.parametres.facturation!, { factures: {}, paiements: {}, controle });
+    expect(r.map((x) => [x.cle, x.justes, x.total])).toEqual([['Contrôle des débiteurs', 22, 22]]);
+    const champs = champsDebiteurs(mod.fichiers, c, { ...controle, 'rp:4106': '1' });
+    expect(champs.find((x) => x.cle === 'rp:4106')?.attendu).toBe('');
+  });
+
+  it('évaluation : rattachements et rappels attendus retirés du fichier de l’élève', async () => {
+    const { exporterExercice } = await import('../src/io/fichiers');
+    const d = JSON.parse(exporterExercice({ ...debiteursAnimalerie, mode: 'evaluation' })).exercice.parametres.facturation.module.debiteurs;
+    expect(d.credits.every((x: { facture: string }) => x.facture === '')).toBe(true);
+    expect(d.rappels).toEqual([]);
+  });
+});
+
+describe('débiteurs : cas limites (relecture du 30.11.2026)', async () => {
+  const { situationDebiteur } = await import('../src/engine/documents-vente');
+  const base = {
+    date: '2026-06-30', factures: [], rappels: [], fraisRappel: chf(20), delaiRappel: 10,
+  };
+  const fa = (numero: string, date: string, conditions: string, total = chf(1000)) => ({ numero, client: 'C-014', date, total, conditions });
+
+  it('pas encore échue, et échéance le jour du contrôle : pas échue', () => {
+    const c = { ...base, credits: [] };
+    expect(situationDebiteur(fichiers, c, fa('1', '2026-06-20', '30N')).situation).toBe('pas-echue');
+    expect(situationDebiteur(fichiers, c, fa('2', '2026-05-31', '30N')).situation).toBe('pas-echue'); // échoit le 30.06
+    expect(situationDebiteur(fichiers, c, fa('3', '2026-05-30', '30N')).situation).toBe('echue');
+  });
+
+  it('escompte payé en deux fois : la date du dernier encaissement compte', () => {
+    const credits = [
+      { id: 'a', date: '2026-06-03', donneur: 'x', montant: chf(500), facture: '4' },
+      { id: 'b', date: '2026-06-09', donneur: 'x', montant: chf(480), facture: '4' },
+    ];
+    expect(situationDebiteur(fichiers, { ...base, credits }, fa('4', '2026-06-01', '30-2-10'))).toEqual({ situation: 'escompte-justifie', reste: 0 });
+    const tard = [credits[0]!, { ...credits[1]!, date: '2026-06-15' }];
+    expect(situationDebiteur(fichiers, { ...base, credits: tard }, fa('4', '2026-06-01', '30-2-10'))).toEqual({ situation: 'escompte-hors-delai', reste: chf(20) });
+  });
+
+  it('paiement supérieur au montant dû : payée, reste nul', () => {
+    const credits = [{ id: 'a', date: '2026-06-10', donneur: 'x', montant: chf(1050), facture: '5' }];
+    expect(situationDebiteur(fichiers, { ...base, credits }, fa('5', '2026-06-01', '30N'))).toEqual({ situation: 'payee', reste: 0 });
+  });
+});

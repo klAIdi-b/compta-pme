@@ -105,3 +105,67 @@ export const facturationAnimalerie: Exercice = {
   parametres: { ...PARAMETRES, facturation: { module: animalerie, factures: [], paiements: [] } },
   corrige: [],
 };
+
+// ---------- Étape 2 : contrôle des débiteurs ----------
+// Transformé d'après le manuel CREME, vol. 3, ch. 25, exercice ec8c57 (contrôle des paiements des clients au 30 juin,
+// paiement au comptant avec escompte, paiement partiel, encaissement sans rapport avec une facture, rappels) :
+// mêmes situations, noms et montants changés.
+const fichiersDebiteurs = {
+  ...animalerie.fichiers,
+  clients: [
+    ...animalerie.fichiers.clients,
+    { code: 'C-040', nom: 'Refuge de la Pallanterie', rue: 'Chemin de la Pallanterie', numero: '4', npa: '1252', localite: 'Meinier' },
+    { code: 'C-050', nom: 'Clinique vétérinaire du Lac', rue: 'Quai Gustave-Ador', numero: '30', npa: '1207', localite: 'Genève' },
+  ],
+  conditions: [
+    ...animalerie.fichiers.conditions,
+    { code: '20N', libelle: '20 jours net', delaiNet: 20 },
+    { code: 'CPT5', libelle: 'Au comptant, 5 % d’escompte', delaiNet: 0, escompte: { taux: 50, jours: 0 } },
+  ],
+};
+
+const debiteurs: ModuleFacturation = {
+  calculsEleve: true,
+  fichiers: fichiersDebiteurs,
+  documents: [],
+  debiteurs: {
+    date: '2026-06-30',
+    factures: [
+      { numero: '4101', client: 'C-033', date: '2026-05-05', total: f(486.45), conditions: '30N' },
+      { numero: '4102', client: 'C-040', date: '2026-05-12', total: f(1250), conditions: '30-2-10' },
+      { numero: '4103', client: 'C-050', date: '2026-05-20', total: f(732.8), conditions: '30N', noteCredit: { numero: 'NC-12', montant: f(64.8) } },
+      { numero: '4104', client: 'C-014', date: '2026-06-02', total: f(2042.6), conditions: '30N' },
+      { numero: '4105', client: 'C-033', date: '2026-06-12', total: f(318.4), conditions: 'CPT5' },
+      { numero: '4106', client: 'C-021', date: '2026-06-15', total: f(421.6), conditions: '20N' },
+    ],
+    credits: [
+      { id: 'k1', date: '2026-06-05', donneur: 'Pension canine des Bois', montant: f(1200), facture: '4104' },
+      { id: 'k2', date: '2026-06-08', donneur: 'Toilettage Bichon & Cie', montant: f(486.45), facture: '4101' },
+      { id: 'k3', date: '2026-06-12', donneur: 'Toilettage Bichon & Cie', montant: f(302.5), source: 'caisse', facture: '4105' },
+      { id: 'k4', date: '2026-06-19', donneur: 'Pension canine des Bois', montant: f(842.6), facture: '4104' },
+      { id: 'k5', date: '2026-06-22', donneur: 'Refuge de la Pallanterie', montant: f(1225), facture: '4102' },
+      { id: 'k6', date: '2026-06-24', donneur: 'É. Gerber, virement depuis son compte privé', montant: f(500), facture: 'aucune' },
+      { id: 'k7', date: '2026-06-28', donneur: 'Mme Inès Roulet', montant: f(241.6), facture: '4106' },
+    ],
+    rappels: ['4103'],
+    fraisRappel: f(20),
+    delaiRappel: 10,
+  },
+};
+
+export const debiteursAnimalerie: Exercice = {
+  ...facturationAnimalerie,
+  id: 'facturation-cfc2-animalerie-du-rhone-debiteurs',
+  titre: 'Animalerie du Rhône — contrôle des débiteurs et rappels',
+  sujets: ['Contrôle des paiements', 'Escompte', 'Paiement partiel', 'Rappel'],
+  introduction:
+    "Dans la rubrique Facturation, rattachez chaque encaissement de juin à la facture qu'il paie, " +
+    "indiquez la situation de chaque facture et ce qu'il reste à encaisser au 30.06.2026, puis établissez les rappels " +
+    "nécessaires (frais de rappel 20.00 TVA comprise, nouveau délai de 10 jours). Cet exercice n'a pas d'écritures à " +
+    'passer au journal.',
+  situation:
+    "Vous êtes en deuxième année d'apprentissage à l'Animalerie du Rhône. Nous sommes le 30 juin 2026 et le suivi des " +
+    "clients a pris du retard : Élodie Gerber vous demande de contrôler les encaissements du mois et de relancer les " +
+    'clients en retard.',
+  parametres: { ...facturationAnimalerie.parametres, facturation: { module: debiteurs, factures: [], paiements: [] } },
+};

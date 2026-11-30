@@ -155,6 +155,9 @@ function sansReponses<T extends Omit<Exercice, 'corrige'>>(ex: T): T {
         ...d,
         attendu: { numero: d.attendu.numero, date: d.attendu.date, client: '', lignes: [], conditions: '', ...(d.attendu.prixTTC ? { prixTTC: true } : {}) },
       })),
+      ...(facturation.module.debiteurs
+        ? { debiteurs: { ...facturation.module.debiteurs, credits: facturation.module.debiteurs.credits.map((c) => ({ ...c, facture: '' })), rappels: [] } }
+        : {}),
     };
   }
   return { ...ex, parametres: { ...p, ...(facturation ? { facturation } : {}), ...(budget ? { budget } : {}) } };

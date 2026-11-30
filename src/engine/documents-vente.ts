@@ -295,4 +295,110 @@ export interface ModuleFacturation {
   documents: DocumentAEtablir[];
   /** L'élève calcule lui-même les montants (2ème CFC) ; sinon le module les calcule et seul le contenu est corrigé. */
   calculsEleve: boolean;
+  /** Étape 2 : contrôle des débiteurs (rapprochement des encaissements, situations, rappels). */
+  debiteurs?: ControleDebiteurs;
+}
+
+// ---------- Étape 2 : débiteurs (rapprochement des encaissements, situations, rappels) ----------
+// D'après le manuel CREME, vol. 3, ch. 25 (ec8c57) ; frais de rappel soumis à la TVA, au taux de la facture rappelée
+// (Info TVA 04 de l'AFC, ch. 3.8.2.3, vérifié par l'expert-comptable le 30.11.2026). Le module suppose des factures
+// au taux normal (8,1 %) : une facture à 2,6 % demanderait d'indiquer son taux (non prévu à l'étape 2).
+
+/** Facture ouverte au début du contrôle (état des débiteurs). */
+export interface FactureDebiteur {
+  numero: string;
+  client: string;
+  date: DateISO;
+  total: Centimes;
+  conditions: string;
+  /** Note de crédit déjà imputée sur la facture. */
+  noteCredit?: { numero: string; montant: Centimes };
+}
+
+/** Encaissement du relevé bancaire ou de la caisse. */
+export interface CreditDebiteur {
+  id: string;
+  date: DateISO;
+  donneur: string;
+  montant: Centimes;
+  /** Provenance affichée : relevé bancaire (par défaut) ou ticket de caisse. */
+  source?: 'banque' | 'caisse';
+  /** Corrigé : facture réellement payée, ou « aucune » (encaissement sans rapport avec une facture). */
+  facture: string;
+}
+
+export interface ControleDebiteurs {
+  /** Jour du contrôle. */
+  date: DateISO;
+  factures: FactureDebiteur[];
+  credits: CreditDebiteur[];
+  /** Factures pour lesquelles un rappel est attendu. */
+  rappels: string[];
+  /** Conditions du rappel : frais TVA comprise et nouveau délai en jours. */
+  fraisRappel: Centimes;
+  delaiRappel: number;
+}
+
+export const AUCUNE_FACTURE = 'aucune';
+
+export type SituationDebiteur = 'payee' | 'escompte-justifie' | 'escompte-hors-delai' | 'partiel' | 'echue' | 'pas-echue';
+
+export const LIBELLES_SITUATION_DEBITEUR: Record<SituationDebiteur, string> = {
+  payee: 'Payée',
+  'escompte-justifie': 'Payée, escompte justifié',
+  'escompte-hors-delai': 'Escompte déduit hors délai (à réclamer)',
+  partiel: 'Paiement partiel (solde à relancer)',
+  echue: 'Non payée, échue (rappel)',
+  'pas-echue': 'Non payée, pas encore échue',
+};
+
+/** Montant dû d'une facture, après la note de crédit. */
+export const montantDu = (f: FactureDebiteur) => f.total - (f.noteCredit?.montant ?? 0);
+
+export function situationDebiteur(fichiers: FichiersFacturation, c: ControleDebiteurs, f: FactureDebiteur): { situation: SituationDebiteur; reste: Centimes } {
+  const du = montantDu(f);
+  const credits = c.credits.filter((x) => x.facture === f.numero);
+  const paye = credits.reduce((s, x) => s + x.montant, 0);
+  const cond = fichiers.conditions.find((x) => x.code === f.conditions);
+  if (credits.length === 0) return { situation: c.date > ajouterJours(f.date, cond?.delaiNet ?? 30) ? 'echue' : 'pas-echue', reste: du };
+  if (paye >= du) return { situation: 'payee', reste: 0 };
+  if (cond?.escompte) {
+    const esc = montantEscompte(du, cond.escompte);
+    if (paye === du - esc) {
+      const dernier = credits.map((x) => x.date).sort().at(-1)!;
+      return dernier <= ajouterJours(f.date, cond.escompte.jours) ? { situation: 'escompte-justifie', reste: 0 } : { situation: 'escompte-hors-delai', reste: esc };
+    }
+  }
+  return { situation: 'partiel', reste: du - paye };
+}
+
+/** Rappel : nouveau délai et montant à payer (solde dû + frais de rappel TVA comprise). */
+export function calculRappel(fichiers: FichiersFacturation, c: ControleDebiteurs, f: FactureDebiteur): { jusquau: DateISO; montant: Centimes; fraisTva: Centimes } {
+  const reste = situationDebiteur(fichiers, c, f).reste;
+  return { jusquau: ajouterJours(c.date, c.delaiRappel), montant: reste + c.fraisRappel, fraisTva: tvaSurTTC(c.fraisRappel, TAUX_NORMAL) };
+}
+
+/**
+ * Champs du contrôle des débiteurs : facture payée par chaque encaissement (ou aucune), situation et reste de chaque
+ * facture, puis pour chaque rappel attendu sa présence, le nouveau délai et le montant ; un rappel établi sans raison
+ * compte comme un champ faux. Saisies dans `fiche.controle` : c:ID, s:NUM, r:NUM, rp:NUM (« 1 »), rpj:NUM, rpm:NUM.
+ */
+export function champsDebiteurs(fichiers: FichiersFacturation, c: ControleDebiteurs, saisie: Record<string, string>): ChampAttendu[] {
+  const champs: ChampAttendu[] = c.credits.map((x) => ({ cle: `c:${x.id}`, libelle: `Encaissement du ${x.date.split('-').reverse().join('.')}, ${x.donneur}`, type: 'choix', attendu: x.facture }));
+  for (const f of c.factures) {
+    const s = situationDebiteur(fichiers, c, f);
+    champs.push({ cle: `s:${f.numero}`, libelle: `Situation de la facture ${f.numero}`, type: 'choix', attendu: s.situation });
+    champs.push({ cle: `r:${f.numero}`, libelle: `Reste à encaisser, facture ${f.numero}`, type: 'chf', attendu: s.reste });
+  }
+  for (const f of c.factures) {
+    if (c.rappels.includes(f.numero)) {
+      const r = calculRappel(fichiers, c, f);
+      champs.push({ cle: `rp:${f.numero}`, libelle: `Rappel de la facture ${f.numero}`, type: 'choix', attendu: '1' });
+      champs.push({ cle: `rpj:${f.numero}`, libelle: `Rappel ${f.numero} : payable jusqu'au`, type: 'date', attendu: r.jusquau });
+      champs.push({ cle: `rpm:${f.numero}`, libelle: `Rappel ${f.numero} : montant à payer`, type: 'chf', attendu: r.montant });
+    } else if (saisie[`rp:${f.numero}`] === '1') {
+      champs.push({ cle: `rp:${f.numero}`, libelle: `Rappel de la facture ${f.numero} (pas nécessaire)`, type: 'choix', attendu: '' });
+    }
+  }
+  return champs;
 }

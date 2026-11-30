@@ -90,8 +90,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   l'expert-comptable (port au taux de la livraison, taux normal si deux taux ; rabais et TVA par taux ; frais de rappel
   soumis à la TVA ; client à l'étranger sans TVA suisse). Étape 1 (commitée le 30.11.2026, pas encore publiée) : documents de vente
   (`documents-vente.ts`, `qr-facture.ts`, `pdf/facture.ts`, `DocumentsVente.svelte`), exercice « Animalerie du Rhône »
-  d'après ec8c54 ; en évaluation, le document attendu est retiré du fichier de l'élève. Restent : étape 2 débiteurs
-  (rapprochement, rappels), 3 créanciers, 4 articles et stock, 5 éditeur d'exercice et dossier d'après Canigros ;
+  d'après ec8c54 ; en évaluation, le document attendu est retiré du fichier de l'élève. Étape 2 (commitée le 30.11.2026, pas encore publiée) :
+  débiteurs (`Debiteurs.svelte`, `situationDebiteur`, `calculRappel`, `champsDebiteurs`) : encaissements rattachés
+  à une facture ou à aucune, situations (note de crédit, plusieurs encaissements, escompte au comptant), rappels avec
+  frais TVA comprise (taux normal supposé) et PDF ; exercice « Animalerie du Rhône — contrôle des débiteurs » d'après
+  ec8c57. Restent : 3 créanciers, 4 articles et stock, 5 éditeur d'exercice et dossier d'après Canigros ;
   questions ouvertes de la maquette (niveau, devis, correction des priorités) ; messages ciblés (« la TVA porte aussi
   sur le port ») ; lecture du code QR par une application bancaire non encore essayée.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
