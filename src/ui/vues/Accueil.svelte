@@ -649,7 +649,7 @@
 
       <footer class="pied-accueil">
         <div><b>Comptabilité suisse</b>Plan comptable PME, TVA 8,1 % · 2,6 % · 3,8 %, états financiers selon les art. 959a et 959b CO.</div>
-        <div><b>Conforme au cours</b>Programme de l'ORFO 2023 et de la maturité professionnelle, d'après les manuels du cours.</div>
+        <div><b>Conforme au cours</b>Programme de l'ORFO 2023 et de la maturité professionnelle, d'après les plans d'études.</div>
         <div><b>Données protégées</b>Tout reste dans ce navigateur et dans vos fichiers (LPD, LIPAD). Fonctionne hors ligne.</div>
         <div><b>Aide</b><button class="btn-lien" onclick={() => (etat.guide = 'eleve')}>Lire le guide</button> · accessible (WCAG AA), sur ordinateur, tablette, téléphone et projecteur.</div>
       </footer>
