@@ -55,6 +55,12 @@ const attendus: Record<string, { resultat: number; soldes: Record<string, number
     resultat: -53800,
     soldes: { '1300': 21380, '2300': -50100, '1020': 104920, '6000': 0, '6500': 0, '6300': 3700 },
   },
+  // Produits financiers 840 − 210 + 520 = 1'150 ; charges : maintenance 12'000, loyer 2'400, publicité 2'500,
+  // téléphone 180, variation de stock 15'000, intérêt hypothécaire − 4'500 + 9'000 + 4'500 = 9'000 ; total 41'080.
+  'exercice-cfc3-droguerie-mabillard-transitoires': {
+    resultat: -39930,
+    soldes: { '1300': 18640, '2300': -7390, '1020': 48320, '1200': 49000, '2010': -7000, '6200': 0, '6900': 9000, '6950': -1150 },
+  },
   // Produits 1'713'100.00 − charges 1'295'275.00.
   'exercice-cfc4-horlogerie-perrin-cloture': {
     resultat: 417825,

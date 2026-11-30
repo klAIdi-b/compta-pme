@@ -447,6 +447,76 @@ export const manuelMonnier: Exercice = {
   ],
 };
 
+// Exercice de l'enseignant (2ème CFC, ch. 23, opérations 1 à 10), transformé le 30.11.2026 : mêmes écritures, autre
+// entreprise, autres montants, paiements de l'année ajoutés pour que les comptes de charges et de produits aient un solde
+// (dont l'extourne et le paiement de l'intérêt hypothécaire, demande de l'enseignant du 30.11.2026 : 6900 = 9'000).
+// Prêts accordés hors bilan (aucun compte du plan du cours, décision de l'enseignant du 30.11.2026) ; prime des
+// véhicules en 6200, 6300 admis (même décision).
+export const manuelMabillard: Exercice = {
+  id: 'exercice-cfc3-droguerie-mabillard-transitoires',
+  titre: 'Droguerie Mabillard — les quatre cas de transitoires',
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 3,
+  sujets: ['Charges payées d’avance', 'Charges à payer', 'Produit reçu d’avance', 'Produit à recevoir', 'Intérêt couru (prorata)', 'Variation de stock'],
+  raisonSociale: 'Droguerie Mabillard',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Pour cet exercice, la TVA est laissée de côté. Les opérations 1 à 7 ont eu lieu pendant l'année ; les opérations 8 à " +
+    "16 sont les écritures du 31 décembre : chaque charge et chaque produit doivent être rattachés à l'exercice qu'ils " +
+    'concernent. ' +
+    CONSIGNE,
+  situation:
+    "Nathalie Mabillard tient une droguerie à Carouge, Droguerie Mabillard. Elle est propriétaire du bâtiment, financé en " +
+    "partie par une dette hypothécaire, et livre ses clients avec une camionnette. Elle a aussi prêté de l'argent à un " +
+    "client et à un fournisseur.\n\n" +
+    "Avant de boucler l'exercice, elle vous demande de passer les écritures du 31 décembre : charges payées d'avance, " +
+    'charges à payer, produits reçus d’avance, produits à recevoir et variation du stock.',
+  operations: [
+    { numero: '1', date: '2026-01-01', texte: "Extourne du passif transitoire de l'exercice précédent : intérêt hypothécaire couru au 31.12.2025, 4'500.00." },
+    { numero: '2', date: '2026-06-30', texte: "Paiement par la banque de l'intérêt hypothécaire annuel, 9'000.00." },
+    { numero: '3', date: '2026-07-01', texte: "Paiement par la banque d'un contrat de maintenance de douze mois, du 01.07.2026 au 30.06.2027, 24'000.00 (autres charges d'exploitation)." },
+    { numero: '4', date: '2026-08-14', texte: "Achat de mobilier pour 10'000.00 : 30 % sont payés par la banque, le solde sera payé plus tard." },
+    { numero: '5', date: '2026-11-15', texte: "Paiement par la banque de la prime d'assurance de la camionnette pour 2027, 1'320.00." },
+    { numero: '6', date: '2026-12-01', texte: "Paiement par la banque du loyer d'un local de stockage pour décembre, janvier et février, 7'200.00." },
+    { numero: '7', date: '2026-12-20', texte: "Le client à qui la droguerie a prêté 24'000.00 à 3,5 % le 31.03.2026 verse d'avance par la banque l'intérêt annuel, qui échoit le 31.03.2027, 840.00." },
+    { numero: '8', date: '2026-12-31', texte: "Contrat de maintenance (opération 3) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '9', date: '2026-12-31', texte: "Frais de publicité : la location d'un panneau d'affichage pour décembre, janvier et février, 7'500.00, sera payée en janvier." },
+    { numero: '10', date: '2026-12-31', texte: "Loyer du local de stockage (opération 6) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '11', date: '2026-12-31', texte: "La facture de téléphone de décembre, estimée à 180.00, n'arrivera qu'en janvier. Cette charge doit figurer dans les comptes de cette année." },
+    { numero: '12', date: '2026-12-31', texte: "Prime d'assurance de la camionnette (opération 5) : elle concerne entièrement l'exercice prochain." },
+    { numero: '13', date: '2026-12-31', texte: "L'inventaire final montre que le stock de marchandises a diminué de 15'000.00." },
+    { numero: '14', date: '2026-12-31', texte: "Intérêt versé par le client (opération 7) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '15', date: '2026-12-31', texte: "Dette hypothécaire de 360'000.00 à 2,5 %, intérêt payable chaque année le 30 juin : comptabiliser l'intérêt couru." },
+    { numero: '16', date: '2026-12-31', texte: "Les intérêts courus au 31 décembre sur le prêt accordé à un fournisseur, payables en mars, se montent à 520.00." },
+  ],
+  ouvertureActif: montants({ '1000': 3000, '1020': 92000, '1100': 18000, '1200': 64000, '1510': 36000, '1530': 28000, '1600': 480000 }),
+  ouverturePassif: montants({ '2000': 14000, '2300': 4500, '2401': 360000, '2800': 342500 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: false, comptesAjoutes: ['6900'] },
+  corrige: [
+    { piece: '1', lignes: s('2300', '6900', 4500) },
+    { piece: '2', lignes: s('6900', '1020', 9000) },
+    { piece: '3', lignes: s('6700', '1020', 24000) },
+    { piece: '4', lignes: [D('1510', 10000), C('1020', 3000), C('2010', 7000)] },
+    { piece: '5', lignes: s('6200', '1020', 1320), variantes: [s('6300', '1020', 1320)] },
+    { piece: '6', lignes: s('6000', '1020', 7200) },
+    { piece: '7', lignes: s('1020', '6950', 840) },
+    { piece: '8', lignes: s('1300', '6700', 12000) }, // 6 mois sur 12
+    { piece: '9', lignes: s('6600', '2300', 2500) }, // décembre : 1 mois sur 3
+    { piece: '10', lignes: s('1300', '6000', 4800) }, // janvier et février : 2 mois sur 3
+    { piece: '11', lignes: s('6510', '2300', 180) },
+    { piece: '12', lignes: s('1300', '6200', 1320), variantes: [s('1300', '6300', 1320)] },
+    { piece: '13', lignes: s('4280', '1200', 15000) },
+    { piece: '14', lignes: s('6950', '2300', 210) }, // 24'000 × 3,5 % × 3/12 (janvier à mars 2027)
+    { piece: '15', lignes: s('6900', '2300', 4500) }, // 360'000 × 2,5 % × 6/12 (juillet à décembre)
+    { piece: '16', lignes: s('1300', '6950', 520) },
+  ],
+};
+
 // ───────────────────────── Clôture de l'entreprise individuelle ─────────────────────────
 export const manuelPerrin: Exercice = {
   id: 'exercice-cfc4-horlogerie-perrin-cloture',
@@ -671,5 +741,5 @@ export const manuelArve: Exercice = {
 };
 
 export const exercicesManuel: Exercice[] = [
-  manuelGolay, manuelCaveEauxVives, manuelVuilleumier, manuelJaquier, manuelDelices, manuelMonnier, manuelPerrin, manuelAlize, manuelArve,
+  manuelGolay, manuelCaveEauxVives, manuelVuilleumier, manuelJaquier, manuelDelices, manuelMonnier, manuelMabillard, manuelPerrin, manuelAlize, manuelArve,
 ];

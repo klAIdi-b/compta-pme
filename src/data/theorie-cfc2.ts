@@ -312,6 +312,14 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                 '4. Quelle écriture de correction passer, entre ce compte et un compte transitoire ?',
               ],
             },
+            // Aide de l'enseignant pour le calcul des mois (cours de 2ème CFC, ch. 23), reprise le 30.11.2026.
+            {
+              type: 'contraste',
+              cas: [
+                { titre: "Payé ou reçu d'avance : on part du 31 décembre", texte: ["On compte les mois de l'exercice suivant, du 1er janvier à la fin de la période.", "Prime payée le 1er octobre pour douze mois : de janvier à septembre, neuf mois."] },
+                { titre: "À payer ou à recevoir : on va jusqu'au 31 décembre", texte: ["On compte les mois de l'exercice, du début de la période au 31 décembre.", "Intérêt annuel payable chaque 30 septembre : d'octobre à décembre, trois mois."] },
+              ],
+            },
             p("La contrepartie d'un compte transitoire est toujours un compte de charge ou de produit : aucun argent ne bouge au 31 décembre."),
             {
               type: 'exemple',
@@ -334,7 +342,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         },
         erreurs: [
           { erreur: 'Confondre actif et passif transitoire.', correction: "Payé d'avance : l'entreprise a un avoir, c'est un actif. Pas encore payé : elle doit, c'est un passif." },
-          { erreur: "Régulariser le montant entier au lieu de la part concernée.", correction: "On compte les mois qui concernent l'exercice suivant, et eux seulement." },
+          { erreur: "Régulariser le montant entier au lieu de la part concernée.", correction: "Payé ou reçu d'avance : on compte les mois de l'exercice suivant, à partir du 31 décembre. À payer ou à recevoir : on compte les mois de l'exercice, jusqu'au 31 décembre." },
           { erreur: "Oublier l'extourne au 1er janvier.", correction: "Sans extourne, le compte transitoire reste ouvert et le résultat de l'année suivante est faux : une charge ou un produit y manque (montant payé ou reçu d'avance) ou y est compté à tort, alors qu'il l'a déjà été dans l'exercice précédent (montant à payer ou à recevoir)." },
           { erreur: 'Créditer la banque au 31 décembre.', correction: "Aucun argent ne bouge à la clôture : l'écriture oppose un compte transitoire et un compte de charge ou de produit." },
         ],

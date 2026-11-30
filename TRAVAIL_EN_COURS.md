@@ -70,6 +70,14 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   d'un client (cinq questions au plus). Vérifié par l'expert-comptable et le pédagogue.
   Question ouverte : escomptes à accorder du palier 3, ventes
   de décembre TVA comprise ou hors taxe.
+- Reprise des cours de 2ème CFC de l'enseignant (demande du 30.11.2026) : inventaire des ch. 22 à 25 et de la révision
+  dans le dossier réservé à l'école (`inventaire-cours-2cfc`). Première reprise (commitée le 30.11.2026, pas encore publiée) : exercice du 19 octobre,
+  ops 1 à 10, transformé en « Droguerie Mabillard — les quatre cas de transitoires » (2ème CFC, 16 opérations dont l'extourne et le paiement de l'intérêt hypothécaire ; prêts
+  hors bilan, prime du véhicule 6200 avec 6300 admis : décisions du 30.11.2026) ; règle des mois de l'enseignant
+  ajoutée au chapitre Transitoires (contraste et erreur fréquente). Vérifié par l'expert-comptable. Restent proposés :
+  ops 11 à 17 (créances, pour aller plus loin), aide aux mois dans Apprendre, synthèse Anthony Favre, module Apprendre
+  marchandises, exercices 12.c et Récit de journalisation, dossier de facturation ; décisions sur le ducroire par
+  utilisation, les provisions et le prorata en 2ème CFC.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
