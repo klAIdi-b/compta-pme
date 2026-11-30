@@ -13,6 +13,7 @@ import { formatDate, jourSuivant, type DateISO } from './dates';
 import { arrondi5, type Centimes } from './money';
 import type { PieceComptable } from './pieces';
 import { tvaSurHT } from './tva';
+import { champsDocument, type ModuleFacturation } from './documents-vente';
 
 // ---------- Données de l'exercice ----------
 
@@ -87,6 +88,8 @@ export interface ControlePaiements {
 }
 
 export interface DonneesFacturation {
+  /** Module Facturation (maquette facturation-module.html validée le 30.11.2026) : documents de vente établis par l'élève. */
+  module?: ModuleFacturation;
   factures: FactureAEtablir[];
   paiements: FactureAPayer[];
   controle?: ControlePaiements;
@@ -290,7 +293,7 @@ export const CLE_BAREME_CONTROLE = 'Contrôle des paiements';
 
 /** Points de chaque document de facturation : barème × champs justes / champs, au demi-point inférieur. */
 export function noterFacturation(d: DonneesFacturation, fiche: FicheFacturation | undefined, bareme: Record<string, number> = {}): ResultatDocument[] {
-  const annee = Number((d.factures[0]?.date ?? d.paiements[0]?.dateFacture ?? '2026').slice(0, 4));
+  const annee = Number((d.factures[0]?.date ?? d.module?.documents[0]?.attendu.date ?? d.paiements[0]?.dateFacture ?? '2026').slice(0, 4));
   const r: ResultatDocument[] = [];
   for (const f of d.factures) {
     const cle = cleBaremeFacture(f.numero);
@@ -299,6 +302,11 @@ export function noterFacturation(d: DonneesFacturation, fiche: FicheFacturation 
   for (const p of d.paiements) {
     const cle = cleBaremePaiement(p.id);
     r.push(resultatDocument(cle, champsPaiement(p), fiche?.paiements[p.id], bareme[cle] ?? POINTS_PAIEMENT, annee));
+  }
+  for (const doc of d.module?.documents ?? []) {
+    const cle = cleBaremeFacture(doc.attendu.numero);
+    const saisie = fiche?.factures[doc.attendu.numero] ?? {};
+    r.push(resultatDocument(cle, champsDocument(d.module!.fichiers, doc.attendu, saisie, d.module!.calculsEleve), saisie, bareme[cle] ?? POINTS_FACTURE, annee));
   }
   if (d.controle) {
     r.push(resultatDocument(CLE_BAREME_CONTROLE, champsControle(d.controle), fiche?.controle, bareme[CLE_BAREME_CONTROLE] ?? POINTS_CONTROLE, annee));

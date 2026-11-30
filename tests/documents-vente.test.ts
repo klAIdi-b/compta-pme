@@ -1,0 +1,184 @@
+import { describe, expect, it } from 'vitest';
+import { controlerChamp } from '../src/engine/champs';
+import { calculDocument, champsDocument, documentDeSaisie, type DocumentVente, type FichiersFacturation } from '../src/engine/documents-vente';
+import { chf } from './fixtures';
+
+// Module Facturation, étape 1 (maquette facturation-module.html validée le 30.11.2026 ; règles de TVA vérifiées par
+// l'expert-comptable le 30.11.2026).
+const fichiers: FichiersFacturation = {
+  entreprise: { nom: 'Animalerie du Rhône', rue: 'Rue de Carouge', numero: '54', npa: '1205', localite: 'Genève', iban: 'CH52 0483 5012 3456 7100 0', numeroTva: 'CHE-123.456.789 TVA' },
+  clients: [
+    { code: 'C-014', nom: 'Pension canine des Bois', rue: 'Chemin des Bois', numero: '12', npa: '1255', localite: 'Veyrier' },
+    { code: 'C-090', nom: 'Hundeschule Berger GmbH', npa: '79539', localite: 'Lörrach', pays: 'DE' },
+  ],
+  articles: [
+    { code: 'A-110', designation: 'Laisse en nylon', prix: chf(18.4), tauxTva: 81 },
+    { code: 'A-204', designation: 'Griffoir sur pied', prix: chf(64.9), tauxTva: 81 },
+    { code: 'A-315', designation: 'Panier en osier, grand', prix: chf(89), tauxTva: 81 },
+    { code: 'C-020', designation: 'Croquettes chien adulte, 12 kg', prix: chf(64), tauxTva: 26 },
+    { code: 'S-01', designation: "Conseil en aménagement d'une animalerie", prix: chf(850), tauxTva: 81, unite: 'jour' },
+  ],
+  conditions: [
+    { code: '30N', libelle: '30 jours net', delaiNet: 30 },
+    { code: '30-2-10', libelle: '30 jours net, 2 % à 10 jours', delaiNet: 30, escompte: { taux: 20, jours: 10 } },
+  ],
+};
+
+const facture4107: DocumentVente = {
+  numero: '4107', date: '2026-06-15', client: 'C-014', conditions: '30-2-10', rabais: 50, fraisPort: chf(12.5),
+  lignes: [{ article: 'A-110', quantite: 3 }, { article: 'A-204', quantite: 2 }, { article: 'A-315', quantite: 1 }],
+};
+
+describe('documents de vente : calcul', () => {
+  it('facture de la maquette : rabais, port, TVA aux 5 centimes, escompte et dates', () => {
+    const r = calculDocument(fichiers, facture4107);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const c = r.valeur;
+    expect([c.positions, c.rabais, c.port, c.ht, c.tva, c.ttc]).toEqual([chf(274), chf(13.7), chf(12.5), chf(272.8), chf(22.1), chf(294.9)]);
+    expect(c.echeance).toBe('2026-07-15');
+    expect(c.escompteJusquau).toBe('2026-06-25');
+    expect(c.aPayerAvecEscompte).toBe(chf(289));
+  });
+
+  it('deux taux : rabais par taux, TVA arrondie par taux, port au taux normal', () => {
+    const r = calculDocument(fichiers, { ...facture4107, lignes: [{ article: 'A-110', quantite: 3 }, { article: 'C-020', quantite: 5 }] });
+    if (!r.ok) throw new Error(r.erreurs.join());
+    const [t81, t26] = r.valeur.parTaux;
+    // 8,1 % : 55.20 − 2.75 (5 %, arrondi au centime : 2.76) + 12.50 ; 2,6 % : 320.00 − 16.00.
+    expect(t81!.taux).toBe(81);
+    expect(t81!.rabais).toBe(chf(2.76));
+    expect(t81!.ht).toBe(chf(64.94));
+    expect(t81!.tva).toBe(chf(5.25));
+    expect(t26!.ht).toBe(chf(304));
+    expect(t26!.tva).toBe(chf(7.9));
+    expect(r.valeur.ttc).toBe(chf(64.94 + 5.25 + 304 + 7.9));
+  });
+
+  it('prix TVA comprise : la TVA se tire du prix', () => {
+    const r = calculDocument(fichiers, { ...facture4107, prixTTC: true, rabais: undefined, fraisPort: undefined, lignes: [{ article: 'A-110', quantite: 1 }] });
+    if (!r.ok) throw new Error();
+    expect(r.valeur.ttc).toBe(chf(18.4));
+    expect(r.valeur.tva).toBe(chf(1.4)); // 18.40 × 8,1 ÷ 108,1 = 1.378…
+    expect(r.valeur.ht).toBe(chf(17));
+  });
+
+  it('frais de port donnés TVA comprise (ec8c54) : hors taxe déduit, puis TVA sur l’ensemble', () => {
+    const r = calculDocument(fichiers, { numero: '4108', date: '2026-06-22', client: 'C-014', conditions: '30N', fraisPort: chf(12.95), portTTC: true, lignes: [{ article: 'A-204', quantite: 2 }] });
+    if (!r.ok) throw new Error();
+    // 12.95 × 8,1 ÷ 108,1 = 0.97, arrondi 0.95 : port hors TVA 12.00 ; 129.80 + 12.00 = 141.80 ; TVA 11.49 → 11.50.
+    expect(r.valeur.port).toBe(chf(12));
+    expect(r.valeur.ht).toBe(chf(141.8));
+    expect(r.valeur.tva).toBe(chf(11.5));
+    expect(r.valeur.ttc).toBe(chf(153.3));
+  });
+
+  it('client à l’étranger : pas de TVA suisse', () => {
+    const r = calculDocument(fichiers, { numero: '4110', date: '2026-06-30', client: 'C-090', conditions: '30N', lignes: [{ article: 'S-01', quantite: 2 }] });
+    if (!r.ok) throw new Error();
+    expect(r.valeur.sansTva).toBe(true);
+    expect(r.valeur.tva).toBe(0);
+    expect(r.valeur.ttc).toBe(chf(1700));
+  });
+
+  it('erreurs en français', () => {
+    const r = calculDocument(fichiers, { ...facture4107, client: 'X', lignes: [] });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erreurs).toContain('Client inconnu : X.');
+  });
+});
+
+describe('documents de vente : correction', () => {
+  const juste = (champs: ReturnType<typeof champsDocument>, s: Record<string, string>) => champs.every((c) => controlerChamp(c, s[c.cle], 2026) === true);
+
+  it('positions dans n’importe quel ordre, montants de l’élève', () => {
+    const s = {
+      client: 'C-014', conditions: '30-2-10', rabais: '5', port: '12.50',
+      a0: 'A-315', q0: '1', l0: '89.00', a1: 'A-110', q1: '3', l1: '55.20', a2: 'A-204', q2: '2', l2: '129.80',
+      positions: '274.00', rabaisMontant: '13.70', ht: '272.80', 'tva:81': '22.10', ttc: '294.90',
+      echeance: '15.07.2026', escompteJusquau: '25.06.2026', avecEscompte: '289.00',
+    };
+    expect(juste(champsDocument(fichiers, facture4107, s, true), s)).toBe(true);
+    // Sans les calculs (mode automatique), seul le contenu est corrigé.
+    expect(champsDocument(fichiers, facture4107, s, false).map((c) => c.cle)).toEqual(['client', 'q1', 'q2', 'q0', 'rabais', 'port', 'conditions']);
+  });
+
+  it('position manquante ou en trop : comptée fausse', () => {
+    const s = { client: 'C-014', conditions: '30-2-10', rabais: '5', port: '12.50', a0: 'A-110', q0: '3', a1: 'A-204', q1: '2', a2: 'C-020', q2: '1' };
+    const champs = champsDocument(fichiers, facture4107, s, false);
+    expect(champs.some((c) => c.cle === 'manque:A-315')).toBe(true);
+    expect(champs.find((c) => c.cle === 'a2')!.attendu).toBe('');
+    expect(juste(champs, s)).toBe(false);
+  });
+
+  it('document relu depuis la saisie pour l’aperçu', () => {
+    const d = documentDeSaisie('4107', '2026-06-15', { client: 'C-014', conditions: '30-2-10', rabais: '5', port: '12.50', a0: 'A-110', q0: '3' });
+    expect(d).toEqual({ numero: '4107', date: '2026-06-15', client: 'C-014', conditions: '30-2-10', rabais: 50, fraisPort: chf(12.5), lignes: [{ article: 'A-110', quantite: 3 }] });
+    expect(documentDeSaisie('4107', '2026-06-15', { client: 'C-014' })).toBeNull();
+  });
+});
+
+describe('exercice Animalerie du Rhône (d’après ec8c54)', async () => {
+  const { facturationAnimalerie } = await import('../src/data/exercices-facturation-module');
+  const { noterFacturation } = await import('../src/engine/facturation');
+  const mod = facturationAnimalerie.parametres.facturation!.module!;
+
+  it('les deux factures se calculent : 281.05 et 294.90', () => {
+    const [a, b] = mod.documents.map((d) => calculDocument(mod.fichiers, d.attendu));
+    if (!a?.ok || !b?.ok) throw new Error();
+    expect([a.valeur.port, a.valeur.ht, a.valeur.tva, a.valeur.ttc]).toEqual([chf(12), chf(260), chf(21.05), chf(281.05)]);
+    expect(a.valeur.echeance).toBe('2026-07-22');
+    expect([b.valeur.ttc, b.valeur.aPayerAvecEscompte]).toEqual([chf(294.9), chf(289)]);
+  });
+
+  it('une copie juste reçoit tous les points', () => {
+    const fiche = {
+      factures: {
+        '4108': { client: 'C-021', conditions: '30N', port: '12.00', a0: 'A-501', q0: '1', l0: '159.00', a1: 'A-402', q1: '2', l1: '89.00', positions: '248.00', ht: '260.00', 'tva:81': '21.05', ttc: '281.05', echeance: '22.07.2026' },
+        '4109': { client: 'C-014', conditions: '30-2-10', rabais: '5', port: '12.50', a0: 'A-110', q0: '3', l0: '55.20', a1: 'A-204', q1: '2', l1: '129.80', a2: 'A-315', q2: '1', l2: '89.00', positions: '274.00', rabaisMontant: '13.70', ht: '272.80', 'tva:81': '22.10', ttc: '294.90', echeance: '26.07.2026', escompteJusquau: '06.07.2026', avecEscompte: '289.00' },
+      },
+      paiements: {}, controle: {},
+    };
+    const r = noterFacturation(facturationAnimalerie.parametres.facturation!, fiche);
+    expect(r.map((x) => [x.cle, x.points, x.max])).toEqual([['Facture 4108', 3, 3], ['Facture 4109', 3, 3]]);
+  });
+});
+
+describe('documents de vente : cas limites (relecture du 30.11.2026)', () => {
+  const juste = (champs: ReturnType<typeof champsDocument>, s: Record<string, string>) => champs.every((c) => controlerChamp(c, s[c.cle], 2026) === true);
+  const base = { client: 'C-014', conditions: '30-2-10', rabais: '5', port: '12.50', a0: 'A-110', q0: '3', a1: 'A-204', q1: '2', a2: 'A-315', q2: '1' };
+
+  it('un article choisi deux fois : la seconde position est en trop', () => {
+    const s = { ...base, a3: 'A-110', q3: '5' };
+    const champs = champsDocument(fichiers, facture4107, s, false);
+    expect(champs.find((c) => c.cle === 'a3')?.libelle).toBe('Position en trop');
+    expect(juste(champs, s)).toBe(false);
+  });
+
+  it('position vide ignorée ; quantité décimale lue avec une virgule', () => {
+    const s = { ...base, a3: ' ' };
+    expect(juste(champsDocument(fichiers, facture4107, s, false), s)).toBe(true);
+    const d: DocumentVente = { ...facture4107, lignes: [{ article: 'A-110', quantite: 1.5 }] };
+    const s2 = { ...base, a1: '', a2: '', q0: '1,5' };
+    expect(juste(champsDocument(fichiers, d, s2, false), s2)).toBe(true);
+  });
+
+  it('rabais ou port saisis alors qu’aucun n’est attendu : à revoir ; vides : rien à corriger', () => {
+    const d: DocumentVente = { ...facture4107, rabais: undefined, fraisPort: undefined };
+    const sansRien = { ...base, rabais: '', port: '' };
+    expect(juste(champsDocument(fichiers, d, sansRien, false), sansRien)).toBe(true);
+    expect(juste(champsDocument(fichiers, d, base, false), base)).toBe(false);
+  });
+
+  it('évaluation : le fichier de l’élève ne contient pas le document attendu', async () => {
+    const { exporterExercice } = await import('../src/io/fichiers');
+    const { facturationAnimalerie } = await import('../src/data/exercices-facturation-module');
+    const texte = exporterExercice({ ...facturationAnimalerie, mode: 'evaluation' });
+    const ex = JSON.parse(texte).exercice;
+    const docs = ex.parametres.facturation.module.documents;
+    expect(docs.map((d: { attendu: DocumentVente }) => [d.attendu.numero, d.attendu.client, d.attendu.lignes.length])).toEqual([['4108', '', 0], ['4109', '', 0]]);
+    expect(docs[0].sources.length).toBe(2); // les pièces restent : ce sont les données de l'exercice
+    // En entraînement, rien n'est retiré.
+    expect(JSON.parse(exporterExercice(facturationAnimalerie)).exercice.parametres.facturation.module.documents[0].attendu.client).toBe('C-021');
+  });
+});

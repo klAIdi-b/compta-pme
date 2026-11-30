@@ -11,6 +11,7 @@
   } from '../../engine/facturation';
   import { annee } from '../../engine/dates';
   import PieceVue from '../composants/PieceVue.svelte';
+  import DocumentsVente from './DocumentsVente.svelte';
   import { dt, m } from '../format';
 
   const donnees = $derived(etat.exercice.parametres.facturation!);
@@ -63,6 +64,9 @@
   const SITUATIONS = Object.keys(LIBELLES_SITUATION) as Situation[];
 </script>
 
+{#if donnees.module}
+  <DocumentsVente />
+{:else}
 <div class="titre">
   <h1>Facturation</h1>
   <span class="sous">Factures, ordres de paiement et contrôle des paiements · montants en CHF</span>
@@ -279,6 +283,7 @@
     </div>
   </section>
   {#if avecJournal}<p class="discret note">Ensuite, comptabilisez chaque encaissement au journal, d'après les avis de crédit.</p>{/if}
+{/if}
 {/if}
 
 <style>

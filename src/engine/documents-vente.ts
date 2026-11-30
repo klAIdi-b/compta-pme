@@ -1,0 +1,298 @@
+// Module Facturation, étape 1 : documents de vente (maquette facturation-module.html validée le 30.11.2026).
+// L'élève établit les documents ; il passe lui-même les écritures au journal (décision de l'enseignant du 30.11.2026).
+// Règles de TVA vérifiées par l'expert-comptable le 30.11.2026 (LTVA, Infos TVA 04, 15 et 16 de l'AFC) :
+// - TVA calculée par taux sur le total hors TVA de ce taux, chaque taux arrondi aux 5 centimes ;
+// - rabais en pour cent appliqué au sous-total de chaque taux (prorata) ;
+// - frais de port soumis à la TVA, au taux de la livraison ; facture à deux taux : au taux normal (variante admise
+//   par l'AFC, Info 16, ch. 2.4.3) ;
+// - prix TVA comprise : TVA = TTC × taux ÷ (100 + taux), arrondie aux 5 centimes, hors taxe = TTC − TVA ;
+// - client établi à l'étranger (services) : pas de TVA suisse, lieu de la prestation au siège du destinataire
+//   (art. 8 al. 1 LTVA), mention sur la facture ;
+// - escompte sur le total TVA comprise, arrondi aux 5 centimes ; échéance et escompte comptés depuis la date du document.
+// Moteur pur, montants en centimes.
+
+import type { ChampAttendu } from './champs';
+import type { DateISO } from './dates';
+import { ajouterJours, montantEscompte, type Escompte } from './facturation';
+import type { Centimes } from './money';
+import { tvaSurHT, tvaSurTTC } from './tva';
+
+// ---------- Fichiers de base ----------
+
+export interface Adresse {
+  rue?: string;
+  numero?: string;
+  npa: string;
+  localite: string;
+  /** Code pays ISO à deux lettres (CH par défaut). */
+  pays?: string;
+}
+
+export interface EntrepriseFacturation extends Adresse {
+  nom: string;
+  /** Titulaire (raison individuelle), facultatif. */
+  titulaire?: string;
+  iban: string;
+  numeroTva: string;
+}
+
+export interface ClientFacturation extends Adresse {
+  code: string;
+  nom: string;
+}
+
+export interface ArticleFacturation {
+  code: string;
+  designation: string;
+  /** Prix unitaire, hors TVA (ou TVA comprise si le document est en prix TVA comprise). */
+  prix: Centimes;
+  /** Taux de TVA en dixièmes de pour cent (8,1 % = 81, 2,6 % = 26). */
+  tauxTva: number;
+  /** Unité affichée (pièce par défaut ; jour, heure, kg…). */
+  unite?: string;
+}
+
+export interface ConditionsPaiement {
+  code: string;
+  libelle: string;
+  delaiNet: number;
+  escompte?: Escompte;
+}
+
+export interface FichiersFacturation {
+  entreprise: EntrepriseFacturation;
+  clients: ClientFacturation[];
+  articles: ArticleFacturation[];
+  conditions: ConditionsPaiement[];
+}
+
+// ---------- Document de vente ----------
+
+export interface LigneDocument {
+  article: string;
+  quantite: number;
+}
+
+export interface DocumentVente {
+  numero: string;
+  date: DateISO;
+  client: string;
+  lignes: LigneDocument[];
+  /** Rabais en dixièmes de pour cent (5 % = 50). */
+  rabais?: number;
+  fraisPort?: Centimes;
+  /** Frais de port donnés TVA comprise alors que les prix sont hors TVA (ec8c54) : le hors taxe s'en déduit. */
+  portTTC?: boolean;
+  conditions: string;
+  /** Prix des articles et frais de port TVA comprise. */
+  prixTTC?: boolean;
+  dateLivraison?: DateISO;
+  /** Référence du bulletin de livraison ou de la commande, imprimée sur le document. */
+  reference?: string;
+}
+
+export const TAUX_NORMAL = 81;
+export const MENTION_ETRANGER = 'Prestation non soumise à la TVA suisse (lieu de la prestation à l’étranger, art. 8 al. 1 LTVA).';
+
+export const estEtranger = (c: Pick<Adresse, 'pays'> | undefined) => !!c && (c.pays ?? 'CH') !== 'CH';
+
+export interface LigneCalculee extends LigneDocument {
+  designation: string;
+  unite: string;
+  prix: Centimes;
+  montant: Centimes;
+  tauxTva: number;
+}
+
+export interface TotalTaux {
+  taux: number;
+  /** Sous-total des positions de ce taux. */
+  positions: Centimes;
+  rabais: Centimes;
+  port: Centimes;
+  ht: Centimes;
+  tva: Centimes;
+  ttc: Centimes;
+}
+
+export interface CalculDocument {
+  lignes: LigneCalculee[];
+  positions: Centimes;
+  rabais: Centimes;
+  port: Centimes;
+  parTaux: TotalTaux[];
+  ht: Centimes;
+  tva: Centimes;
+  ttc: Centimes;
+  sansTva: boolean;
+  echeance: DateISO;
+  escompteJusquau: DateISO | null;
+  montantEscompte: Centimes | null;
+  aPayerAvecEscompte: Centimes | null;
+}
+
+const pourCent = (m: Centimes, dixiemes: number) => Math.round((m * dixiemes) / 1000);
+
+/** Calcul complet d'un document ; erreurs en français si une donnée manque. */
+export function calculDocument(f: FichiersFacturation, d: DocumentVente): { ok: true; valeur: CalculDocument } | { ok: false; erreurs: string[] } {
+  const erreurs: string[] = [];
+  const client = f.clients.find((c) => c.code === d.client);
+  if (!client) erreurs.push(`Client inconnu : ${d.client}.`);
+  const cond = f.conditions.find((c) => c.code === d.conditions);
+  if (!cond) erreurs.push(`Conditions de paiement inconnues : ${d.conditions}.`);
+  const lignes: LigneCalculee[] = [];
+  for (const l of d.lignes) {
+    const a = f.articles.find((x) => x.code === l.article);
+    if (!a) { erreurs.push(`Article inconnu : ${l.article}.`); continue; }
+    if (!(l.quantite > 0)) erreurs.push(`Quantité non valable pour ${a.designation}.`);
+    lignes.push({ ...l, designation: a.designation, unite: a.unite ?? 'pce', prix: a.prix, montant: Math.round(l.quantite * a.prix), tauxTva: a.tauxTva });
+  }
+  if (lignes.length === 0) erreurs.push('Le document ne contient aucune position.');
+  if (erreurs.length) return { ok: false, erreurs };
+
+  const sansTva = estEtranger(client);
+  const tauxDe = (l: LigneCalculee) => (sansTva ? 0 : l.tauxTva);
+  const taux = [...new Set(lignes.map(tauxDe))].sort((a, b) => b - a);
+  // Frais de port : au taux de la livraison ; à deux taux, au taux normal.
+  const tauxPort = taux.length === 1 ? taux[0]! : TAUX_NORMAL;
+  const portDonne = d.fraisPort ?? 0;
+  const port = d.portTTC && !d.prixTTC ? portDonne - tvaSurTTC(portDonne, tauxPort) : portDonne;
+  if (port && !taux.includes(tauxPort)) taux.push(tauxPort);
+  const parTaux: TotalTaux[] = taux.map((t) => {
+    const positions = lignes.filter((l) => tauxDe(l) === t).reduce((s, l) => s + l.montant, 0);
+    const rabais = d.rabais ? pourCent(positions, d.rabais) : 0;
+    const p = t === tauxPort ? port : 0;
+    const base = positions - rabais + p;
+    if (d.prixTTC) {
+      const tva = tvaSurTTC(base, t);
+      return { taux: t, positions, rabais, port: p, ht: base - tva, tva, ttc: base };
+    }
+    const tva = tvaSurHT(base, t);
+    return { taux: t, positions, rabais, port: p, ht: base, tva, ttc: base + tva };
+  });
+  const somme = (k: keyof TotalTaux) => parTaux.reduce((s, x) => s + (x[k] as number), 0);
+  const ttc = somme('ttc');
+  const esc = cond!.escompte;
+  return {
+    ok: true,
+    valeur: {
+      lignes,
+      positions: somme('positions'),
+      rabais: somme('rabais'),
+      port,
+      parTaux,
+      ht: somme('ht'),
+      tva: somme('tva'),
+      ttc,
+      sansTva,
+      echeance: ajouterJours(d.date, cond!.delaiNet),
+      escompteJusquau: esc ? ajouterJours(d.date, esc.jours) : null,
+      montantEscompte: esc ? montantEscompte(ttc, esc) : null,
+      aPayerAvecEscompte: esc ? ttc - montantEscompte(ttc, esc) : null,
+    },
+  };
+}
+
+// ---------- Saisie de l'élève ----------
+
+/**
+ * Document de l'élève, enregistré comme les autres fiches (textes) : client, conditions, date, rabais (en %), port,
+ * lignes a0/q0, a1/q1… et, quand l'exercice demande les calculs à l'élève, les montants (l0, l1…, positions, ht,
+ * tva:81, ttc, echeance…). « valide » vaut « 1 » quand l'élève a validé le document.
+ */
+export type SaisieDocument = Record<string, string>;
+
+export const lignesSaisies = (s: SaisieDocument): { index: number; article: string; quantite: string }[] =>
+  Object.keys(s)
+    .filter((k) => /^a\d+$/.test(k))
+    .map((k) => Number(k.slice(1)))
+    .sort((a, b) => a - b)
+    .map((i) => ({ index: i, article: s[`a${i}`] ?? '', quantite: s[`q${i}`] ?? '' }))
+    .filter((l) => l.article.trim() !== '');
+
+const pc = (dixiemes: number) => `${String(dixiemes / 10).replace('.', ',')} %`;
+
+/**
+ * Champs attendus d'un document, pour la correction et les points : contenu (client, positions dans n'importe quel
+ * ordre, rabais, port, conditions) et, si `calculsEleve`, les montants. Une position en trop compte comme un champ faux.
+ */
+export function champsDocument(f: FichiersFacturation, attendu: DocumentVente, saisie: SaisieDocument, calculsEleve: boolean): ChampAttendu[] {
+  const r = calculDocument(f, attendu);
+  if (!r.ok) return [];
+  const c = r.valeur;
+  const champs: ChampAttendu[] = [{ cle: 'client', libelle: 'Client', type: 'choix', attendu: attendu.client }];
+  const saisies = lignesSaisies(saisie);
+  const utilisees = new Set<number>();
+  for (const l of c.lignes) {
+    const s = saisies.find((x) => x.article === l.article && !utilisees.has(x.index));
+    if (s) utilisees.add(s.index);
+    if (!s) {
+      champs.push({ cle: `manque:${l.article}`, libelle: `Position : ${l.designation}`, type: 'choix', attendu: l.article });
+      if (calculsEleve) champs.push({ cle: `manque-montant:${l.article}`, libelle: `Montant : ${l.designation}`, type: 'chf', attendu: l.montant });
+      continue;
+    }
+    champs.push({ cle: `q${s.index}`, libelle: `Quantité : ${l.designation}`, type: 'nombre', attendu: l.quantite });
+    if (calculsEleve) champs.push({ cle: `l${s.index}`, libelle: `Montant : ${l.designation}`, type: 'chf', attendu: l.montant });
+  }
+  for (const s of saisies) {
+    if (!utilisees.has(s.index)) champs.push({ cle: `a${s.index}`, libelle: 'Position en trop', type: 'choix', attendu: '' });
+  }
+  // Rabais et port : corrigés s'ils sont attendus, ou si l'élève en a saisi un (un champ vide vaut zéro).
+  const saisiNonNul = (k: string) => (saisie[k] ?? '').trim() !== '' && Number((saisie[k] ?? '').replace(/['’\s%]/g, '').replace(',', '.')) !== 0;
+  if (attendu.rabais || saisiNonNul('rabais')) champs.push({ cle: 'rabais', libelle: 'Rabais (%)', type: 'pc', attendu: (attendu.rabais ?? 0) / 10 });
+  if (c.port || saisiNonNul('port')) champs.push({ cle: 'port', libelle: attendu.prixTTC ? 'Frais de port TVA comprise' : 'Frais de port hors TVA', type: 'chf', attendu: c.port });
+  champs.push({ cle: 'conditions', libelle: 'Conditions de paiement', type: 'choix', attendu: attendu.conditions });
+  if (calculsEleve) {
+    champs.push({ cle: 'positions', libelle: 'Total des positions', type: 'chf', attendu: c.positions });
+    if (c.rabais) champs.push({ cle: 'rabaisMontant', libelle: `Rabais ${pc(attendu.rabais!)}`, type: 'chf', attendu: c.rabais });
+    if (!c.sansTva) {
+      champs.push({ cle: 'ht', libelle: 'Total hors TVA', type: 'chf', attendu: c.ht });
+      for (const t of c.parTaux) champs.push({ cle: `tva:${t.taux}`, libelle: `TVA ${pc(t.taux)}`, type: 'chf', attendu: t.tva });
+    }
+    champs.push({ cle: 'ttc', libelle: 'Total à payer', type: 'chf', attendu: c.ttc });
+    champs.push({ cle: 'echeance', libelle: 'Échéance', type: 'date', attendu: c.echeance });
+    if (c.escompteJusquau && c.aPayerAvecEscompte !== null) {
+      champs.push({ cle: 'escompteJusquau', libelle: "Escompte valable jusqu'au", type: 'date', attendu: c.escompteJusquau });
+      champs.push({ cle: 'avecEscompte', libelle: 'Montant à payer avec escompte', type: 'chf', attendu: c.aPayerAvecEscompte });
+    }
+  }
+  return champs;
+}
+
+/** Document de l'élève relu depuis sa saisie (aperçu et PDF), ou null s'il manque le client, les conditions ou une position. */
+export function documentDeSaisie(numero: string, date: DateISO, s: SaisieDocument, prixTTC = false): DocumentVente | null {
+  const lignes = lignesSaisies(s)
+    .map((l) => ({ article: l.article, quantite: Number(l.quantite.replace(',', '.')) }))
+    .filter((l) => l.quantite > 0);
+  if (!s.client || !s.conditions || lignes.length === 0) return null;
+  const rabais = Math.round(Number((s.rabais ?? '').replace(',', '.').replace('%', '')) * 10) || 0;
+  const port = Math.round(Number((s.port ?? '').replace(/['’\s]/g, '').replace(',', '.')) * 100) || 0;
+  return { numero, date, client: s.client, lignes, conditions: s.conditions, ...(rabais ? { rabais } : {}), ...(port ? { fraisPort: port } : {}), ...(prixTTC ? { prixTTC } : {}) };
+}
+
+// ---------- Exercice ----------
+
+/** Pièce source d'un document (bon de commande du client, bulletin de livraison), montrée à l'élève. */
+export interface PieceSource {
+  type: 'commande' | 'livraison';
+  numero: string;
+  date: DateISO;
+  lignes: LigneDocument[];
+  /** Remarque imprimée sur la pièce (par exemple les frais de transport). */
+  remarque?: string;
+}
+
+export interface DocumentAEtablir {
+  attendu: DocumentVente;
+  /** Consigne de la direction pour ce document (conditions, rabais, date). */
+  consigne: string;
+  sources: PieceSource[];
+}
+
+/** Module Facturation d'un exercice : fichiers de base préparés et documents que l'élève établit. */
+export interface ModuleFacturation {
+  fichiers: FichiersFacturation;
+  documents: DocumentAEtablir[];
+  /** L'élève calcule lui-même les montants (2ème CFC) ; sinon le module les calcule et seul le contenu est corrigé. */
+  calculsEleve: boolean;
+}

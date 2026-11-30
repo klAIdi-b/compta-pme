@@ -145,8 +145,18 @@ function sansReponses<T extends Omit<Exercice, 'corrige'>>(ex: T): T {
   const p = ex.parametres;
   const facturation = p.facturation?.controle
     ? { ...p.facturation, controle: { ...p.facturation.controle, credits: p.facturation.controle.credits.map((c) => ({ ...c, facture: '' })) } }
-    : p.facturation;
+    : p.facturation ? { ...p.facturation } : undefined;
   const budget = p.budget ? { ...p.budget, postes: p.budget.postes.map(({ calcul: _calcul, ...reste }) => reste) } : undefined;
+  // Module Facturation : on ne garde du document attendu que son numéro, sa date et le mode de prix (30.11.2026).
+  if (facturation?.module) {
+    facturation.module = {
+      ...facturation.module,
+      documents: facturation.module.documents.map((d) => ({
+        ...d,
+        attendu: { numero: d.attendu.numero, date: d.attendu.date, client: '', lignes: [], conditions: '', ...(d.attendu.prixTTC ? { prixTTC: true } : {}) },
+      })),
+    };
+  }
   return { ...ex, parametres: { ...p, ...(facturation ? { facturation } : {}), ...(budget ? { budget } : {}) } };
 }
 

@@ -85,6 +85,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   « Marchandises : rabais, escomptes, frais et stock » avec leçon et calcul de marge brute. Maquette
   `facturation-complements.html` (frais de port, note de crédit, escompte dès la livraison, « Aucune facture » et
   plusieurs crédits) en attente de validation avant le dossier de facturation.
+- Module Facturation (demande du 30.11.2026 : niveau professionnel, exercices du manuel CREME, ch. 25). Maquette
+  `facturation-module.html` validée le 30.11.2026 (l'élève passe les écritures au journal) ; règles de TVA vérifiées par
+  l'expert-comptable (port au taux de la livraison, taux normal si deux taux ; rabais et TVA par taux ; frais de rappel
+  soumis à la TVA ; client à l'étranger sans TVA suisse). Étape 1 (commitée le 30.11.2026, pas encore publiée) : documents de vente
+  (`documents-vente.ts`, `qr-facture.ts`, `pdf/facture.ts`, `DocumentsVente.svelte`), exercice « Animalerie du Rhône »
+  d'après ec8c54 ; en évaluation, le document attendu est retiré du fichier de l'élève. Restent : étape 2 débiteurs
+  (rapprochement, rappels), 3 créanciers, 4 articles et stock, 5 éditeur d'exercice et dossier d'après Canigros ;
+  questions ouvertes de la maquette (niveau, devis, correction des priorités) ; messages ciblés (« la TVA porte aussi
+  sur le port ») ; lecture du code QR par une application bancaire non encore essayée.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
