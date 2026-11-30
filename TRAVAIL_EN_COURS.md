@@ -6,14 +6,16 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 ## En cours
 
 - Refonte de la page d'accueil (demande du 29.11.2026 ; maquette `accueil-reference.html` validée le 29.11.2026),
-  publiée sur la prévisualisation le 29.11.2026, pas encore dans `main` : « Votre année » (1ère CFC, 2ème CFC, option Finances, maturité,
+  fusionnée dans `main` le 29.11.2026 sur l'accord de l'enseignant (PR 38) : « Votre année » (1ère CFC, 2ème CFC, option Finances, maturité,
   choix retenu dans `prefs.parcours`) ; programme de l'année d'après le sommaire de la théorie (`src/data/programme.ts`,
   Marchandises repris en 2ème CFC, CREME vol. 3, ch. 22), avec le nombre d'exercices par chapitre et l'état des notions
   d'Apprendre ; portes chiffrées par année ; frise Cycles du Léman (« 1ère CFC », « 2ème CFC ») avec le simulateur ;
   bandeau « Pour les enseignants » visible pour tous ; pied de page factuel, sans lien vers le code (licence non
   décidée). Seuil du test de hauteur sur téléphone relevé de 2400 à 3600 px (accord de l'enseignant). `presentation.html`
   (ancienne page de présentation, orpheline et périmée) remplacée par une redirection vers l'accueil (décision du
-  29.11.2026), publiée sur la prévisualisation, pas encore dans `main`.
+  29.11.2026), fusionnée dans `main` (PR 38).
+  Retouches du 30.11.2026 (demande de l'enseignant), publiées sur la prévisualisation, pas encore dans `main` : mention
+  du manuel retirée de l'en-tête du programme ; chaque ligne du programme ouvre son chapitre de théorie.
 - Avis du pédagogue (demande du 28.11.2026) : sous-agent `pedagogue` créé et commité ; rapport `AVIS_PEDAGOGUE.md`
   écrit, commité le 29.11.2026 sur l'accord de l'enseignant. Dix actions prioritaires, menées une à une sur `apercu` dans
   l'ordre choisi par l'enseignant. Actions 1 à 5 fusionnées dans `main` le 29.11.2026 à la demande de l'enseignant
@@ -61,8 +63,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   ordre, 5 centimes de tolérance) pour TVA, amortissements, transitoires, créances et ducroire, salaires. Paliers
   facultatifs : réussite, meilleur score et révision restent au palier 1 ; plus haut palier gardé dans la progression
   (`palier`, champ facultatif : anciennes progressions lues). Tests `tests/paliers.test.ts`.
-  Actions 7, 9 et 10 commitées et publiées sur la prévisualisation le 29.11.2026 (pas encore dans `main`).
-  Action 8 (29.11.2026, commitée, pas encore publiée) : chapitre TVA, section « Rabais, remises et retours avec TVA » (exemple
+  Actions 7 à 10 fusionnées dans `main` le 29.11.2026 sur l'accord de l'enseignant (PR 38).
+  Action 8 (29.11.2026) : chapitre TVA, section « Rabais, remises et retours avec TVA » (exemple
   achat avec variante retour, exemple vente avec variante retour, 1171 et 2010 pour un investissement, contraste avec
   l'escompte, à retenir), une erreur fréquente, un objectif ; question 648.60 remplacée par une question sur un retour
   d'un client (cinq questions au plus). Vérifié par l'expert-comptable et le pédagogue.

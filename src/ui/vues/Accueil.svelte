@@ -397,7 +397,6 @@
   // ---- Votre année (maquette `accueil-reference.html`, validée le 29.11.2026) ----
   const ANNEES: Parcours[] = ['cfc1', 'cfc2', 'finances', 'mp'];
   const NOMS_ANNEES: Record<Parcours, string> = { cfc1: '1ère CFC', cfc2: '2ème CFC', finances: 'Option Finances', mp: 'Maturité professionnelle' };
-  const SOURCES: Record<Parcours, string> = { cfc1: 'Manuel CREME, vol. 1', cfc2: 'Manuel CREME, vol. 3', finances: 'Manuel E&S', mp: 'Manuel E&S, F&C profil M' };
   let annee = $state<Parcours>(etat.prefs.parcours ?? (departCfc ? (filiereDe(departCfc) === 'MP' ? 'mp' : parcoursDe(departCfc)) : etat.prefs.filiere === 'MP' ? 'mp' : 'cfc1'));
   /** L'année choisie règle aussi la liste des exercices (formation et onglet de l'année). */
   function choisirAnnee(p: Parcours) {
@@ -410,6 +409,11 @@
   /** Sur téléphone, le programme montre trois chapitres ; « Tout voir » déplie la liste (maquette, écran 2). */
   let programmeOuvert = $state(false);
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  /** Une ligne du programme ouvre son chapitre de théorie (demande de l'enseignant du 29.11.2026). */
+  function ouvrirChapitre(id: string) {
+    etat.chapitreCible = id;
+    etat.ouvrirRubrique('theorie');
+  }
   function ouvrirEnseignant() {
     etat.apprendre = false;
     enseignant.ouvert = true;
@@ -556,15 +560,18 @@
           <section class="carte programme" aria-labelledby="titre-programme">
             <div class="tete-programme">
               <h3 id="titre-programme">Programme {annee === 'finances' ? "de l'option Finances" : annee === 'mp' ? 'de la maturité professionnelle' : `de la ${NOMS_ANNEES[annee]}`}</h3>
-              <span class="discret petit">{SOURCES[annee]} · {pluriel(programme.exercices, 'exercice')} · {pluriel(programme.notions, 'notion')}</span>
+              <span class="discret petit">{pluriel(programme.exercices, 'exercice')} · {pluriel(programme.notions, 'notion')}</span>
             </div>
             <ol class="chapitres" class:replie={!programmeOuvert && programme.chapitres.length > 3}>
               {#each programme.chapitres as c, i (c.id)}
                 <li>
-                  <span class="rang num" aria-hidden="true">{i + 1}</span>
-                  <span class="nom">{c.titre}</span>
-                  {#if c.etat}<span class={`etat-ch ${c.etat}`}>{LIBELLES_ETAT_CHAPITRE[c.etat]}</span>{:else}<span></span>{/if}
-                  <span class="nb">{c.exercices ? pluriel(c.exercices, 'exercice') : ''}</span>
+                  <button type="button" class="ligne-chapitre" onclick={() => ouvrirChapitre(c.id)}>
+                    <span class="rang num" aria-hidden="true">{i + 1}</span>
+                    <span class="nom">{c.titre}</span>
+                    {#if c.etat}<span class={`etat-ch ${c.etat}`}>{LIBELLES_ETAT_CHAPITRE[c.etat]}</span>{:else}<span></span>{/if}
+                    <span class="nb">{c.exercices ? pluriel(c.exercices, 'exercice') : ''}</span>
+                    <span class="fleche" aria-hidden="true">→</span>
+                  </button>
                 </li>
               {/each}
             </ol>
@@ -1002,7 +1009,14 @@
   .tete-programme { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-4) var(--e-5) var(--e-3); }
   .tete-programme h3 { margin: 0; font-size: var(--t-17); }
   .chapitres { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-bordure-3); }
-  .chapitres li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 84px; gap: var(--e-3); align-items: center; padding: 10px var(--e-5); border-bottom: 1px solid var(--c-bordure-3); }
+  .chapitres li { border-bottom: 1px solid var(--c-bordure-3); }
+  .ligne-chapitre {
+    font: inherit; color: inherit; text-align: left; width: 100%; background: none; border: 0; cursor: pointer;
+    display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 84px 16px; gap: var(--e-3); align-items: center; padding: 10px var(--e-5); min-height: var(--h-cible);
+  }
+  .ligne-chapitre:hover { background: var(--c-selection); }
+  .ligne-chapitre:hover .nom { color: var(--c-structure); text-decoration: underline; text-underline-offset: 2px; }
+  .ligne-chapitre .fleche { color: var(--c-structure); font-weight: 650; }
   .chapitres li:nth-child(even) { background: var(--c-zebra); }
   .chapitres li:last-child { border-bottom: 0; }
   .chapitres .rang { font-size: var(--t-13); color: var(--c-texte-2); font-weight: 600; }
@@ -1082,8 +1096,8 @@
     .pied-accueil { gap: var(--e-3); }
     .annees { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
     .annees button { min-height: 44px; padding: 0 var(--e-2); }
-    .chapitres li { grid-template-columns: 20px minmax(0, 1fr) auto; padding: 10px var(--e-4); }
-    .chapitres .nb { grid-column: 2; text-align: left; }
+    .ligne-chapitre { grid-template-columns: 20px minmax(0, 1fr) auto 14px; padding: 10px var(--e-4); }
+    .chapitres .nb { grid-column: 2; grid-row: 2; text-align: left; }
     .chapitres .nb:empty { display: none; }
     .tete-programme { padding: var(--e-4) var(--e-4) var(--e-3); }
     .etapes-prof { grid-template-columns: minmax(0, 1fr); }
