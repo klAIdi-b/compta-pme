@@ -221,3 +221,143 @@ export const fournisseursAnimalerie: Exercice = {
     "d'accessoires à prix réduits chez un grossiste tessinois. Elle vous confie le suivi de ses factures.",
   parametres: { ...facturationAnimalerie.parametres, facturation: { module: fournisseurs, factures: [], paiements: [] } },
 };
+
+// ---------- Étape 4 : articles et stock ----------
+// Transformé d'après le manuel CREME, vol. 3, ch. 25, exercice ec8c56 (étape 3 : mouvements de stock et inventaire) :
+// stock final d'après les livraisons, réceptions et retours, valeur au prix d'achat, articles à recommander.
+const prixAchat: Record<string, [number, number, number]> = {
+  // code : [prix d'achat HT, stock au 01.07, minimum]
+  'A-110': [9.2, 40, 10], 'A-204': [34, 8, 4], 'A-315': [48, 5, 4], 'A-402': [22, 12, 5], 'A-501': [82, 3, 2],
+};
+const fichiersStock = {
+  ...animalerie.fichiers,
+  articles: animalerie.fichiers.articles.map((a) => {
+    const p = prixAchat[a.code];
+    return p ? { ...a, prixAchat: f(p[0]), stock: p[1], minimum: p[2] } : a;
+  }),
+};
+const stock: ModuleFacturation = {
+  calculsEleve: true,
+  fichiers: fichiersStock,
+  documents: [],
+  stock: {
+    date: '2026-07-31',
+    mouvements: [
+      { date: '2026-07-02', article: 'A-110', quantite: -6, libelle: 'Livraison BL-220, Pension canine des Bois' },
+      { date: '2026-07-02', article: 'A-204', quantite: -2, libelle: 'Livraison BL-220, Pension canine des Bois' },
+      { date: '2026-07-06', article: 'A-315', quantite: 4, libelle: 'Réception, Ticino Pet Grossisti SA' },
+      { date: '2026-07-09', article: 'A-501', quantite: -1, libelle: 'Livraison BL-224, Mme Inès Roulet' },
+      { date: '2026-07-09', article: 'A-402', quantite: -2, libelle: 'Livraison BL-224, Mme Inès Roulet' },
+      { date: '2026-07-14', article: 'A-110', quantite: 1, libelle: 'Retour d’un client, Toilettage Bichon & Cie' },
+      { date: '2026-07-20', article: 'A-315', quantite: -6, libelle: 'Livraison BL-229, Clinique vétérinaire du Lac' },
+      { date: '2026-07-20', article: 'A-402', quantite: -6, libelle: 'Livraison BL-229, Clinique vétérinaire du Lac' },
+      { date: '2026-07-27', article: 'A-110', quantite: 20, libelle: 'Réception, Ticino Pet Grossisti SA' },
+    ],
+  },
+};
+
+export const stockAnimalerie: Exercice = {
+  ...facturationAnimalerie,
+  id: 'facturation-cfc2-animalerie-du-rhone-stock',
+  titre: 'Animalerie du Rhône — mouvements et état du stock',
+  sujets: ['Stock', 'Mouvements de stock', 'Inventaire', 'Valeur du stock'],
+  introduction:
+    "Dans la rubrique Facturation, établissez l'état du stock au 31.07.2026 d'après le stock du 1er juillet et les " +
+    "mouvements du mois : stock final de chaque article, valeur au prix d'achat, articles à recommander (stock sous le " +
+    "minimum) et valeur totale. Cet exercice n'a pas d'écritures à passer au journal.",
+  situation:
+    "Vous êtes en deuxième année d'apprentissage à l'Animalerie du Rhône. Avant l'inventaire physique de fin juillet, " +
+    'Élodie Gerber vous demande de contrôler le stock d’après les mouvements enregistrés : livraisons aux clients, ' +
+    'réceptions du grossiste et retours. Elle veut aussi savoir quels articles recommander.',
+  parametres: { ...facturationAnimalerie.parametres, facturation: { module: stock, factures: [], paiements: [] } },
+};
+
+// ---------- Étape 5 : situation complète ----------
+// Transformé d'après le manuel CREME, vol. 3, ch. 25, exercice ec8c60 (situation finale « Canigros » : trier les
+// pièces du jour, facturer d'après une liste de prix TVA comprise, établir une note de crédit, rapprocher les
+// encaissements, relancer, contrôler et payer une facture de fournisseur) : mêmes tâches, noms et montants changés.
+const fichiersSituation = {
+  ...fichiersDebiteurs,
+  articles: [
+    // Liste de prix 2026, TVA 8,1 % comprise.
+    { code: 'A-110', designation: 'Laisse en nylon', prix: f(19.9), tauxTva: 81 },
+    { code: 'A-204', designation: 'Griffoir sur pied', prix: f(70.15), tauxTva: 81 },
+    { code: 'A-403', designation: 'Fontaine à eau, grande', prix: f(63.8), tauxTva: 81 },
+  ],
+};
+
+const situation: ModuleFacturation = {
+  calculsEleve: true,
+  fichiers: fichiersSituation,
+  pieces: [
+    { numero: '1', libelle: 'Bon de commande de la Pension canine des Bois', texte: 'Commande du 14.09 : 3 griffoirs sur pied et 2 fontaines à eau grandes, à livrer demain matin.', action: 'facturer' },
+    { numero: '2', libelle: 'E-mail de Toilettage Bichon & Cie', texte: 'Deux laisses livrées avec la facture 4115 sont défectueuses. Nous vous les renvoyons et vous demandons un avoir.', action: 'note-credit' },
+    { numero: '3', libelle: 'Avis de crédit de la banque (août et septembre)', action: 'rapprocher' },
+    { numero: '4', libelle: 'Liste des factures clients ouvertes', action: 'rappel' },
+    { numero: '5', libelle: 'Facture TP-9020 de Ticino Pet Grossisti SA et bulletin de livraison', action: 'controler-payer' },
+    { numero: '6', libelle: 'Liste de prix 2026, TVA comprise', action: 'information' },
+  ],
+  documents: [
+    {
+      consigne: 'Établissez la facture n° 4120 du 15.09.2026 pour la Pension canine des Bois. Les prix de la liste sont TVA 8,1 % comprise ; conditions : 30 jours net, 2 % à 10 jours.',
+      sources: [
+        { type: 'commande', numero: 'Commande du 14.09.2026', date: '2026-09-14', lignes: [{ article: 'A-204', quantite: 3 }, { article: 'A-403', quantite: 2 }] },
+        { type: 'livraison', numero: 'BL-240', date: '2026-09-15', lignes: [{ article: 'A-204', quantite: 3 }, { article: 'A-403', quantite: 2 }] },
+      ],
+      attendu: { numero: '4120', date: '2026-09-15', client: 'C-014', conditions: '30-2-10', prixTTC: true, lignes: [{ article: 'A-204', quantite: 3 }, { article: 'A-403', quantite: 2 }] },
+    },
+    {
+      consigne: 'Établissez la note de crédit n° 4121 du 15.09.2026 pour les deux laisses défectueuses renvoyées par Toilettage Bichon & Cie (facture 4115), au prix de la liste, TVA comprise.',
+      sources: [{ type: 'livraison', numero: 'Retour du 14.09.2026', date: '2026-09-14', lignes: [{ article: 'A-110', quantite: 2 }], remarque: 'Marchandise renvoyée par le client.' }],
+      attendu: { type: 'note-credit', numero: '4121', date: '2026-09-15', client: 'C-033', conditions: '30N', prixTTC: true, lignes: [{ article: 'A-110', quantite: 2 }] },
+    },
+  ],
+  debiteurs: {
+    date: '2026-09-15',
+    factures: [
+      { numero: '4110', client: 'C-040', date: '2026-08-01', total: f(640), conditions: '30N' },
+      { numero: '4112', client: 'C-050', date: '2026-08-20', total: f(1158.3), conditions: '30-2-10' },
+      { numero: '4114', client: 'C-021', date: '2026-09-02', total: f(259.2), conditions: '30N' },
+      // La note de crédit 4121 que l'élève établit ce jour (2 laisses renvoyées) est imputée sur la facture 4115.
+      { numero: '4115', client: 'C-033', date: '2026-09-05', total: f(302.4), conditions: '30N', noteCredit: { numero: '4121', montant: f(39.8) } },
+    ],
+    credits: [
+      { id: 'k1', date: '2026-08-28', donneur: 'Clinique vétérinaire du Lac', montant: f(1135.15), facture: '4112' },
+      { id: 'k2', date: '2026-09-10', donneur: 'Mme Inès Roulet', montant: f(259.2), facture: '4114' },
+      { id: 'k3', date: '2026-09-12', donneur: 'Administration fédérale des contributions, remboursement', montant: f(312), facture: 'aucune' },
+    ],
+    rappels: ['4110'],
+    fraisRappel: f(20),
+    delaiRappel: 10,
+  },
+  creanciers: {
+    date: '2026-09-15',
+    fournisseurs: [{ code: 'F-07', nom: 'Ticino Pet Grossisti SA', rue: 'Via Cantonale', numero: '12', npa: '6900', localite: 'Lugano', iban: 'CH58 0079 1123 0008 8901 2' }],
+    factures: [
+      {
+        numero: 'TP-9020', fournisseur: 'F-07', date: '2026-09-08', dateLivraison: '2026-09-10', tauxTva: 81, delaiNet: 30,
+        escompte: { taux: 20, jours: 10, depart: 'livraison' }, paiement: '2026-09-15',
+        lignes: [{ designation: 'Fontaines à eau, grandes', commande: 30, livre: 28, facture: 30, prix: f(30) }],
+        remarque: 'Réception du 10.09 : 28 fontaines reçues, 2 manquent encore. Le fournisseur confirme par e-mail : ne payez que les fontaines reçues, les 2 autres seront facturées à la livraison.',
+      },
+    ],
+  },
+};
+
+export const situationAnimalerie: Exercice = {
+  ...facturationAnimalerie,
+  id: 'facturation-cfc2-animalerie-du-rhone-situation',
+  titre: 'Animalerie du Rhône — situation complète du 15 septembre',
+  difficulte: 4,
+  sujets: ['Pièces à traiter', 'Facture', 'Note de crédit', 'Contrôle des débiteurs', 'Rappel', 'Facture fournisseur', 'Ordre de paiement'],
+  introduction:
+    "Dans la rubrique Facturation, commencez par « Pièces à traiter » : décidez ce qu'il faut faire de chaque pièce et " +
+    'dans quel ordre. Traitez-les ensuite dans les autres onglets : facture et note de crédit, contrôle des débiteurs et ' +
+    "rappel (frais 20.00 TVA comprise, délai 10 jours), facture du fournisseur et ordre de paiement. Cet exercice n'a " +
+    "pas d'écritures à passer au journal.",
+  situation:
+    "Vous êtes en deuxième année d'apprentissage à l'Animalerie du Rhône. Élodie Gerber est absente depuis une semaine " +
+    "et le courrier s'est accumulé. Ce lundi 15 septembre au matin, elle vous confie le tri et le traitement des pièces : " +
+    'clients, banque et fournisseur.',
+  parametres: { ...facturationAnimalerie.parametres, facturation: { module: situation, factures: [], paiements: [] } },
+};

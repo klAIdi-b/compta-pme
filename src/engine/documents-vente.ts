@@ -50,6 +50,10 @@ export interface ArticleFacturation {
   tauxTva: number;
   /** Unité affichée (pièce par défaut ; jour, heure, kg…). */
   unite?: string;
+  /** Étape 4 (stock) : prix d'achat hors TVA, stock au début de la période, stock minimum. */
+  prixAchat?: Centimes;
+  stock?: number;
+  minimum?: number;
 }
 
 export interface ConditionsPaiement {
@@ -74,6 +78,8 @@ export interface LigneDocument {
 }
 
 export interface DocumentVente {
+  /** Facture (par défaut) ou note de crédit (même calcul, montants en faveur du client, sans section de paiement). */
+  type?: 'facture' | 'note-credit';
   numero: string;
   date: DateISO;
   client: string;
@@ -138,7 +144,8 @@ export function calculDocument(f: FichiersFacturation, d: DocumentVente): { ok: 
   const erreurs: string[] = [];
   const client = f.clients.find((c) => c.code === d.client);
   if (!client) erreurs.push(`Client inconnu : ${d.client}.`);
-  const cond = f.conditions.find((c) => c.code === d.conditions);
+  // Une note de crédit n'a pas de conditions de paiement : délai nul, sans escompte.
+  const cond = f.conditions.find((c) => c.code === d.conditions) ?? (d.type === 'note-credit' ? { code: '', libelle: '', delaiNet: 0 } : undefined);
   if (!cond) erreurs.push(`Conditions de paiement inconnues : ${d.conditions}.`);
   const lignes: LigneCalculee[] = [];
   for (const l of d.lignes) {
@@ -241,7 +248,9 @@ export function champsDocument(f: FichiersFacturation, attendu: DocumentVente, s
   const saisiNonNul = (k: string) => (saisie[k] ?? '').trim() !== '' && Number((saisie[k] ?? '').replace(/['’\s%]/g, '').replace(',', '.')) !== 0;
   if (attendu.rabais || saisiNonNul('rabais')) champs.push({ cle: 'rabais', libelle: 'Rabais (%)', type: 'pc', attendu: (attendu.rabais ?? 0) / 10 });
   if (c.port || saisiNonNul('port')) champs.push({ cle: 'port', libelle: attendu.prixTTC ? 'Frais de port TVA comprise' : 'Frais de port hors TVA', type: 'chf', attendu: c.port });
-  champs.push({ cle: 'conditions', libelle: 'Conditions de paiement', type: 'choix', attendu: attendu.conditions });
+  const nc = attendu.type === 'note-credit';
+  // Note de crédit : pas de conditions de paiement ni d'échéance (avoir en faveur du client).
+  if (!nc) champs.push({ cle: 'conditions', libelle: 'Conditions de paiement', type: 'choix', attendu: attendu.conditions });
   if (calculsEleve) {
     champs.push({ cle: 'positions', libelle: 'Total des positions', type: 'chf', attendu: c.positions });
     if (c.rabais) champs.push({ cle: 'rabaisMontant', libelle: `Rabais ${pc(attendu.rabais!)}`, type: 'chf', attendu: c.rabais });
@@ -250,8 +259,8 @@ export function champsDocument(f: FichiersFacturation, attendu: DocumentVente, s
       for (const t of c.parTaux) champs.push({ cle: `tva:${t.taux}`, libelle: `TVA ${pc(t.taux)}`, type: 'chf', attendu: t.tva });
     }
     champs.push({ cle: 'ttc', libelle: 'Total à payer', type: 'chf', attendu: c.ttc });
-    champs.push({ cle: 'echeance', libelle: 'Échéance', type: 'date', attendu: c.echeance });
-    if (c.escompteJusquau && c.aPayerAvecEscompte !== null) {
+    if (!nc) champs.push({ cle: 'echeance', libelle: 'Échéance', type: 'date', attendu: c.echeance });
+    if (!nc && c.escompteJusquau && c.aPayerAvecEscompte !== null) {
       champs.push({ cle: 'escompteJusquau', libelle: "Escompte valable jusqu'au", type: 'date', attendu: c.escompteJusquau });
       champs.push({ cle: 'avecEscompte', libelle: 'Montant à payer avec escompte', type: 'chf', attendu: c.aPayerAvecEscompte });
     }
@@ -264,10 +273,10 @@ export function documentDeSaisie(numero: string, date: DateISO, s: SaisieDocumen
   const lignes = lignesSaisies(s)
     .map((l) => ({ article: l.article, quantite: Number(l.quantite.replace(',', '.')) }))
     .filter((l) => l.quantite > 0);
-  if (!s.client || !s.conditions || lignes.length === 0) return null;
+  if (!s.client || lignes.length === 0) return null;
   const rabais = Math.round(Number((s.rabais ?? '').replace(',', '.').replace('%', '')) * 10) || 0;
   const port = Math.round(Number((s.port ?? '').replace(/['’\s]/g, '').replace(',', '.')) * 100) || 0;
-  return { numero, date, client: s.client, lignes, conditions: s.conditions, ...(rabais ? { rabais } : {}), ...(port ? { fraisPort: port } : {}), ...(prixTTC ? { prixTTC } : {}) };
+  return { numero, date, client: s.client, lignes, conditions: s.conditions ?? '', ...(rabais ? { rabais } : {}), ...(port ? { fraisPort: port } : {}), ...(prixTTC ? { prixTTC } : {}) };
 }
 
 // ---------- Exercice ----------
@@ -299,6 +308,10 @@ export interface ModuleFacturation {
   debiteurs?: ControleDebiteurs;
   /** Étape 3 : factures des fournisseurs (contrôle, paiements, factures ouvertes). */
   creanciers?: ControleCreanciers;
+  /** Étape 4 : état du stock (mouvements de la période, valeur, articles à recommander). */
+  stock?: ControleStock;
+  /** Situation complète : pièces du jour à trier (ce qu'il faut faire de chacune). */
+  pieces?: PieceATraiter[];
 }
 
 // ---------- Étape 2 : débiteurs (rapprochement des encaissements, situations, rappels) ----------
@@ -503,4 +516,74 @@ export function champsOuvertes(c: ControleCreanciers): ChampAttendu[] {
       { cle: `r:${fa.numero}`, libelle: `Reste à payer, facture ${fa.numero}`, type: 'chf', attendu: s.reste },
     ];
   });
+}
+
+// ---------- Étape 4 : articles et stock ----------
+// D'après le manuel CREME, vol. 3, ch. 25 (ec8c56 et ec8c58 : inventaire et mouvements de stock) : stock final =
+// stock initial + entrées − sorties ; valeur au prix d'achat hors TVA ; article à recommander sous le minimum.
+
+export interface MouvementStock {
+  date: DateISO;
+  article: string;
+  /** Entrée (réception, retour d'un client) positive, sortie (livraison) négative. */
+  quantite: number;
+  libelle: string;
+}
+
+export interface ControleStock {
+  /** Jour de l'état du stock. */
+  date: DateISO;
+  mouvements: MouvementStock[];
+}
+
+export function calculStock(f: FichiersFacturation, s: ControleStock) {
+  return f.articles
+    .filter((a) => a.stock !== undefined)
+    .map((a) => {
+      const mv = s.mouvements.filter((x) => x.article === a.code);
+      const entrees = mv.filter((x) => x.quantite > 0).reduce((t, x) => t + x.quantite, 0);
+      const sorties = -mv.filter((x) => x.quantite < 0).reduce((t, x) => t + x.quantite, 0);
+      const final = a.stock! + entrees - sorties;
+      return { code: a.code, designation: a.designation, initial: a.stock!, entrees, sorties, final, valeur: Math.round(final * (a.prixAchat ?? 0)), aCommander: a.minimum !== undefined && final < a.minimum };
+    });
+}
+
+/** Champs de l'état du stock (saisies dans `fiche.stock`) : stock final, valeur, à recommander, valeur totale. */
+export function champsStock(f: FichiersFacturation, s: ControleStock): ChampAttendu[] {
+  const lignes = calculStock(f, s);
+  return [
+    ...lignes.flatMap((l): ChampAttendu[] => [
+      { cle: `st:${l.code}`, libelle: `Stock final : ${l.designation}`, type: 'nombre', attendu: l.final },
+      { cle: `va:${l.code}`, libelle: `Valeur du stock : ${l.designation}`, type: 'chf', attendu: l.valeur },
+      { cle: `cmd:${l.code}`, libelle: `À recommander : ${l.designation}`, type: 'choix', attendu: l.aCommander ? 'oui' : 'non' },
+    ]),
+    { cle: 'total', libelle: 'Valeur totale du stock', type: 'chf', attendu: lignes.reduce((t, l) => t + l.valeur, 0) },
+  ];
+}
+
+// ---------- Pièces à traiter (situation complète, maquette écran B) ----------
+
+export type ActionPiece = 'facturer' | 'note-credit' | 'rapprocher' | 'rappel' | 'controler-payer' | 'information';
+export const LIBELLES_ACTION_PIECE: Record<ActionPiece, string> = {
+  facturer: 'Livrer, puis établir la facture',
+  'note-credit': 'Établir une note de crédit',
+  rapprocher: 'Rapprocher des factures ouvertes',
+  rappel: 'Relancer (rappel)',
+  'controler-payer': 'Contrôler, puis payer',
+  information: 'Information, rien à faire',
+};
+
+export interface PieceATraiter {
+  numero: string;
+  /** Description de la pièce (courrier, e-mail, avis bancaire…). */
+  libelle: string;
+  /** Texte de la pièce montré à l'élève. */
+  texte?: string;
+  action: ActionPiece;
+}
+
+/** Champs des pièces à traiter (saisies dans `fiche.pieces`) : l'action attendue pour chaque pièce. L'ordre de priorité
+ * saisi par l'élève n'est pas corrigé (question laissée à l'enseignant dans la maquette). */
+export function champsPieces(pieces: PieceATraiter[]): ChampAttendu[] {
+  return pieces.map((p) => ({ cle: `a:${p.numero}`, libelle: `Pièce ${p.numero} : ce qu'il faut faire`, type: 'choix', attendu: p.action }));
 }

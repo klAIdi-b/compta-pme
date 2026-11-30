@@ -30,6 +30,8 @@
   import { cleJustifie, montantsHorsTexte, type MontantAVerifier } from '../../engine/import-enonce';
   import ChampMontant from '../composants/ChampMontant.svelte';
   import BoutonRetirer from '../composants/BoutonRetirer.svelte';
+  import EditeurFacturation from '../composants/EditeurFacturation.svelte';
+  import type { ModuleFacturation } from '../../engine/documents-vente';
   import { PIECE_BOUCLEMENT, POINTS_BOUCLEMENT_PAR_DEFAUT } from '../../engine/correction-bouclement';
 
   let { id }: { id: string } = $props();
@@ -71,6 +73,8 @@
   let modeles = $state(source.parametres.modeles !== false);
   let ficheMargeBrute = $state(source.parametres.ficheMargeBrute ?? false);
   let formulaireTva = $state(source.parametres.formulaireTva ?? false);
+  /** Module Facturation (étape 5, 30.11.2026) : copie modifiable. */
+  let moduleFacturation = $state<ModuleFacturation | null>(source.parametres.facturation?.module ? structuredClone(source.parametres.facturation.module) : null);
   const ech0 = source.parametres.echellePrix;
   let echArticle = $state(ech0?.article ?? '');
   let echPab = $state<number | null>(ech0?.pab ?? null);
@@ -196,6 +200,11 @@
         modeles: modeles ? undefined : false,
         ficheMargeBrute,
         formulaireTva,
+        facturation: moduleFacturation
+          ? { ...(actuel.parametres.facturation ?? { factures: [], paiements: [] }), module: $state.snapshot(moduleFacturation) as ModuleFacturation }
+          : actuel.parametres.facturation?.factures.length || actuel.parametres.facturation?.paiements.length || actuel.parametres.facturation?.controle
+            ? { ...actuel.parametres.facturation, module: undefined }
+            : undefined,
         echellePrix:
           echPab !== null && echPab > 0
             ? {
@@ -491,6 +500,8 @@
     <label class="case large"><input type="checkbox" bind:checked={modeles} /> Journal : modèles d'écritures permis</label>
   </div>
 </section>
+
+<EditeurFacturation bind:module={moduleFacturation} {raisonSociale} debut={lireDate(debut) ?? source.debut} />
 
 <section class="carte">
   <h2>Échelle des prix (fiche de l'élève, facultative)</h2>

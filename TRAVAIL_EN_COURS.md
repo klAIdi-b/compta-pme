@@ -97,9 +97,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   ec8c57. Étape 3 (commitée le 30.11.2026, pas encore publiée) : créanciers (`Creanciers.svelte`, `calculCreancier`) : contrôle commande,
   réception et facture, montant dû après note de crédit, escompte dès la facture, la livraison ou la note de crédit,
   ordres de paiement, factures ouvertes au 31.12 ; exercice « Animalerie du Rhône — factures des fournisseurs »
-  d'après ec8c58. Restent : 4 articles et stock, 5 éditeur d'exercice et dossier d'après Canigros ;
-  questions ouvertes de la maquette (niveau, devis, correction des priorités) ; messages ciblés (« la TVA porte aussi
-  sur le port ») ; lecture du code QR par une application bancaire non encore essayée.
+  d'après ec8c58. Étapes 4 et 5 (30.11.2026, faites d'une traite sur demande de l'enseignant, publiées sur la
+  prévisualisation) : articles et stock (`ArticlesStock.svelte`, `calculStock`), note de crédit, pièces à traiter
+  (`PiecesATraiter.svelte`, ordre de priorité non corrigé), éditeur du module dans l'espace enseignant
+  (`EditeurFacturation.svelte` : fichiers de base, documents à établir ; débiteurs, créanciers, stock et pièces en
+  données JSON) ; exercices « mouvements et état du stock » (d'après ec8c56) et « situation complète du 15 septembre »
+  (d'après ec8c60) ; test d'écran `e2e/facturation.spec.ts`. Restent : questions ouvertes de la maquette (niveau,
+  devis, correction des priorités) ; formulaires de l'éditeur pour débiteurs, créanciers et stock (aujourd'hui en
+  JSON) ; messages ciblés (« la TVA porte aussi sur le port ») ; lecture du code QR par une application bancaire non
+  encore essayée ; fusion dans `main` sur accord.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances

@@ -324,3 +324,80 @@ describe('créanciers : cas limites (relecture du 30.11.2026)', async () => {
     expect(situationCreancier(c('2026-06-20'), { ...base, paiement: '2026-06-25' }).situation).toBe('ouverte');
   });
 });
+
+describe('stock (d’après ec8c56)', async () => {
+  const { stockAnimalerie } = await import('../src/data/exercices-facturation-module');
+  const { calculStock } = await import('../src/engine/documents-vente');
+  const { noterFacturation } = await import('../src/engine/facturation');
+  const mod = stockAnimalerie.parametres.facturation!.module!;
+
+  it('stock final, valeur au prix d’achat et articles à recommander au 31.07', () => {
+    expect(calculStock(mod.fichiers, mod.stock!).map((l) => [l.code, l.final, l.valeur, l.aCommander])).toEqual([
+      ['A-110', 55, chf(506), false],
+      ['A-204', 6, chf(204), false],
+      ['A-315', 3, chf(144), true],
+      ['A-402', 4, chf(88), true],
+      ['A-501', 2, chf(164), false], // égal au minimum : pas encore à recommander
+    ]);
+  });
+
+  it('une copie juste reçoit tous les points', () => {
+    const s: Record<string, string> = { total: '1106.00' };
+    for (const [c, st, va, cmd] of [['A-110', '55', '506', 'non'], ['A-204', '6', '204', 'non'], ['A-315', '3', '144', 'oui'], ['A-402', '4', '88', 'oui'], ['A-501', '2', '164', 'non']]) {
+      s[`st:${c}`] = st!; s[`va:${c}`] = va!; s[`cmd:${c}`] = cmd!;
+    }
+    const r = noterFacturation(stockAnimalerie.parametres.facturation!, { factures: {}, paiements: {}, controle: {}, stock: s });
+    expect(r.map((x) => [x.cle, x.justes, x.total])).toEqual([['État du stock', 16, 16]]);
+  });
+});
+
+describe('situation complète (d’après ec8c60)', async () => {
+  const { situationAnimalerie } = await import('../src/data/exercices-facturation-module');
+  const { calculCreancier, calculRappel, situationDebiteur } = await import('../src/engine/documents-vente');
+  const { noterFacturation } = await import('../src/engine/facturation');
+  const mod = situationAnimalerie.parametres.facturation!.module!;
+
+  it('facture en prix TVA comprise et note de crédit', () => {
+    const [fac, nc] = mod.documents.map((d) => calculDocument(mod.fichiers, d.attendu));
+    if (!fac?.ok || !nc?.ok) throw new Error();
+    expect([fac.valeur.ttc, fac.valeur.tva, fac.valeur.ht, fac.valeur.aPayerAvecEscompte]).toEqual([chf(338.05), chf(25.35), chf(312.7), chf(331.3)]);
+    expect([nc.valeur.ttc, nc.valeur.tva, nc.valeur.ht]).toEqual([chf(39.8), chf(3), chf(36.8)]);
+  });
+
+  it('débiteurs, rappel et fournisseur', () => {
+    const c = mod.debiteurs!;
+    expect(c.factures.map((x) => situationDebiteur(mod.fichiers, c, x).situation)).toEqual(['echue', 'escompte-justifie', 'payee', 'pas-echue']);
+    expect(calculRappel(mod.fichiers, c, c.factures[0]!)).toMatchObject({ jusquau: '2026-09-25', montant: chf(660) });
+    const k = calculCreancier(mod.creanciers!.factures[0]!);
+    expect([k.facture, k.du, k.escompteJusquau, k.escompteDeduit, k.montant]).toEqual([chf(972.9), chf(908.05), '2026-09-20', true, chf(889.9)]);
+  });
+
+  it('une copie juste reçoit tous les points dans chaque partie', () => {
+    const fiche = {
+      pieces: { 'a:1': 'facturer', 'a:2': 'note-credit', 'a:3': 'rapprocher', 'a:4': 'rappel', 'a:5': 'controler-payer', 'a:6': 'information' },
+      factures: {
+        '4120': { client: 'C-014', conditions: '30-2-10', a0: 'A-204', q0: '3', l0: '210.45', a1: 'A-403', q1: '2', l1: '127.60', positions: '338.05', ht: '312.70', 'tva:81': '25.35', ttc: '338.05', echeance: '15.10.2026', escompteJusquau: '25.09.2026', avecEscompte: '331.30' },
+        '4121': { client: 'C-033', a0: 'A-110', q0: '2', l0: '39.80', positions: '39.80', ht: '36.80', 'tva:81': '3.00', ttc: '39.80' },
+      },
+      controle: {
+        'c:k1': '4112', 'c:k2': '4114', 'c:k3': 'aucune',
+        's:4110': 'echue', 'r:4110': '640', 's:4112': 'escompte-justifie', 'r:4112': '0', 's:4114': 'payee', 'r:4114': '0', 's:4115': 'pas-echue', 'r:4115': '262.60',
+        'rp:4110': '1', 'rpj:4110': '25.09.2026', 'rpm:4110': '660.00',
+      },
+      paiements: {
+        'TP-9020': { du: '908.05', escompteJusquau: '20.09.2026', escompte: 'oui', montant: '889.90' },
+        ouvertes: { 's:TP-9020': 'payee', 'r:TP-9020': '0' },
+      },
+    };
+    const r = noterFacturation(situationAnimalerie.parametres.facturation!, fiche);
+    expect(r.filter((x) => x.justes !== x.total).map((x) => x.cle)).toEqual([]);
+    expect(r.map((x) => x.cle)).toEqual(['Facture 4120', 'Facture 4121', 'Facture fournisseur TP-9020', 'Factures fournisseurs ouvertes', 'Pièces à traiter', 'Contrôle des débiteurs']);
+  });
+
+  it('évaluation : l’action attendue des pièces est retirée, le type de document gardé', async () => {
+    const { exporterExercice } = await import('../src/io/fichiers');
+    const m = JSON.parse(exporterExercice({ ...situationAnimalerie, mode: 'evaluation' })).exercice.parametres.facturation.module;
+    expect(m.pieces.every((p: { action: string }) => p.action === 'information')).toBe(true);
+    expect(m.documents[1].attendu).toMatchObject({ type: 'note-credit', client: '', lignes: [] });
+  });
+});

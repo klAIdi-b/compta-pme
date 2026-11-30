@@ -21,6 +21,8 @@
   const module: ModuleFacturation = etat.exercice.parametres.facturation!.module!;
 
   const entrainement = $derived(etat.retour);
+  /** Titre du document : facture ou note de crédit (même calcul, sans section de paiement). */
+  const titreDe = (d: { type?: string }) => (d.type === 'note-credit' ? 'Note de crédit' : 'Facture');
   const ferme = $derived(etat.verrouille);
   const an = $derived(annee(etat.exercice.debut));
   const fichier = etat.session!.fiches.facturation!;
@@ -121,11 +123,11 @@
       const { pdfFacture } = await import('../../pdf/facture');
       const e = f.entreprise;
       const ap = apercu;
-      const conditionsTexte = conditions
+      const conditionsTexte = conditions && docCourant.attendu.type !== 'note-credit'
         ? [`Conditions : ${conditions.libelle}.`, ...(module.calculsEleve ? [] : ap.echeance ? [`Payable jusqu'au ${dt(ap.echeance)}.`] : [])]
         : [];
       const blob = await pdfFacture({
-        titre: 'Facture',
+        titre: titreDe(docCourant.attendu),
         numero: docCourant.attendu.numero,
         dateTexte: `${e.localite}, le ${dt(docCourant.attendu.date)}`,
         emetteur: [e.nom, ...(e.titulaire ? [e.titulaire] : []), ...adresse(e)],
@@ -135,7 +137,7 @@
         lignes: ap.lignes.map((l) => ({ designation: l.a!.designation, quantite: l.quantite, unite: l.a!.unite ?? '', prix: m(l.a!.prix), montant: l.montant === null ? '' : m(l.montant) })),
         totaux: ap.totaux.map(([lib, v, g]) => [lib, v === null ? '' : m(v), g]),
         conditions: [...conditionsTexte, ...(etranger ? [MENTION_ETRANGER] : [])],
-        qr: client ? {
+        qr: client && docCourant.attendu.type !== 'note-credit' ? {
           iban: e.iban, monnaie: 'CHF',
           creancier: { nom: e.nom, rue: e.rue, numero: e.numero, npa: e.npa, localite: e.localite, pays: e.pays ?? 'CH' },
           debiteur: { nom: client.nom, rue: client.rue, numero: client.numero, npa: client.npa, localite: client.localite, pays: client.pays ?? 'CH' },
@@ -144,7 +146,7 @@
         } : null,
         montantQr: ap.ttc === null ? '' : m(ap.ttc),
       });
-      telechargerBlob(`Facture ${docCourant.attendu.numero}.pdf`, blob);
+      telechargerBlob(`${titreDe(docCourant.attendu)} ${docCourant.attendu.numero}.pdf`, blob);
     } finally {
       pdfEnCours = false;
     }
@@ -173,7 +175,7 @@
         {@const st = statutDoc(d.attendu.numero)}
         <li>
           <button class="doc" aria-pressed={numero === d.attendu.numero} onclick={() => (numero = d.attendu.numero)}>
-            <span>Facture n° {d.attendu.numero}</span>
+            <span>{titreDe(d.attendu)} n° {d.attendu.numero}</span>
             <span class="statut {st.classe}">{st.texte}</span>
           </button>
         </li>
@@ -199,7 +201,7 @@
 
   <section class="edition">
     <div class="carte">
-      <h2>Facture n° {docCourant.attendu.numero} <span class="discret">du {dt(docCourant.attendu.date)}</span></h2>
+      <h2>{titreDe(docCourant.attendu)} n° {docCourant.attendu.numero} <span class="discret">du {dt(docCourant.attendu.date)}</span></h2>
       <div class="corps-carte grille">
         <label class="groupe" class:faux={etatDe('client') === 'faux'} class:juste={etatDe('client') === 'juste'}>
           <span>Client</span>
@@ -209,6 +211,7 @@
           </select>
           <span class="mention">{mention('client')}</span>
         </label>
+        {#if docCourant.attendu.type !== 'note-credit'}
         <label class="groupe" class:faux={etatDe('conditions') === 'faux'} class:juste={etatDe('conditions') === 'juste'}>
           <span>Conditions de paiement</span>
           <select class="champ" aria-invalid={etatDe('conditions') === 'faux'} disabled={ferme} bind:value={saisie.conditions}>
@@ -217,6 +220,7 @@
           </select>
           <span class="mention">{mention('conditions')}</span>
         </label>
+        {/if}
       </div>
     </div>
 
@@ -301,8 +305,8 @@
             {#each tauxChoisis as t (t)}{@render montant(`tva:${t}`, `TVA ${pc(t)}`)}{/each}
           {/if}
           {@render montant('ttc', 'Total à payer')}
-          {@render montant('echeance', 'Échéance')}
-          {#if conditions?.escompte}
+          {#if docCourant.attendu.type !== 'note-credit'}{@render montant('echeance', 'Échéance')}{/if}
+          {#if conditions?.escompte && docCourant.attendu.type !== 'note-credit'}
             {@render montant('escompteJusquau', "Escompte valable jusqu'au")}
             {@render montant('avecEscompte', 'Montant à payer avec escompte')}
           {/if}
@@ -312,15 +316,15 @@
     {/if}
 
     <div class="actions">
-      <button class="btn btn-principal" disabled={ferme} onclick={valider}>{valide ? 'Valider à nouveau' : 'Valider la facture'}</button>
+      <button class="btn btn-principal" disabled={ferme} onclick={valider}>{valide ? 'Valider à nouveau' : docCourant.attendu.type === 'note-credit' ? 'Valider la note de crédit' : 'Valider la facture'}</button>
       {#if entrainement && valide}
         {#if aRevoir.length === 0}
-          <p class="message succes" role="status">Facture juste.</p>
+          <p class="message succes" role="status">{titreDe(docCourant.attendu)} juste.</p>
         {:else}
           <p class="message erreur" role="status">{aRevoir.length} {aRevoir.length > 1 ? 'éléments à revoir' : 'élément à revoir'} : {aRevoir.map((c) => c.libelle).join(' ; ')}.</p>
         {/if}
       {:else if valide}
-        <p class="discret" role="status">Facture validée. Vous pouvez encore la modifier.</p>
+        <p class="discret" role="status">Document validé. Vous pouvez encore le modifier.</p>
       {/if}
     </div>
   </section>
@@ -332,7 +336,7 @@
         <div class="droite">{f.entreprise.localite}, le {dt(docCourant.attendu.date)}</div>
       </div>
       <div class="dest">{#if client}{client.nom}{#each adresse(client) as l}<br />{l}{/each}{:else}<span class="discret">Client à choisir</span>{/if}</div>
-      <h3>Facture n° {docCourant.attendu.numero}</h3>
+      <h3>{titreDe(docCourant.attendu)} n° {docCourant.attendu.numero}</h3>
       <table>
         <thead><tr><th>Désignation</th><th class="montant">Qté</th><th class="montant">Prix</th><th class="montant">CHF</th></tr></thead>
         <tbody>
@@ -344,9 +348,9 @@
           {/each}
         </tbody>
       </table>
-      {#if conditions}<p class="petit">Conditions : {conditions.libelle}.</p>{/if}
+      {#if conditions && docCourant.attendu.type !== 'note-credit'}<p class="petit">Conditions : {conditions.libelle}.</p>{/if}
       {#if etranger}<p class="petit">{MENTION_ETRANGER}</p>{/if}
-      <div class="qr-section" aria-hidden="true"><span>Récépissé</span><span>Section paiement</span></div>
+      {#if docCourant.attendu.type !== 'note-credit'}<div class="qr-section" aria-hidden="true"><span>Récépissé</span><span>Section paiement</span></div>{/if}
     </div>
     <button class="btn" disabled={pdfEnCours || !client} onclick={telechargerPdf}>{pdfEnCours ? 'Préparation…' : 'Télécharger le PDF'}</button>
     <p class="discret petit">PDF A4 avec la section de paiement QR (IBAN fictif). Ensuite, passez l'écriture au journal si l'exercice le demande.</p>

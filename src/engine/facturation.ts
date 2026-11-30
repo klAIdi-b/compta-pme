@@ -13,7 +13,7 @@ import { formatDate, jourSuivant, type DateISO } from './dates';
 import { arrondi5, type Centimes } from './money';
 import type { PieceComptable } from './pieces';
 import { tvaSurHT } from './tva';
-import { champsCreancier, champsDebiteurs, champsDocument, champsOuvertes, type ModuleFacturation } from './documents-vente';
+import { champsCreancier, champsDebiteurs, champsDocument, champsOuvertes, champsPieces, champsStock, type ModuleFacturation } from './documents-vente';
 
 // ---------- Données de l'exercice ----------
 
@@ -101,6 +101,10 @@ export interface FicheFacturation {
   factures: Record<string, Record<string, string>>;
   paiements: Record<string, Record<string, string>>;
   controle: Record<string, string>;
+  /** Module Facturation, étape 4 : état du stock (facultatif, absent des anciennes copies). */
+  stock?: Record<string, string>;
+  /** Module Facturation : pièces à traiter (facultatif). */
+  pieces?: Record<string, string>;
 }
 
 export const ficheFacturationVide = (): FicheFacturation => ({ factures: {}, paiements: {}, controle: {} });
@@ -294,7 +298,7 @@ export const CLE_BAREME_DEBITEURS = 'Contrôle des débiteurs';
 
 /** Points de chaque document de facturation : barème × champs justes / champs, au demi-point inférieur. */
 export function noterFacturation(d: DonneesFacturation, fiche: FicheFacturation | undefined, bareme: Record<string, number> = {}): ResultatDocument[] {
-  const annee = Number((d.factures[0]?.date ?? d.module?.documents[0]?.attendu.date ?? d.module?.debiteurs?.date ?? d.module?.creanciers?.date ?? d.paiements[0]?.dateFacture ?? '2026').slice(0, 4));
+  const annee = Number((d.factures[0]?.date ?? d.module?.documents[0]?.attendu.date ?? d.module?.debiteurs?.date ?? d.module?.creanciers?.date ?? d.module?.stock?.date ?? d.paiements[0]?.dateFacture ?? '2026').slice(0, 4));
   const r: ResultatDocument[] = [];
   for (const f of d.factures) {
     const cle = cleBaremeFacture(f.numero);
@@ -316,6 +320,14 @@ export function noterFacturation(d: DonneesFacturation, fiche: FicheFacturation 
   if (d.module?.creanciers) {
     const cle = 'Factures fournisseurs ouvertes';
     r.push(resultatDocument(cle, champsOuvertes(d.module.creanciers), fiche?.paiements.ouvertes, bareme[cle] ?? POINTS_PAIEMENT, annee));
+  }
+  if (d.module?.pieces?.length) {
+    const cle = 'Pièces à traiter';
+    r.push(resultatDocument(cle, champsPieces(d.module.pieces), fiche?.pieces, bareme[cle] ?? POINTS_PAIEMENT, annee));
+  }
+  if (d.module?.stock) {
+    const cle = 'État du stock';
+    r.push(resultatDocument(cle, champsStock(d.module.fichiers, d.module.stock), fiche?.stock, bareme[cle] ?? POINTS_CONTROLE, annee));
   }
   if (d.module?.debiteurs) {
     r.push(resultatDocument(CLE_BAREME_DEBITEURS, champsDebiteurs(d.module.fichiers, d.module.debiteurs, fiche?.controle ?? {}), fiche?.controle, bareme[CLE_BAREME_DEBITEURS] ?? POINTS_CONTROLE, annee));

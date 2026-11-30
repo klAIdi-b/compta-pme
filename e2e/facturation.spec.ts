@@ -1,0 +1,53 @@
+// Module Facturation (maquette facturation-module.html validée le 30.11.2026) : l'élève établit une facture juste, et
+// l'enseignant ajoute le module à un nouvel exercice depuis l'exemple, puis un document à établir.
+import { expect, test } from '@playwright/test';
+
+const CODE_ESSAI = 'essai-e2e-4821';
+
+test("l'élève établit la facture 4108 et la voit jugée juste", async ({ page }) => {
+  await page.goto('./?exercice=facturation-cfc2-animalerie-du-rhone-factures');
+  await page.getByLabel('Prénom').fill('Léa');
+  await page.getByLabel('Nom', { exact: true }).fill('Martin');
+  await page.getByLabel('Classe').fill('2CFC1');
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await page.getByRole('button', { name: /Facturation/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Documents de vente' })).toBeVisible();
+
+  await page.getByLabel('Client').selectOption('C-021');
+  await page.getByLabel('Conditions de paiement').selectOption('30N');
+  await page.getByRole('button', { name: '+ Ajouter une position' }).click();
+  await page.getByLabel('Article de la position 1').selectOption('A-501');
+  await page.getByRole('button', { name: '+ Ajouter une position' }).click();
+  await page.getByLabel('Article de la position 2').selectOption('A-402');
+  await page.getByLabel('Quantité de la position 1').fill('1');
+  await page.getByLabel('Montant de la position 1').fill('159.00');
+  await page.getByLabel('Quantité de la position 2').fill('2');
+  await page.getByLabel('Montant de la position 2').fill('89.00');
+  await page.getByLabel('Frais de port hors TVA').fill('12.00');
+  await page.getByLabel('Total des positions').fill('248.00');
+  await page.getByLabel('Total hors TVA').fill('260.00');
+  await page.getByLabel('TVA 8,1 %').fill('21.05');
+  await page.getByLabel('Total à payer').fill('281.05');
+  await page.getByLabel('Échéance').fill('22.07.2026');
+  await page.getByRole('button', { name: 'Valider la facture' }).click();
+  await expect(page.getByText('Facture juste.')).toBeVisible();
+});
+
+test("l'enseignant ajoute le module Facturation à un exercice et prépare une facture", async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Espace enseignant' }).click();
+  await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
+  await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
+  await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: 'Nouvel exercice' }).click();
+
+  await page.getByRole('button', { name: "Partir de l'exemple « Animalerie du Rhône »" }).click();
+  await expect(page.getByLabel('Nom du client').first()).toHaveValue('Pension canine des Bois');
+  const documents = page.locator('.document');
+  const avant = await documents.count();
+  await page.getByRole('button', { name: '+ Document à établir' }).click();
+  await expect(documents).toHaveCount(avant + 1);
+  await documents.last().getByRole('button', { name: '+ Position' }).click();
+  // Document complet : aucune erreur de calcul affichée.
+  await expect(documents.last().locator('.message.erreur')).toHaveCount(0);
+});
