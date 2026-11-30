@@ -143,7 +143,9 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 - Inspiration : logiciels suisses (Banana, Abacus, bexio). Charte, couleurs, police Inter, tailles et rayons par
   variables, exceptions de l'accueil : `.claude/rules/interface.md`. WCAG AA ; ordinateur, tablette, téléphone,
   projecteur. Aucun émoji.
-- Trois espaces : Comptabilité (Mes dossiers, Exercices, Évaluation), Cours (Apprendre, Théorie), Espace enseignant.
+- Espaces : Comptabilité (Mes dossiers, Exercices, Évaluation), Facturation (Exercices, Mes documents, Évaluation ;
+  exercices du module Facturation, visibles pour tous, maquette du 30.11.2026), Cours (Apprendre, Théorie), Espace
+  enseignant.
   Guide d'utilisation : `src/data/guide.ts`, page autonome `public/guide.html`.
 
 ## Où trouver quoi

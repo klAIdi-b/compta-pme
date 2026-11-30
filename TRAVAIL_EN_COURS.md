@@ -102,8 +102,14 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   (`PiecesATraiter.svelte`, ordre de priorité non corrigé), éditeur du module dans l'espace enseignant
   (`EditeurFacturation.svelte` : fichiers de base, documents à établir ; débiteurs, créanciers, stock et pièces en
   données JSON) ; exercices « mouvements et état du stock » (d'après ec8c56) et « situation complète du 15 septembre »
-  (d'après ec8c60) ; test d'écran `e2e/facturation.spec.ts`. Restent : questions ouvertes de la maquette (niveau,
-  devis, correction des priorités) ; formulaires de l'éditeur pour débiteurs, créanciers et stock (aujourd'hui en
+  (d'après ec8c60) ; test d'écran `e2e/facturation.spec.ts`. Décisions de l'enseignant du 30.11.2026 : module en
+  2ème CFC ; devis seulement si le plan d'études ou le manuel le demandent (vérifié : le plan d'études CFC dit « créent
+  des documents de facturation et des ordres de paiement » ; le manuel CREME, ch. 25, ne fait que classer le devis
+  parmi les documents, ec8c53 : pas de devis à établir) ; messages ciblés seulement s'ils apportent quelque chose sans
+  surcharger ; pas d'essai avec une application bancaire pour le moment ; priorités : seules les urgences sont
+  corrigées (`urgente`, `saisiePieces`). Espace « Facturation » dans le bandeau (maquette `onglet-facturation.html`
+  validée le 30.11.2026 : visible pour tous, évaluations dans cet espace, exercices du module retirés du catalogue
+  de Comptabilité) : Exercices par étape, Mes documents, Évaluation (non commité). Restent : formulaires de l'éditeur pour débiteurs, créanciers et stock (aujourd'hui en
   JSON) ; messages ciblés (« la TVA porte aussi sur le port ») ; lecture du code QR par une application bancaire non
   encore essayée ; fusion dans `main` sur accord.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur

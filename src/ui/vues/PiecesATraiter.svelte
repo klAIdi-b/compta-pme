@@ -1,12 +1,12 @@
 <!--
   Module Facturation : pièces à traiter (maquette facturation-module.html validée le 30.11.2026, écran B).
   Les pièces du jour (courrier, e-mails, avis bancaires) : l'élève choisit ce qu'il faut faire de chacune (corrigé) et
-  leur ordre de priorité (libre, non corrigé tant que l'enseignant n'a pas tranché la question de la maquette).
+  leur ordre de priorité ; seules les urgences sont corrigées (décision de l'enseignant du 30.11.2026).
 -->
 <script lang="ts">
   import { etat } from '../etat.svelte';
   import { controlerChamp } from '../../engine/champs';
-  import { champsPieces, LIBELLES_ACTION_PIECE, type ActionPiece, type ModuleFacturation } from '../../engine/documents-vente';
+  import { champsPieces, LIBELLES_ACTION_PIECE, saisiePieces, type ActionPiece, type ModuleFacturation } from '../../engine/documents-vente';
 
   const module: ModuleFacturation = etat.exercice.parametres.facturation!.module!;
   const pieces = module.pieces!;
@@ -18,12 +18,13 @@
   const ACTIONS = Object.keys(LIBELLES_ACTION_PIECE) as ActionPiece[];
   const champs = $derived(champsPieces(pieces));
   const verifie = $derived(saisie.verifie === '1');
+  const complete = $derived(saisiePieces(pieces, saisie));
   function etatDe(cle: string): 'juste' | 'faux' | null {
     if (!entrainement || !verifie) return null;
     const ch = champs.find((x) => x.cle === cle);
-    return ch ? (controlerChamp(ch, saisie[cle]) ? 'juste' : 'faux') : null;
+    return ch ? (controlerChamp(ch, complete[cle]) ? 'juste' : 'faux') : null;
   }
-  const aRevoir = $derived(entrainement && verifie ? champs.filter((x) => controlerChamp(x, saisie[x.cle]) !== true) : []);
+  const aRevoir = $derived(entrainement && verifie ? champs.filter((x) => controlerChamp(x, complete[x.cle]) !== true) : []);
   let ouverte = $state<string | null>(null);
 </script>
 
@@ -35,6 +36,7 @@
     <tbody>
       {#each pieces as p, i (p.numero)}
         {@const e = etatDe(`a:${p.numero}`)}
+        {@const eu = etatDe(`u:${p.numero}`)}
         <tr class:zebre={i % 2 === 1}>
           <td class="nowrap">{p.numero}</td>
           <td>
@@ -51,7 +53,10 @@
             </select>
             <span class="mention">{e === 'faux' ? 'À revoir' : e === 'juste' ? 'Juste' : ''}</span>
           </td>
-          <td><input class="champ num court" inputmode="numeric" aria-label={`Priorité de la pièce ${p.numero}`} disabled={ferme} bind:value={saisie[`p:${p.numero}`]} /></td>
+          <td class:faux={eu === 'faux'} class:juste={eu === 'juste'}>
+            <input class="champ num court" inputmode="numeric" aria-label={`Priorité de la pièce ${p.numero}`} aria-invalid={eu === 'faux'} disabled={ferme} bind:value={saisie[`p:${p.numero}`]} />
+            <span class="mention">{eu === 'faux' ? 'À revoir' : eu === 'juste' ? 'Juste' : ''}</span>
+          </td>
         </tr>
       {/each}
     </tbody>
@@ -65,7 +70,7 @@
     {:else}<p class="message erreur" role="status">{aRevoir.length} {aRevoir.length > 1 ? 'pièces à revoir' : 'pièce à revoir'} : {aRevoir.map((x) => x.libelle).join(' ; ')}.</p>{/if}
   {/if}
 </div>
-<p class="discret note">L'ordre de priorité n'est pas corrigé : justifiez-le si l'enseignant le demande.</p>
+<p class="discret note">Seules les urgences sont corrigées : une pièce urgente doit passer avant toutes les pièces qui ne le sont pas. Pour le reste, l'ordre est libre ; justifiez-le si l'enseignant le demande.</p>
 
 <style>
   .consigne { margin: 0 0 var(--e-3); }

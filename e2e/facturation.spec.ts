@@ -33,6 +33,18 @@ test("l'élève établit la facture 4108 et la voit jugée juste", async ({ page
   await expect(page.getByText('Facture juste.')).toBeVisible();
 });
 
+test("l'espace Facturation du bandeau montre ses trois rubriques et les exercices du module", async ({ page }) => {
+  await page.goto('./?exercice=facturation-cfc2-animalerie-du-rhone-factures');
+  await expect(page.getByRole('heading', { name: 'Exercices de facturation' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Facturation', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByText('Situation complète', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Mes documents' }).click();
+  await expect(page.getByText("Aucun document pour l'instant.")).toBeVisible();
+  await page.getByRole('button', { name: 'Comptabilité', exact: true }).click();
+  await page.getByRole('button', { name: 'Exercices', exact: true }).click();
+  await expect(page.getByText('Animalerie du Rhône')).toHaveCount(0);
+});
+
 test("l'enseignant ajoute le module Facturation à un exercice et prépare une facture", async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Espace enseignant' }).click();

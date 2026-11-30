@@ -290,11 +290,11 @@ const situation: ModuleFacturation = {
   calculsEleve: true,
   fichiers: fichiersSituation,
   pieces: [
-    { numero: '1', libelle: 'Bon de commande de la Pension canine des Bois', texte: 'Commande du 14.09 : 3 griffoirs sur pied et 2 fontaines à eau grandes, à livrer demain matin.', action: 'facturer' },
+    { numero: '1', libelle: 'Bon de commande de la Pension canine des Bois', texte: 'Commande du 14.09 : 3 griffoirs sur pied et 2 fontaines à eau grandes, à livrer demain matin.', action: 'facturer', urgente: true },
     { numero: '2', libelle: 'E-mail de Toilettage Bichon & Cie', texte: 'Deux laisses livrées avec la facture 4115 sont défectueuses. Nous vous les renvoyons et vous demandons un avoir.', action: 'note-credit' },
     { numero: '3', libelle: 'Avis de crédit de la banque (août et septembre)', action: 'rapprocher' },
     { numero: '4', libelle: 'Liste des factures clients ouvertes', action: 'rappel' },
-    { numero: '5', libelle: 'Facture TP-9020 de Ticino Pet Grossisti SA et bulletin de livraison', action: 'controler-payer' },
+    { numero: '5', libelle: 'Facture TP-9020 de Ticino Pet Grossisti SA et bulletin de livraison', texte: 'Facture du 08.09, marchandise reçue le 10.09 ; 2 % d’escompte à 10 jours dès la livraison.', action: 'controler-payer', urgente: true },
     { numero: '6', libelle: 'Liste de prix 2026, TVA comprise', action: 'information' },
   ],
   documents: [

@@ -13,7 +13,7 @@ import { formatDate, jourSuivant, type DateISO } from './dates';
 import { arrondi5, type Centimes } from './money';
 import type { PieceComptable } from './pieces';
 import { tvaSurHT } from './tva';
-import { champsCreancier, champsDebiteurs, champsDocument, champsOuvertes, champsPieces, champsStock, type ModuleFacturation } from './documents-vente';
+import { champsCreancier, champsDebiteurs, champsDocument, champsOuvertes, champsPieces, champsStock, saisiePieces, type ModuleFacturation } from './documents-vente';
 
 // ---------- Données de l'exercice ----------
 
@@ -323,7 +323,7 @@ export function noterFacturation(d: DonneesFacturation, fiche: FicheFacturation 
   }
   if (d.module?.pieces?.length) {
     const cle = 'Pièces à traiter';
-    r.push(resultatDocument(cle, champsPieces(d.module.pieces), fiche?.pieces, bareme[cle] ?? POINTS_PAIEMENT, annee));
+    r.push(resultatDocument(cle, champsPieces(d.module.pieces), saisiePieces(d.module.pieces, fiche?.pieces), bareme[cle] ?? POINTS_PAIEMENT, annee));
   }
   if (d.module?.stock) {
     const cle = 'État du stock';

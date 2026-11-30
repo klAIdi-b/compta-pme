@@ -374,7 +374,7 @@ describe('situation complète (d’après ec8c60)', async () => {
 
   it('une copie juste reçoit tous les points dans chaque partie', () => {
     const fiche = {
-      pieces: { 'a:1': 'facturer', 'a:2': 'note-credit', 'a:3': 'rapprocher', 'a:4': 'rappel', 'a:5': 'controler-payer', 'a:6': 'information' },
+      pieces: { 'a:1': 'facturer', 'a:2': 'note-credit', 'a:3': 'rapprocher', 'a:4': 'rappel', 'a:5': 'controler-payer', 'a:6': 'information', 'p:5': '1', 'p:1': '2', 'p:3': '3', 'p:2': '4', 'p:4': '5', 'p:6': '6' },
       factures: {
         '4120': { client: 'C-014', conditions: '30-2-10', a0: 'A-204', q0: '3', l0: '210.45', a1: 'A-403', q1: '2', l1: '127.60', positions: '338.05', ht: '312.70', 'tva:81': '25.35', ttc: '338.05', echeance: '15.10.2026', escompteJusquau: '25.09.2026', avecEscompte: '331.30' },
         '4121': { client: 'C-033', a0: 'A-110', q0: '2', l0: '39.80', positions: '39.80', ht: '36.80', 'tva:81': '3.00', ttc: '39.80' },
@@ -394,10 +394,18 @@ describe('situation complète (d’après ec8c60)', async () => {
     expect(r.map((x) => x.cle)).toEqual(['Facture 4120', 'Facture 4121', 'Facture fournisseur TP-9020', 'Factures fournisseurs ouvertes', 'Pièces à traiter', 'Contrôle des débiteurs']);
   });
 
+  it('urgences : chaque pièce urgente passe avant les pièces non urgentes ; l’information ne compte pas', async () => {
+    const { saisiePieces } = await import('../src/engine/documents-vente');
+    const p = mod.pieces!;
+    expect(saisiePieces(p, { 'p:1': '1', 'p:5': '2', 'p:2': '3', 'p:3': '4', 'p:4': '5', 'p:6': '0' })).toMatchObject({ 'u:1': '1', 'u:5': '1' });
+    expect(saisiePieces(p, { 'p:1': '1', 'p:3': '2', 'p:5': '3', 'p:2': '4', 'p:4': '5' })).toMatchObject({ 'u:1': '1', 'u:5': '0' });
+    expect(saisiePieces(p, {})['u:1']).toBeUndefined(); // sans priorité saisie : à revoir
+  });
+
   it('évaluation : l’action attendue des pièces est retirée, le type de document gardé', async () => {
     const { exporterExercice } = await import('../src/io/fichiers');
     const m = JSON.parse(exporterExercice({ ...situationAnimalerie, mode: 'evaluation' })).exercice.parametres.facturation.module;
-    expect(m.pieces.every((p: { action: string }) => p.action === 'information')).toBe(true);
+    expect(m.pieces.every((p: { action: string; urgente?: boolean }) => p.action === 'information' && p.urgente === undefined)).toBe(true);
     expect(m.documents[1].attendu).toMatchObject({ type: 'note-credit', client: '', lignes: [] });
   });
 });

@@ -466,6 +466,9 @@ export const LIBELLES_PARCOURS: Record<Parcours, string> = {
   finances: 'Option Finances (3e année)',
   mp: 'Maturité professionnelle',
 };
+/** Exercice du module Facturation (espace Facturation, décision de l'enseignant du 30.11.2026). */
+export const estModuleFacturation = (ex: Pick<Exercice, 'parametres'>) => !!ex.parametres.facturation?.module;
+
 export function parcoursDe(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte' | 'parcours'>): Parcours {
   if (ex.parcours) return ex.parcours;
   if (filiereDe(ex) === 'MP') return 'mp';

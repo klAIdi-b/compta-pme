@@ -580,10 +580,36 @@ export interface PieceATraiter {
   /** Texte de la pièce montré à l'élève. */
   texte?: string;
   action: ActionPiece;
+  /** Pièce urgente : elle doit passer avant toutes les pièces non urgentes (décision de l'enseignant du 30.11.2026). */
+  urgente?: boolean;
 }
 
-/** Champs des pièces à traiter (saisies dans `fiche.pieces`) : l'action attendue pour chaque pièce. L'ordre de priorité
- * saisi par l'élève n'est pas corrigé (question laissée à l'enseignant dans la maquette). */
+/**
+ * Champs des pièces à traiter (saisies dans `fiche.pieces`) : l'action attendue pour chaque pièce, puis, pour chaque
+ * pièce urgente, sa priorité (décision de l'enseignant du 30.11.2026 : seules les urgences sont corrigées). Une
+ * pièce urgente est juste si sa priorité est plus haute (numéro plus petit) que celle de toutes les pièces non
+ * urgentes ; les pièces « information » ne comptent pas, l'ordre entre deux urgences est libre. Le contrôle se fait
+ * sur la saisie complétée par `saisiePieces` (clé calculée u:NUM).
+ */
 export function champsPieces(pieces: PieceATraiter[]): ChampAttendu[] {
-  return pieces.map((p) => ({ cle: `a:${p.numero}`, libelle: `Pièce ${p.numero} : ce qu'il faut faire`, type: 'choix', attendu: p.action }));
+  return [
+    ...pieces.map((p): ChampAttendu => ({ cle: `a:${p.numero}`, libelle: `Pièce ${p.numero} : ce qu'il faut faire`, type: 'choix', attendu: p.action })),
+    ...pieces.filter((p) => p.urgente).map((p): ChampAttendu => ({ cle: `u:${p.numero}`, libelle: `Pièce ${p.numero} : à traiter en priorité`, type: 'choix', attendu: '1' })),
+  ];
+}
+
+/** Saisie des pièces complétée par le résultat du contrôle des urgences (u:NUM = « 1 » si l'urgence passe avant). */
+export function saisiePieces(pieces: PieceATraiter[], saisie: Record<string, string> | undefined): Record<string, string> {
+  const s = { ...(saisie ?? {}) };
+  const rang = (p: PieceATraiter) => {
+    const n = Number((s[`p:${p.numero}`] ?? '').trim());
+    return (s[`p:${p.numero}`] ?? '').trim() && Number.isFinite(n) ? n : null;
+  };
+  const autres = pieces.filter((p) => !p.urgente && p.action !== 'information').map(rang);
+  for (const p of pieces.filter((x) => x.urgente)) {
+    const r = rang(p);
+    const ok = r !== null && autres.every((a) => a === null || r < a);
+    if (r !== null) s[`u:${p.numero}`] = ok ? '1' : '0';
+  }
+  return s;
 }

@@ -4,7 +4,7 @@
   import { lireProgression } from '../../io/apprendre';
   import { aRevoir } from '../../engine/revision';
   import { estDossier, exercicesDemo } from '../../data/demos';
-  import { classerExercices, etiquetteNiveau, filiereDe, LIBELLES_FILIERE, LIBELLES_MODE, LIBELLES_PARCOURS, PARCOURS_CFC, parcoursDe, type Exercice, type Filiere, type Parcours } from '../../engine/exercice';
+  import { classerExercices, estModuleFacturation, etiquetteNiveau, filiereDe, LIBELLES_FILIERE, LIBELLES_MODE, LIBELLES_PARCOURS, PARCOURS_CFC, parcoursDe, type Exercice, type Filiere, type Parcours } from '../../engine/exercice';
   import { EXT_COPIE, EXT_EXERCICE, ErreurFichier, importerCopie, importerExercice, statutExport, type Copie } from '../../io/fichiers';
   import { dossierDeCopie } from '../../engine/reprise';
   import { dossierDeLEnonce } from '../../engine/cloture';
@@ -34,6 +34,9 @@
 
   /** Page affichée : l'accueil, le choix d'un exercice ou l'évaluation (onglets du bandeau). */
   const page = $derived(etat.pageAccueil);
+  /** Espace Facturation (maquette onglet-facturation.html, validée le 30.11.2026) : exercices du module seulement. */
+  const espaceFacturation = $derived(page === 'facturation' || page === 'facturation-evaluation');
+  const pageEvaluation = $derived(page === 'evaluation' || page === 'facturation-evaluation');
 
   // ---- Travail en cours (reprise) ----
   /** Session au moment de l'ouverture de l'accueil : sert seulement à préremplir le formulaire. */
@@ -59,7 +62,7 @@
         importes = [ex, ...importes.filter((x) => x.id !== ex.id)];
         exRecu = ex;
         choix = ex.id;
-        montrer(typeDe(ex));
+        montrer(typeDe(ex), ex);
       })
       .catch((e) => {
         erreurImport = e instanceof ErreurFichier ? e.message : "Ce lien n'a pas pu être lu.";
@@ -107,7 +110,7 @@
         infoImport = '';
         return void reprendreCopie(c, ex);
       }
-      montrer(typeDe(ex));
+      montrer(typeDe(ex), ex);
     } catch (e) {
       erreurImport = e instanceof ErreurFichier ? e.message : "Le fichier n'a pas pu être lu.";
     }
@@ -212,10 +215,17 @@
   type TypeListe = 'entrainement' | 'evaluation';
   const typeDe = (ex: Exercice): TypeListe => (ex.mode === 'entrainement' ? 'entrainement' : 'evaluation');
   /** La liste suit la page : entraînement sur « Exercices », formative et sommative sur « Évaluation ». */
-  const typeListe = $derived<TypeListe>(page === 'evaluation' ? 'evaluation' : 'entrainement');
-  const montrer = (t: TypeListe) => etat.ouvrirRubrique(t === 'evaluation' ? 'evaluation' : 'exercices');
-  // Lien direct vers une évaluation : la bonne page dès l'arrivée.
-  if (exLien && typeDe(exLien) === 'evaluation' && etat.pageAccueil === 'exercices') etat.pageAccueil = 'evaluation';
+  const typeListe = $derived<TypeListe>(pageEvaluation ? 'evaluation' : 'entrainement');
+  /** Page de la liste ; un exercice du module Facturation (fichier, lien #ex=) s'ouvre dans l'espace Facturation. */
+  const montrer = (t: TypeListe, ex?: Exercice) =>
+    etat.ouvrirRubrique(ex && estModuleFacturation(ex)
+      ? (t === 'evaluation' ? 'facturation-evaluation' : 'facturation')
+      : t === 'evaluation' ? 'evaluation' : 'exercices');
+  // Lien direct vers une évaluation, ou vers un exercice du module Facturation : la bonne page dès l'arrivée.
+  if (exLien && etat.pageAccueil === 'exercices') {
+    const ev = typeDe(exLien) === 'evaluation';
+    etat.pageAccueil = estModuleFacturation(exLien) ? (ev ? 'facturation-evaluation' : 'facturation') : ev ? 'evaluation' : 'exercices';
+  }
   let recherche = $state('');
   let voirExercices = $state(true);
   let voirDossiers = $state(true);
@@ -225,10 +235,21 @@
     if (!r) return true;
     return normaliser([ex.titre, ex.raisonSociale, ...(ex.sujets ?? [])].join(' ')).includes(r);
   };
-  const visible = (ex: Exercice) => typeDe(ex) === typeListe && (estDossier(ex) ? voirDossiers : voirExercices) && correspond(ex);
-  const importesVisibles = $derived(importes.filter((ex) => typeDe(ex) === typeListe));
+  const visible = (ex: Exercice) =>
+    typeDe(ex) === typeListe && estModuleFacturation(ex) === espaceFacturation && (estDossier(ex) ? voirDossiers : voirExercices) && correspond(ex);
+  const importesVisibles = $derived(importes.filter((ex) => typeDe(ex) === typeListe && estModuleFacturation(ex) === espaceFacturation));
+  /** Étapes du module Facturation, dans l'ordre du chapitre 25 du manuel CREME. */
+  const etapeFacturation = (ex: Exercice): number => {
+    const m = ex.parametres.facturation?.module;
+    if (!m) return 0;
+    if (m.pieces?.length) return 4;
+    if (m.stock) return 3;
+    if (m.debiteurs || m.creanciers) return 2;
+    return 1;
+  };
+  const TITRES_ETAPES: Record<number, string> = { 1: 'Documents de vente', 2: 'Clients et fournisseurs', 3: 'Stock', 4: 'Situation complète' };
   /** Exercice choisi, rappelé dans la barre « Commencer » toujours visible en bas de la liste. */
-  const exChoisi = $derived(tous.find((x) => x.id === choix));
+  const exChoisi = $derived(tous.find((x) => x.id === choix && estModuleFacturation(x) === espaceFacturation));
   const rechercheActive = $derived(recherche.trim().length > 0);
   /**
    * Parcours CFC depuis l'ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026) : un onglet par année ;
@@ -241,6 +262,12 @@
   type Groupe = { cle: string; num: string; titre: string; detail: string; plusLoin: boolean; visibles: Exercice[] };
   const groupes = $derived.by((): Groupe[] => {
     const nb = (n: number) => `${n} ${n > 1 ? 'exercices' : 'exercice'}`;
+    if (espaceFacturation) {
+      return [1, 2, 3, 4]
+        .map((e) => ({ cle: `fact|${e}`, num: String(e), titre: TITRES_ETAPES[e]!, detail: '2ème CFC · CREME, vol. 3, ch. 25', plusLoin: false, visibles: exercicesDemo.filter((x) => etapeFacturation(x) === e && visible(x)) }))
+        .filter((g) => g.visibles.length > 0)
+        .map((g) => ({ ...g, detail: `${g.detail} · ${nb(g.visibles.length)}` }));
+    }
     if (filiere === 'MP') {
       return classerExercices(exercicesDemo)
         .filter((g) => g.filiere === 'MP')
@@ -284,6 +311,34 @@
     if (exercicesDemo.some((e) => e.id === ex.id)) return estDossier(ex) ? { texte: 'Dossier de pièces', classe: 'dossier' } : { texte: 'Exercice du logiciel', classe: 'exo' };
     return { texte: "Fichier de l'enseignant", classe: 'fichier' };
   }
+  /** Documents validés par l'élève dans les exercices du module Facturation (page « Mes documents »). */
+  const documentsEleve = $derived.by(() => {
+    const r: { cle: string; titre: string; type: string; montant: string; statut: string; exercice: Exercice; session: (typeof dossiers)[number] }[] = [];
+    for (const s of dossiers) {
+      const m = s.exercice.parametres.facturation?.module;
+      const f = s.fiches?.facturation;
+      if (!m || !f) continue;
+      for (const d of m.documents) {
+        const sd = f.factures[d.attendu.numero];
+        if (sd?.valide !== '1') continue;
+        const nom = m.fichiers.clients.find((c) => c.code === sd.client)?.nom ?? '';
+        const type = d.attendu.type === 'note-credit' ? 'Note de crédit' : 'Facture';
+        r.push({ cle: `${s.exercice.id}|${d.attendu.numero}`, titre: `${type} ${d.attendu.numero}${nom ? ` · ${nom}` : ''}`, type, montant: (sd.ttc ?? '').trim(), statut: 'Établie', exercice: s.exercice, session: s });
+      }
+      for (const fa of m.debiteurs?.factures ?? []) {
+        if (f.controle[`rp:${fa.numero}`] !== '1') continue;
+        const nom = m.fichiers.clients.find((c) => c.code === fa.client)?.nom ?? '';
+        r.push({ cle: `${s.exercice.id}|rappel|${fa.numero}`, titre: `1er rappel, facture ${fa.numero}${nom ? ` · ${nom}` : ''}`, type: 'Rappel', montant: (f.controle[`rpm:${fa.numero}`] ?? '').trim(), statut: 'Établi', exercice: s.exercice, session: s });
+      }
+    }
+    return r;
+  });
+  function ouvrirDocument(s: (typeof dossiers)[number]) {
+    oublierLien();
+    etat.ouvrirDossier(s);
+    etat.aller('facturation');
+  }
+
   /** Élève dont le travail est enregistré dans ce navigateur. */
   const eleveConnu = $derived(enCours?.eleve ?? autres[0]?.eleve ?? null);
 
@@ -323,7 +378,7 @@
     if (!prenom.trim()) err.push('Indiquez votre prénom.');
     if (!nom.trim()) err.push('Indiquez votre nom.');
     if (!classe.trim()) err.push('Indiquez votre classe (par exemple 1CFC3).');
-    const ex = tous.find((x) => x.id === choix);
+    const ex = exChoisi;
     if (!ex) err.push('Choisissez un exercice dans la liste.');
     erreurs = err;
     if (err.length || !ex) {
@@ -431,7 +486,7 @@
   function choisirFilRouge(ex: Exercice) {
     choisirFiliere(filiereDe(ex));
     if (filiereDe(ex) === 'CFC') parcoursChoisi = parcoursDe(ex);
-    montrer(typeDe(ex));
+    montrer(typeDe(ex), ex);
     recherche = '';
     choix = ex.id;
     tick().then(() => formulaire?.querySelector('.identite')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
@@ -709,6 +764,27 @@
         Vous avez rendu une copie et vous changez d'ordinateur ?
         <button class="btn-lien" onclick={ouvrirCopie}>Reprendre ma copie…</button>
       </p>
+    {:else if page === 'facturation-documents'}
+      <!-- Facturation · Mes documents : factures, notes de crédit et rappels déjà établis (validés) par l'élève. -->
+      <section class="tete-page" aria-labelledby="titre-accueil">
+        <h1 id="titre-accueil">Mes documents</h1>
+        <p class="accroche">Les factures, notes de crédit et rappels que vous avez établis dans les exercices de facturation. Ouvrez l'exercice pour les revoir ou télécharger leur PDF.</p>
+      </section>
+      <section class="carte liste-dossiers" aria-label="Vos documents">
+        {#if documentsEleve.length}
+          {#each documentsEleve as d (d.cle)}
+            <div class="ligne-dossier">
+              <span class="nom"><strong>{d.titre}</strong><span class="discret petit">{d.exercice.titre}</span></span>
+              <span class="origine"><span class="type exo">{d.type}</span></span>
+              <span class="av petit">{d.montant ? `${d.montant} CHF` : ''}</span>
+              <span class="modif discret petit">{d.statut}</span>
+              <span class="ouvrir-dossier"><button class="btn" onclick={() => ouvrirDocument(d.session)}>Ouvrir<span class="sr-only"> {d.titre}</span></button></span>
+            </div>
+          {/each}
+        {:else}
+          <p class="vide">Aucun document pour l'instant. Établissez une facture dans un exercice de facturation, puis validez-la : elle apparaîtra ici.</p>
+        {/if}
+      </section>
     {:else if page === 'papier'}
       <!-- Comptabilité · Nouveau dossier, énoncé sur papier (phase V2, écran V2.1 de la maquette). -->
       <section class="tete-page" aria-labelledby="titre-accueil">
@@ -780,14 +856,15 @@
     {:else}
     <!-- Pages « Exercices » et « Évaluation » : le choix en trois étapes, seul sur sa page. -->
     <section class="hero tete-page" aria-labelledby="titre-accueil">
-      <p class="surtitre">{page === 'evaluation' ? 'Formative ou notée' : 'Entraînement, avec correction immédiate'}</p>
-      <h1 id="titre-accueil">{page === 'evaluation' ? 'Faire une évaluation' : 'Choisir un exercice'}</h1>
+      <p class="surtitre">{espaceFacturation ? 'Facturation · ' : ''}{pageEvaluation ? 'Formative ou notée' : 'Entraînement, avec correction immédiate'}</p>
+      <h1 id="titre-accueil">{pageEvaluation ? (espaceFacturation ? 'Évaluation de facturation' : 'Faire une évaluation') : espaceFacturation ? 'Exercices de facturation' : 'Choisir un exercice'}</h1>
       <p class="accroche">
-        {#if page === 'evaluation'}Ouvrez le fichier remis par votre enseignant, indiquez votre nom, puis commencez. À la fin, vous rendrez votre copie dans Google Classroom.
+        {#if espaceFacturation && !pageEvaluation}Établir les factures, suivre les clients et les fournisseurs, tenir le stock, dans l'ordre du chapitre 25 du manuel CREME (2ème CFC). Votre travail s'enregistre dans ce navigateur.
+        {:else if pageEvaluation}Ouvrez le fichier remis par votre enseignant, indiquez votre nom, puis commencez. À la fin, vous rendrez votre copie dans Google Classroom.
         {:else}Choisissez votre formation, puis une entreprise. Votre travail s'enregistre dans ce navigateur : vous pouvez vous arrêter et reprendre plus tard.{/if}
       </p>
     </section>
-    {#if exRecu && !exLien}
+    {#if exRecu && !exLien && estModuleFacturation(exRecu) === espaceFacturation}
       <section class="carte lien" aria-labelledby="titre-lien">
         <h2 id="titre-lien" class="tete-simple">Exercice reçu de votre enseignant</h2>
         <div class="corps-carte">
@@ -796,7 +873,7 @@
         </div>
       </section>
     {/if}
-    {#if exLien}
+    {#if exLien && estModuleFacturation(exLien) === espaceFacturation}
       <section class="carte lien" aria-labelledby="titre-lien">
         <h2 id="titre-lien" class="tete-simple">Exercice donné par votre enseignant</h2>
         <div class="corps-carte">
@@ -804,13 +881,13 @@
           <p class="petit">Indiquez votre prénom, votre nom et votre classe plus bas, puis cliquez sur « {etat.sessionDe(exLien.id) ? 'Reprendre' : 'Commencer'} ».</p>
         </div>
       </section>
-    {:else if lienId}
+    {:else if lienId && !exLien}
       <div class="alerte" role="alert">Ce lien ne correspond à aucun exercice du logiciel. Demandez un nouveau lien à votre enseignant, ou choisissez l'exercice dans la liste.</div>
     {/if}
 
     <form class="carte choisir" id="choisir-exercice" onsubmit={commencer} novalidate bind:this={formulaire}>
       <header class="tete-choisir">
-        <h2>{page === 'evaluation' ? 'Votre évaluation' : eleveConnu ? 'Choisir un autre exercice' : 'Les exercices'}</h2>
+        <h2>{pageEvaluation ? 'Votre évaluation' : eleveConnu ? 'Choisir un autre exercice' : 'Les exercices'}</h2>
         <ol class="etapes-choix" aria-label="Étapes">
           <li class:fait={!!filiere}>Formation</li>
           <li class:fait={!!exChoisi}>Exercice</li>
@@ -819,11 +896,13 @@
       </header>
 
       <div class="corps-carte filtres">
+        {#if !espaceFacturation}
         <div class="onglets" role="group" aria-label="Formation">
           {#each ['CFC', 'MP'] as const as f}
             <button type="button" aria-pressed={filiere === f} onclick={() => choisirFiliere(f)}>{LIBELLES_FILIERE[f]}</button>
           {/each}
         </div>
+        {/if}
         <input
           class="champ recherche"
           type="search"
@@ -863,7 +942,7 @@
       {/if}
 
       <div class="bloc-niveaux">
-        {#if filiere === 'CFC' && !rechercheActive}
+        {#if filiere === 'CFC' && !rechercheActive && !espaceFacturation}
           <div class="onglets annees" role="group" aria-label="Année">
             {#each PARCOURS_CFC as p}
               <button type="button" aria-pressed={parcoursChoisi === p} onclick={() => (parcoursChoisi = p)}>{LIBELLES_PARCOURS[p]}</button>
@@ -871,7 +950,7 @@
           </div>
         {/if}
         {#each groupes as g (g.cle)}
-          {@const ouvert = rechercheActive || g.visibles.some((x) => x.id === choix) || (filiere === 'CFC' && !g.plusLoin && parcoursChoisi !== 'finances')}
+          {@const ouvert = espaceFacturation || rechercheActive || g.visibles.some((x) => x.id === choix) || (filiere === 'CFC' && !g.plusLoin && parcoursChoisi !== 'finances')}
           <details class="niveau" class:plus-loin={g.plusLoin} open={ouvert}>
             <summary>
               {#if g.num}<span class="niveau-num">{g.num}</span>{/if}
@@ -941,7 +1020,7 @@
           <span class="choisi-texte">
             {#if exChoisi}<span class="discret">Exercice choisi :</span> <b>{exChoisi.titre}</b>{:else}<span class="discret">Choisissez un exercice dans la liste.</span>{/if}
           </span>
-          <button type="submit" class="btn btn-principal btn-grand">{etat.sessionDe(choix) ? 'Reprendre' : 'Commencer'}</button>
+          <button type="submit" class="btn btn-principal btn-grand">{exChoisi && etat.sessionDe(exChoisi.id) ? 'Reprendre' : 'Commencer'}</button>
         </div>
       {/if}
     </form>

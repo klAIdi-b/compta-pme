@@ -367,7 +367,7 @@ export const GUIDE: PartieGuide[] = [
                 'commande (rabais, TVA et escompte arrondis aux 5 centimes, échéance), remplissez les ordres de paiement des ' +
                 'factures reçues (escompte seulement dans le délai) et contrôlez les paiements des clients sur le relevé bancaire. ' +
                 'Comptabilisez ensuite chaque pièce au journal. En évaluation, ces documents rapportent des points.',
-              'Module Facturation (exercices de la série « Animalerie du Rhône ») : « Documents de vente » pour établir une facture ' +
+              'Module Facturation (espace « Facturation » du bandeau : Exercices, Mes documents, Évaluation) : « Documents de vente » pour établir une facture ' +
                 'complète (client, articles, rabais, port, conditions, montants) avec son aperçu et son PDF à section de paiement QR ; ' +
                 '« Débiteurs » pour rattacher les encaissements aux factures, indiquer la situation de chacune et établir les rappels ; ' +
                 '« Créanciers » pour contrôler les factures des fournisseurs (commande, réception, note de crédit), préparer les ordres ' +
