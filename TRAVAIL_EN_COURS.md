@@ -94,7 +94,10 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   débiteurs (`Debiteurs.svelte`, `situationDebiteur`, `calculRappel`, `champsDebiteurs`) : encaissements rattachés
   à une facture ou à aucune, situations (note de crédit, plusieurs encaissements, escompte au comptant), rappels avec
   frais TVA comprise (taux normal supposé) et PDF ; exercice « Animalerie du Rhône — contrôle des débiteurs » d'après
-  ec8c57. Restent : 3 créanciers, 4 articles et stock, 5 éditeur d'exercice et dossier d'après Canigros ;
+  ec8c57. Étape 3 (commitée le 30.11.2026, pas encore publiée) : créanciers (`Creanciers.svelte`, `calculCreancier`) : contrôle commande,
+  réception et facture, montant dû après note de crédit, escompte dès la facture, la livraison ou la note de crédit,
+  ordres de paiement, factures ouvertes au 31.12 ; exercice « Animalerie du Rhône — factures des fournisseurs »
+  d'après ec8c58. Restent : 4 articles et stock, 5 éditeur d'exercice et dossier d'après Canigros ;
   questions ouvertes de la maquette (niveau, devis, correction des priorités) ; messages ciblés (« la TVA porte aussi
   sur le port ») ; lecture du code QR par une application bancaire non encore essayée.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur

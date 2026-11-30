@@ -13,6 +13,7 @@
   import PieceVue from '../composants/PieceVue.svelte';
   import DocumentsVente from './DocumentsVente.svelte';
   import Debiteurs from './Debiteurs.svelte';
+  import Creanciers from './Creanciers.svelte';
   import { dt, m } from '../format';
 
   const donnees = $derived(etat.exercice.parametres.facturation!);
@@ -29,7 +30,7 @@
   for (const p of etat.exercice.parametres.facturation?.paiements ?? []) fiche.paiements[p.id] ??= {};
 
   type Onglet = 'factures' | 'paiements' | 'controle';
-  let ongletModule = $state<'documents' | 'debiteurs'>('documents');
+  let ongletModule = $state<string>('');
   let onglet = $state<Onglet>('factures');
   let numeroFacture = $state(etat.exercice.parametres.facturation?.factures[0]?.numero ?? '');
   let idPaiement = $state(etat.exercice.parametres.facturation?.paiements[0]?.id ?? '');
@@ -67,17 +68,25 @@
 </script>
 
 {#if donnees.module}
-  {#if donnees.module.documents.length && donnees.module.debiteurs}
+  {@const parties = [
+    ...(donnees.module.documents.length ? [{ id: 'documents', libelle: 'Documents de vente' }] : []),
+    ...(donnees.module.debiteurs ? [{ id: 'debiteurs', libelle: 'Débiteurs' }] : []),
+    ...(donnees.module.creanciers ? [{ id: 'creanciers', libelle: 'Créanciers' }] : []),
+  ]}
+  {@const partie = parties.some((p) => p.id === ongletModule) ? ongletModule : parties[0]?.id}
+  {#if parties.length > 1}
     <div class="segments onglets" role="group" aria-label="Partie de la facturation">
-      <button aria-pressed={ongletModule === 'documents'} onclick={() => (ongletModule = 'documents')}>Documents de vente</button>
-      <button aria-pressed={ongletModule === 'debiteurs'} onclick={() => (ongletModule = 'debiteurs')}>Débiteurs</button>
+      {#each parties as p}<button aria-pressed={partie === p.id} onclick={() => (ongletModule = p.id)}>{p.libelle}</button>{/each}
     </div>
   {/if}
-  {#if donnees.module.documents.length && (ongletModule === 'documents' || !donnees.module.debiteurs)}
+  {#if partie === 'documents'}
     <DocumentsVente />
-  {:else if donnees.module.debiteurs}
+  {:else if partie === 'debiteurs'}
     <div class="titre"><h1>Débiteurs</h1><span class="sous">Encaissements, situation des factures et rappels · montants en CHF</span></div>
     <Debiteurs />
+  {:else if partie === 'creanciers'}
+    <div class="titre"><h1>Créanciers</h1><span class="sous">Factures des fournisseurs, ordres de paiement et factures ouvertes · montants en CHF</span></div>
+    <Creanciers />
   {/if}
 {:else}
 <div class="titre">

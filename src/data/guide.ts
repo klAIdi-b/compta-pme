@@ -367,6 +367,12 @@ export const GUIDE: PartieGuide[] = [
                 'commande (rabais, TVA et escompte arrondis aux 5 centimes, échéance), remplissez les ordres de paiement des ' +
                 'factures reçues (escompte seulement dans le délai) et contrôlez les paiements des clients sur le relevé bancaire. ' +
                 'Comptabilisez ensuite chaque pièce au journal. En évaluation, ces documents rapportent des points.',
+              'Module Facturation (exercices de la série « Animalerie du Rhône ») : « Documents de vente » pour établir une facture ' +
+                'complète (client, articles, rabais, port, conditions, montants) avec son aperçu et son PDF à section de paiement QR ; ' +
+                '« Débiteurs » pour rattacher les encaissements aux factures, indiquer la situation de chacune et établir les rappels ; ' +
+                '« Créanciers » pour contrôler les factures des fournisseurs (commande, réception, note de crédit), préparer les ordres ' +
+                'de paiement et lister les factures ouvertes. « Valider » ou « Vérifier » marque chaque champ « Juste » ou « À revoir » ' +
+                'en entraînement. Les écritures se passent toujours au journal.',
               'Budget (2ème CFC et maturité, si l’enseignant le propose) : préparez le budget d’après la note de la direction, puis ' +
                 'comparez-le avec les chiffres effectifs (donnés, ou soldes de vos comptes) : écart = effectif − budget, écart en % ' +
                 '= écart ÷ budget × 100, appréciation (favorable, défavorable, conforme), cause principale et recommandation.',

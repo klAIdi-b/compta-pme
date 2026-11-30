@@ -52,5 +52,5 @@ describe('PDF de la facture', () => {
     const texte = await blob.text();
     expect(texte.startsWith('%PDF')).toBe(true);
     for (const t of ['Facture n', '4108', 'Section paiement', 'Compte / Payable', 'CH52 0483 5012 3456 7100 0', '281.05']) expect(texte).toContain(t);
-  });
+  }, 20000); // génération du PDF parfois lente quand toute la suite tourne
 });

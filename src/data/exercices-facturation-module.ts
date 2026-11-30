@@ -169,3 +169,55 @@ export const debiteursAnimalerie: Exercice = {
     'clients en retard.',
   parametres: { ...facturationAnimalerie.parametres, facturation: { module: debiteurs, factures: [], paiements: [] } },
 };
+
+// ---------- Étape 3 : factures des fournisseurs ----------
+// Transformé d'après le manuel CREME, vol. 3, ch. 25, exercice ec8c58 (trois factures d'un grossiste : facture
+// conforme, livraison en partie défectueuse, retour compensé par une note de crédit ; escompte compté dès la livraison
+// ou dès la note de crédit ; factures ouvertes au 31.12) : mêmes situations, noms, articles et montants changés.
+const fournisseurs: ModuleFacturation = {
+  calculsEleve: true,
+  fichiers: animalerie.fichiers,
+  documents: [],
+  creanciers: {
+    date: '2026-12-31',
+    fournisseurs: [
+      { code: 'F-07', nom: 'Ticino Pet Grossisti SA', rue: 'Via Cantonale', numero: '12', npa: '6900', localite: 'Lugano', iban: 'CH58 0079 1123 0008 8901 2' },
+    ],
+    factures: [
+      {
+        numero: 'TP-8811', fournisseur: 'F-07', date: '2026-07-15', dateLivraison: '2026-07-17', tauxTva: 81, delaiNet: 90,
+        escompte: { taux: 30, jours: 5, depart: 'livraison' }, paiement: '2026-09-08',
+        lignes: [{ designation: 'Laisses assorties', commande: 120, livre: 120, facture: 120, prix: f(6) }],
+        remarque: 'Réception du 17.07 : marchandise complète et en bon état.',
+      },
+      {
+        numero: 'TP-8845', fournisseur: 'F-07', date: '2026-08-10', dateLivraison: '2026-08-12', tauxTva: 81, delaiNet: 90,
+        escompte: { taux: 30, jours: 5, depart: 'livraison' }, paiement: '2026-08-14',
+        lignes: [{ designation: 'Colliers réglables', commande: 60, livre: 56, facture: 60, prix: f(4.5) }],
+        remarque: 'Réception du 12.08 : 4 colliers défectueux, renvoyés. Le fournisseur nous autorise par téléphone à déduire leur prix de la facture.',
+      },
+      {
+        numero: 'TP-8870', fournisseur: 'F-07', date: '2026-08-25', dateLivraison: '2026-08-27', tauxTva: 81, delaiNet: 90,
+        escompte: { taux: 40, jours: 5, depart: 'noteCredit' },
+        noteCredit: { numero: 'NC-TP-120', date: '2026-09-03', montant: f(194.6) },
+        lignes: [{ designation: 'Pulls pour chien', commande: 80, livre: 80, facture: 80, prix: f(12) }],
+        remarque: '15 pulls retournés le 01.09 (tailles non conformes) ; note de crédit reçue le 03.09.',
+      },
+    ],
+  },
+};
+
+export const fournisseursAnimalerie: Exercice = {
+  ...facturationAnimalerie,
+  id: 'facturation-cfc2-animalerie-du-rhone-fournisseurs',
+  titre: 'Animalerie du Rhône — factures des fournisseurs',
+  sujets: ['Contrôle des factures', 'Note de crédit', 'Escompte', 'Ordre de paiement', 'Factures ouvertes'],
+  introduction:
+    "Dans la rubrique Facturation, contrôlez chaque facture du grossiste avec la commande et la réception, calculez le " +
+    "montant dû et le dernier jour de l'escompte, préparez les ordres de paiement, puis établissez la liste des factures " +
+    "ouvertes au 31.12.2026. Cet exercice n'a pas d'écritures à passer au journal.",
+  situation:
+    "Vous êtes en deuxième année d'apprentissage à l'Animalerie du Rhône. Cet été, Élodie Gerber a acheté un lot " +
+    "d'accessoires à prix réduits chez un grossiste tessinois. Elle vous confie le suivi de ses factures.",
+  parametres: { ...facturationAnimalerie.parametres, facturation: { module: fournisseurs, factures: [], paiements: [] } },
+};

@@ -256,3 +256,71 @@ describe('débiteurs : cas limites (relecture du 30.11.2026)', async () => {
     expect(situationDebiteur(fichiers, { ...base, credits }, fa('5', '2026-06-01', '30N'))).toEqual({ situation: 'payee', reste: 0 });
   });
 });
+
+describe('créanciers : factures des fournisseurs (d’après ec8c58)', async () => {
+  const { fournisseursAnimalerie } = await import('../src/data/exercices-facturation-module');
+  const { calculCreancier, situationCreancier } = await import('../src/engine/documents-vente');
+  const { noterFacturation } = await import('../src/engine/facturation');
+  const c = fournisseursAnimalerie.parametres.facturation!.module!.creanciers!;
+  const fa = (n: string) => c.factures.find((x) => x.numero === n)!;
+
+  it('facture conforme payée après le délai d’escompte', () => {
+    const k = calculCreancier(fa('TP-8811'));
+    expect([k.facture, k.du, k.escompteJusquau, k.escompteDeduit, k.montant]).toEqual([chf(778.3), chf(778.3), '2026-07-22', false, chf(778.3)]);
+  });
+
+  it('livraison en partie défectueuse, payée dans le délai d’escompte (dès la livraison)', () => {
+    const k = calculCreancier(fa('TP-8845'));
+    expect([k.facture, k.ecart, k.du, k.escompteJusquau, k.escompteDeduit, k.montant]).toEqual([chf(291.85), chf(19.45), chf(272.4), '2026-08-17', true, chf(264.25)]);
+  });
+
+  it('note de crédit déduite avant l’escompte, compté dès la note de crédit ; ouverte et échue au 31.12', () => {
+    const k = calculCreancier(fa('TP-8870'));
+    expect([k.facture, k.du, k.escompteJusquau, k.echeance]).toEqual([chf(1037.75), chf(843.15), '2026-09-08', '2026-11-23']);
+    expect(situationCreancier(c, fa('TP-8870'))).toEqual({ situation: 'echue', reste: chf(843.15) });
+    expect(situationCreancier(c, fa('TP-8811')).situation).toBe('payee');
+  });
+
+  it('une copie juste reçoit tous les points', () => {
+    const paiements = {
+      'TP-8811': { du: '778.30', escompteJusquau: '22.07.2026', escompte: 'non', montant: '778.30' },
+      'TP-8845': { du: '272.40', escompteJusquau: '17.08.2026', escompte: 'oui', montant: '264.25' },
+      'TP-8870': { du: '843.15', escompteJusquau: '08.09.2026' },
+      ouvertes: { 's:TP-8811': 'payee', 'r:TP-8811': '0', 's:TP-8845': 'payee', 'r:TP-8845': '0', 's:TP-8870': 'echue', 'r:TP-8870': '843.15' },
+    };
+    const r = noterFacturation(fournisseursAnimalerie.parametres.facturation!, { factures: {}, paiements, controle: {} });
+    expect(r.every((x) => x.justes === x.total)).toBe(true);
+    expect(r.map((x) => x.cle)).toEqual(['Facture fournisseur TP-8811', 'Facture fournisseur TP-8845', 'Facture fournisseur TP-8870', 'Factures fournisseurs ouvertes']);
+  });
+});
+
+describe('créanciers : cas limites (relecture du 30.11.2026)', async () => {
+  const { calculCreancier, situationCreancier, champsCreancier } = await import('../src/engine/documents-vente');
+  const base = {
+    numero: 'X', fournisseur: 'F', date: '2026-06-01', dateLivraison: '2026-06-03', tauxTva: 81, delaiNet: 30,
+    lignes: [{ designation: 'a', commande: 10, livre: 10, facture: 10, prix: chf(10) }],
+  };
+  const c = (date: string) => ({ date, fournisseurs: [], factures: [] });
+
+  it('paiement le dernier jour de l’escompte : escompte déduit', () => {
+    const k = calculCreancier({ ...base, escompte: { taux: 20, jours: 10, depart: 'facture' }, paiement: '2026-06-11' });
+    expect([k.escompteJusquau, k.escompteDeduit]).toEqual(['2026-06-11', true]);
+  });
+
+  it('facture sans escompte : pas de date d’escompte, « non » attendu', () => {
+    const fa = { ...base, paiement: '2026-06-05' };
+    expect(calculCreancier(fa).escompteJusquau).toBeNull();
+    expect(champsCreancier(fa).map((x) => [x.cle, x.attendu])).toEqual([['du', chf(108.1)], ['escompte', 'non'], ['montant', chf(108.1)]]);
+  });
+
+  it('escompte dès la note de crédit, sans note de crédit : aucun délai d’escompte', () => {
+    const k = calculCreancier({ ...base, escompte: { taux: 20, jours: 10, depart: 'noteCredit' }, paiement: '2026-06-02' });
+    expect([k.escompteJusquau, k.escompteDeduit]).toEqual([null, false]);
+  });
+
+  it('situation : le jour de l’échéance, ouverte ; payée après la date du contrôle, encore ouverte', () => {
+    expect(situationCreancier(c('2026-07-01'), base).situation).toBe('ouverte'); // échéance le 01.07
+    expect(situationCreancier(c('2026-07-02'), base).situation).toBe('echue');
+    expect(situationCreancier(c('2026-06-20'), { ...base, paiement: '2026-06-25' }).situation).toBe('ouverte');
+  });
+});

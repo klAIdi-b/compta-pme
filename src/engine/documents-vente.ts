@@ -297,6 +297,8 @@ export interface ModuleFacturation {
   calculsEleve: boolean;
   /** Étape 2 : contrôle des débiteurs (rapprochement des encaissements, situations, rappels). */
   debiteurs?: ControleDebiteurs;
+  /** Étape 3 : factures des fournisseurs (contrôle, paiements, factures ouvertes). */
+  creanciers?: ControleCreanciers;
 }
 
 // ---------- Étape 2 : débiteurs (rapprochement des encaissements, situations, rappels) ----------
@@ -401,4 +403,104 @@ export function champsDebiteurs(fichiers: FichiersFacturation, c: ControleDebite
     }
   }
   return champs;
+}
+
+// ---------- Étape 3 : créanciers (factures des fournisseurs, contrôle, paiements, factures ouvertes) ----------
+// D'après le manuel CREME, vol. 3, ch. 25 (ec8c58) : contrôle commande, livraison et facture ; note de crédit déduite
+// avant l'escompte ; escompte compté dès la facture, dès la livraison ou dès la note de crédit, selon la condition
+// écrite sur la facture (simple condition contractuelle, vérifié par l'expert-comptable le 30.11.2026).
+
+export interface FournisseurFacturation extends Adresse {
+  code: string;
+  nom: string;
+  iban: string;
+}
+
+export interface LigneFournisseur {
+  designation: string;
+  commande: number;
+  /** Quantité reçue en bon état (bulletin de livraison et contrôle de réception). */
+  livre: number;
+  facture: number;
+  /** Prix unitaire hors TVA. */
+  prix: Centimes;
+}
+
+export interface FactureFournisseur {
+  numero: string;
+  fournisseur: string;
+  date: DateISO;
+  dateLivraison: DateISO;
+  tauxTva: number;
+  lignes: LigneFournisseur[];
+  delaiNet: number;
+  escompte?: Escompte & { depart: 'facture' | 'livraison' | 'noteCredit' };
+  noteCredit?: { numero: string; date: DateISO; montant: Centimes };
+  /** Ordre de paiement à préparer pour cette date (absent : pas encore payée). */
+  paiement?: DateISO;
+  /** Remarque de la réception (contrôle de la livraison). */
+  remarque?: string;
+}
+
+export interface ControleCreanciers {
+  fournisseurs: FournisseurFacturation[];
+  factures: FactureFournisseur[];
+  /** Jour de la liste des factures ouvertes. */
+  date: DateISO;
+}
+
+const ttcDe = (ht: Centimes, taux: number) => ht + tvaSurHT(ht, taux);
+
+/** Montants d'une facture fournisseur : facturé, dû après contrôle et note de crédit, escompte et paiement. */
+export function calculCreancier(fa: FactureFournisseur) {
+  const htFacture = fa.lignes.reduce((s, l) => s + l.facture * l.prix, 0);
+  const facture = ttcDe(htFacture, fa.tauxTva);
+  const accepte = ttcDe(fa.lignes.reduce((s, l) => s + Math.min(l.livre, l.facture) * l.prix, 0), fa.tauxTva);
+  const du = accepte - (fa.noteCredit?.montant ?? 0);
+  // Escompte « dès la note de crédit » sans note de crédit : aucun délai d'escompte (pas de repli sur la facture).
+  const base = fa.escompte ? (fa.escompte.depart === 'livraison' ? fa.dateLivraison : fa.escompte.depart === 'noteCredit' ? fa.noteCredit?.date ?? null : fa.date) : null;
+  const escompteJusquau = fa.escompte && base ? ajouterJours(base, fa.escompte.jours) : null;
+  const escompteDeduit = !!fa.paiement && !!escompteJusquau && fa.paiement <= escompteJusquau;
+  const montant = escompteDeduit ? du - montantEscompte(du, fa.escompte!) : du;
+  return { htFacture, tvaFacture: facture - htFacture, facture, ecart: facture - accepte, du, escompteJusquau, escompteDeduit, montant, echeance: ajouterJours(fa.date, fa.delaiNet) };
+}
+
+export type SituationCreancier = 'payee' | 'ouverte' | 'echue';
+export const LIBELLES_SITUATION_CREANCIER: Record<SituationCreancier, string> = {
+  payee: 'Payée',
+  ouverte: 'Ouverte, pas encore échue',
+  echue: 'Ouverte et échue (à payer sans tarder)',
+};
+
+export function situationCreancier(c: ControleCreanciers, fa: FactureFournisseur): { situation: SituationCreancier; reste: Centimes } {
+  const k = calculCreancier(fa);
+  if (fa.paiement && fa.paiement <= c.date) return { situation: 'payee', reste: 0 };
+  return { situation: c.date > k.echeance ? 'echue' : 'ouverte', reste: k.du };
+}
+
+/**
+ * Champs d'une facture fournisseur (saisies dans `fiche.paiements[numero]`) : montant dû après contrôle, dernier jour
+ * de l'escompte, puis pour l'ordre de paiement l'escompte déduit (oui ou non) et le montant ; et la liste des factures
+ * ouvertes (`fiche.paiements.ouvertes` : s:NUM, r:NUM). Un exercice n'a pas à la fois ces factures et les anciens
+ * ordres de paiement (`DonneesFacturation.paiements`), qui partagent `fiche.paiements` ; « ouvertes » est réservé.
+ */
+export function champsCreancier(fa: FactureFournisseur): ChampAttendu[] {
+  const k = calculCreancier(fa);
+  const champs: ChampAttendu[] = [{ cle: 'du', libelle: `Facture ${fa.numero} : montant dû après contrôle`, type: 'chf', attendu: k.du }];
+  if (k.escompteJusquau) champs.push({ cle: 'escompteJusquau', libelle: `Facture ${fa.numero} : escompte valable jusqu'au`, type: 'date', attendu: k.escompteJusquau });
+  if (fa.paiement) {
+    champs.push({ cle: 'escompte', libelle: `Facture ${fa.numero} : escompte déduit ?`, type: 'choix', attendu: k.escompteDeduit ? 'oui' : 'non' });
+    champs.push({ cle: 'montant', libelle: `Facture ${fa.numero} : montant à payer`, type: 'chf', attendu: k.montant });
+  }
+  return champs;
+}
+
+export function champsOuvertes(c: ControleCreanciers): ChampAttendu[] {
+  return c.factures.flatMap((fa): ChampAttendu[] => {
+    const s = situationCreancier(c, fa);
+    return [
+      { cle: `s:${fa.numero}`, libelle: `Situation de la facture ${fa.numero} au ${c.date.split('-').reverse().join('.')}`, type: 'choix', attendu: s.situation },
+      { cle: `r:${fa.numero}`, libelle: `Reste à payer, facture ${fa.numero}`, type: 'chf', attendu: s.reste },
+    ];
+  });
 }
