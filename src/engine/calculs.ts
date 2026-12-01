@@ -286,6 +286,63 @@ function compteCourant(h: Hasard): QuestionCalcul {
   };
 }
 
+/**
+ * Option Finances (manuel CREME, choix de l'enseignant du 01.12.2026) : intérêt d'un placement et impôt anticipé de
+ * 35 %. Trois cas : intérêt brut, impôt et net d'un dépôt ; brut et impôt d'après le net crédité ; brut et capital
+ * d'après le net. Intérêts toujours supérieurs à 200.00 (sinon l'intérêt d'un avoir de client est exonéré).
+ */
+function impotAnticipe(h: Hasard): QuestionCalcul {
+  const formule = 'I = C × t × j ÷ 36 000 ; impôt anticipé = 35 % de l’intérêt brut ; intérêt net = 65 % du brut.';
+  const cas = entier(h, 0, 2);
+  if (cas === 0) {
+    const taux = tirer(h, [1, 1.25, 1.5, 2, 2.5]);
+    const mois = tirer(h, [6, 9, 12]);
+    const jours = mois * 30;
+    // Capital rond, assez grand pour un intérêt de plus de 200.00 ; brut multiple de 20 centimes, pour que l'impôt
+    // (35 %) et le net (65 %) tombent au centime.
+    let capital = entier(h, 4, 12) * 1000000;
+    while ((capital * taux * jours) / 36000 <= 20000 || ((capital * taux * jours) / 36000) % 20 !== 0) capital += 1000000;
+    const brut = Math.round((capital * taux * jours) / 36000);
+    const ia = Math.round((brut * 35) / 100);
+    return {
+      format: 'calcul',
+      sujet: 'Intérêts et impôt anticipé',
+      enonce: [`Un dépôt de ${m(capital)} est placé à ${fr(taux, 2)} % pendant ${mois} mois.`, 'Calculez l’intérêt brut, l’impôt anticipé et l’intérêt net versé.'],
+      champs: [chf('Intérêt brut', brut), chf('Impôt anticipé (35 %)', ia), chf('Intérêt net', brut - ia)],
+      explication: [formule, `Durée : ${mois} × 30 = ${jours} jours ; I = ${m(capital)} × ${fr(taux, 2)} × ${jours} ÷ 36 000 = ${m(brut)}.`, `Impôt anticipé = 35 % de ${m(brut)} = ${m(ia)} ; net = ${m(brut)} − ${m(ia)} = ${m(brut - ia)}.`],
+    };
+  }
+  if (cas === 1) {
+    // Brut multiple de 20.00 : le net (65 %) tombe juste.
+    const brut = entier(h, 11, 150) * 2000;
+    const net = (brut * 65) / 100;
+    return {
+      format: 'calcul',
+      sujet: 'Intérêts et impôt anticipé',
+      enonce: [`La banque crédite un intérêt net de ${m(net)}, impôt anticipé de 35 % déduit.`, 'Calculez l’intérêt brut et l’impôt anticipé.'],
+      champs: [chf('Intérêt brut', brut), chf('Impôt anticipé (35 %)', brut - net)],
+      explication: [formule, `Le net vaut 65 % du brut : brut = ${m(net)} × 100 ÷ 65 = ${m(brut)}.`, `Impôt anticipé = ${m(brut)} − ${m(net)} = ${m(brut - net)}.`],
+    };
+  }
+  const taux = tirer(h, [2, 2.5, 3, 3.5]);
+  const jours = tirer(h, [90, 180, 240, 360]);
+  // Capital multiple de 3'600 : l'intérêt brut tombe juste, au-dessus de 200.00, et multiple de 20 centimes pour que
+  // le net (65 %) tombe au centime (relecture du 01.12.2026).
+  let unites = entier(h, 10, 40);
+  const brutDe = (u: number) => (u * 360000 * taux * jours) / 36000;
+  while (brutDe(unites) <= 20000 || brutDe(unites) % 20 !== 0) unites += 1;
+  const capital = unites * 360000;
+  const brut = Math.round((capital * taux * jours) / 36000);
+  const net = (brut * 65) / 100;
+  return {
+    format: 'calcul',
+    sujet: 'Intérêts et impôt anticipé',
+    enonce: [`Un capital placé à ${fr(taux)} % pendant ${jours} jours a rapporté un intérêt net de ${m(net)}, après déduction de l’impôt anticipé de 35 %.`, 'Calculez l’intérêt brut, puis le capital placé.'],
+    champs: [chf('Intérêt brut', brut), chf('Capital placé', capital, 100)],
+    explication: [formule, `Brut = ${m(net)} × 100 ÷ 65 = ${m(brut)}.`, `C = I × 36 000 ÷ (t × j) = ${m(brut)} × 36 000 ÷ (${fr(taux)} × ${jours}) = ${m(capital)}.`],
+  };
+}
+
 // ---------- MP, semestre 2 : devises, calcul des prix, amortissements ----------
 
 /** Conversion de monnaies étrangères avec un tableau de cotations (billets et devises, achat et vente). */
@@ -1312,6 +1369,7 @@ export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => Quest
   'classe-compte': (h, x) => classeCompte(h, x.plan),
   interet,
   'compte-courant': compteCourant,
+  'impot-anticipe': impotAnticipe,
   devises,
   'prix-inverse': prixInverse,
   cession,

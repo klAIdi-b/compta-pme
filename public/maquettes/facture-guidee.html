@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compta PME · maquette : établir une facture, pas à pas</title>
+<style>
+/* Maquette du 01.12.2026 (demande de l'enseignant) : présenter l'exercice « établir une facture » pour que l'élève
+   comprenne tout de suite quoi faire. Variables du design system (theme.css). Rien n'est appliqué. */
+:root {
+  --t-12: .75rem; --t-13: .8125rem; --t-14: .875rem; --t-15: .9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --r-2: 6px; --r-3: 8px;
+  --c-structure: #1f4e78; --c-encre: #0f2742; --c-action: #c4501a; --c-texte: #1b2430; --c-texte-2: #56616f;
+  --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6; --c-fond: #fff; --c-fond-page: #f6f7f9; --c-bleu-doux: #eaf1f8;
+  --c-selection: #d6e4f0; --c-succes: #1d6b3a; --c-succes-fond: #e6f3ea; --c-avert: #7a5200; --c-avert-fond: #fff5db; --c-avert-trait: #c98a00;
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-14); line-height: 1.5; color: var(--c-texte); background: #e9edf3; padding-bottom: var(--e-7); }
+h1, h2, h3, p { margin: 0; }
+.cadre { max-width: 1240px; margin: 0 auto; padding: 0 var(--e-4); }
+.intro { margin-top: var(--e-6); display: grid; gap: var(--e-2); }
+.intro h1 { font-size: var(--t-26); color: var(--c-encre); }
+.sous { color: var(--c-texte-2); }
+.note { margin-top: var(--e-3); background: var(--c-avert-fond); border: 1px solid var(--c-avert-trait); border-left-width: 4px; border-radius: var(--r-2); padding: var(--e-3) var(--e-4); color: var(--c-avert); }
+.ecran { max-width: 1240px; margin: var(--e-5) auto 0; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,39,66,.1); background: var(--c-fond-page); }
+.mission { background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); padding: var(--e-4) var(--e-5); display: flex; gap: var(--e-5); align-items: center; flex-wrap: wrap; }
+.mission h2 { font-size: var(--t-17); color: var(--c-encre); }
+.etapes { display: flex; gap: var(--e-2); flex-wrap: wrap; margin-left: auto; }
+.etapes span { font-size: var(--t-13); padding: 4px var(--e-3); border-radius: 999px; border: 1px solid var(--c-bordure-2); color: var(--c-texte-2); background: var(--c-fond); }
+.etapes span.fait { color: var(--c-succes); border-color: #b9dcc4; background: var(--c-succes-fond); }
+.etapes span.cours { color: #fff; background: var(--c-encre); border-color: var(--c-encre); font-weight: 600; }
+.corps { display: grid; grid-template-columns: 330px 1fr; gap: var(--e-4); padding: var(--e-4); }
+.carte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
+.carte h3 { font-size: var(--t-15); color: var(--c-encre); padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); display: flex; gap: var(--e-2); align-items: baseline; }
+.doc { margin-bottom: var(--e-3); }
+.doc h3 .tag { margin-left: auto; font-size: var(--t-12); font-weight: 600; color: var(--c-structure); background: var(--c-bleu-doux); border-radius: 999px; padding: 0 8px; }
+.doc table, .zone table { width: 100%; border-collapse: collapse; font-size: var(--t-13); }
+.doc td, .doc th, .zone td, .zone th { padding: 5px var(--e-4); text-align: left; border-bottom: 1px solid var(--c-bordure-3); }
+.doc th, .zone th { color: var(--c-texte-2); font-weight: 600; font-size: var(--t-12); }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.marque { background: #fff3c4; font-weight: 600; }
+.zone { margin-bottom: var(--e-3); }
+.zone.active { border-color: var(--c-structure); box-shadow: 0 0 0 2px var(--c-selection); }
+.zone.faite h3 { color: var(--c-succes); }
+.n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c-bleu-doux); color: var(--c-structure); font-weight: 700; font-size: var(--t-12); flex: none; }
+.zone.faite .n { background: var(--c-succes-fond); color: var(--c-succes); }
+.ou { font-size: var(--t-12); color: var(--c-texte-2); padding: var(--e-2) var(--e-4) 0; }
+.ou b { color: var(--c-structure); }
+.champs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); padding: var(--e-3) var(--e-4) var(--e-4); }
+.champ { border: 1px solid var(--c-bordure); border-radius: var(--r-2); padding: 7px 10px; background: var(--c-fond); min-height: 36px; color: var(--c-texte-2); }
+.champ.rempli { color: var(--c-texte); }
+label span { display: block; font-size: var(--t-12); color: var(--c-texte-2); margin-bottom: 2px; }
+.aide { margin: 0 var(--e-4) var(--e-3); font-size: var(--t-13); background: var(--c-bleu-doux); border-radius: var(--r-2); padding: var(--e-2) var(--e-3); color: var(--c-encre); }
+.btn { font: inherit; font-size: var(--t-13); border: 1px solid var(--c-bordure); background: var(--c-fond); border-radius: var(--r-2); padding: 6px var(--e-3); }
+.btn-principal { background: var(--c-action); border-color: var(--c-action); color: #fff; font-weight: 600; }
+.pied { display: flex; justify-content: space-between; align-items: center; padding: 0 var(--e-4) var(--e-4); gap: var(--e-3); flex-wrap: wrap; }
+.questions { max-width: 1240px; margin: var(--e-6) auto 0; padding: 0 var(--e-4); }
+.boite { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-4); }
+.boite h2 { font-size: var(--t-17); color: var(--c-encre); margin-bottom: var(--e-2); }
+.boite ol { margin: 0; padding-left: 1.3rem; display: grid; gap: var(--e-2); }
+@media (max-width: 900px) { .corps { grid-template-columns: 1fr; } .champs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="cadre intro">
+  <h1>Établir une facture, pas à pas</h1>
+  <p class="sous">Maquette du 01.12.2026. Aujourd'hui, l'élève voit un formulaire vide et doit deviner que le prix vient
+  de la liste des articles, qu'il ne s'affiche qu'après « Ajouter une position », et quelles quantités prendre. La
+  proposition suit le travail réel : <b>à gauche, les documents de la vente</b> (dont la liste de prix, toujours visible) ;
+  <b>au centre, la facture en quatre étapes</b>, chacune avec « Où trouver ». L'aperçu de la facture reste à droite
+  (non dessiné ici).</p>
+  <div class="note">Maquette statique, sur l'exemple de la facture n° 4109 de l'Animalerie du Rhône. Les montants sont
+  ceux de la liste de prix de l'exercice ; rien n'est appliqué.</div>
+</div>
+
+<div class="ecran">
+  <div class="mission">
+    <h2>Facture n° 4109 · Pension canine des Bois</h2>
+    <div class="etapes" aria-label="Avancement">
+      <span class="fait">1 Client et conditions</span>
+      <span class="cours">2 Articles livrés</span>
+      <span>3 Rabais et frais de port</span>
+      <span>4 Montants</span>
+    </div>
+  </div>
+  <div class="corps">
+    <aside>
+      <div class="carte doc">
+        <h3>Ce qu'on vous demande</h3>
+        <p style="padding:var(--e-3) var(--e-4)">Facturez la marchandise <b>livrée</b> le 26.06.2026 à la Pension canine des Bois.
+        Rabais 5 %, frais de port 12.50 hors TVA, 30 jours net, 2 % d'escompte à 10 jours.</p>
+      </div>
+      <div class="carte doc">
+        <h3>Bulletin de livraison <span class="discret" style="font-weight:400;color:var(--c-texte-2)">BL-214</span><span class="tag">quantités</span></h3>
+        <table><tr><th>Article</th><th class="num">Livré</th></tr>
+          <tr><td>Laisse en nylon</td><td class="num marque">3</td></tr>
+          <tr><td>Griffoir sur pied</td><td class="num marque">2</td></tr>
+          <tr><td>Panier en osier, grand</td><td class="num marque">1</td></tr></table>
+        <p class="ou" style="padding-bottom:var(--e-3)">Commandé : 2 paniers, livré : 1. On ne facture que ce qui est livré.</p>
+      </div>
+      <div class="carte doc">
+        <h3>Liste de prix <span class="tag">prix</span></h3>
+        <table><tr><th>Article</th><th class="num">Prix HT</th><th class="num">TVA</th></tr>
+          <tr><td>Arbre à chat, 140 cm</td><td class="num">159.00</td><td class="num">8,1 %</td></tr>
+          <tr><td>Fontaine à eau</td><td class="num">44.50</td><td class="num">8,1 %</td></tr>
+          <tr><td>Fontaine à eau, grande</td><td class="num">59.00</td><td class="num">8,1 %</td></tr>
+          <tr><td>Griffoir sur pied</td><td class="num">64.90</td><td class="num">8,1 %</td></tr>
+          <tr><td>Laisse en nylon</td><td class="num">18.40</td><td class="num">8,1 %</td></tr>
+          <tr><td>Panier en osier, grand</td><td class="num">89.00</td><td class="num">8,1 %</td></tr></table>
+      </div>
+      <div class="carte doc">
+        <h3>Bon de commande <span class="tag">client</span></h3>
+        <p style="padding:var(--e-3) var(--e-4)">Pension canine des Bois, commande du 22.06.2026.</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="carte zone faite">
+        <h3><span class="n">1</span> Client et conditions de paiement</h3>
+        <p class="ou">Où trouver : <b>bon de commande</b> (client) et <b>ce qu'on vous demande</b> (conditions).</p>
+        <div class="champs">
+          <label><span>Client</span><div class="champ rempli">Pension canine des Bois</div></label>
+          <label><span>Conditions de paiement</span><div class="champ rempli">30 jours net, 2 % d'escompte à 10 jours</div></label>
+        </div>
+      </div>
+
+      <div class="carte zone active">
+        <h3><span class="n">2</span> Articles livrés</h3>
+        <p class="ou">Où trouver : les quantités sur le <b>bulletin de livraison</b>, le prix dans la <b>liste de prix</b> (il s'affiche dès que vous choisissez l'article).</p>
+        <table style="margin-top:var(--e-2)">
+          <tr><th>Article</th><th class="num">Quantité livrée</th><th class="num">Prix unitaire</th><th class="num">Montant</th></tr>
+          <tr><td><div class="champ rempli">Laisse en nylon</div></td><td class="num"><div class="champ rempli num">3</div></td><td class="num">18.40</td><td class="num">55.20</td></tr>
+          <tr><td><div class="champ rempli">Griffoir sur pied</div></td><td class="num"><div class="champ rempli num">2</div></td><td class="num">64.90</td><td class="num">129.80</td></tr>
+          <tr><td><div class="champ">Choisir l'article…</div></td><td class="num"><div class="champ num"></div></td><td class="num"></td><td class="num"></td></tr>
+        </table>
+        <div class="aide" style="margin-top:var(--e-3)">Une ligne par article livré. Il reste un article du bulletin de livraison à facturer.</div>
+        <div class="pied"><button class="btn">+ Une ligne de plus</button><button class="btn btn-principal">Étape suivante : rabais et frais de port</button></div>
+      </div>
+
+      <div class="carte zone">
+        <h3><span class="n">3</span> Rabais et frais de port</h3>
+        <p class="ou" style="padding-bottom:var(--e-3)">Où trouver : <b>ce qu'on vous demande</b>. Le rabais se calcule sur le total des articles ; les frais de port s'ajoutent ensuite.</p>
+      </div>
+
+      <div class="carte zone">
+        <h3><span class="n">4</span> Montants</h3>
+        <p class="ou" style="padding-bottom:var(--e-3)">Dans l'ordre : total des articles, − rabais, + frais de port = total hors TVA ; + TVA 8,1 % = total à payer ; échéance et montant avec escompte.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="questions"><div class="boite">
+  <h2>Ce qui change, et ce qui ne change pas</h2>
+  <ol>
+    <li>Les documents de la vente sont rangés à gauche, chacun avec une étiquette qui dit ce qu'on y trouve (client,
+      quantités, prix). <b>La liste de prix est toujours visible</b> ; les quantités livrées sont surlignées.</li>
+    <li>La facture se remplit en quatre étapes numérotées, chacune avec « Où trouver ». Une seule étape est ouverte à la
+      fois ; l'élève peut revenir à une étape faite.</li>
+    <li>Une première ligne d'article est déjà prête ; l'aide dit combien d'articles du bulletin restent à facturer, sans
+      dire lesquels.</li>
+    <li>Le calcul, la correction (« Valider ») et l'aperçu de la facture ne changent pas ; en évaluation, l'aide
+      « il reste un article » ne s'affiche pas.</li>
+    <li>Même présentation pour la note de crédit et pour les autres exercices de l'espace Facturation.</li>
+  </ol>
+</div></div>
+</body>
+</html>

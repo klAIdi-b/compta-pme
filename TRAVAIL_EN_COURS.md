@@ -207,6 +207,26 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   plus loin » inchangé ; la recherche garde l'ancien affichage. Commité (8236705) et fusionné dans `main` le
   01.12.2026 à la demande de l'enseignant (PR 43), site des élèves vérifié.
 
+- Option Finances tirée des cours de l'enseignant (01.12.2026) : inventaire des 9 corrigés (CREME c53, c54, c112,
+  c136, c165, c167, c184, c236, exercice Lambert) et propositions dans le dossier réservé
+  (`inventaire-cours-finances/propositions-finances.md`). Réponses de l'enseignant : comptes ouverts seulement s'ils
+  figurent dans ses corrigés (1176, 6950, 1060) ; escompte avec correction de la TVA admis dans l'option Finances ;
+  salaires comme le corrigé c136 ; vente d'immobilisation au programme (c167) ; SA et titres en option Finances ;
+  organisation en étapes (maquette `etapes-finances.html`, à valider).
+  Lot A fait sur `apercu`, non commité : Imprimerie Rossetti (intérêts, coupons, dividendes, impôt anticipé ;
+  `src/data/exercices-finances.ts`), module Apprendre « Intérêts et impôt anticipé » (générateur `impot-anticipe`,
+  leçon). Vérifié par l'expert-comptable et le relecteur (corrections appliquées). Reste : lots B (TVA, escomptes avec
+  TVA), C (salaires), D (amortissements et vente), E (SA et titres) ; étapes après validation de la maquette.
+  Question ouverte : impôt anticipé d'une raison individuelle au débit de 2850 Privé en variante ?
+- Facturation plus proche de la pratique (demande de l'enseignant du 01.12.2026, construit sans maquette à sa demande) :
+  onglet « Données de base » du module (liste de prix, clients, conditions ; PDF et CSV pour Excel,
+  `src/engine/donnees-base.ts`, `DonneesBase.svelte`) ; bons de commande, bulletins de livraison et de retour en PDF
+  (`src/pdf/document-recu.ts`) ; articles choisis par « code · désignation ». Relu, corrections appliquées. Non commité.
+  Pistes suivantes proposées : niveau « contrôle » (facture préparée depuis le bulletin, écarts à trouver) ; fichier
+  des fournisseurs dans les données de base.
+- Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
+  (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).
+
 ## Prochaine étape
 
 - Feuille de route `VISION_LOGICIEL.md` : V1 à V5 fusionnées dans `main` le 27.11.2026 (PR 31). V6 (variantes par

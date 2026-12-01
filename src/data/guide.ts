@@ -373,7 +373,10 @@ export const GUIDE: PartieGuide[] = [
                 '« Créanciers » pour contrôler les factures des fournisseurs (commande, réception, note de crédit), préparer les ordres ' +
                 'de paiement et lister les factures ouvertes. « Valider » ou « Vérifier » marque chaque champ « Juste » ou « À revoir » ' +
                 'en entraînement. « Articles et stock » fait établir l’état du stock (stock final, valeur au prix d’achat, articles à ' +
-                'recommander) ; « Pièces à traiter » fait trier le courrier du jour avant de le traiter. Les écritures se passent ' +
+                'recommander) ; « Pièces à traiter » fait trier le courrier du jour avant de le traiter. « Données de base » ' +
+                'montre, comme un logiciel de gestion, la liste de prix des articles, les adresses des clients et les conditions ' +
+                'de paiement, à imprimer en PDF ou à télécharger pour Excel (CSV). Chaque bon de commande, bulletin de livraison ' +
+                'ou bulletin de retour se télécharge aussi en PDF, comme une pièce reçue. Les écritures se passent ' +
                 'toujours au journal. Dans l’espace enseignant, l’éditeur d’exercice permet d’ajouter le module (vide ou d’après ' +
                 'l’exemple) : entreprise, clients, articles, conditions et documents à établir ; le corrigé se calcule seul.',
               'Budget (2ème CFC et maturité, si l’enseignant le propose) : préparez le budget d’après la note de la direction, puis ' +

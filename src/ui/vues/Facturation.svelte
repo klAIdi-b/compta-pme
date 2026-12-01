@@ -15,6 +15,7 @@
   import Debiteurs from './Debiteurs.svelte';
   import Creanciers from './Creanciers.svelte';
   import ArticlesStock from './ArticlesStock.svelte';
+  import DonneesBase from './DonneesBase.svelte';
   import PiecesATraiter from './PiecesATraiter.svelte';
   import { dt, m } from '../format';
 
@@ -76,6 +77,8 @@
     ...(donnees.module.debiteurs ? [{ id: 'debiteurs', libelle: 'Débiteurs' }] : []),
     ...(donnees.module.creanciers ? [{ id: 'creanciers', libelle: 'Créanciers' }] : []),
     ...(donnees.module.stock ? [{ id: 'stock', libelle: 'Articles et stock' }] : []),
+    // Données de base, comme dans un logiciel de gestion (01.12.2026) : toujours consultables.
+    { id: 'base', libelle: 'Données de base' },
   ]}
   {@const partie = parties.some((p) => p.id === ongletModule) ? ongletModule : parties[0]?.id}
   {#if parties.length > 1}
@@ -94,6 +97,8 @@
   {:else if partie === 'creanciers'}
     <div class="titre"><h1>Créanciers</h1><span class="sous">Factures des fournisseurs, ordres de paiement et factures ouvertes · montants en CHF</span></div>
     <Creanciers />
+  {:else if partie === 'base'}
+    <DonneesBase />
   {:else if partie === 'stock'}
     <div class="titre"><h1>Articles et stock</h1><span class="sous">Fichier des articles, mouvements et état du stock</span></div>
     <ArticlesStock />

@@ -960,7 +960,8 @@
           </div>
         {/if}
         {#each groupes as g (g.cle)}
-          {@const ouvert = espaceFacturation || rechercheActive || g.visibles.some((x) => x.id === choix) || (filiere === 'CFC' && !g.plusLoin && parcoursChoisi !== 'finances')}
+          <!-- Blocs repliés par défaut, dans tous les onglets et espaces (demande de l'enseignant du 01.12.2026) ; ouverts pendant une recherche. -->
+          {@const ouvert = rechercheActive}
           <details class="niveau" class:plus-loin={g.plusLoin} open={ouvert}>
             <summary>
               {#if g.num}<span class="niveau-num">{g.num}</span>{/if}

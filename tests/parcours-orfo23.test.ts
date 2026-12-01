@@ -26,7 +26,7 @@ describe('parcours des exercices', () => {
   });
   it('1ère CFC : 22 exercices ; option Finances : TVA, salaires et synthèses (8)', () => {
     expect(exercicesDemo.filter((e) => parcoursDe(e) === 'cfc1')).toHaveLength(22); // + lots A (5), B (4), C (5) et D (1, pour aller plus loin) des cours de 1ère CFC, 01.12.2026
-    expect(exercicesDemo.filter((e) => parcoursDe(e) === 'finances')).toHaveLength(8);
+    expect(exercicesDemo.filter((e) => parcoursDe(e) === 'finances')).toHaveLength(9); // + Imprimerie Rossetti (01.12.2026)
   });
 });
 
