@@ -160,8 +160,11 @@
         { titre: 'Outils', entrees: outils },
       ];
     }
-    // Exercice sans journal (fiche seule : budget, facturation) : la mission, puis les fiches.
-    if (etat.session && etat.exercice.operations.length === 0) return [{ titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission' }] }, { titre: 'Outils', entrees: outils }];
+    // Exercice sans journal (fiche seule : budget, facturation, bilan d'ouverture) : la mission, puis les fiches.
+    if (etat.session && etat.exercice.operations.length === 0) {
+      const fiches: Entree[] = f.has('bilanOuverture') ? [{ vue: 'bilanOuverture', libelle: "Bilan d'ouverture" }] : [];
+      return [{ titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission' }] }, ...(fiches.length ? [{ titre: 'Fiches', entrees: fiches }] : []), { titre: 'Outils', entrees: outils }];
+    }
     const fichesParcours = etapesApres.filter((e) => !['balance', 'resultat', 'bilan', 'bouclement'].includes(e.vue)).map((e) => entree(e.vue, e.libelle));
     const a = avancementJournal;
     return [

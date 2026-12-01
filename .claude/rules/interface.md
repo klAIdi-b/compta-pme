@@ -42,6 +42,9 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
   Évaluation) · Facturation (Exercices, Mes documents, Évaluation ; module Facturation seulement, maquette
   `onglet-facturation.html` validée le 30.11.2026) · Cours (Apprendre, Théorie), puis Guide et Espace enseignant. Pages de l'accueil par
   `etat.pageAccueil`, historique du navigateur par `history.pushState` sans changer l'adresse.
+- Liste des exercices, onglet « 1ère CFC » : quatre étapes numérotées dans l'ordre des cours (`src/data/etapes-cfc1.ts`,
+  maquette `exercices-1cfc.html` validée le 01.12.2026), puis « Au programme » pour un exercice sans étape, puis
+  « Pour aller plus loin » replié ; la recherche garde l'affichage par année.
 - Dans un dossier : en-tête avec dossier, exercice, niveau et mode ; barre latérale groupée (Votre mission, Saisie,
   Comptes, États financiers, Clôture, Fiches, Outils), étapes cochées, « Étape suivante » (`parcours.ts`) ; rubriques
   activées seulement ; une seule tâche à la fois. Pas de parcours pour le simulateur.

@@ -167,6 +167,45 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   `src/io/lire-document.ts` (Word, LibreOffice, texte, PDF par pdf.js « legacy »), `ImportEnonce.svelte`, montants à
   vérifier dans l'éditeur, guide. Fusionné dans `main` le 29.11.2026 avec les parcours ORFO 23 (PR 36), sur l'accord de l'enseignant. Reste : OCR si demandé.
 
+- Exercices de 1ère CFC tirés des cours de l'enseignant (demande du 01.12.2026) : inventaire des 29 fiches du chapitre
+  « exercices » de 1ère CFC (CREME, vol. 1, Partie IV) et propositions (lots A à D) dans le dossier réservé à l'école
+  (`inventaire-cours-1cfc/propositions-1cfc.md`). Réponses de l'enseignant du 01.12.2026 : 6800, 6900 et 6950 peuvent
+  rester dans les exercices de 1ère CFC sans opération obligatoire sur ces comptes (sens à confirmer) ; petit objet en
+  charge mais compte de bilan admis, 1520 ou 1521 admis, logiciel 1521 ou 6570 admis ; produits de location et frais de
+  matériaux comme les manuels ; prêt d'un proche 2010 ou 2500 ; exercice de bilan seul permis ; organisation en
+  étapes acceptée.
+  Lot A fait sur `apercu`, non commité : `src/data/exercices-cfc1.ts` (Électro-Service Morand et Bijouterie Lombard,
+  bilan seul ; Nettoyages Pittet, Droguerie Vernet, Cordonnerie Baud, comptes de bilan), `tests/exercices-cfc1.test.ts` ;
+  `controlerExercice` accepte un exercice sans opération avec la fiche « Bilan d'ouverture » (menu « Fiches » et bouton
+  « Ouvrir : Bilan d'ouverture ») ; comptages des tests `parcours-orfo23` et `classement` mis à jour. Vérifié
+  par l'expert-comptable et le relecteur (corrections appliquées) ; un exercice sans opération n'a pas de variante
+  d'évaluation (`varianteSure`, test `audit2` complété) ; limite connue : son énoncé ne s'imprime pas en PDF. Maquette `public/maquettes/exercices-1cfc.html` (étapes 1 à 4).
+  Lot B fait sur `apercu` (01.12.2026, l'enseignant a choisi le lot B avant la maquette), non commité : Épicerie
+  Ferreira (9 op.), Chaussures Rey (10 op., caisse 1520 ou 1521, décoration de vitrine 6600 avec 6700 et 1510
+  admis), Morel Conseils (13 op., 3400 comme Atelier Lumen, 6800, 6900, 6950 par `comptesAjoutes`, amortissement direct à montant donné)
+  dans `exercices-cfc1.ts` ; dossier de pièces Mode Marchand (11 pièces, remise au net, 3209 admis) dans
+  `src/data/dossiers/cfc1-cours.ts`. Vérifié par l'expert-comptable et le relecteur (corrections appliquées).
+  Lot C fait sur `apercu` (01.12.2026), non commité : Jardins Pasche et Atelier de couture Nguyen (journal seul),
+  Fiduciaire Ramseyer, Physiothérapie Aubert (cycle complet), Cabinet médical Keller (comptes tenus jusqu'au 30.11
+  par des écritures automatiques R1 à R10, comme une balance de vérification). `varianteExercice` multiplie aussi les
+  écritures automatiques. Intérêts créditeurs toujours sous 200.00, même en variante × 3 (impôt anticipé). Vérifié
+  par l'expert-comptable et le relecteur (corrections appliquées) : les PDF de l'énoncé et du corrigé impriment les
+  écritures déjà passées ; correctif ancien : une variante d'évaluation ne multiplie plus les dates des textes
+  (« 31.12.2026 », « au 31.12 », « du 01.07 ») et multiplie les montants à apostrophe typographique.
+  Lot D fait sur `apercu` (01.12.2026), non commité : Architecture Dumont, « Pour aller plus loin » (fiche 34) :
+  plans 3400, matériaux 4200/3200, loyers encaissés 7500 comme les manuels (règle du cours, décision du
+  01.12.2026), crochet d'attelage 1530 (6200 admis). Vérifié par l'expert-comptable et le relecteur (corrections
+  appliquées). Comptages : 1ère CFC 22, groupe CFC niveau 1 : 24.
+  Questions laissées à l'enseignant : apport du propriétaire 2850 en variante ? caisse enregistreuse en 1510 ? vente
+  par carte en 1020/3200 ? ventes d'immobilisations à leur valeur au bilan en 1ère CFC (Pasche, Nguyen) ?
+  Corrections du 01.12.2026 (« corrige tout ») : diagnostics `intermediaire` et `annulation` (toujours faux, messages
+  propres) ; bouclement noté faux s'il est passé alors que rien n'était à virer ; énoncé et corrigé PDF d'un bilan
+  seul (inventaire alphabétique, bilan à compléter sur une page) ; variantes 2850 (apport, Baud, consigne de
+  bouclement ajoutée) et 1510 (caisse, Rey). Le prêt hypothécaire passé par la banque reste faux (règle du compte
+  intermédiaire) ; ventes d'immobilisations à la valeur au bilan et vente par carte gardées comme les fiches. Maquette `exercices-1cfc.html` validée le 01.12.2026 et appliquée : onglet « 1ère CFC » en quatre étapes
+  numérotées (`src/data/etapes-cfc1.ts`, `Accueil.svelte`), « Au programme » pour un exercice sans étape, « Pour aller
+  plus loin » inchangé ; la recherche garde l'ancien affichage. Reste : commit sur demande.
+
 ## Prochaine étape
 
 - Feuille de route `VISION_LOGICIEL.md` : V1 à V5 fusionnées dans `main` le 27.11.2026 (PR 31). V6 (variantes par

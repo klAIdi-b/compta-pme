@@ -155,7 +155,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   `reprise.ts` ; énoncé papier `papier.ts` ; import d'un énoncé `import-enonce.ts` (lecture des fichiers
   `src/io/lire-document.ts`, écran `ImportEnonce.svelte`) ; clôture `cloture.ts` ; Apprendre `exercices-courts.ts`, `calculs.ts`,
   `revision.ts` ; simulateur `src/engine/simulation/`.
-- Contenus : exercices `src/data/demos.ts` et fichiers voisins ; dossiers de pièces `src/data/dossiers/` ; théorie
+- Contenus : exercices `src/data/demos.ts` et fichiers voisins (1ère CFC tirés des cours : `exercices-cfc1.ts`,
+  étapes de la liste `etapes-cfc1.ts`) ; dossiers de pièces `src/data/dossiers/` ; théorie
   `src/data/theorie*.ts` ; leçons `src/data/lecons*.ts` ; modules `src/data/apprendre.ts`.
 - Documents : `VISION_LOGICIEL.md` (feuille de route V1 à V12), `AUDIT_COMPTA_PME.md`, `AUDIT_COMPTA_PME_2.md`, `AVIS_PEDAGOGUE.md`,
   `docs/simulateur-cahier-des-charges.md`, `docs/historique.md`.

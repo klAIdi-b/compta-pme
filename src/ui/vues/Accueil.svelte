@@ -4,6 +4,7 @@
   import { lireProgression } from '../../io/apprendre';
   import { aRevoir } from '../../engine/revision';
   import { estDossier, exercicesDemo } from '../../data/demos';
+  import { ETAPES_CFC1, etapeCfc1, rangDansEtape } from '../../data/etapes-cfc1';
   import { classerExercices, estModuleFacturation, etiquetteNiveau, filiereDe, LIBELLES_FILIERE, LIBELLES_MODE, LIBELLES_PARCOURS, PARCOURS_CFC, parcoursDe, type Exercice, type Filiere, type Parcours } from '../../engine/exercice';
   import { EXT_COPIE, EXT_EXERCICE, ErreurFichier, importerCopie, importerExercice, statutExport, type Copie } from '../../io/fichiers';
   import { dossierDeCopie } from '../../engine/reprise';
@@ -284,6 +285,15 @@
         for (const g of classerExercices(exs)) {
           out.push({ cle: `${p}|${g.difficulte}`, num: String(g.difficulte - 1), titre: TITRES_FINANCES[g.difficulte] ?? g.titre.replace(' (option Finances)', ''), detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: g.exercices.filter(visible) });
         }
+      } else if (p === 'cfc1' && !rechercheActive) {
+        // 1ère CFC : étapes numérotées dans l'ordre des cours (maquette `exercices-1cfc.html`, validée le 01.12.2026).
+        const auProgramme = exs.filter((x) => !x.plusLoin && visible(x));
+        ETAPES_CFC1.forEach((e, i) => {
+          const visibles = auProgramme.filter((x) => etapeCfc1(x.id) === i + 1).sort((a, b) => rangDansEtape(a.id) - rangDansEtape(b.id));
+          out.push({ cle: `${p}|${i + 1}`, num: String(i + 1), titre: e.titre, detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles });
+        });
+        out.push({ cle: p, num: '', titre: 'Au programme', detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: auProgramme.filter((x) => etapeCfc1(x.id) === 0) });
+        out.push({ cle: `${p}|loin`, num: '', titre: 'Pour aller plus loin', detail: `${LIBELLES_PARCOURS[p]} · au-delà du programme`, plusLoin: true, visibles: exs.filter((x) => x.plusLoin && visible(x)) });
       } else {
         out.push({ cle: p, num: '', titre: rechercheActive ? `${LIBELLES_PARCOURS[p]} · au programme` : 'Au programme', detail: LIBELLES_PARCOURS[p], plusLoin: false, visibles: exs.filter((x) => !x.plusLoin && visible(x)) });
         out.push({ cle: `${p}|loin`, num: '', titre: 'Pour aller plus loin', detail: `${LIBELLES_PARCOURS[p]} · au-delà du programme`, plusLoin: true, visibles: exs.filter((x) => x.plusLoin && visible(x)) });

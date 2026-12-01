@@ -13,6 +13,7 @@ import type { EcritureCorrigee, Exercice } from './exercice';
 import { contexteCorrection, corrigeAttendu, diagnostiquer, ecrituresRetenues, TOLERANCE, type ContexteCorrection, type Diagnostic } from './correction';
 import {
   bouclementCorrige,
+  bouclementInutile,
   corrigeBouclement,
   ecrituresPourNotation,
   piecesHorsEnonce,
@@ -116,13 +117,15 @@ export function corrigerCopie(ex: Exercice, d: Dossier, fiches?: { facturation?:
     const c = corrigeBouclement(d, ex);
     // Second audit (26.11.2026) : le bouclement reste dans le maximum pour tous les élèves, et il ne rapporte des
     // points qu'à partir de la moitié des opérations de l'énoncé saisies : sinon, un journal presque vide gagnerait
-    // les points du bouclement. Si les comptes de l'élève ne demandent aucun virement, rien n'est à faire : juste.
+    // les points du bouclement. Si les comptes de l'élève ne demandent aucun virement, rien n'est à faire : juste, sauf
+    // virement inutile.
     const saisies = new Set(ecrituresRetenues(d.ecritures).map((e) => e.piece));
     const assez = ex.operations.filter((o) => saisies.has(o.numero)).length * 2 >= ex.operations.length;
     if (max > 0) {
       if (!assez) operations.push({ piece: PIECE_BOUCLEMENT, diagnostic: 'manquante', points: 0, max });
       else if (c) operations.push(pointsOperation(ecritures, c, max, partiels));
-      else operations.push({ piece: PIECE_BOUCLEMENT, diagnostic: 'juste', points: max, max });
+      // Rien à virer : juste, sauf si l'élève a passé un virement inutile (relecture du 01.12.2026).
+      else operations.push(bouclementInutile(ecritures) ? { piece: PIECE_BOUCLEMENT, diagnostic: 'inutile', points: 0, max } : { piece: PIECE_BOUCLEMENT, diagnostic: 'juste', points: max, max });
     }
   }
   const documents = [

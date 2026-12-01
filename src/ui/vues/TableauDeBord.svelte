@@ -17,7 +17,8 @@
   /** Exercice sans journal (fiche seule, par exemple un budget) : le bouton principal ouvre la fiche. */
   const premiereFiche = $derived(
     s.exercice.parametres.budget ? [{ vue: 'budget' as const, libelle: 'Budget' }]
-      : s.exercice.parametres.facturation ? [{ vue: 'facturation' as const, libelle: 'Facturation' }] : [],
+      : s.exercice.parametres.facturation ? [{ vue: 'facturation' as const, libelle: 'Facturation' }]
+        : s.exercice.parametres.ficheBilanOuverture ? [{ vue: 'bilanOuverture' as const, libelle: "Bilan d'ouverture" }] : [],
   );
   const paragraphes = $derived(
     (s.exercice.situation ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),

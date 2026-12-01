@@ -11,14 +11,24 @@ import type { PieceComptable } from './pieces';
 
 /**
  * Multiplie les montants écrits dans un texte (format suisse avec décimales : 1'234.50, 85.00). Les nombres inférieurs
- * à 1.00 (cours de change, coefficients) et les nombres sans décimales (quantités, années, pour cent) sont laissés tels quels.
+ * à 1.00 (cours de change, coefficients), les nombres sans décimales (quantités, années, pour cent) et les dates
+ * (31.12.2026 ; « au 31.12 », « du 01.07 », « le 25.02 ») sont laissés tels quels. Apostrophe droite ou typographique.
  */
 export function multiplierTexte(texte: string, facteur: number): string {
-  return texte.replace(/(?<![\d'.,])(\d{1,3}(?:'\d{3})*|\d+)\.(\d{2})(?![\d])/g, (tout, entier: string, dec: string) => {
-    const centimes = Number(entier.replace(/'/g, '')) * 100 + Number(dec);
+  return texte.replace(/(?<![\d'’.,])(\d{1,3}(?:['’]\d{3})*|\d+)\.(\d{2})(?![\d]|\.\d)/g, (tout, entier: string, dec: string, position: number) => {
+    if (estDate(entier, dec, texte.slice(0, position))) return tout;
+    const centimes = Number(entier.replace(/['’]/g, '')) * 100 + Number(dec);
     if (centimes < 100) return tout;
     return formatMontant(centimes * facteur);
   });
+}
+
+/** Date sans année (relecture du 01.12.2026) : « 01.07 » (zéro initial) ou « au 31.12 » (jour.mois après au, du, le…). */
+function estDate(entier: string, dec: string, avant: string): boolean {
+  if (/^0\d$/.test(entier)) return true;
+  const jour = Number(entier);
+  const mois = Number(dec);
+  return /^\d{1,2}$/.test(entier) && jour >= 1 && jour <= 31 && mois >= 1 && mois <= 12 && /\b(?:au|du|le|dès|depuis|jusqu'au)\s+$/i.test(avant);
 }
 
 const fois = (c: Centimes, k: number) => c * k;
@@ -61,6 +71,10 @@ export function varianteExercice(ex: Exercice, facteur: number, id: string): Exe
       lignes: c.lignes.map((l) => ({ ...l, montant: fois(l.montant, k) })),
       ...(c.variantes ? { variantes: c.variantes.map((v) => v.map((l) => ({ ...l, montant: fois(l.montant, k) }))) } : {}),
     })),
+    // Écritures déjà passées (comptes partiellement tenus, 01.12.2026) : multipliées comme le reste.
+    ...(ex.ecrituresAutomatiques
+      ? { ecrituresAutomatiques: ex.ecrituresAutomatiques.map((a) => ({ ...a, libelle: t(a.libelle), lignes: a.lignes.map((l) => ({ ...l, montant: fois(l.montant, k) })) })) }
+      : {}),
     parametres: {
       ...structuredClone(p),
       ...(p.repartition
@@ -141,6 +155,10 @@ export function varianteSure(
       ok: false,
       erreurs: ["Variante impossible : cet exercice a une fiche Facturation ou Budget, dont les montants attendus ne peuvent pas être multipliés. Créez une copie et modifiez-la à la main."],
     };
+  }
+  // Fiche seule (bilan d'ouverture de 1ère CFC, 01.12.2026) : la notation ne porte que sur le journal, rien à noter.
+  if (ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length) {
+    return { ok: false, erreurs: ["Variante impossible : cet exercice n'a aucune opération au journal, il n'y aurait rien à noter."] };
   }
   // Le facteur qui laisse le moins de pièces à la TVA décalée ; une TVA arrondie puis multipliée reste cohérente avec
   // le corrigé (l'élève comptabilise les montants de la pièce), mais elle peut différer de 5 centimes du calcul exact.

@@ -60,3 +60,38 @@ describe('PDF rendu à un élève (décision du 26.11.2026)', () => {
     expect(texte).toContain('Page 1 /');
   });
 });
+
+describe('PDF des exercices de 1ère CFC (01.12.2026)', () => {
+  it('bilan seul : énoncé avec inventaire et bilan à compléter, corrigé avec la fiche', async () => {
+    const { bilanElectroMorand: ex } = await import('../src/data/exercices-cfc1');
+    const { genererPdfDossier, genererPdfCorrige } = await import('../src/pdf/dossier');
+    const { estBilanSeul } = await import('../src/engine/exercice');
+    expect(estBilanSeul(ex)).toBe(true);
+    const enonce = await (await genererPdfDossier(ex, plan, 'enonce.pdf', 'fourni')).text();
+    expect(enonce.startsWith('%PDF')).toBe(true);
+    for (const t of ["inventaire au 01.01.2026", 'compl', 'Total']) expect(enonce).toContain(t);
+    expect(enonce).not.toContain('Code de l');
+    expect(enonce).not.toContain('Opérations (numéro');
+    const corrige = await (await genererPdfCorrige(ex, plan, 'corrige.pdf')).text();
+    expect(corrige).toContain('classement des comptes');
+    expect(corrige).not.toContain('Compte de r');
+  });
+
+  it('bilan seul : chaque masse du bilan à compléter a assez de lignes', async () => {
+    const { bilanElectroMorand, bilanBijouterieLombard } = await import('../src/data/exercices-cfc1');
+    const { lignesParMasse } = await import('../src/pdf/dossier');
+    const { bilanOuverture, MASSES } = await import('../src/engine/fiches-cfc');
+    for (const ex of [bilanElectroMorand, bilanBijouterieLombard]) {
+      const b = bilanOuverture(ex.ouvertureActif, ex.ouverturePassif);
+      const n = lignesParMasse(b);
+      for (const x of MASSES) expect(n, `${ex.id}, ${x.cle}`).toBeGreaterThan(b.postes.filter((p) => p.masse === x.cle).length);
+    }
+  });
+
+  it('comptes partiellement tenus : les écritures déjà passées sont dans l’énoncé et le corrigé', async () => {
+    const { cycleCabinetKeller: ex } = await import('../src/data/exercices-cfc1');
+    const { genererPdfDossier, genererPdfCorrige } = await import('../src/pdf/dossier');
+    expect(await (await genererPdfDossier(ex, plan, 'enonce.pdf')).text()).toContain('crit');
+    expect(await (await genererPdfCorrige(ex, plan, 'corrige.pdf')).text()).toContain('R10');
+  });
+});

@@ -3,7 +3,7 @@
 // Fonctionne dans le navigateur (export à la demande) et dans Node (script de génération des fichiers).
 
 import type { Exercice } from '../engine/exercice';
-import { creerDossier, difficulteDe, etiquetteNiveau, planSelonForme } from '../engine/exercice';
+import { creerDossier, difficulteDe, estBilanSeul, etiquetteNiveau, planSelonForme } from '../engine/exercice';
 import type { Compte } from '../engine/plan';
 import type { PieceComptable } from '../engine/pieces';
 import type { Dossier, LigneEcriture } from '../engine/dossier';
@@ -13,7 +13,7 @@ import { bilan, compteDeResultat } from '../engine/statements';
 import { repartir } from '../engine/repartition';
 import { RATIOS, ratios } from '../engine/analyse';
 import { degres, fluxTresorerie, seuil } from '../engine/tableaux';
-import { bilanOuverture, echelle, margeBrute, MASSES } from '../engine/fiches-cfc';
+import { bilanOuverture, echelle, margeBrute, MASSES, type BilanOuverture as BilanOuvertureFiche } from '../engine/fiches-cfc';
 import { formatMontant as m } from '../engine/money';
 import { formatDate as dt } from '../engine/dates';
 import { cote, lignesEtat } from './copie';
@@ -157,13 +157,71 @@ function texteBilanOuverture(ex: Exercice, plan: Compte[]): { actif: string[][];
   return { actif: liste(ex.ouvertureActif), passif: liste(ex.ouverturePassif), total: m(total) };
 }
 
+/** Lignes vides de chaque masse du bilan à compléter : le plus grand effectif d'une masse, plus une. */
+export function lignesParMasse(b: Pick<BilanOuvertureFiche, 'postes'>): number {
+  return Math.max(...MASSES.map((x) => b.postes.filter((p) => p.masse === x.cle).length)) + 1;
+}
+
+/**
+ * Bilan seul : la liste des éléments d'inventaire (sans le capital, à calculer), par ordre alphabétique pour ne pas
+ * donner l'ordre du bilan, puis un bilan vide en cinq masses à compléter.
+ */
+function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: Compte[], y0: number): number {
+  const nom = new Map(plan.map((c) => [c.numero, c.intitule]));
+  const b = bilanOuverture(ex.ouvertureActif, ex.ouverturePassif);
+  const elements = b.postes.map((p) => [nom.get(p.numero) ?? p.numero, m(p.montant)]).sort((a, c) => a[0]!.localeCompare(c[0]!, 'fr'));
+  let y = titreSection(doc, `Éléments d'inventaire au ${dt(ex.debut)}`, y0 + 4);
+  autoTable(doc, {
+    startY: y,
+    margin: { left: MARGE, right: MARGE },
+    head: [['Élément', 'CHF']],
+    body: elements,
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
+    headStyles: { fillColor: BLEU, textColor: 255 },
+    columnStyles: { 1: { halign: 'right', cellWidth: 32 } },
+  });
+  y = finY(doc, y) + 6;
+  // Autant de lignes vides dans chaque masse (le plus grand effectif + 1) : la feuille ne dit pas combien il y en a.
+  const n = lignesParMasse(b);
+  const vides = (k: number) => Array.from({ length: k }, () => ['', '', '', '']);
+  const total = (g: string, d: string) => [g, '', d, ''];
+  const corps = [
+    ['Actifs circulants', '', 'Capitaux étrangers à court terme', ''], ...vides(n),
+    total('Total des actifs circulants', 'Total des CE à court terme'),
+    ['Actifs immobilisés', '', 'Capitaux étrangers à long terme', ''], ...vides(n),
+    total('Total des actifs immobilisés', 'Total des CE à long terme'),
+    ['', '', 'Capitaux propres', ''], ...vides(1),
+  ];
+  // Le bilan à compléter tient sur une seule page.
+  if (y + 12 + (corps.length + 2) * 8 > doc.internal.pageSize.getHeight() - 18) {
+    doc.addPage();
+    y = MARGE + 4;
+  }
+  y = titreSection(doc, `Bilan d'ouverture au ${dt(ex.debut)} (à compléter)`, y);
+  autoTable(doc, {
+    startY: y,
+    margin: { left: MARGE, right: MARGE },
+    head: [['Actif', 'CHF', 'Passif', 'CHF']],
+    body: corps,
+    foot: [['Total', '', 'Total', '']],
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 2.2, minCellHeight: 7 },
+    headStyles: { fillColor: BLEU, textColor: 255 },
+    footStyles: { fillColor: GRIS, textColor: 20, fontStyle: 'bold' },
+    columnStyles: { 1: { halign: 'right', cellWidth: 28 }, 3: { halign: 'right', cellWidth: 28 } },
+  });
+  return finY(doc, y) + 6;
+}
+
 /**
  * Dossier de l'élève : à imprimer ou à déposer sur la plateforme de l'école. Avec `papier` (phase V2), l'énoncé est fait
  * pour être distribué sur papier : le code de l'exercice est imprimé en haut, et les consignes expliquent comment créer
  * le dossier dans Compta PME (« fourni » : le code remplit le bilan d'ouverture ; « saisi » : l'élève le recopie).
  */
-export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDocument: string, papier?: VarianteCode): Promise<Blob> {
+export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDocument: string, papierDemande?: VarianteCode): Promise<Blob> {
   const plan = planSelonForme(planCours, ex.formeJuridique);
+  // Bilan seul : pas de journal, donc pas de code d'énoncé papier ; l'inventaire remplace le bilan d'ouverture.
+  const bilanSeul = estBilanSeul(ex);
+  const papier = bilanSeul ? undefined : papierDemande;
   const { doc, autoTable } = await outils();
   let y = MARGE + 4;
   if (papier) {
@@ -194,20 +252,29 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
         `Comptabilisez chaque ${estDossier(ex) ? 'pièce' : 'opération'} dans le journal, en indiquant son numéro comme numéro de pièce.`,
         'À la fin, cliquez sur « Exporter ma copie » et rendez le fichier dans le devoir Google Classroom.',
       ]
-    : [
-        `Ouvrez l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices).`,
-        'Chaque pièce de ce dossier correspond à une opération. Lisez-la, déterminez les comptes touchés et comptabilisez-la ' +
-          'dans le journal, en indiquant comme numéro de pièce le numéro de la pièce.',
-      ];
+    : bilanSeul
+      ? [
+          "Établissez sur cette feuille le bilan d'ouverture en cinq masses et calculez le capital, ou faites l'exercice " +
+            `« ${ex.titre} » dans Compta PME (fiche « Bilan d'ouverture »).`,
+        ]
+      : [
+          `Ouvrez l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices).`,
+          estDossier(ex)
+            ? 'Chaque pièce de ce dossier correspond à une opération. Lisez-la, déterminez les comptes touchés et ' +
+              'comptabilisez-la dans le journal, en indiquant comme numéro de pièce le numéro de la pièce.'
+            : "Comptabilisez chaque opération dans le journal, en indiquant son numéro comme numéro de pièce.",
+        ];
+  // Bilan seul : la consigne papier remplace l'introduction écrite pour l'écran.
   for (const c of [
     ...consignesPapier,
-    papier ? '' : ex.introduction,
+    papier || bilanSeul ? '' : ex.introduction,
   ].filter(Boolean)) {
     y = paragraphe(doc, `• ${c}`, y + 1);
   }
 
+  if (bilanSeul) y = inventaireABilan(doc, autoTable, ex, plan, y);
   const o = texteBilanOuverture(ex, plan);
-  if (o.actif.length || o.passif.length) {
+  if (!bilanSeul && (o.actif.length || o.passif.length)) {
     y = titreSection(doc, `Bilan d'ouverture au ${dt(ex.debut)}`, y + 4);
     const n = Math.max(o.actif.length, o.passif.length);
     autoTable(doc, {
@@ -224,8 +291,26 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
     y = finY(doc, y) + 6;
   }
 
-  y = titreSection(doc, estDossier(ex) ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
-  autoTable(doc, {
+  // Comptes partiellement tenus (01.12.2026) : les écritures déjà passées font partie de l'énoncé.
+  const deja = ex.ecrituresAutomatiques ?? [];
+  if (deja.length) {
+    const nom = new Map(plan.map((c) => [c.numero, c.intitule]));
+    const compte = (n: string | null) => (n ? `${nom.get(n) ?? ''} (${n})` : '');
+    y = titreSection(doc, 'Écritures déjà passées', y + 2);
+    autoTable(doc, {
+      startY: y,
+      margin: { left: MARGE, right: MARGE },
+      head: [['Pièce', 'Date', 'Libellé', 'Débit', 'Crédit', 'CHF']],
+      body: deja.flatMap((e) => e.lignes.map((l, i) => [i === 0 ? e.piece : '', i === 0 ? dt(e.date) : '', i === 0 ? e.libelle : '', compte(l.debit), compte(l.credit), m(l.montant)])),
+      styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
+      headStyles: { fillColor: BLEU, textColor: 255 },
+      columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 20 }, 5: { halign: 'right', cellWidth: 24 } },
+    });
+    y = finY(doc, y) + 6;
+  }
+
+  if (!bilanSeul) y = titreSection(doc, estDossier(ex) ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
+  if (!bilanSeul) autoTable(doc, {
     startY: y,
     margin: { left: MARGE, right: MARGE },
     head: [[estDossier(ex) ? 'Pièce' : 'N°', 'Date', estDossier(ex) ? 'Document' : 'Opération']],
@@ -283,6 +368,10 @@ export async function genererPdfCorrige(
 
   const corrige = new Map((ex.corrige ?? []).map((c) => [c.piece, c]));
   const corps: (string | { content: string; colSpan: number; styles: Record<string, unknown> })[][] = [];
+  for (const e of ex.ecrituresAutomatiques ?? []) {
+    corps.push([{ content: `Pièce ${e.piece} · ${dt(e.date)} · ${e.libelle} (déjà passée, donnée par l'énoncé)`, colSpan: 3, styles: { fillColor: GRIS, fontStyle: 'italic' } }]);
+    corps.push(...lignesCorrige(e.lignes));
+  }
   for (const op of ex.operations) {
     corps.push([{ content: `Pièce ${op.numero} · ${dt(op.date)} · ${op.texte}`, colSpan: 3, styles: { fillColor: GRIS, fontStyle: 'bold' } }]);
     const c = corrige.get(op.numero);
@@ -297,17 +386,20 @@ export async function genererPdfCorrige(
       for (const e of b.valeur) corps.push(...lignesCorrige(e.lignes));
     }
   }
-  y = titreSection(doc, 'Écritures', y);
-  autoTable(doc, {
-    startY: y,
-    margin: { left: MARGE, right: MARGE, bottom: 18 },
-    head: [['Débit', 'Crédit', 'Montant CHF']],
-    body: corps,
-    styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
-    headStyles: { fillColor: BLEU, textColor: 255 },
-    columnStyles: { 2: { halign: 'right', cellWidth: 30 } },
-  });
-  y = finY(doc, y) + 8;
+  // Bilan seul : pas d'écritures, seulement la fiche ci-dessous.
+  if (corps.length) {
+    y = titreSection(doc, 'Écritures', y);
+    autoTable(doc, {
+      startY: y,
+      margin: { left: MARGE, right: MARGE, bottom: 18 },
+      head: [['Débit', 'Crédit', 'Montant CHF']],
+      body: corps,
+      styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
+      headStyles: { fillColor: BLEU, textColor: 255 },
+      columnStyles: { 2: { halign: 'right', cellWidth: 30 } },
+    });
+    y = finY(doc, y) + 8;
+  }
 
   for (const t of complements) {
     y = titreSection(doc, t.titre, y);
@@ -470,8 +562,8 @@ export async function genererPdfCorrige(
 
   const bi = bilan(d);
   const cr = compteDeResultat(d);
-  for (const [titre, g, dr, tg, td] of [
-    ['Bilan après les opérations (avant bouclement)', lignesEtat(bi.actif, nom), lignesEtat(bi.passif, nom), m(bi.totalActif), m(bi.totalPassif)],
+  const etats = [
+    [estBilanSeul(ex) ? "Bilan d'ouverture ordonné" : 'Bilan après les opérations (avant bouclement)', lignesEtat(bi.actif, nom), lignesEtat(bi.passif, nom), m(bi.totalActif), m(bi.totalPassif)],
     [
       'Compte de résultat',
       [...lignesEtat(cr.charges, nom), ...(cr.resultat > 0 ? [["Bénéfice de l'exercice", '', m(cr.resultat)]] : [])],
@@ -479,7 +571,9 @@ export async function genererPdfCorrige(
       m(cr.totalEquilibre),
       m(cr.totalEquilibre),
     ],
-  ] as const) {
+  ] as const;
+  // Bilan seul : pas de compte de résultat.
+  for (const [titre, g, dr, tg, td] of estBilanSeul(ex) ? etats.slice(0, 1) : etats) {
     y = titreSection(doc, titre, y);
     autoTable(doc, {
       startY: y,
