@@ -114,7 +114,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Formulaires de l'éditeur pour pièces, débiteurs, créanciers et stock (`EditeurFacturationAvance.svelte`, 01.12.2026,
   sans maquette à la demande de l'enseignant ; JSON sous « Données brutes » ; `controlerModuleFacturation` bloque
   numéros vides, doublons et renvois orphelins). Restent : messages ciblés (« la TVA porte aussi sur le port ») ;
-  lecture du code QR par une application bancaire non encore essayée ; fusion dans `main` sur accord.
+  lecture du code QR par une application bancaire non encore essayée ; fusionné dans `main` le 01.12.2026 sur l'accord de l'enseignant (PR 41).
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances
