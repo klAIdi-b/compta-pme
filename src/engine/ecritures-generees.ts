@@ -160,12 +160,43 @@ const titres: Generateur[] = [
   (h) => { const a = cent(h, 3, 12); return q('Intérêts et provisions', `Constitution d'une provision pour une révision de machine prévue en janvier, ${fr(a)}.`, [D('6100', a), C('2600', a)]); },
 ];
 
+// ---------- 2ème CFC : marchandises (CREME, vol. 3, ch. 22 ; résumés du cours de l'enseignant, repris le 30.11.2026) ----------
+
+const marchandises: Generateur[] = [
+  (h) => { const a = cent(h, 2, 15); const tx = `Le fournisseur nous accorde un rabais de ${fr(a)} sur des marchandises abîmées (facture déjà comptabilisée).`; return q('Marchandises', tx, [D('2000', a), C('4209', a)], meme(tx, [`Le rabais diminue la dette et le coût des achats : ${fr(a)}.`])); },
+  (h) => {
+    const f = cent(h, 20, 90); const t = tirer(h, [2, 3]); const e = (f * t) / 100;
+    return q('Marchandises', `Paiement par la banque d'une facture de marchandises de ${fr(f)}, sous déduction d'un escompte de ${fr(e)}.`, [D('2000', f), C('1020', f - e), C('4209', e)],
+      { texte: `Paiement par la banque d'une facture de marchandises de ${fr(f)}, dans le délai d'escompte de ${t} %.`, calcul: [`Escompte : ${fr(f)} × ${t} % = ${fr(e)} ; payé : ${fr(f)} − ${fr(e)} = ${fr(f - e)}.`] });
+  },
+  (h) => { const a = cent(h, 2, 12); const tx = `Nous accordons à un client une remise de ${fr(a)} sur une vente à crédit (facture déjà comptabilisée).`; return q('Marchandises', tx, [D('3209', a), C('1100', a)], meme(tx, [`La remise diminue la créance et le chiffre d'affaires : ${fr(a)}.`])); },
+  (h) => {
+    const f = cent(h, 20, 90); const t = tirer(h, [2, 3]); const e = (f * t) / 100;
+    return q('Marchandises', `Un client paie par la banque notre facture de ${fr(f)}, sous déduction d'un escompte de ${fr(e)}.`, [D('1020', f - e), D('3209', e), C('1100', f)],
+      { texte: `Un client paie par la banque notre facture de ${fr(f)}, dans le délai d'escompte de ${t} %.`, calcul: [`Escompte : ${fr(f)} × ${t} % = ${fr(e)} ; reçu : ${fr(f)} − ${fr(e)} = ${fr(f - e)}.`] });
+  },
+  (h) => { const a = entier(h, 8, 60) * 1000; const tx = `Frais de transport d'un achat de marchandises, payés par la banque, ${fr(a)}.`; return q('Marchandises', tx, [D('4270', a), C('1020', a)], meme(tx, [`Les frais d'achats augmentent le coût des marchandises : ${fr(a)}.`])); },
+  (h) => { const a = entier(h, 8, 60) * 1000; const tx = `Frais de livraison des marchandises vendues, payés par la banque, ${fr(a)}.`; return q('Marchandises', tx, [D('3210', a), C('1020', a)], meme(tx, [`Les frais de ventes diminuent le chiffre d'affaires : ${fr(a)}.`])); },
+  (h) => { const a = cent(h, 2, 12); const tx = `Retour au fournisseur de marchandises défectueuses, ${fr(a)} (facture déjà comptabilisée).`; return q('Marchandises', tx, [D('2000', a), C('4200', a)], meme(tx, [`Le retour défait une partie de l'achat : ${fr(a)}.`])); },
+  (h) => { const a = cent(h, 2, 12); const tx = `Un client nous retourne des marchandises, ${fr(a)} (facture déjà comptabilisée).`; return q('Marchandises', tx, [D('3200', a), C('1100', a)], meme(tx, [`Le retour défait une partie de la vente : ${fr(a)}.`])); },
+  (h) => {
+    const si = cent(h, 200, 600); const v = cent(h, 10, 80);
+    return q('Marchandises', `Clôture : le stock de marchandises a augmenté de ${fr(v)} d'après l'inventaire.`, [D('1200', v), C('4280', v)],
+      { texte: `Clôture : stock de marchandises au bilan d'ouverture ${fr(si)} ; inventaire au 31 décembre ${fr(si + v)}.`, calcul: [`Augmentation du stock : ${fr(si + v)} − ${fr(si)} = ${fr(v)}.`] });
+  },
+  (h) => {
+    const si = cent(h, 200, 600); const v = cent(h, 10, 80);
+    return q('Marchandises', `Clôture : le stock de marchandises a diminué de ${fr(v)} d'après l'inventaire.`, [D('4280', v), C('1200', v)],
+      { texte: `Clôture : stock de marchandises au bilan d'ouverture ${fr(si)} ; inventaire au 31 décembre ${fr(si - v)}.`, calcul: [`Diminution du stock : ${fr(si)} − ${fr(si - v)} = ${fr(v)}.`] });
+  },
+];
+
 export const GENERATEURS_ECRITURES: Record<string, Generateur[]> = {
-  tva, amortissements, transitoires, creances, salaires, societes, titres,
+  tva, amortissements, transitoires, creances, salaires, societes, titres, marchandises,
 };
 
 /** Familles dont chaque écriture a un énoncé chiffré : le palier 3 y est proposé (maquette validée le 29.11.2026). */
-export const FAMILLES_PALIER_3 = ['tva', 'amortissements', 'transitoires', 'creances', 'salaires'];
+export const FAMILLES_PALIER_3 = ['tva', 'amortissements', 'transitoires', 'creances', 'salaires', 'marchandises'];
 
 export function genererEcriture(id: string, h: Hasard): QuestionComposee {
   const liste = GENERATEURS_ECRITURES[id];

@@ -367,6 +367,15 @@ export const GUIDE: PartieGuide[] = [
                 'commande (rabais, TVA et escompte arrondis aux 5 centimes, échéance), remplissez les ordres de paiement des ' +
                 'factures reçues (escompte seulement dans le délai) et contrôlez les paiements des clients sur le relevé bancaire. ' +
                 'Comptabilisez ensuite chaque pièce au journal. En évaluation, ces documents rapportent des points.',
+              'Module Facturation (espace « Facturation » du bandeau : Exercices, Mes documents, Évaluation) : « Documents de vente » pour établir une facture ' +
+                'complète (client, articles, rabais, port, conditions, montants) avec son aperçu et son PDF à section de paiement QR ; ' +
+                '« Débiteurs » pour rattacher les encaissements aux factures, indiquer la situation de chacune et établir les rappels ; ' +
+                '« Créanciers » pour contrôler les factures des fournisseurs (commande, réception, note de crédit), préparer les ordres ' +
+                'de paiement et lister les factures ouvertes. « Valider » ou « Vérifier » marque chaque champ « Juste » ou « À revoir » ' +
+                'en entraînement. « Articles et stock » fait établir l’état du stock (stock final, valeur au prix d’achat, articles à ' +
+                'recommander) ; « Pièces à traiter » fait trier le courrier du jour avant de le traiter. Les écritures se passent ' +
+                'toujours au journal. Dans l’espace enseignant, l’éditeur d’exercice permet d’ajouter le module (vide ou d’après ' +
+                'l’exemple) : entreprise, clients, articles, conditions et documents à établir ; le corrigé se calcule seul.',
               'Budget (2ème CFC et maturité, si l’enseignant le propose) : préparez le budget d’après la note de la direction, puis ' +
                 'comparez-le avec les chiffres effectifs (donnés, ou soldes de vos comptes) : écart = effectif − budget, écart en % ' +
                 '= écart ÷ budget × 100, appréciation (favorable, défavorable, conforme), cause principale et recommandation.',

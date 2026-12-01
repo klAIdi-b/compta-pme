@@ -25,6 +25,7 @@ export const SOMMAIRE: EntreeSommaire[] = [
   { id: 'amortissements', titre: 'Amortissements', niveau: 'CFC2' },
   { id: 'transitoires', titre: 'Actifs et passifs transitoires', niveau: 'CFC2' },
   { id: 'creances', titre: 'Pertes sur créances, créances douteuses et ducroire', niveau: 'CFC2' },
+  { id: 'provisions', titre: 'Provisions', niveau: 'CFC2' },
   { id: 'salaires', titre: 'Salaires et assurances sociales', niveau: 'CFC2' },
   { id: 'facturation', titre: 'Facturation et paiements', niveau: 'CFC2' },
   { id: 'budget', titre: 'Budget et analyse des écarts', niveau: 'CFC2' },
@@ -32,7 +33,6 @@ export const SOMMAIRE: EntreeSommaire[] = [
   { id: 'monnaies', titre: 'Monnaies étrangères', niveau: 'MP' },
   { id: 'proprietaire', titre: 'Rémunération du propriétaire', niveau: 'MP' },
   { id: 'societes', titre: 'Sociétés (SA, Sàrl) et répartition du bénéfice', niveau: 'MP' },
-  { id: 'provisions', titre: 'Provisions', niveau: 'MP' },
   { id: 'titres', titre: 'Titres et produits financiers', niveau: 'MP' },
   { id: 'immeubles', titre: 'Immeubles', niveau: 'MP' },
   { id: 'interets', titre: 'Intérêts, frais bancaires, escomptes et frais d\'achat', niveau: 'MP' },
@@ -115,6 +115,7 @@ const PARCOURS_CFC2: Record<string, Parcours> = {
   amortissements: 'cfc2',
   transitoires: 'cfc2',
   creances: 'cfc2',
+  provisions: 'cfc2', // CREME, vol. 3 (décision de l'enseignant du 30.11.2026)
 };
 export function parcoursChapitre(c: Pick<EntreeSommaire, 'id' | 'niveau'>): Parcours {
   if (c.niveau === 'CFC1') return 'cfc1';

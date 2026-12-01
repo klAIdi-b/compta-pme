@@ -339,7 +339,6 @@ export const manuelDelices: Exercice = {
   id: 'exercice-cfc3-imprimerie-delices-amortissements',
   titre: 'Imprimerie des Délices — amortissements de fin d’année',
   parcours: 'cfc2',
-  plusLoin: true,
   niveau: 'CFC2',
   filiere: 'CFC',
   difficulte: 3,
@@ -444,6 +443,302 @@ export const manuelMonnier: Exercice = {
     { piece: '12', lignes: s('5200', '2300', 36000) },
     { piece: '13', lignes: s('6100', '2300', 7500) },
     { piece: '14', lignes: s('6900', '2300', 2400) }, // 240'000 × 3 % × 4/12
+  ],
+};
+
+// Exercice de l'enseignant (2ème CFC, ch. 23, opérations 1 à 10), transformé le 30.11.2026 : mêmes écritures, autre
+// entreprise, autres montants, paiements de l'année ajoutés pour que les comptes de charges et de produits aient un solde
+// (dont l'extourne et le paiement de l'intérêt hypothécaire, demande de l'enseignant du 30.11.2026 : 6900 = 9'000).
+// Prêts accordés hors bilan (aucun compte du plan du cours, décision de l'enseignant du 30.11.2026) ; prime des
+// véhicules en 6200, 6300 admis (même décision).
+export const manuelMabillard: Exercice = {
+  id: 'exercice-cfc3-droguerie-mabillard-transitoires',
+  titre: 'Droguerie Mabillard — les quatre cas de transitoires',
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 3,
+  sujets: ['Charges payées d’avance', 'Charges à payer', 'Produit reçu d’avance', 'Produit à recevoir', 'Intérêt couru (prorata)', 'Variation de stock'],
+  raisonSociale: 'Droguerie Mabillard',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Pour cet exercice, la TVA est laissée de côté. Les opérations 1 à 7 ont eu lieu pendant l'année ; les opérations 8 à " +
+    "16 sont les écritures du 31 décembre : chaque charge et chaque produit doivent être rattachés à l'exercice qu'ils " +
+    'concernent. ' +
+    CONSIGNE,
+  situation:
+    "Nathalie Mabillard tient une droguerie à Carouge, Droguerie Mabillard. Elle est propriétaire du bâtiment, financé en " +
+    "partie par une dette hypothécaire, et livre ses clients avec une camionnette. Elle a aussi prêté de l'argent à un " +
+    "client et à un fournisseur.\n\n" +
+    "Avant de boucler l'exercice, elle vous demande de passer les écritures du 31 décembre : charges payées d'avance, " +
+    'charges à payer, produits reçus d’avance, produits à recevoir et variation du stock.',
+  operations: [
+    { numero: '1', date: '2026-01-01', texte: "Extourne du passif transitoire de l'exercice précédent : intérêt hypothécaire couru au 31.12.2025, 4'500.00." },
+    { numero: '2', date: '2026-06-30', texte: "Paiement par la banque de l'intérêt hypothécaire annuel, 9'000.00." },
+    { numero: '3', date: '2026-07-01', texte: "Paiement par la banque d'un contrat de maintenance de douze mois, du 01.07.2026 au 30.06.2027, 24'000.00 (autres charges d'exploitation)." },
+    { numero: '4', date: '2026-08-14', texte: "Achat de mobilier pour 10'000.00 : 30 % sont payés par la banque, le solde sera payé plus tard." },
+    { numero: '5', date: '2026-11-15', texte: "Paiement par la banque de la prime d'assurance de la camionnette pour 2027, 1'320.00." },
+    { numero: '6', date: '2026-12-01', texte: "Paiement par la banque du loyer d'un local de stockage pour décembre, janvier et février, 7'200.00." },
+    { numero: '7', date: '2026-12-20', texte: "Le client à qui la droguerie a prêté 24'000.00 à 3,5 % le 31.03.2026 verse d'avance par la banque l'intérêt annuel, qui échoit le 31.03.2027, 840.00." },
+    { numero: '8', date: '2026-12-31', texte: "Contrat de maintenance (opération 3) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '9', date: '2026-12-31', texte: "Frais de publicité : la location d'un panneau d'affichage pour décembre, janvier et février, 7'500.00, sera payée en janvier." },
+    { numero: '10', date: '2026-12-31', texte: "Loyer du local de stockage (opération 6) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '11', date: '2026-12-31', texte: "La facture de téléphone de décembre, estimée à 180.00, n'arrivera qu'en janvier. Cette charge doit figurer dans les comptes de cette année." },
+    { numero: '12', date: '2026-12-31', texte: "Prime d'assurance de la camionnette (opération 5) : elle concerne entièrement l'exercice prochain." },
+    { numero: '13', date: '2026-12-31', texte: "L'inventaire final montre que le stock de marchandises a diminué de 15'000.00." },
+    { numero: '14', date: '2026-12-31', texte: "Intérêt versé par le client (opération 7) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '15', date: '2026-12-31', texte: "Dette hypothécaire de 360'000.00 à 2,5 %, intérêt payable chaque année le 30 juin : comptabiliser l'intérêt couru." },
+    { numero: '16', date: '2026-12-31', texte: "Les intérêts courus au 31 décembre sur le prêt accordé à un fournisseur, payables en mars, se montent à 520.00." },
+  ],
+  ouvertureActif: montants({ '1000': 3000, '1020': 92000, '1100': 18000, '1200': 64000, '1510': 36000, '1530': 28000, '1600': 480000 }),
+  ouverturePassif: montants({ '2000': 14000, '2300': 4500, '2401': 360000, '2800': 342500 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: false, comptesAjoutes: ['6900'] },
+  corrige: [
+    { piece: '1', lignes: s('2300', '6900', 4500) },
+    { piece: '2', lignes: s('6900', '1020', 9000) },
+    { piece: '3', lignes: s('6700', '1020', 24000) },
+    { piece: '4', lignes: [D('1510', 10000), C('1020', 3000), C('2010', 7000)] },
+    { piece: '5', lignes: s('6200', '1020', 1320), variantes: [s('6300', '1020', 1320)] },
+    { piece: '6', lignes: s('6000', '1020', 7200) },
+    { piece: '7', lignes: s('1020', '6950', 840) },
+    { piece: '8', lignes: s('1300', '6700', 12000) }, // 6 mois sur 12
+    { piece: '9', lignes: s('6600', '2300', 2500) }, // décembre : 1 mois sur 3
+    { piece: '10', lignes: s('1300', '6000', 4800) }, // janvier et février : 2 mois sur 3
+    { piece: '11', lignes: s('6510', '2300', 180) },
+    { piece: '12', lignes: s('1300', '6200', 1320), variantes: [s('1300', '6300', 1320)] },
+    { piece: '13', lignes: s('4280', '1200', 15000) },
+    { piece: '14', lignes: s('6950', '2300', 210) }, // 24'000 × 3,5 % × 3/12 (janvier à mars 2027)
+    { piece: '15', lignes: s('6900', '2300', 4500) }, // 360'000 × 2,5 % × 6/12 (juillet à décembre)
+    { piece: '16', lignes: s('1300', '6950', 520) },
+  ],
+};
+
+// Exercice de l'enseignant (2ème CFC, ch. 23, opérations 11 à 17), transformé le 30.11.2026 : mêmes écritures, autre
+// entreprise, autres montants. La dissolution d'une part du ducroire (op. 16 de l'original) précède l'ajustement de fin
+// d'année (op. 13) pour que les deux restent cohérents dans un même dossier. Créances douteuses et 8510 : pour aller
+// plus loin. Ducroire par utilisation admis (correction.ts).
+export const manuelDunand: Exercice = {
+  id: 'exercice-cfc3-quincaillerie-dunand-creances',
+  titre: 'Quincaillerie Dunand — pertes, poursuites et ducroire',
+  parcours: 'cfc2',
+  plusLoin: true,
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 3,
+  sujets: ['Acte de défaut de biens', 'Frais de poursuite', 'Créances douteuses', 'Créance amortie récupérée', 'Ducroire'],
+  raisonSociale: 'Quincaillerie Dunand',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Pour cet exercice, la TVA est laissée de côté. Les frais de poursuite avancés sont à la charge du débiteur. Une " +
+    "créance amortie lors d'un exercice précédent et récupérée est un produit exceptionnel. " + CONSIGNE,
+  situation:
+    "Sylvie Dunand tient une quincaillerie à Plan-les-Ouates, Quincaillerie Dunand. Ses clients sont surtout des " +
+    "artisans du bâtiment, à qui elle accorde des délais de paiement. Cette année, plusieurs d'entre eux ont eu des " +
+    "difficultés.\n\n" +
+    "Elle vous confie le suivi de ses créances : pertes, poursuites, créances douteuses, montants récupérés, puis le " +
+    "ducroire.",
+  operations: [
+    { numero: '1', date: '2026-02-12', texte: "Le client Rochat nous doit 5'200.00 (facture déjà comptabilisée). Malgré nos poursuites, le montant est totalement perdu : l'Office des poursuites nous remet un acte de défaut de biens." },
+    { numero: '2', date: '2026-03-09', texte: "Nous poursuivons le client Pittet pour 12'400.00 et versons 55.00 par virement postal à l'Office des poursuites, comme avance de frais." },
+    { numero: '3', date: '2026-05-21', texte: "Il y a deux ans, nous avions complètement amorti une créance de 1'980.00. Contre toute attente, le client nous verse ce montant sur notre compte bancaire." },
+    { numero: '4', date: '2026-09-18', texte: "Le client Jaccoud nous devait 9'600.00 et ne répondait pas à nos relances. Les poursuites nous ont permis de récupérer 4'100.00 par virement bancaire ; le solde est perdu et l'Office des poursuites nous envoie un acte de défaut de biens." },
+    { numero: '5', date: '2026-10-30', texte: "Les clients à risque pour lesquels nous avions constitué une part de 5'000.00 du ducroire ont finalement tout payé : nous dissolvons cette part." },
+    { numero: '6', date: '2026-12-15', texte: "Après examen de toutes nos créances clients, nous estimons que 18'000.00 sont douteux et doivent être virés dans le compte approprié." },
+    { numero: '7', date: '2026-12-31', texte: "Ajustement du ducroire : il doit être porté à 5'400.00 en fin d'année." },
+  ],
+  ouvertureActif: montants({ '1000': 2500, '1010': 15000, '1020': 60000, '1100': 140000, '1200': 45000, '1510': 20000 }),
+  ouverturePassif: montants({ '1109': 18800, '2000': 22000, '2800': 241700 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: false },
+  corrige: [
+    { piece: '1', lignes: s('3805', '1100', 5200) },
+    { piece: '2', lignes: s('1100', '1010', 55) },
+    { piece: '3', lignes: s('1020', '8510', 1980) },
+    { piece: '4', lignes: [D('1020', 4100), D('3805', 5500), C('1100', 9600)] },
+    { piece: '5', lignes: s('1109', '3805', 5000) },
+    { piece: '6', lignes: s('1108', '1100', 18000) },
+    { piece: '7', lignes: s('1109', '3805', 8400) }, // 18'800 − 5'000 = 13'800 ; 13'800 − 5'400
+  ],
+};
+
+// Synthèse de clôture de 2ème CFC d'après le manuel CREME, vol. 3, exercice 24.13 (cours de l'enseignant, ec8c35),
+// transformée le 30.11.2026 : mêmes écritures de clôture (amortissements directs, diminution du ducroire, charge à
+// payer, charge payée d'avance, augmentation du stock), autre entreprise, montants en francs ; année résumée par des
+// récapitulatifs, comme Horlogerie Perrin ; ducroire de 5 % des créances clients (sans créances douteuses).
+export const manuelBonvin: Exercice = {
+  id: 'exercice-cfc4-epicerie-bonvin-cloture',
+  titre: 'Épicerie Bonvin — clôture annuelle (synthèse de 2ème CFC)',
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 4,
+  sujets: ['Amortissements', 'Ducroire', 'Charges à payer', "Charges payées d'avance", 'Variation de stock', 'Bouclement'],
+  raisonSociale: 'Épicerie Bonvin',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Pour cet exercice, la TVA est laissée de côté. Les opérations 1 à 6 résument l'année ; les opérations 7 à 12 sont " +
+    "les écritures de clôture du 31 décembre. Les immobilisations sont amorties selon la méthode directe. " +
+    `${CONSIGNE} Bouclez ensuite l'exercice.`,
+  situation:
+    "Léa Bonvin tient une épicerie fine aux Eaux-Vives, Épicerie Bonvin. Elle est propriétaire de l'immeuble commercial " +
+    "et de ses machines (trancheuses, chambre froide, caisse enregistreuse).\n\n" +
+    "Les opérations de l'année sont résumées par des récapitulatifs. Elle vous demande de passer les écritures de " +
+    "clôture, puis de boucler l'exercice : amortissements, ducroire, charges à rattacher au bon exercice et stock final.",
+  operations: [
+    { numero: '1', date: '2026-12-20', texte: "Récapitulatif de l'année : ventes de marchandises à crédit, 1'200'000.00." },
+    { numero: '2', date: '2026-12-20', texte: "Récapitulatif de l'année : paiements des clients sur le compte bancaire, 1'160'000.00." },
+    { numero: '3', date: '2026-12-20', texte: "Récapitulatif de l'année : achats de marchandises à crédit, 700'000.00." },
+    { numero: '4', date: '2026-12-20', texte: "Récapitulatif de l'année : paiements aux fournisseurs par la banque, 690'000.00." },
+    { numero: '5', date: '2026-12-20', texte: "Récapitulatif de l'année : salaires payés par la banque, 260'000.00 ; autres charges d'exploitation payées par la banque, 95'000.00." },
+    { numero: '6', date: '2026-12-20', texte: "Récapitulatif de l'année : primes d'assurance payées par la banque, 41'000.00, dont la prime d'assurance responsabilité civile de l'année prochaine." },
+    { numero: '7', date: '2026-12-31', texte: 'Amortissement des machines : 25 % de leur valeur comptable.' },
+    { numero: '8', date: '2026-12-31', texte: "Amortissement de l'immeuble commercial : 1 % de sa valeur comptable." },
+    { numero: '9', date: '2026-12-31', texte: 'Ajustement du ducroire : il doit correspondre à 5 % des créances clients.' },
+    { numero: '10', date: '2026-12-31', texte: "Diverses charges d'exploitation de l'année, 14'000.00, sont à payer : les factures ne sont pas encore reçues." },
+    { numero: '11', date: '2026-12-31', texte: "La prime d'assurance responsabilité civile de l'année prochaine, 24'000.00, est comprise dans les primes payées (opération 6)." },
+    { numero: '12', date: '2026-12-31', texte: "L'inventaire du stock de marchandises au 31 décembre se monte à 186'000.00." },
+  ],
+  ouvertureActif: montants({ '1000': 4000, '1020': 95000, '1100': 380000, '1200': 150000, '1500': 240000, '1600': 500000 }),
+  ouverturePassif: montants({ '1109': 24000, '2000': 110000, '2010': 90000, '2401': 300000, '2800': 845000 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: true },
+  corrige: [
+    { piece: '1', lignes: s('1100', '3200', 1200000) },
+    { piece: '2', lignes: s('1020', '1100', 1160000) },
+    { piece: '3', lignes: s('4200', '2000', 700000) },
+    { piece: '4', lignes: s('2000', '1020', 690000) },
+    { piece: '5', lignes: [D('5200', 260000), D('6700', 95000), C('1020', 355000)] },
+    { piece: '6', lignes: s('6300', '1020', 41000) },
+    { piece: '7', lignes: s('6800', '1500', 60000) }, // 240'000 × 25 %
+    { piece: '8', lignes: s('6800', '1600', 5000) }, // 500'000 × 1 %
+    { piece: '9', lignes: s('1109', '3805', 3000) }, // 420'000 × 5 % = 21'000 ; ducroire 24'000
+    { piece: '10', lignes: s('6700', '2300', 14000) },
+    { piece: '11', lignes: s('1300', '6300', 24000) },
+    { piece: '12', lignes: s('1200', '4280', 36000) }, // 186'000 − 150'000
+  ],
+};
+
+// Cours de 2ème CFC de l'enseignant, ch. 22 (exercice 12.c du support « Rapports financiers »), transformé le
+// 30.11.2026 : mêmes écritures, autre entreprise, autres montants. L'opération 1 de l'original (rectifier une écriture
+// fausse déjà passée) n'est pas reprise : le dossier de l'élève ne contient pas cette écriture.
+export const manuelChevalley: Exercice = {
+  id: 'exercice-cfc2-ordinateurs-chevalley-marchandises',
+  titre: 'Ordinateurs Chevalley — marchandises, escomptes et frais',
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 2,
+  sujets: ['Déductions accordées et obtenues', 'Escomptes', "Frais d'achats et de ventes", 'Retours', 'Prélèvement de marchandises', 'Variation de stock'],
+  raisonSociale: 'Ordinateurs Chevalley',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Pour cet exercice, la TVA est laissée de côté. Distinguez Dettes fournisseurs (marchandises) et Autres dettes (autres " +
+    `factures). ${CONSIGNE}`,
+  situation:
+    "Marc Chevalley vend des ordinateurs et des accessoires dans son magasin de Lancy, Ordinateurs Chevalley. Il " +
+    "possède du mobilier et l'infrastructure informatique du magasin, et rembourse peu à peu la dette hypothécaire de " +
+    "ses locaux.\n\nIl vous confie les écritures de l'année, de l'achat des marchandises jusqu'au stock final.",
+  operations: [
+    { numero: '1', date: '2026-12-31', texte: "Nous comptabilisons l'amortissement des ordinateurs, 1'800.00, et celui du mobilier, 6'200.00 (méthode directe)." },
+    { numero: '2', date: '2026-02-14', texte: "Nous achetons un nouvel ordinateur pour le magasin, 4'200.00. Le vendeur reprend notre ancien ordinateur à sa valeur comptable, 600.00. Nous versons 2'400.00 en espèces et paierons le solde plus tard." },
+    { numero: '3', date: '2026-03-31', texte: "La banque nous envoie un avis de crédit de 1'240.00 pour des intérêts en notre faveur." },
+    { numero: '4', date: '2026-04-15', texte: "Virement bancaire de 12'000.00 pour rembourser une partie de notre dette hypothécaire." },
+    { numero: '5', date: '2026-05-05', texte: "Nous versons en espèces une commission de 6'300.00 à un de nos représentants (employé de l'entreprise : c'est un salaire)." },
+    { numero: '6', date: '2026-05-20', texte: "Nous facturons à un client des marchandises pour 5'600.00 et payons en espèces 50.00 de frais de port pour cette livraison." },
+    { numero: '7', date: '2026-05-28', texte: 'Le client nous retourne des emballages vides, facturés avec la livraison, pour 300.00 (opération 6).' },
+    { numero: '8', date: '2026-06-02', texte: "Le client paie le solde dû sur notre compte bancaire, sous déduction d'un escompte de 2 % (opérations 6 et 7)." },
+    { numero: '9', date: '2026-07-08', texte: "Nous livrons des marchandises à un client, facturées 2'800.00, et payons en espèces 60.00 de frais de port." },
+    { numero: '10', date: '2026-08-19', texte: "Nous comptabilisons la facture d'un fournisseur de marchandises, 5'200.00, payable à 30 jours net ou à 10 jours avec 3 % d'escompte." },
+    { numero: '11', date: '2026-08-20', texte: 'Nous payons en espèces 280.00 de droits de douane pour cet achat.' },
+    { numero: '12', date: '2026-08-24', texte: "Nous retournons des marchandises non conformes ; le fournisseur nous envoie une note de crédit de 800.00 (opération 10)." },
+    { numero: '13', date: '2026-08-28', texte: "Virement bancaire du solde dû à ce fournisseur, sous déduction de l'escompte auquel nous avons droit (opérations 10 et 12)." },
+    { numero: '14', date: '2026-12-15', texte: "Le propriétaire prend des marchandises pour son usage personnel, 900.00." },
+    { numero: '15', date: '2026-12-31', texte: "Le stock initial était de 1'600.00 ; l'inventaire final se monte à 2'350.00." },
+  ],
+  ouvertureActif: montants({ '1000': 15000, '1010': 4000, '1020': 40000, '1100': 6000, '1200': 1600, '1510': 30000, '1521': 8000 }),
+  ouverturePassif: montants({ '2000': 3000, '2010': 2000, '2401': 60000, '2800': 39600 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: false },
+  corrige: [
+    { piece: '1', lignes: [D('6800', 8000), C('1521', 1800), C('1510', 6200)] },
+    { piece: '2', lignes: [D('1521', 4200), C('1521', 600), C('1000', 2400), C('2010', 1200)] },
+    { piece: '3', lignes: s('1020', '6950', 1240) },
+    { piece: '4', lignes: s('2401', '1020', 12000) },
+    { piece: '5', lignes: s('5200', '1000', 6300) },
+    { piece: '6', lignes: [...s('1100', '3200', 5600), ...s('3210', '1000', 50)] },
+    { piece: '7', lignes: s('3200', '1100', 300) },
+    { piece: '8', lignes: [D('1020', 5194), D('3209', 106), C('1100', 5300)] }, // 5'600 − 300 = 5'300 ; 2 % = 106
+    { piece: '9', lignes: [...s('1100', '3200', 2800), ...s('3210', '1000', 60)] },
+    { piece: '10', lignes: s('4200', '2000', 5200) },
+    { piece: '11', lignes: s('4270', '1000', 280) },
+    { piece: '12', lignes: s('2000', '4200', 800) },
+    { piece: '13', lignes: [D('2000', 4400), C('4209', 132), C('1020', 4268)] }, // 5'200 − 800 = 4'400 ; 3 % = 132
+    { piece: '14', lignes: s('2850', '3720', 900) },
+    { piece: '15', lignes: s('1200', '4280', 750) },
+  ],
+};
+
+// Cours de 2ème CFC de l'enseignant, ch. 22 (« Récit de journalisation », ancien test), transformé le 30.11.2026 :
+// mêmes écritures, autre entreprise, autres montants (escompte fournisseur ramené à 3 %).
+export const manuelFavez: Exercice = {
+  id: 'exercice-cfc2-maroquinerie-favez-marchandises',
+  titre: 'Maroquinerie Favez — une année de marchandises',
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 2,
+  sujets: ['Escomptes accordés et obtenus', 'Retours', "Frais d'achats", 'Prélèvement de marchandises', 'Amortissements', 'Variation de stock'],
+  raisonSociale: 'Maroquinerie Favez',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction: `Pour cet exercice, la TVA est laissée de côté. Le stock initial est de 96'000.00. ${CONSIGNE}`,
+  situation:
+    "Claire Favez tient une maroquinerie à la rue du Marché, Maroquinerie Favez : sacs, ceintures et petite " +
+    "maroquinerie, en partie importés d'Italie. Elle livre ses clients professionnels avec un véhicule acheté cette " +
+    "année.\n\nElle vous demande de passer les écritures de l'année.",
+  operations: [
+    { numero: '1', date: '2026-02-03', texte: "Achat à crédit de marchandises destinées à la vente, 12'000.00." },
+    { numero: '2', date: '2026-02-20', texte: "Un client paie sa facture par virement bancaire, 4'365.00. La facture comptabilisée s'élevait à 4'500.00 ; la différence est l'escompte que nous lui accordons." },
+    { numero: '3', date: '2026-03-10', texte: "Un client nous retourne des marchandises déjà facturées, 1'600.00." },
+    { numero: '4', date: '2026-03-12', texte: "Nous payons par virement bancaire 11'640.00 la facture de notre fournisseur (opération 1). La différence est un escompte pour paiement rapide." },
+    { numero: '5', date: '2026-04-01', texte: "Achat d'un véhicule de livraison, 21'400.00 : nous virons 15'400.00 par la banque, le solde sera payé dans les 30 jours." },
+    { numero: '6', date: '2026-06-25', texte: "Paiement des salaires des employés par virement bancaire, 47'800.00." },
+    { numero: '7', date: '2026-07-14', texte: 'La propriétaire prend des marchandises pour son usage personnel, 640.00.' },
+    { numero: '8', date: '2026-09-02', texte: 'Nous payons en espèces 90.00 de frais de douane pour des marchandises importées.' },
+    { numero: '9', date: '2026-12-31', texte: "Nous comptabilisons l'amortissement du véhicule, 420.00, et celui des ordinateurs, 160.00 (méthode directe)." },
+    { numero: '10', date: '2026-11-20', texte: "Ventes de marchandises à crédit, 22'300.00." },
+    { numero: '11', date: '2026-11-27', texte: 'Nous retournons des marchandises au fournisseur, 510.00.' },
+    { numero: '12', date: '2026-12-31', texte: 'La banque nous verse 165.00 d’intérêts en notre faveur.' },
+    { numero: '13', date: '2026-12-31', texte: "Le stock final se monte à 88'500.00." },
+  ],
+  ouvertureActif: montants({ '1000': 3000, '1020': 95000, '1100': 30000, '1200': 96000, '1521': 4000 }),
+  ouverturePassif: montants({ '2000': 15000, '2010': 3000, '2800': 210000 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: false },
+  corrige: [
+    { piece: '1', lignes: s('4200', '2000', 12000) },
+    { piece: '2', lignes: [D('1020', 4365), D('3209', 135), C('1100', 4500)] },
+    { piece: '3', lignes: s('3200', '1100', 1600) },
+    { piece: '4', lignes: [D('2000', 12000), C('1020', 11640), C('4209', 360)] },
+    { piece: '5', lignes: [D('1530', 21400), C('1020', 15400), C('2010', 6000)] },
+    { piece: '6', lignes: s('5200', '1020', 47800) },
+    { piece: '7', lignes: s('2850', '3720', 640) },
+    { piece: '8', lignes: s('4270', '1000', 90) },
+    { piece: '9', lignes: [D('6800', 580), C('1530', 420), C('1521', 160)] },
+    { piece: '10', lignes: s('1100', '3200', 22300) },
+    { piece: '11', lignes: s('2000', '4200', 510) },
+    { piece: '12', lignes: s('1020', '6950', 165) },
+    { piece: '13', lignes: s('4280', '1200', 7500) }, // 96'000 − 88'500
   ],
 };
 
@@ -671,5 +966,5 @@ export const manuelArve: Exercice = {
 };
 
 export const exercicesManuel: Exercice[] = [
-  manuelGolay, manuelCaveEauxVives, manuelVuilleumier, manuelJaquier, manuelDelices, manuelMonnier, manuelPerrin, manuelAlize, manuelArve,
+  manuelGolay, manuelCaveEauxVives, manuelVuilleumier, manuelJaquier, manuelDelices, manuelMonnier, manuelMabillard, manuelDunand, manuelBonvin, manuelChevalley, manuelFavez, manuelPerrin, manuelAlize, manuelArve,
 ];

@@ -245,6 +245,61 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
     },
   ],
 
+  // ------------------------------------------------------------------------- Marchandises (2ème CFC)
+  // CREME, vol. 3, ch. 22, et résumés du cours de l'enseignant (repris le 30.11.2026).
+  'marchandises-cfc2': [
+    {
+      titre: '1. Une facture qui change après coup',
+      texte: [
+        "En 1ère CFC, un achat de marchandises était simple : Achats de marchandises au débit, Dettes fournisseurs au crédit. Mais une facture change souvent après coup : la marchandise est abîmée, le client a payé vite, le transport coûte en plus.",
+        "Chaque fois, on ne touche pas à l'écriture de départ. On passe une nouvelle écriture qui la corrige, dans un compte qui montre clairement ce qui s'est passé.",
+      ],
+      definitions: [
+        { terme: 'Rabais', definition: 'réduction de prix accordée après coup, par exemple pour une marchandise abîmée.' },
+        { terme: 'Remise', definition: 'réduction de prix accordée à un bon client ou pour une grosse quantité.' },
+        { terme: 'Escompte', definition: 'réduction accordée pour un paiement rapide, dans le délai prévu sur la facture.' },
+      ],
+    },
+    {
+      titre: '2. Côté achats : les déductions obtenues',
+      texte: [
+        "Un rabais, une remise ou un escompte obtenu diminue ce que l'on doit au fournisseur. En face, on ne diminue pas directement les achats : on crédite Déductions obtenues, un compte qui corrige les achats.",
+        "Au paiement avec escompte, l'écriture est composée : la dette disparaît en entier, la banque ne paie que le montant réduit, la différence va en déductions obtenues.",
+      ],
+      exemple: ex("Facture de marchandises de 5'000.00 payée par la banque avec 2 % d'escompte :", {
+        tableau: T(['Débit', 'Crédit'], ["Dettes fournisseurs 5'000.00", "Banque 4'900.00 et Déductions obtenues 100.00"]),
+      }),
+      exemples: [ex('Retour au fournisseur de marchandises défectueuses, 300.00 :', { lignes: ['Dettes fournisseurs / Achats de marchandises, 300.00 : le retour défait une partie de l’achat.'] })],
+      retenir: "Frais de transport d'un achat : au débit de Frais d'achats ; ils augmentent le coût des marchandises.",
+    },
+    {
+      titre: '3. Côté ventes : les déductions accordées',
+      texte: [
+        "C'est le miroir des achats. Un rabais, une remise ou un escompte accordé diminue la créance sur le client ; en face, on débite Déductions accordées, un compte qui corrige les ventes.",
+        "Les frais de livraison payés pour vendre vont au débit de Frais de ventes : ils diminuent eux aussi le chiffre d'affaires.",
+      ],
+      exemple: ex("Un client paie par la banque notre facture de 3'000.00 avec 2 % d'escompte :", {
+        tableau: T(['Débit', 'Crédit'], ["Banque 2'940.00 et Déductions accordées 60.00", "Créances clients 3'000.00"]),
+      }),
+      piege: 'Un retour de marchandises par un client ne passe pas en déductions accordées : il défait la vente, au débit de Ventes de marchandises.',
+    },
+    {
+      titre: '4. À la clôture : le stock et la marge brute',
+      texte: [
+        "Pendant l'année, le compte Stock ne bouge pas : achats et ventes passent par les comptes de charges et de produits. À la clôture, l'inventaire donne le stock réel, et l'on comptabilise seulement la différence avec le stock au bilan d'ouverture.",
+        "On peut alors calculer la marge brute : ce que les ventes rapportent de plus que ce qu'ont coûté les marchandises vendues.",
+      ],
+      methode: [
+        "Stock augmenté : Stock de marchandises / Variation de stocks ; stock diminué : l'écriture inverse.",
+        'CAN = ventes − déductions accordées − frais de ventes.',
+        "PRAMA = achats + frais d'achats − déductions obtenues ; PRAMV = PRAMA − augmentation du stock, ou + diminution.",
+        'Marge brute = CAN − PRAMV.',
+      ],
+      exemple: ex("Stock au 1er janvier 40'000.00, inventaire au 31 décembre 46'000.00 :", { lignes: ["Augmentation de 6'000.00 : Stock de marchandises / Variation de stocks, 6'000.00."] }),
+      retenir: "Une augmentation du stock diminue le PRAMV : une partie des achats de l'année n'a pas encore été vendue.",
+    },
+  ],
+
   // ------------------------------------------------------------------------- Pertes sur créances et ducroire
   'creances-ecritures': [
     {

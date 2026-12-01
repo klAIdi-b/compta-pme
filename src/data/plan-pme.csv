@@ -46,10 +46,10 @@ numero;intitule;classe;type;niveau_min
 2400;Emprunt bancaire à long terme;2;passif;CFC1
 2401;Dettes hypothécaires;2;passif;CFC1
 2500;Emprunt à long terme auprès de tiers;2;passif;-
-2600;Provision pour réparations;2;passif;MP
+2600;Provision pour réparations;2;passif;CFC2
 2640;Provision pour impôts;2;passif;MP
-2660;Provision pour litiges;2;passif;MP
-2690;Autres provisions;2;passif;MP
+2660;Provision pour litiges;2;passif;CFC2
+2690;Autres provisions;2;passif;CFC2
 2800;Capital;2;passif;CFC1
 2810;Capital-participations;2;passif;MP
 2850;Privé;2;passif;CFC1

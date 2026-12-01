@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compta PME · maquette : module Facturation</title>
+<style>
+/* Maquette du 30.11.2026 : module Facturation complet (documents de vente, débiteurs, créanciers, articles et stock,
+   clients et fournisseurs), demandé par l'enseignant pour les exercices du manuel CREME (vol. 3, ch. 25, conçus pour
+   Crésus Facturation). L'élève passe lui-même les écritures au journal. Variables du design system (theme.css).
+   Données fictives. Rien n'est appliqué au logiciel. */
+:root {
+  --t-12: .75rem; --t-13: .8125rem; --t-14: .875rem; --t-15: .9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  --r-1: 4px; --r-2: 6px; --r-3: 8px;
+  --c-succes: #1d6b3a; --c-succes-fond: #e6f3ea; --c-erreur: #b00020; --c-erreur-fond: #fdecee;
+  --c-avert: #7a5200; --c-avert-fond: #fff5db; --c-avert-trait: #c98a00; --c-info-fond: #eaf1f8;
+  --c-structure: #1f4e78; --c-nuit: #11304d; --c-selection: #d6e4f0; --c-zebra: #fafbfd; --c-survol: #eef4fa;
+  --c-action: #c4501a; --c-accent: #e8601c; --c-fond: #fff; --c-fond-2: #f4f6fa; --c-fond-tete: #f8fafc;
+  --c-texte: #1b2430; --c-texte-2: #56616f; --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6;
+  --c-fond-page: #f6f7f9; --c-encre: #0f2742; --c-bleu-doux: #eaf1f8; --c-orange-doux: #fdf0e8;
+  --ombre-haute: 0 10px 30px rgba(15, 39, 66, .1), 0 2px 6px rgba(15, 39, 66, .06);
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-14); line-height: 1.5; color: var(--c-texte); background: #e9edf3; padding-bottom: var(--e-7); }
+h1, h2, h3, p, ul, ol { margin: 0; }
+.mt, td.m, th.m { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sous { color: var(--c-texte-2); }
+.petit { font-size: var(--t-12); color: var(--c-texte-2); }
+
+/* Présentation de la maquette */
+.cadre { max-width: 1320px; margin: 0 auto; padding: 0 var(--e-4); }
+.intro { margin-top: var(--e-6); display: grid; gap: var(--e-2); }
+.intro h1 { font-size: var(--t-26); color: var(--c-encre); }
+.note-maquette { margin-top: var(--e-3); background: var(--c-avert-fond); border: 1px solid var(--c-avert-trait); border-left-width: 4px; border-radius: var(--r-2); padding: var(--e-3) var(--e-4); color: var(--c-avert); }
+.etiquette { margin: var(--e-6) auto var(--e-2); max-width: 1320px; padding: 0 var(--e-4); font-size: var(--t-12); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--c-texte-2); }
+.explication { max-width: 1320px; margin: var(--e-2) auto 0; padding: 0 var(--e-4); color: var(--c-texte-2); font-size: var(--t-13); }
+
+/* Application */
+.ecran { max-width: 1320px; margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: var(--ombre-haute); background: var(--c-fond-page); }
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 600px; }
+.lateral { background: var(--c-nuit); color: #fff; padding: var(--e-4) var(--e-3); display: flex; flex-direction: column; gap: 2px; font-size: var(--t-13); }
+.marque { display: flex; align-items: center; gap: 10px; padding: var(--e-1) var(--e-2) var(--e-4); font-weight: 650; font-size: var(--t-15); }
+.logo { width: 28px; height: 28px; border-radius: 7px; background: var(--c-action); display: grid; place-items: center; font-size: var(--t-12); }
+.rubrique { margin: var(--e-3) var(--e-2) var(--e-1); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #9fb3c8; }
+.nav { padding: 7px var(--e-2); border-radius: var(--r-2); color: #dbe6f1; display: flex; justify-content: space-between; }
+.nav.actif { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 var(--c-accent); }
+.nav .compte { font-size: 11px; background: rgba(255, 255, 255, .14); border-radius: 10px; padding: 0 7px; }
+.principal { display: flex; flex-direction: column; min-width: 0; }
+.barre-haut { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-3) var(--e-5); background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); }
+.fil { color: var(--c-texte-2); font-size: var(--t-13); }
+.fil b { color: var(--c-encre); }
+.puce { font-size: var(--t-12); background: var(--c-bleu-doux); color: var(--c-structure); border: 1px solid var(--c-selection); border-radius: 999px; padding: 1px 10px; font-weight: 600; }
+.onglets { display: flex; gap: 2px; padding: 0 var(--e-5); background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); }
+.onglet { padding: 10px var(--e-3); font-size: var(--t-13); color: var(--c-texte-2); border-bottom: 2px solid transparent; }
+.onglet.actif { color: var(--c-encre); font-weight: 650; border-bottom-color: var(--c-accent); }
+.contenu { padding: var(--e-5); display: grid; gap: var(--e-4); align-content: start; }
+.entete { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e-4); flex-wrap: wrap; }
+.entete h2 { font-size: var(--t-20); color: var(--c-encre); }
+.actions { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+.btn { font: inherit; font-size: var(--t-13); border: 1px solid var(--c-bordure); background: var(--c-fond); color: var(--c-texte); border-radius: var(--r-2); padding: 7px var(--e-3); min-height: 34px; display: inline-flex; align-items: center; gap: 6px; }
+.btn-principal { background: var(--c-action); border-color: var(--c-action); color: #fff; font-weight: 600; }
+.btn-lien { border-color: transparent; background: transparent; color: var(--c-structure); padding-left: 0; padding-right: 0; }
+.carte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); overflow: hidden; }
+.carte-tete { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); }
+.carte-tete h3 { font-size: var(--t-15); color: var(--c-encre); }
+.carte-corps { padding: var(--e-4); display: grid; gap: var(--e-3); }
+table { border-collapse: collapse; width: 100%; font-size: var(--t-13); }
+th { text-align: left; font-weight: 600; color: var(--c-texte-2); background: var(--c-fond-tete); padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--c-bordure-2); white-space: nowrap; }
+td { padding: 7px var(--e-3); border-bottom: 1px solid var(--c-bordure-3); vertical-align: middle; }
+tbody tr:nth-child(even) td { background: var(--c-zebra); }
+tr.choisi td { background: var(--c-selection) !important; }
+.statut { display: inline-block; font-size: var(--t-12); font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid; white-space: nowrap; }
+.s-brouillon { color: var(--c-texte-2); border-color: var(--c-bordure-2); background: var(--c-fond-2); }
+.s-ouverte { color: var(--c-structure); border-color: var(--c-selection); background: var(--c-bleu-doux); }
+.s-payee { color: var(--c-succes); border-color: #b9dcc4; background: var(--c-succes-fond); }
+.s-echue { color: var(--c-erreur); border-color: #f2b8c0; background: var(--c-erreur-fond); }
+.s-avert { color: var(--c-avert); border-color: #ecd08a; background: var(--c-avert-fond); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e-3); }
+.kpi { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); }
+.kpi .lib { font-size: var(--t-12); color: var(--c-texte-2); }
+.kpi .val { font-size: var(--t-20); font-weight: 650; color: var(--c-encre); font-variant-numeric: tabular-nums; }
+.kpi .val.rouge { color: var(--c-erreur); }
+.filtres { display: flex; gap: var(--e-2); flex-wrap: wrap; align-items: center; padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-bordure-3); }
+.champ { display: inline-flex; align-items: center; min-height: 32px; border: 1px solid var(--c-bordure); border-radius: var(--r-1); padding: 3px var(--e-2); background: #fff; font-size: var(--t-13); color: var(--c-texte); }
+.champ.vide { color: var(--c-texte-2); }
+.champ.liste::after { content: '▾'; margin-left: auto; padding-left: var(--e-3); color: var(--c-texte-2); font-size: 11px; }
+.champ.large { min-width: 260px; }
+.champ.num { justify-content: flex-end; font-variant-numeric: tabular-nums; min-width: 90px; }
+.ligne-champs { display: grid; gap: var(--e-3); grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+.groupe { display: grid; gap: 4px; }
+.groupe label { font-size: var(--t-12); color: var(--c-texte-2); font-weight: 600; }
+.edition { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--e-4); align-items: start; }
+.totaux { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--e-5); justify-content: end; margin-left: auto; min-width: 300px; font-size: var(--t-13); }
+.totaux .fort { font-weight: 650; color: var(--c-encre); border-top: 1px solid var(--c-bordure-2); padding-top: 4px; }
+.info { background: var(--c-info-fond); border-radius: var(--r-2); padding: var(--e-2) var(--e-3); font-size: var(--t-13); color: var(--c-structure); }
+.avert { background: var(--c-avert-fond); border-left: 3px solid var(--c-avert-trait); border-radius: var(--r-1); padding: var(--e-2) var(--e-3); font-size: var(--t-13); color: var(--c-avert); }
+
+/* Aperçu du document (page A4 réduite) */
+.apercu { background: #d9dee6; padding: var(--e-4); border-radius: var(--r-3); }
+.page-a4 { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .15); padding: 26px 28px 0; font-size: 11px; line-height: 1.45; color: #1b2430; font-family: Helvetica, Arial, sans-serif; }
+.page-a4 .haut { display: flex; justify-content: space-between; gap: 16px; }
+.page-a4 .emetteur b { font-size: 13px; color: var(--c-structure); }
+.page-a4 .dest { margin: 22px 0 18px auto; width: 46%; }
+.page-a4 h4 { font-size: 15px; margin: 0 0 6px; color: #0f2742; }
+.page-a4 table { font-size: 10.5px; }
+.page-a4 th { background: #f1f4f8; padding: 4px 6px; }
+.page-a4 td { padding: 4px 6px; }
+.page-a4 .conditions { margin: 10px 0 16px; color: #444; }
+.qr { margin: 0 -28px; border-top: 1px dashed #777; display: grid; grid-template-columns: 34% 66%; font-size: 9.5px; }
+.qr > div { padding: 10px 12px 14px; }
+.qr .recepisse { border-right: 1px dashed #777; }
+.qr h5 { font-size: 11px; margin: 0 0 6px; }
+.qr .code { width: 92px; height: 92px; margin: 4px 0 8px; background:
+  repeating-linear-gradient(90deg, #1b2430 0 4px, #fff 4px 7px), repeating-linear-gradient(0deg, #1b2430 0 3px, #fff 3px 8px);
+  background-blend-mode: multiply; position: relative; }
+.qr .code::after { content: ''; position: absolute; inset: 38px; background: #fff; border: 3px solid #fff; outline: 2px solid #1b2430; }
+.qr .section { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+
+/* Rapprochement */
+.rapprochement { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); align-items: start; }
+.fleche { color: var(--c-texte-2); }
+
+/* Questions */
+.questions { max-width: 1320px; margin: var(--e-6) auto 0; padding: 0 var(--e-4); }
+.questions ol { display: grid; gap: var(--e-2); padding-left: 1.3rem; }
+.questions li { line-height: 1.55; }
+
+/* Vue élève : liste des tâches et retour */
+.taches { display: grid; gap: 2px; padding: var(--e-2) 0; }
+.tache { display: grid; grid-template-columns: 22px 1fr; gap: var(--e-2); padding: var(--e-2) var(--e-4); font-size: var(--t-13); align-items: start; }
+.tache .rond { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--c-bordure); margin-top: 2px; }
+.tache.fait .rond { background: var(--c-succes); border-color: var(--c-succes); }
+.tache.courante { background: var(--c-orange-doux); box-shadow: inset 3px 0 0 var(--c-accent); }
+.tache.courante .rond { border-color: var(--c-accent); }
+.tache.fait span:last-child { color: var(--c-texte-2); text-decoration: line-through; }
+.retour-err { background: var(--c-erreur-fond); border-left: 3px solid var(--c-erreur); border-radius: var(--r-1); padding: var(--e-2) var(--e-3); font-size: var(--t-13); color: var(--c-erreur); }
+.champ.faux { border-color: var(--c-erreur); box-shadow: 0 0 0 1px var(--c-erreur); }
+.champ.juste { border-color: var(--c-succes); }
+.suggestions { border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); background: #fff; box-shadow: var(--ombre-haute); font-size: var(--t-13); margin-top: 4px; }
+.suggestions div { padding: 6px var(--e-3); display: flex; justify-content: space-between; gap: var(--e-3); }
+.suggestions div.designe { background: var(--c-selection); }
+.menu-ouvert { border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); background: #fff; box-shadow: var(--ombre-haute); font-size: var(--t-13); margin-top: 4px; }
+.menu-ouvert div { padding: 6px var(--e-3); }
+.menu-ouvert div.designe { background: var(--c-selection); }
+.ecart { color: var(--c-erreur); font-weight: 650; }
+.app.eleve { grid-template-columns: 200px 300px 1fr; }
+.panneau-taches { background: var(--c-fond); border-right: 1px solid var(--c-bordure-2); display: flex; flex-direction: column; }
+.panneau-taches h3 { font-size: var(--t-15); color: var(--c-encre); padding: var(--e-4) var(--e-4) 0; }
+.bascule { display: inline-flex; border: 1px solid var(--c-bordure); border-radius: var(--r-2); overflow: hidden; font-size: var(--t-13); }
+.bascule span { padding: 5px var(--e-3); }
+.bascule span.oui { background: var(--c-structure); color: #fff; font-weight: 600; }
+
+@media (max-width: 1100px) { .app.eleve { grid-template-columns: 1fr; } .app.eleve .lateral { display: none; } }
+@media (max-width: 1100px) { .edition, .rapprochement { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="cadre intro">
+  <h1>Module Facturation</h1>
+  <p class="sous">Maquette du 30.11.2026, à valider avant toute programmation. Le module reprend ce que les exercices du manuel CREME
+  (vol. 3, ch. 25, conçus pour Crésus Facturation) demandent : fichiers de base, documents de vente avec PDF et section de paiement QR,
+  suivi des débiteurs, factures des fournisseurs, articles et stock. L'élève y établit et contrôle les documents ; il passe
+  lui-même les écritures au journal, comme partout sur le site.</p>
+  <div class="note-maquette">Maquette statique : les écrans montrent un même cas fictif (Animalerie du Rhône, juin 2026). Les montants
+  sont calculés avec les règles du site (TVA arrondie aux 5 centimes, échéance et escompte comptés depuis la date du document).</div>
+</div>
+
+<!-- ============================ 0. Vue élève ============================ -->
+<div class="etiquette">A. Ce que voit l'élève : un exercice simple (d'après ec8c54), seuls les écrans utiles</div>
+<div class="ecran">
+  <div class="app eleve">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Votre mission</div>
+      <div class="nav">Consigne et pièces <span class="compte">2</span></div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav actif">Documents de vente</div>
+      <div class="rubrique">Saisie</div>
+      <div class="nav">Journal</div>
+    </aside>
+    <div class="panneau-taches">
+      <h3>Vos tâches</h3>
+      <p class="petit" style="padding:0 var(--e-4)">Animalerie du Rhône · 2ème CFC · entraînement</p>
+      <div class="taches">
+        <div class="tache fait"><span class="rond"></span><span>Lire le bon de commande de Mme Roulet et le bulletin de livraison BL-211.</span></div>
+        <div class="tache courante"><span class="rond"></span><span><b>Établir la facture 4108</b> d'après le bulletin de livraison (avec les frais de port).</span></div>
+        <div class="tache"><span class="rond"></span><span>Passer l'écriture de la vente au journal.</span></div>
+      </div>
+      <div style="margin-top:auto;padding:var(--e-4);display:grid;gap:var(--e-2)">
+        <button class="btn">Revoir la consigne</button>
+        <p class="petit">Clients, articles et conditions sont déjà enregistrés : vous n'avez qu'à établir le document.</p>
+      </div>
+    </div>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Documents de vente / <b>Facture 4108 (brouillon)</b></span><button class="btn btn-principal">Valider la facture</button></div>
+      <div class="contenu">
+        <div class="carte">
+          <div class="carte-tete"><h3>Client et conditions</h3></div>
+          <div class="carte-corps">
+            <div class="ligne-champs" style="grid-template-columns:2fr 1fr 1fr">
+              <div class="groupe"><label>Client</label><span class="champ liste">Mme Inès Roulet, Onex</span></div>
+              <div class="groupe"><label>Date de la facture</label><span class="champ">22.06.2026</span></div>
+              <div class="groupe"><label>Conditions</label><span class="champ liste">30 jours net</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="carte">
+          <div class="carte-tete"><h3>Positions</h3></div>
+          <table>
+            <thead><tr><th>Article</th><th class="m">Quantité</th><th class="m">Prix unitaire</th><th class="m">Montant</th></tr></thead>
+            <tbody>
+              <tr><td>Arbre à chat, 140 cm</td><td class="m"><span class="champ num juste">2</span></td><td class="m">129.00</td><td class="m"><span class="champ num juste">258.00</span></td></tr>
+              <tr><td>Fontaine à eau</td><td class="m"><span class="champ num juste">1</span></td><td class="m">39.90</td><td class="m"><span class="champ num juste">39.90</span></td></tr>
+              <tr><td><span class="champ large">fon</span>
+                <div class="suggestions" style="max-width:320px">
+                  <div class="designe"><span>Fontaine à eau</span><span class="petit">A-402</span></div>
+                  <div><span>Fontaine à eau, grande</span><span class="petit">A-403</span></div>
+                </div></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <div class="carte-corps">
+            <div class="totaux">
+              <span>Total des positions</span><span class="mt"><span class="champ num juste">297.90</span></span>
+              <span>Frais de port</span><span class="mt"><span class="champ num juste">9.95</span></span>
+              <span>Total hors TVA</span><span class="mt"><span class="champ num juste">307.85</span></span>
+              <span>TVA 8,1 %</span><span class="mt"><span class="champ num faux">24.15</span></span>
+              <span class="fort">Total à payer</span><span class="mt"><span class="champ num vide">0.00</span></span>
+            </div>
+            <div class="retour-err">TVA : elle porte aussi sur les frais de port. Calculez 8,1 % du total hors TVA (307.85), puis arrondissez aux 5 centimes.</div>
+          </div>
+        </div>
+        <p class="petit">L'élève choisit l'article par son nom (la liste se filtre à la frappe ; Tab ou Entrée choisit l'article désigné) et calcule lui-même les montants ; à la validation, chaque champ faux est entouré et un message dit quoi corriger. Une fois juste, la tâche se coche et « Étape suivante » mène au journal.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="explication">Pour un exercice simple, l'enseignant n'active que « Documents de vente » : ni débiteurs, ni créanciers, ni stock. Le même module, avec tous les écrans, sert aux situations complètes (écrans B à 5).</p>
+
+<!-- ============================ B. Pièces à traiter ============================ -->
+<div class="etiquette">B. Situation complète (d'après Canigros, ec8c60) : trier et prioriser les pièces</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Votre mission</div>
+      <div class="nav actif">Pièces à traiter <span class="compte">5</span></div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav">Documents de vente</div>
+      <div class="nav">Débiteurs</div>
+      <div class="nav">Créanciers</div>
+      <div class="nav">Articles et stock</div>
+      <div class="rubrique">Saisie</div>
+      <div class="nav">Journal</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Animalerie du Rhône / <b>Pièces à traiter</b></span><span class="puce">Lundi 15.06.2026, 8 h</span></div>
+      <div class="contenu">
+        <div class="entete"><div><h2>Pièces à traiter</h2><p class="sous">Le courrier, les e-mails et les avis de la banque de ce matin. Pour chaque pièce : que faut-il faire, et dans quel ordre ?</p></div></div>
+        <div class="carte">
+          <table>
+            <thead><tr><th>N°</th><th>Pièce</th><th>Ce qu'il faut faire</th><th>Priorité</th><th>Statut</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Facture 88-120 de Croquettes Léman SA et bulletin de livraison</td><td><span class="champ liste">Contrôler, puis payer avec escompte</span></td><td><span class="champ liste">1 · aujourd'hui</span></td><td><span class="statut s-avert">À faire</span></td></tr>
+              <tr><td>2</td><td>Bon de commande de la Pension canine des Bois</td><td><span class="champ liste">Livrer, puis établir la facture</span></td><td><span class="champ liste">2</span></td><td><span class="statut s-avert">À faire</span></td></tr>
+              <tr><td>3</td><td>E-mail de la Clinique du Lac : deux paniers abîmés</td><td><span class="champ liste">Établir une note de crédit</span></td><td><span class="champ liste">3</span></td><td><span class="statut s-avert">À faire</span></td></tr>
+              <tr><td>4</td><td>Avis de crédit de la banque</td><td><span class="champ liste">Rapprocher des factures ouvertes</span></td><td><span class="champ liste">4</span></td><td><span class="statut s-avert">À faire</span></td></tr>
+              <tr><td>5</td><td>Liste des factures ouvertes</td><td><span class="champ liste">Relancer les factures échues</span></td><td><span class="champ liste">5</span></td><td><span class="statut s-avert">À faire</span></td></tr>
+              <tr><td>6</td><td>Liste de prix 2026 (prix TVA comprise)</td><td><span class="champ liste">Information, rien à faire</span></td><td><span class="champ liste">—</span></td><td><span class="statut s-payee">Classée</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="petit">Le tri (ce qu'il faut faire) et l'ordre de priorité sont corrigés comme les autres champs ; la justification de l'ordre reste libre et n'est pas corrigée. Chaque pièce ouvre l'écran où on la traite.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 1. Documents de vente ============================ -->
+<div class="etiquette">1. Documents de vente : la liste</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Votre mission</div>
+      <div class="nav">Consigne et pièces <span class="compte">12</span></div>
+      <div class="rubrique">Saisie</div>
+      <div class="nav">Journal</div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav actif">Documents de vente</div>
+      <div class="nav">Débiteurs <span class="compte">3</span></div>
+      <div class="nav">Créanciers <span class="compte">2</span></div>
+      <div class="nav">Articles et stock</div>
+      <div class="nav">Clients et fournisseurs</div>
+      <div class="nav">Entreprise</div>
+      <div class="rubrique">Comptes</div>
+      <div class="nav">Grand livre</div>
+      <div class="nav">Balance</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Animalerie du Rhône / Facturation / <b>Documents de vente</b></span><span class="puce">2ème CFC · entraînement</span></div>
+      <div class="contenu">
+        <div class="entete">
+          <div><h2>Documents de vente</h2><p class="sous">Offres, confirmations de commande, bulletins de livraison, factures, notes de crédit et rappels.</p></div>
+          <div class="actions">
+            <button class="btn">Bulletin de livraison</button>
+            <button class="btn">Note de crédit</button>
+            <button class="btn btn-principal">+ Nouvelle facture</button>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="lib">Reste à encaisser</div><div class="val">1'011.40</div><div class="petit">3 factures</div></div>
+          <div class="kpi"><div class="lib">Dont échues</div><div class="val rouge">668.00</div><div class="petit">1 facture, à relancer</div></div>
+          <div class="kpi"><div class="lib">Encaissé des clients en juin</div><div class="val">3'754.05</div><div class="petit">4 crédits bancaires</div></div>
+          <div class="kpi"><div class="lib">Brouillons</div><div class="val">1</div><div class="petit">à valider</div></div>
+        </div>
+        <div class="carte">
+          <div class="filtres">
+            <span class="champ large vide">Rechercher un client, un numéro…</span>
+            <span class="champ liste" style="min-width:150px">Tous les types</span>
+            <span class="champ liste" style="min-width:150px">Tous les statuts</span>
+            <span class="champ liste" style="min-width:130px">Juin 2026</span>
+          </div>
+          <table>
+            <thead><tr><th>N°</th><th>Type</th><th>Date</th><th>Client</th><th>Échéance</th><th class="m">Montant TTC</th><th class="m">Reste dû</th><th>Statut</th></tr></thead>
+            <tbody>
+              <tr><td>4107</td><td>Facture</td><td>15.06.2026</td><td>Pension canine des Bois</td><td>15.07.2026</td><td class="m">294.90</td><td class="m">294.90</td><td><span class="statut s-brouillon">Brouillon</span></td></tr>
+              <tr><td>NC-12</td><td>Note de crédit</td><td>10.06.2026</td><td>Clinique vétérinaire du Lac</td><td>—</td><td class="m">− 64.80</td><td class="m">—</td><td><span class="statut s-ouverte">Imputée sur 4103</span></td></tr>
+              <tr><td>4105</td><td>Facture</td><td>05.06.2026</td><td>Toilettage Bichon &amp; Cie</td><td>05.07.2026</td><td class="m">318.40</td><td class="m">318.40</td><td><span class="statut s-ouverte">Ouverte</span></td></tr>
+              <tr><td>4104</td><td>Facture</td><td>02.06.2026</td><td>Pension canine des Bois</td><td>02.07.2026</td><td class="m">2'042.60</td><td class="m">0.00</td><td><span class="statut s-payee">Payée</span></td></tr>
+              <tr><td>4103</td><td>Facture</td><td>20.05.2026</td><td>Clinique vétérinaire du Lac</td><td>19.06.2026</td><td class="m">732.80</td><td class="m">668.00</td><td><span class="statut s-echue">Échue</span></td></tr>
+              <tr><td>4102</td><td>Facture</td><td>12.05.2026</td><td>Refuge de la Pallanterie</td><td>11.06.2026</td><td class="m">1'250.00</td><td class="m">25.00</td><td><span class="statut s-avert">Escompte à réclamer</span></td></tr>
+              <tr><td>4101</td><td>Facture</td><td>03.05.2026</td><td>Toilettage Bichon &amp; Cie</td><td>02.06.2026</td><td class="m">486.45</td><td class="m">0.00</td><td><span class="statut s-payee">Payée</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="petit">Un document validé reçoit son numéro et ne se modifie plus : on le corrige par une note de crédit, comme dans un logiciel professionnel.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 2. Éditeur de facture ============================ -->
+<div class="etiquette">2. Établir une facture : saisie à gauche, document à droite</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav actif">Documents de vente</div>
+      <div class="nav">Débiteurs</div>
+      <div class="nav">Créanciers</div>
+      <div class="nav">Articles et stock</div>
+      <div class="nav">Clients et fournisseurs</div>
+      <div class="nav">Entreprise</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Facturation / Documents de vente / <b>Facture 4107 (brouillon)</b></span><span class="puce">2ème CFC · entraînement</span></div>
+      <div class="contenu">
+        <div class="entete">
+          <div><h2>Facture 4107</h2><p class="sous">D'après la confirmation de commande du 12.06 et le bulletin de livraison BL-208 du 15.06.</p></div>
+          <div class="actions">
+            <button class="btn">Aperçu PDF</button>
+            <button class="btn">Enregistrer le brouillon</button>
+            <button class="btn btn-principal">Valider la facture</button>
+          </div>
+        </div>
+        <div class="edition">
+          <div style="display:grid;gap:var(--e-4)">
+            <div class="carte">
+              <div class="carte-tete"><h3>Client et conditions</h3></div>
+              <div class="carte-corps">
+                <div class="ligne-champs" style="grid-template-columns:2fr 1fr 1fr">
+                  <div class="groupe"><label>Client</label><span class="champ liste">Pension canine des Bois · C-014</span></div>
+                  <div class="groupe"><label>Date de la facture</label><span class="champ">15.06.2026</span></div>
+                  <div class="groupe"><label>Date de livraison</label><span class="champ">15.06.2026</span></div>
+                </div>
+                <div class="ligne-champs" style="grid-template-columns:1fr 1fr 1fr">
+                  <div class="groupe"><label>Conditions de paiement</label><span class="champ liste">30 jours net, 2 % à 10 jours</span></div>
+                  <div class="groupe"><label>Votre référence</label><span class="champ">Cde du 12.06</span></div>
+                  <div class="groupe"><label>Bulletin de livraison</label><span class="champ liste">BL-208</span></div>
+                </div>
+                <div class="ligne-champs" style="grid-template-columns:1fr 1fr">
+                  <div class="groupe"><label>Prix saisis</label><span class="bascule"><span class="oui">hors TVA</span><span>TVA comprise</span></span></div>
+                  <div class="groupe"><label>Envoi</label><span class="champ liste">PDF par e-mail</span></div>
+                </div>
+                <p class="petit">« TVA comprise » sert aux listes de prix données TTC (Canigros) : le document montre alors le hors taxe et la TVA calculés depuis le prix TTC. Envoi : PDF par e-mail, papier ou eBill (simple mention, rien n'est envoyé).</p>
+              </div>
+            </div>
+            <div class="carte">
+              <div class="carte-tete"><h3>Positions</h3><button class="btn btn-lien">+ Ajouter un article</button></div>
+              <table>
+                <thead><tr><th>Article</th><th class="m">Quantité</th><th class="m">Prix unitaire</th><th>TVA</th><th class="m">Montant</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="petit">A-110</span> Laisse en nylon</td><td class="m"><span class="champ num">3</span></td><td class="m">18.40</td><td>8,1 %</td><td class="m">55.20</td></tr>
+                  <tr><td><span class="petit">A-204</span> Griffoir sur pied</td><td class="m"><span class="champ num">2</span></td><td class="m">64.90</td><td>8,1 %</td><td class="m">129.80</td></tr>
+                  <tr><td><span class="petit">A-315</span> Panier en osier, grand</td><td class="m"><span class="champ num">1</span></td><td class="m">89.00</td><td>8,1 %</td><td class="m">89.00</td></tr>
+                </tbody>
+              </table>
+              <div class="carte-corps">
+                <div class="ligne-champs" style="grid-template-columns:1fr 1fr 2fr">
+                  <div class="groupe"><label>Rabais</label><span class="champ num">5 %</span></div>
+                  <div class="groupe"><label>Frais de port</label><span class="champ num">12.50</span></div>
+                  <div class="groupe"><label>Texte libre (facultatif)</label><span class="champ vide">Merci de votre commande.</span></div>
+                </div>
+                <div class="totaux">
+                  <span>Total des positions</span><span class="mt">274.00</span>
+                  <span>Rabais 5 %</span><span class="mt">− 13.70</span>
+                  <span>Frais de port</span><span class="mt">12.50</span>
+                  <span>Total hors TVA</span><span class="mt">272.80</span>
+                  <span>TVA 8,1 %</span><span class="mt">22.10</span>
+                  <span class="fort">Total à payer</span><span class="mt fort">294.90</span>
+                  <span class="petit">Avec escompte de 2 % jusqu'au 25.06.2026</span><span class="mt petit">289.00</span>
+                </div>
+              </div>
+            </div>
+            <div class="info">En entraînement, chaque total saisi par l'élève est vérifié quand il valide (comme la fiche actuelle) ; en évaluation, rien n'est affiché pendant la saisie.</div>
+          </div>
+
+          <div class="apercu">
+            <div class="page-a4">
+              <div class="haut">
+                <div class="emetteur"><b>Animalerie du Rhône</b><br>Élodie Gerber<br>Rue de Carouge 54<br>1205 Genève<br>CHE-123.456.789 TVA</div>
+                <div style="text-align:right">Genève, le 15.06.2026<br>Facture n° 4107<br>Client n° C-014</div>
+              </div>
+              <div class="dest">Pension canine des Bois<br>Chemin des Bois 12<br>1255 Veyrier</div>
+              <h4>Facture n° 4107</h4>
+              <div>Votre commande du 12.06.2026 · livraison du 15.06.2026 (BL-208)</div>
+              <table style="margin-top:8px">
+                <thead><tr><th>Désignation</th><th class="m">Qté</th><th class="m">Prix</th><th class="m">Montant CHF</th></tr></thead>
+                <tbody>
+                  <tr><td>Laisse en nylon</td><td class="m">3</td><td class="m">18.40</td><td class="m">55.20</td></tr>
+                  <tr><td>Griffoir sur pied</td><td class="m">2</td><td class="m">64.90</td><td class="m">129.80</td></tr>
+                  <tr><td>Panier en osier, grand</td><td class="m">1</td><td class="m">89.00</td><td class="m">89.00</td></tr>
+                  <tr><td>Rabais 5 %</td><td></td><td></td><td class="m">− 13.70</td></tr>
+                  <tr><td>Frais de port</td><td></td><td></td><td class="m">12.50</td></tr>
+                  <tr><td><b>Total hors TVA</b></td><td></td><td></td><td class="m"><b>272.80</b></td></tr>
+                  <tr><td>TVA 8,1 %</td><td></td><td></td><td class="m">22.10</td></tr>
+                  <tr><td><b>Total à payer</b></td><td></td><td></td><td class="m"><b>294.90</b></td></tr>
+                </tbody>
+              </table>
+              <div class="conditions">Payable à 30 jours net, soit le 15.07.2026, ou avec 2 % d'escompte jusqu'au 25.06.2026 (289.00).</div>
+              <div class="qr">
+                <div class="recepisse"><h5>Récépissé</h5><b>Compte / Payable à</b><br>CH93 0076 2011 6238 5295 7<br>Animalerie du Rhône<br>1205 Genève<br><br><b>Payable par</b><br>Pension canine des Bois<br>1255 Veyrier<br><br><b>Monnaie</b> CHF &nbsp; <b>Montant</b> 294.90</div>
+                <div><h5>Section paiement</h5><div class="section"><div><div class="code"></div><b>Monnaie</b> CHF<br><b>Montant</b> 294.90</div><div><b>Compte / Payable à</b><br>CH93 0076 2011 6238 5295 7<br>Animalerie du Rhône, Rue de Carouge 54, 1205 Genève<br><br><b>Informations supplémentaires</b><br>Facture 4107<br><br><b>Payable par</b><br>Pension canine des Bois, Chemin des Bois 12, 1255 Veyrier</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="explication">L'aperçu se met à jour pendant la saisie ; « Aperçu PDF » produit le document imprimable (format A4, section de paiement QR avec un vrai code, IBAN fictif). Le bulletin de livraison, la note de crédit et le rappel utilisent la même mise en page.</p>
+
+<!-- ============================ 2 bis. Prestations à l'étranger ============================ -->
+<div class="etiquette">2 bis. Facture de prestations : unités en jours, client à l'étranger</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav actif">Documents de vente</div>
+      <div class="nav">Débiteurs</div>
+      <div class="nav">Articles et stock</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Facturation / Documents de vente / <b>Facture 4110 (brouillon)</b></span><span class="puce">Option Finances</span></div>
+      <div class="contenu">
+        <div class="carte">
+          <div class="carte-tete"><h3>Client et conditions</h3></div>
+          <div class="carte-corps">
+            <div class="ligne-champs" style="grid-template-columns:2fr 1fr 1fr">
+              <div class="groupe"><label>Client</label><span class="champ liste">Hundeschule Berger GmbH, Lörrach (Allemagne)</span></div>
+              <div class="groupe"><label>Date de la facture</label><span class="champ">30.06.2026</span></div>
+              <div class="groupe"><label>Monnaie</label><span class="champ liste">CHF</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="carte">
+          <div class="carte-tete"><h3>Positions</h3></div>
+          <table>
+            <thead><tr><th>Prestation</th><th class="m">Quantité</th><th>Unité</th><th class="m">Prix unitaire</th><th>TVA</th><th class="m">Montant</th></tr></thead>
+            <tbody>
+              <tr><td>Conseil en aménagement d'une animalerie</td><td class="m"><span class="champ num">2</span></td><td>jours</td><td class="m">850.00</td><td>non soumis</td><td class="m">1'700.00</td></tr>
+              <tr><td>Rédaction du rapport</td><td class="m"><span class="champ num">3</span></td><td>heures</td><td class="m">120.00</td><td>non soumis</td><td class="m">360.00</td></tr>
+            </tbody>
+          </table>
+          <div class="carte-corps">
+            <div class="totaux"><span class="fort">Total à payer</span><span class="mt fort">2'060.00</span></div>
+            <div class="info">Prestation de services à une entreprise établie à l'étranger : pas de TVA suisse ; la facture le mentionne. Règle à faire confirmer par l'expert-comptable avant la programmation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 3. Débiteurs ============================ -->
+<div class="etiquette">3. Débiteurs : factures ouvertes et encaissements</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav">Documents de vente</div>
+      <div class="nav actif">Débiteurs <span class="compte">3</span></div>
+      <div class="nav">Créanciers</div>
+      <div class="nav">Articles et stock</div>
+      <div class="nav">Clients et fournisseurs</div>
+      <div class="nav">Entreprise</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Facturation / <b>Débiteurs</b></span><span class="puce">Situation au 30.06.2026</span></div>
+      <div class="onglets"><span class="onglet actif">Rapprocher les encaissements</span><span class="onglet">Factures ouvertes</span><span class="onglet">Échéancier</span><span class="onglet">Rappels</span></div>
+      <div class="contenu">
+        <div class="rapprochement">
+          <div class="carte">
+            <div class="carte-tete"><h3>Relevé bancaire de juin : crédits</h3><span class="petit">Banque (n/avoir)</span></div>
+            <table>
+              <thead><tr><th>Date</th><th>Donneur d'ordre</th><th class="m">Montant</th><th>Facture payée</th></tr></thead>
+              <tbody>
+                <tr><td>05.06</td><td>Pension canine des Bois</td><td class="m">1'200.00</td><td><span class="champ liste">4104</span></td></tr>
+                <tr><td>08.06</td><td>Toilettage Bichon &amp; Cie</td><td class="m">486.45</td><td><span class="champ liste">4101</span></td></tr>
+                <tr class="choisi"><td>19.06</td><td>Pension canine des Bois</td><td class="m">842.60</td><td><span class="champ liste">4104</span></td></tr>
+                <tr><td>22.06</td><td>Refuge de la Pallanterie</td><td class="m">1'225.00</td><td><span class="champ liste">4102</span></td></tr>
+                <tr><td>24.06</td><td>Assurance (remboursement d'un sinistre)</td><td class="m">310.00</td><td><span class="champ liste">Aucune facture</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="carte">
+            <div class="carte-tete"><h3>Factures et situation</h3><span class="petit">Choisie à gauche : 4104</span></div>
+            <table>
+              <thead><tr><th>N°</th><th class="m">Montant</th><th class="m">Encaissé</th><th>Situation</th><th class="m">Reste dû</th></tr></thead>
+              <tbody>
+                <tr class="choisi"><td>4104</td><td class="m">2'042.60</td><td class="m">2'042.60</td><td><span class="champ liste">Payée</span></td><td class="m">0.00</td></tr>
+                <tr><td>4101</td><td class="m">486.45</td><td class="m">486.45</td><td><span class="champ liste">Payée</span></td><td class="m">0.00</td></tr>
+                <tr><td>4102</td><td class="m">1'250.00</td><td class="m">1'225.00</td><td><span class="champ liste">Payée, escompte hors délai</span></td><td class="m">25.00</td></tr>
+                <tr><td>4103</td><td class="m">668.00</td><td class="m">0.00</td><td><span class="champ liste">Non payée, échue</span></td><td class="m">668.00</td></tr>
+                <tr><td>4105</td><td class="m">318.40</td><td class="m">0.00</td><td><span class="champ liste">Non payée, pas échue</span></td><td class="m">318.40</td></tr>
+              </tbody>
+            </table>
+            <div class="carte-corps">
+              <div class="avert">4102 : 2 % d'escompte déduit le 22.06, alors que le délai courait jusqu'au 22.05. Mesure : réclamer les 25.00.</div>
+              <div class="actions"><button class="btn">Établir un rappel pour 4103</button><button class="btn btn-principal">Vérifier le rapprochement</button></div>
+            </div>
+          </div>
+        </div>
+        <p class="petit">4103 : facture de 732.80, diminuée de la note de crédit NC-12 (64.80) ; reste dû 668.00. Les écritures des encaissements, de l'escompte et de la note de crédit se passent au journal par l'élève.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 3 bis. Rappel ============================ -->
+<div class="etiquette">3 bis. Établir un rappel</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav">Documents de vente</div>
+      <div class="nav actif">Débiteurs</div>
+      <div class="nav">Créanciers</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Facturation / Débiteurs / <b>1er rappel, facture 4103</b></span><button class="btn btn-principal">Valider le rappel</button></div>
+      <div class="contenu">
+        <div class="carte">
+          <div class="carte-corps">
+            <div class="ligne-champs">
+              <div class="groupe"><label>Niveau</label><span class="champ liste">1er rappel</span></div>
+              <div class="groupe"><label>Date du rappel</label><span class="champ">30.06.2026</span></div>
+              <div class="groupe"><label>Nouveau délai</label><span class="champ liste">10 jours</span></div>
+              <div class="groupe"><label>Payable jusqu'au</label><span class="champ">10.07.2026</span></div>
+            </div>
+            <table>
+              <tbody>
+                <tr><td>Facture 4103 du 20.05.2026, échue le 19.06.2026</td><td class="m">732.80</td></tr>
+                <tr><td>Moins la note de crédit NC-12</td><td class="m">− 64.80</td></tr>
+                <tr><td>Solde dû</td><td class="m">668.00</td></tr>
+                <tr><td>Frais de rappel (TVA 8,1 % comprise)</td><td class="m"><span class="champ num">20.00</span></td></tr>
+                <tr><td><b>Montant à payer</b></td><td class="m"><b>688.00</b></td></tr>
+              </tbody>
+            </table>
+            <p class="petit">Texte du rappel proposé, modifiable. Les frais de rappel font partie de la contre-prestation : ils sont soumis à la TVA, au taux de la facture rappelée (Info TVA 04 de l'AFC, ch. 3.8.2.3) ; l'intérêt moratoire, lui, n'y est pas soumis.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 4. Créanciers ============================ -->
+<div class="etiquette">4. Créanciers : factures des fournisseurs et paiements</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav">Documents de vente</div>
+      <div class="nav">Débiteurs</div>
+      <div class="nav actif">Créanciers <span class="compte">2</span></div>
+      <div class="nav">Articles et stock</div>
+      <div class="nav">Clients et fournisseurs</div>
+      <div class="nav">Entreprise</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Facturation / <b>Créanciers</b></span><span class="puce">Paiements du 15.06.2026</span></div>
+      <div class="onglets"><span class="onglet actif">Factures à payer</span><span class="onglet">Notes de crédit reçues</span><span class="onglet">Ordres de paiement</span></div>
+      <div class="contenu">
+        <div class="carte">
+          <table>
+            <thead><tr><th>Fournisseur</th><th>Facture</th><th>Date</th><th>Livraison</th><th>Conditions</th><th class="m">Montant</th><th class="m">Note de crédit</th><th>Escompte jusqu'au</th><th class="m">À payer</th><th>Statut</th></tr></thead>
+            <tbody>
+              <tr class="choisi"><td>Croquettes Léman SA</td><td>88-120</td><td>04.06</td><td>08.06</td><td>2 % à 10 j. dès la livraison</td><td class="m">3'875.00</td><td class="m">− 385.00</td><td>18.06</td><td class="m">3'420.20</td><td><span class="statut s-avert">À payer le 15.06</span></td></tr>
+              <tr><td>Jouets Félix Sàrl</td><td>F-5521</td><td>10.06</td><td>10.06</td><td>30 jours net</td><td class="m">1'642.30</td><td class="m">—</td><td>—</td><td class="m">1'642.30</td><td><span class="statut s-ouverte">Échéance 10.07</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="carte">
+          <div class="carte-tete"><h3>Ordre de paiement : Croquettes Léman SA, facture 88-120</h3><span class="petit">Exécution le 15.06.2026</span></div>
+          <div class="carte-corps">
+            <div class="ligne-champs">
+              <div class="groupe"><label>Montant de la facture</label><span class="champ num">3'875.00</span></div>
+              <div class="groupe"><label>Note de crédit 88-131</label><span class="champ num">− 385.00</span></div>
+              <div class="groupe"><label>Escompte 2 % du montant net</label><span class="champ num">69.80</span></div>
+              <div class="groupe"><label>Montant à payer</label><span class="champ num">3'420.20</span></div>
+            </div>
+            <div class="ligne-champs">
+              <div class="groupe"><label>Bénéficiaire</label><span class="champ">Croquettes Léman SA</span></div>
+              <div class="groupe"><label>IBAN</label><span class="champ">CH56 0483 5012 3456 7800 9</span></div>
+              <div class="groupe"><label>Référence</label><span class="champ">88-120</span></div>
+              <div class="groupe"><label>Date d'exécution</label><span class="champ">15.06.2026</span></div>
+            </div>
+            <div class="actions" style="justify-content:flex-end"><button class="btn btn-principal">Vérifier l'ordre de paiement</button></div>
+          </div>
+        </div>
+        <div class="carte">
+          <div class="carte-tete"><h3>Contrôle de la facture 88-120 : commande, livraison, facture</h3><span class="petit">Avant de payer</span></div>
+          <table>
+            <thead><tr><th>Article</th><th class="m">Commandé (CF-31)</th><th class="m">Livré (BL 4471)</th><th class="m">Facturé</th><th class="m">Prix TVA comprise</th><th class="m">Écart à faire créditer</th></tr></thead>
+            <tbody>
+              <tr><td>Croquettes chien adulte, 12 kg</td><td class="m">100</td><td class="m">90</td><td class="m">100</td><td class="m">38.50</td><td class="m"><span class="champ num juste">385.00</span></td></tr>
+              <tr><td>Balles en caoutchouc, lot de 3</td><td class="m">5</td><td class="m">5</td><td class="m">5</td><td class="m">5.00</td><td class="m"><span class="champ num">0.00</span></td></tr>
+            </tbody>
+          </table>
+          <div class="carte-corps">
+            <div class="ligne-champs" style="grid-template-columns:2fr 1fr">
+              <div class="groupe"><label>Mesure</label><span class="champ liste">Demander une note de crédit au fournisseur</span></div>
+              <div class="groupe"><label>Départ de l'escompte</label><span class="champ liste">dès la livraison</span>
+                <div class="menu-ouvert"><div>dès la date de la facture</div><div class="designe">dès la livraison</div><div>dès la note de crédit</div></div></div>
+            </div>
+            <p class="petit">L'élève compare les quantités, chiffre l'écart (10 sacs × 38.50 = 385.00, la facture totalisant 3'875.00) et choisit la mesure ; la note de crédit reçue ensuite est déduite dans l'ordre de paiement. Le départ de l'escompte suit les conditions écrites sur la facture.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 5. Articles et stock ============================ -->
+<div class="etiquette">5. Articles et stock</div>
+<div class="ecran">
+  <div class="app">
+    <aside class="lateral">
+      <div class="marque"><span class="logo">CP</span> Compta PME</div>
+      <div class="rubrique">Facturation</div>
+      <div class="nav">Documents de vente</div>
+      <div class="nav">Débiteurs</div>
+      <div class="nav">Créanciers</div>
+      <div class="nav actif">Articles et stock</div>
+      <div class="nav">Clients et fournisseurs</div>
+      <div class="nav">Entreprise</div>
+    </aside>
+    <div class="principal">
+      <div class="barre-haut"><span class="fil">Facturation / <b>Articles et stock</b></span><span class="puce">Stock au 30.06.2026</span></div>
+      <div class="onglets"><span class="onglet actif">Articles</span><span class="onglet">Mouvements de stock</span><span class="onglet">Inventaire</span></div>
+      <div class="contenu">
+        <div class="carte">
+          <table>
+            <thead><tr><th>Code</th><th>Désignation</th><th class="m">Prix d'achat</th><th class="m">Prix de vente HT</th><th>TVA</th><th class="m">En stock</th><th class="m">Minimum</th><th class="m">Valeur du stock</th></tr></thead>
+            <tbody>
+              <tr><td>A-110</td><td>Laisse en nylon</td><td class="m">9.20</td><td class="m">18.40</td><td>8,1 %</td><td class="m">37</td><td class="m">10</td><td class="m">340.40</td></tr>
+              <tr><td>A-204</td><td>Griffoir sur pied</td><td class="m">34.00</td><td class="m">64.90</td><td>8,1 %</td><td class="m">6</td><td class="m">4</td><td class="m">204.00</td></tr>
+              <tr><td>A-315</td><td>Panier en osier, grand</td><td class="m">48.00</td><td class="m">89.00</td><td>8,1 %</td><td class="m">3</td><td class="m">4</td><td class="m">144.00</td></tr>
+              <tr><td>C-020</td><td>Croquettes chien adulte, 12 kg</td><td class="m">38.50</td><td class="m">64.00</td><td>2,6 %</td><td class="m">58</td><td class="m">20</td><td class="m">2'233.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="avert">A-315 : stock sous le minimum (3 pour 4). Les ventes validées et les retours mettent le stock à jour ; la valeur du stock sert à l'inventaire de clôture.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="explication">Chaque article porte son taux de TVA : une facture peut mêler 8,1 % et 2,6 % (aliments pour animaux), avec un total de TVA par taux. Les écrans « Clients et fournisseurs » (adresse, conditions, IBAN) et « Entreprise » (raison sociale, IBAN, numéro TVA, numérotation, logo texte) suivent la même présentation en tableau.</p>
+
+<!-- ============================ Questions ============================ -->
+<div class="questions">
+  <div class="carte">
+    <div class="carte-tete"><h3>Questions à valider avant de programmer</h3></div>
+    <div class="carte-corps">
+      <ol>
+        <li><b>Place dans le site.</b> Un groupe « Facturation » dans la barre latérale du dossier, activé par exercice (comme les fiches), qui remplace l'actuelle fiche Facturation ; les exercices et copies existants restent lisibles. D'accord ?</li>
+        <li><b>Niveau.</b> Disponible dès la 2ème CFC (CREME, vol. 3, ch. 25), aussi en option Finances et en maturité. Faut-il l'ouvrir en 1ère CFC pour des factures simples ?</li>
+        <li><b>Écritures.</b> L'élève passe toutes les écritures au journal ; le module ne produit que les documents et les listes (votre décision du 30.11.2026). Un lien « passer l'écriture » ouvrant le journal sur la bonne pièce, sans rien pré-remplir, vous convient-il ?</li>
+        <li><b>Préparation par l'enseignant.</b> Dans l'éditeur d'exercice : l'entreprise, les clients, fournisseurs et articles, puis les pièces à traiter (commandes, bulletins, factures reçues, relevé bancaire) et ce que l'élève doit produire. Le corrigé se calcule seul à partir de ces données.</li>
+        <li><b>Correction.</b> Entraînement : chaque document vérifié à la validation (totaux, dates, situations, montants des ordres de paiement) ; évaluation : points par document, comme aujourd'hui. Les mentions obligatoires (art. 26 LTVA) restent contrôlées.</li>
+        <li><b>Documents.</b> Facture, note de crédit, bulletin de livraison, confirmation de commande et rappel (1er et 2e rappel, avec ou sans frais de rappel). Faut-il aussi l'offre (devis) ?</li>
+        <li><b>Frais de port</b> au taux de la marchandise livrée, et <b>escompte « dès la livraison »</b> quand la facture le dit (questions de la maquette précédente, reprises ici).</li>
+        <li><b>Vue de l'élève (écran A).</b> Seuls les écrans activés par l'exercice, une liste de tâches qui se coche, clients et articles déjà préparés, un message qui dit quoi corriger. Est-ce le bon niveau d'accompagnement pour la 2ème CFC ?</li>
+        <li><b>Pièces à traiter (écran B).</b> Le tri (« ce qu'il faut faire ») et l'ordre de priorité sont corrigés ; faut-il corriger l'ordre exact, ou seulement les deux ou trois urgences (par exemple l'escompte qui échoit) ?</li>
+        <li><b>Cas particuliers repris des exercices.</b> Prix de liste TVA comprise (Canigros), contrôle commande / livraison / facture et escompte dès la livraison ou dès la note de crédit (ec8c58), prestations en jours ou en heures pour un client à l'étranger sans TVA suisse (coc5_2), rappels avec frais soumis à la TVA (vérifié par l'expert-comptable le 30.11.2026). Les règles de TVA seront vérifiées par l'expert-comptable avant la programmation.</li>
+        <li><b>Ordre de réalisation.</b> 1. Documents de vente et PDF ; 2. Débiteurs (rapprochement, rappels) ; 3. Créanciers ; 4. Articles et stock ; 5. Éditeur d'exercice et un premier dossier transformé d'après Canigros (ec8c60). Chaque étape sur la prévisualisation, à valider avant la suivante.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -70,6 +70,51 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   d'un client (cinq questions au plus). Vérifié par l'expert-comptable et le pédagogue.
   Question ouverte : escomptes à accorder du palier 3, ventes
   de décembre TVA comprise ou hors taxe.
+- Reprise des cours de 2ème CFC de l'enseignant (demande du 30.11.2026) : inventaire des ch. 22 à 25 et de la révision
+  dans le dossier réservé à l'école (`inventaire-cours-2cfc`). Première reprise (commitée et publiée sur la prévisualisation le 30.11.2026) : exercice du 19 octobre,
+  ops 1 à 10, transformé en « Droguerie Mabillard — les quatre cas de transitoires » (2ème CFC, 16 opérations dont l'extourne et le paiement de l'intérêt hypothécaire ; prêts
+  hors bilan, prime du véhicule 6200 avec 6300 admis : décisions du 30.11.2026) ; règle des mois de l'enseignant
+  ajoutée au chapitre Transitoires (contraste et erreur fréquente). Vérifié par l'expert-comptable.
+  Suite (30.11.2026, commitée et publiée sur la prévisualisation ; décisions de l'enseignant : « oui à tout ») : ducroire par utilisation admis
+  (`correction.ts`, ajustement de clôture corrigé d'après les utilisations de l'élève, contraste dans le chapitre
+  Créances) ; provisions en 2ème CFC (chapitre après Créances, 2600, 2660, 2690 en CFC2, exemple et question impôts
+  remplacés par une provision pour litige 8500 / 2660) ; prorata en 2ème CFC (Délices et Mandement au programme) ;
+  exercices Quincaillerie Dunand (créances, pour aller plus loin), Épicerie Bonvin (synthèse de clôture d'après CREME
+  24.13), Ordinateurs Chevalley (12.c, sans l'op. de rectification) et Maroquinerie Favez (Récit de journalisation) ;
+  Apprendre : calcul « transitoire-calcul » (cas, mois, montant) dans le module Transitoires, module
+  « Marchandises : rabais, escomptes, frais et stock » avec leçon et calcul de marge brute. Maquette
+  `facturation-complements.html` (frais de port, note de crédit, escompte dès la livraison, « Aucune facture » et
+  plusieurs crédits) en attente de validation avant le dossier de facturation.
+- Module Facturation (demande du 30.11.2026 : niveau professionnel, exercices du manuel CREME, ch. 25). Maquette
+  `facturation-module.html` validée le 30.11.2026 (l'élève passe les écritures au journal) ; règles de TVA vérifiées par
+  l'expert-comptable (port au taux de la livraison, taux normal si deux taux ; rabais et TVA par taux ; frais de rappel
+  soumis à la TVA ; client à l'étranger sans TVA suisse). Étape 1 (commitée et publiée sur la prévisualisation le 30.11.2026) : documents de vente
+  (`documents-vente.ts`, `qr-facture.ts`, `pdf/facture.ts`, `DocumentsVente.svelte`), exercice « Animalerie du Rhône »
+  d'après ec8c54 ; en évaluation, le document attendu est retiré du fichier de l'élève. Étape 2 (commitée et publiée sur la prévisualisation le 30.11.2026) :
+  débiteurs (`Debiteurs.svelte`, `situationDebiteur`, `calculRappel`, `champsDebiteurs`) : encaissements rattachés
+  à une facture ou à aucune, situations (note de crédit, plusieurs encaissements, escompte au comptant), rappels avec
+  frais TVA comprise (taux normal supposé) et PDF ; exercice « Animalerie du Rhône — contrôle des débiteurs » d'après
+  ec8c57. Étape 3 (commitée et publiée sur la prévisualisation le 30.11.2026) : créanciers (`Creanciers.svelte`, `calculCreancier`) : contrôle commande,
+  réception et facture, montant dû après note de crédit, escompte dès la facture, la livraison ou la note de crédit,
+  ordres de paiement, factures ouvertes au 31.12 ; exercice « Animalerie du Rhône — factures des fournisseurs »
+  d'après ec8c58. Étapes 4 et 5 (30.11.2026, faites d'une traite sur demande de l'enseignant, publiées sur la
+  prévisualisation) : articles et stock (`ArticlesStock.svelte`, `calculStock`), note de crédit, pièces à traiter
+  (`PiecesATraiter.svelte`, ordre de priorité non corrigé), éditeur du module dans l'espace enseignant
+  (`EditeurFacturation.svelte` : fichiers de base, documents à établir ; débiteurs, créanciers, stock et pièces en
+  données JSON) ; exercices « mouvements et état du stock » (d'après ec8c56) et « situation complète du 15 septembre »
+  (d'après ec8c60) ; test d'écran `e2e/facturation.spec.ts`. Décisions de l'enseignant du 30.11.2026 : module en
+  2ème CFC ; devis seulement si le plan d'études ou le manuel le demandent (vérifié : le plan d'études CFC dit « créent
+  des documents de facturation et des ordres de paiement » ; le manuel CREME, ch. 25, ne fait que classer le devis
+  parmi les documents, ec8c53 : pas de devis à établir) ; messages ciblés seulement s'ils apportent quelque chose sans
+  surcharger ; pas d'essai avec une application bancaire pour le moment ; priorités : seules les urgences sont corrigées
+  (`urgente`, `saisiePieces`) ; depuis le 01.12.2026, une pièce à traiter laissée sans priorité rend l'urgence fausse
+  (les pièces « Information » peuvent rester sans numéro). Espace « Facturation » dans le bandeau (maquette
+  `onglet-facturation.html` validée le 30.11.2026 : visible pour tous, évaluations dans cet espace, exercices du module
+  retirés du catalogue de Comptabilité) : Exercices par étape, Mes documents, Évaluation (publié le 30.11.2026).
+  Formulaires de l'éditeur pour pièces, débiteurs, créanciers et stock (`EditeurFacturationAvance.svelte`, 01.12.2026,
+  sans maquette à la demande de l'enseignant ; JSON sous « Données brutes » ; `controlerModuleFacturation` bloque
+  numéros vides, doublons et renvois orphelins). Restent : messages ciblés (« la TVA porte aussi sur le port ») ;
+  lecture du code QR par une application bancaire non encore essayée ; fusion dans `main` sur accord.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances

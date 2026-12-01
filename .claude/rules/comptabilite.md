@@ -37,7 +37,7 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   produit à recevoir 1300 / 6950, charge payée d'avance 1300 / charge, produit reçu d'avance (escomptes à accorder)
   3209 / 2300, charge à payer charge / 2300. 6950 Produits financiers ouvert dès la 2ème CFC pour ce cas (décision de
   l'enseignant du 28.11.2026, comme le manuel).
-- Ducroire 3805 / 1109 par ajustement de la différence ; 1108 Créances douteuses ; pas de correction de TVA sur une
+- Ducroire 3805 / 1109 par ajustement de la différence ; utilisation de la provision lors d'une perte (1109 / 3805, méthode du manuel) admise, l'ajustement de clôture étant alors corrigé d'après les utilisations de l'élève (décision du 30.11.2026, `correction.ts`) ; 1108 Créances douteuses ; pas de correction de TVA sur une
   perte sur créance (simplification du cours, art. 41 LTVA, écrite comme telle) ; créance amortie un exercice
   précédent puis récupérée : 1020/8510 ; frais de poursuite avancés : 1100.
 - Salaires : retenues 5200 / dettes par assurance, net 5200/1020, charges patronales 5270 / dettes. Cotisations
@@ -157,10 +157,12 @@ maturité niveau 1 (escompte avec TVA).
 `filiere` (CFC ou MP), `difficulte` (niveau) et `chapitres` du manuel. CFC : 1 Bases, 2 TVA, 3 Clôture, 4 Synthèse ;
 parcours (décision du 29.11.2026, d'après le manuel CREME, vol. 3) : 2ème CFC (`parcours: 'cfc2'`) pour le budget, les
 marchandises (Cave des Eaux-Vives, Son & Image Servette) et la clôture (transitoires, provisions et ducroire,
-amortissements) ; `plusLoin` pour ce qui dépasse le volume 3 (prorata, créances douteuses, 8510, salaire du
-propriétaire : Mandement, Délices, Grandjean, Sport-Évasion, Jaquier, Meubles Confort, Perrin) ; option Finances par
+amortissements, prorata compris depuis le 30.11.2026 : Délices, Mandement, Mabillard) ; `plusLoin` pour ce qui dépasse
+le volume 3 (vente d'une immobilisation, créances douteuses, 8510, salaire du propriétaire : Grandjean, Sport-Évasion,
+Jaquier, Meubles Confort, Perrin) ; option Finances par
 défaut pour les autres contenus CFC de niveau 2 à 4 (TVA comptabilisée, salaires, synthèses). Théorie : Amortissements,
-Transitoires et Créances en 2ème CFC ; sections avancées de Marchandises « Au programme de 2ème CFC » ; Échelle des prix,
+Transitoires, Créances et Provisions (depuis le 30.11.2026 ; 2600, 2660, 2690 en 2ème CFC, 2640 Provision pour impôts
+en maturité ; provision pour litige 8500 / 2660 comme les manuels) en 2ème CFC ; sections avancées de Marchandises « Au programme de 2ème CFC » ; Échelle des prix,
 vente d'une immobilisation et créances douteuses « Pour aller plus loin ». MP : 1 Opérations financières et commerciales, 2 Clôture de
 l'entreprise individuelle, 3 Société anonyme, 4 Titres et immeubles, 5 Analyse financière, 6 Synthèse. Exercices de
 démonstration : Cycles du Léman (1ère CFC, bénéfice 3'530.00), Papeterie de l'Arve (2ème CFC, 9'582.20), Lémantec SA

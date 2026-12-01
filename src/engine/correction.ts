@@ -8,7 +8,7 @@
 
 import type { Centimes } from './money';
 import type { Ecriture } from './dossier';
-import type { EcritureCorrigee } from './exercice';
+import type { EcritureCorrigee, Exercice } from './exercice';
 
 export const TOLERANCE: Centimes = 5;
 
@@ -107,10 +107,101 @@ const sensDe = (cle: string) => cle.split('|')[1]!;
  * Diagnostic d'une opération : écritures de l'élève (même pièce) comparées au corrigé. Une écriture égale à l'une des
  * variantes admises du corrigé est juste ; sinon, le diagnostic se fait par rapport au corrigé principal.
  */
-export function diagnostiquer(eleve: readonly Ecriture[], corrige: EcritureCorrigee): Diagnostic {
+export function diagnostiquer(eleve: readonly Ecriture[], attendu: EcritureCorrigee, ctx?: ContexteCorrection): Diagnostic {
+  const corrige = ajustementApresUtilisation(eleve, attendu, ctx);
   const d = diagnostiquerContre(eleve, corrige);
-  if (d === 'juste' || !corrige.variantes?.length) return d;
-  return corrige.variantes.some((lignes) => diagnostiquerContre(eleve, { piece: corrige.piece, lignes }) === 'juste') ? 'juste' : d;
+  const variantes = [...(corrige.variantes ?? []), ...variantesDucroire(eleve, corrige, ctx)];
+  if (d === 'juste' || !variantes.length) return d;
+  return variantes.some((lignes) => diagnostiquerContre(eleve, { piece: corrige.piece, lignes }) === 'juste') ? 'juste' : d;
+}
+
+type LigneC = EcritureCorrigee['lignes'][number];
+
+/**
+ * Contexte de l'exercice entier, nécessaire au ducroire « par utilisation » : sans lui, la correction ne l'admet pas
+ * (comportement d'avant le 30.11.2026).
+ */
+export interface ContexteCorrection {
+  corriges: readonly EcritureCorrigee[];
+  /** Ducroire au bilan d'ouverture (solde créditeur, en centimes). */
+  ducroireOuverture: Centimes;
+}
+export function contexteCorrection(ex: Pick<Exercice, 'corrige' | 'ouvertureActif' | 'ouverturePassif'>): ContexteCorrection {
+  return { corriges: ex.corrige ?? [], ducroireOuverture: (ex.ouverturePassif['1109'] ?? 0) - (ex.ouvertureActif['1109'] ?? 0) };
+}
+
+/** Utilisations du ducroire par l'élève : Ducroire au débit dans une pièce où une créance sort (1100 ou 1108 au crédit). */
+function utilisationsDucroire(retenues: readonly Ecriture[], sauf?: string): Centimes {
+  let total = 0;
+  for (const piece of new Set(retenues.map((x) => x.piece))) {
+    if (piece === sauf) continue;
+    const a = agreger(retenues.filter((x) => x.piece === piece).flatMap((x) => x.lignes));
+    if ((a.get('1100|C') ?? 0) + (a.get('1108|C') ?? 0) > 0) total += a.get(`${DUCROIRE}|D`) ?? 0;
+  }
+  return total;
+}
+const DUCROIRE = '1109';
+const PERTES = '3805';
+
+/**
+ * Ducroire « par utilisation », comme le manuel (décision de l'enseignant du 30.11.2026) : le site ajuste le ducroire
+ * par différence à la clôture, mais l'élève peut aussi utiliser la provision lors d'une perte.
+ * - Perte (corrigé avec Pertes sur créances au débit) : la perte suivie de l'utilisation Ducroire / Pertes sur créances,
+ *   jusqu'au montant de la perte, ou la même écriture avec Ducroire au débit à la place d'une partie de la perte.
+ * - Ajustement de clôture : voir `ajustementApresUtilisation`.
+ */
+function variantesDucroire(eleve: readonly Ecriture[], corrige: EcritureCorrigee, ctx?: ContexteCorrection): LigneC[][] {
+  // Seulement avec un ducroire au bilan d'ouverture, et dans sa limite : jamais un ducroire débiteur.
+  if (!ctx || ctx.ducroireOuverture <= 0) return [];
+  const retenues = ecrituresRetenues(eleve);
+  if (utilisationsDucroire(retenues) > ctx.ducroireOuverture + TOLERANCE) return [];
+  const lignesDe = (piece: string) => retenues.filter((x) => x.piece === piece).flatMap((x) => x.lignes);
+  const perte = corrige.lignes.filter((l) => l.debit === PERTES).reduce((t, l) => t + l.montant, 0);
+  const comptes = new Set(corrige.lignes.flatMap((l) => [l.debit, l.credit]).filter(Boolean));
+
+  if (perte > 0 && !comptes.has(DUCROIRE)) {
+    const utilise = agreger(lignesDe(corrige.piece)).get(`${DUCROIRE}|D`) ?? 0;
+    if (utilise <= 0 || utilise > perte + TOLERANCE) return [];
+    const avecUtilisation = [...corrige.lignes, { debit: DUCROIRE, credit: PERTES, montant: utilise }];
+    // Même écriture, Ducroire au débit à la place d'une partie de la perte (lignes à un seul côté).
+    let reste = utilise;
+    const directe: LigneC[] = [];
+    for (const l of corrige.lignes) {
+      if (l.debit === PERTES && reste > 0) {
+        const pris = Math.min(reste, l.montant);
+        reste -= pris;
+        directe.push({ ...l, debit: DUCROIRE, montant: pris });
+        if (l.montant - pris > 0) directe.push({ ...l, montant: l.montant - pris });
+      } else directe.push(l);
+    }
+    return [avecUtilisation, directe];
+  }
+
+  return [];
+}
+
+/**
+ * Ajustement du ducroire à la clôture (corrigé entre Ducroire et Pertes sur créances seulement) : quand l'élève a
+ * utilisé la provision lors de pertes, seul le montant qui tient compte de ses utilisations est juste.
+ */
+/** Corrigé attendu de cet élève : le même, sauf l'ajustement du ducroire recalculé d'après ses utilisations. */
+export function corrigeAttendu(eleve: readonly Ecriture[], corrige: EcritureCorrigee, ctx?: ContexteCorrection): EcritureCorrigee {
+  return ajustementApresUtilisation(eleve, corrige, ctx);
+}
+
+function ajustementApresUtilisation(eleve: readonly Ecriture[], corrige: EcritureCorrigee, ctx?: ContexteCorrection): EcritureCorrigee {
+  const seulementDucroire = (c: EcritureCorrigee) => {
+    const comptes = new Set(c.lignes.flatMap((l) => [l.debit, l.credit]).filter(Boolean));
+    return comptes.size === 2 && comptes.has(DUCROIRE) && comptes.has(PERTES);
+  };
+  // L'ajustement de clôture est la dernière pièce Ducroire / Pertes s/créances du corrigé ; une dissolution en cours
+  // d'année (pièce antérieure) n'est pas recalculée.
+  if (!ctx || !seulementDucroire(corrige) || [...ctx.corriges].reverse().find(seulementDucroire)?.piece !== corrige.piece) return corrige;
+  const utilisations = utilisationsDucroire(ecrituresRetenues(eleve), corrige.piece);
+  if (utilisations <= 0 || utilisations > ctx.ducroireOuverture + TOLERANCE) return corrige;
+  const hausse = corrige.lignes.reduce((t, l) => t + (l.credit === DUCROIRE ? l.montant : l.debit === DUCROIRE ? -l.montant : 0), 0) + utilisations;
+  if (Math.abs(hausse) <= TOLERANCE) return corrige;
+  return { piece: corrige.piece, lignes: [hausse > 0 ? { debit: PERTES, credit: DUCROIRE, montant: hausse } : { debit: DUCROIRE, credit: PERTES, montant: -hausse }] };
 }
 
 function diagnostiquerContre(eleve: readonly Ecriture[], corrige: EcritureCorrigee): Diagnostic {
@@ -247,6 +338,7 @@ export function avancement(
   ecritures: readonly Ecriture[],
   corrige: readonly EcritureCorrigee[] | null,
   suivi: Suivi = {},
+  ctx?: ContexteCorrection,
 ): Avancement {
   const retenues = ecrituresRetenues(ecritures);
   const pieces = new Set(retenues.map((e) => e.piece));
@@ -255,7 +347,7 @@ export function avancement(
     if (!pieces.has(o.numero)) return { numero: o.numero, statut: 'manquante' as StatutOperation };
     const c = corrige ? parPiece.get(o.numero) : undefined;
     if (!c) return { numero: o.numero, statut: 'saisie' as StatutOperation };
-    const d = diagnostiquer(retenues, c);
+    const d = diagnostiquer(retenues, c, ctx);
     const statut: StatutOperation = d === 'juste' ? 'juste' : d === 'incomplete' ? 'incomplete' : d === 'manquante' ? 'manquante' : 'revoir';
     // Juste, mais trouvée après « Voir la solution » : on le dit, sans la compter comme une erreur.
     if (statut === 'juste' && suivi[o.numero]?.solutionVue) return { numero: o.numero, statut, avecSolution: true };

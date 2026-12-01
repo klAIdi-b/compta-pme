@@ -95,8 +95,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   dans l'option Finances ; escompte avec correction de la TVA en maturité seulement.
 - Répartition du bénéfice selon l'art. 672 CO révisé ; impôt anticipé 35 % en 2205.
 - Niveaux : 1ère CFC (bilan, comptes, journal, comptes en T, balance, bouclement de la raison individuelle, privé) ;
-  2ème CFC (+ TVA, amortissements, transitoires, pertes sur créances et ducroire, salaires) ; maturité (+ sociétés,
-  répartition, provisions, titres, analyse, intérêts, escompte avec TVA, rémunération du propriétaire, devises).
+  2ème CFC (+ TVA, amortissements avec prorata, transitoires, pertes sur créances et ducroire, provisions, salaires ;
+  provisions et prorata depuis le 30.11.2026) ; maturité (+ sociétés, répartition, provision pour impôts, titres, analyse, intérêts, escompte avec TVA, rémunération du propriétaire, devises).
   Une fonction non activée pour un exercice n'apparaît pas.
 - Parcours depuis l'ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026 ; plan d'études cantonal 2025,
   manuel CREME « L'entreprise et moi ») : 1ère CFC (CREME, vol. 1, Partie IV) ; 2ème CFC (CREME, vol. 3 :
@@ -143,7 +143,9 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 - Inspiration : logiciels suisses (Banana, Abacus, bexio). Charte, couleurs, police Inter, tailles et rayons par
   variables, exceptions de l'accueil : `.claude/rules/interface.md`. WCAG AA ; ordinateur, tablette, téléphone,
   projecteur. Aucun émoji.
-- Trois espaces : Comptabilité (Mes dossiers, Exercices, Évaluation), Cours (Apprendre, Théorie), Espace enseignant.
+- Espaces : Comptabilité (Mes dossiers, Exercices, Évaluation), Facturation (Exercices, Mes documents, Évaluation ;
+  exercices du module Facturation, visibles pour tous, maquette du 30.11.2026), Cours (Apprendre, Théorie), Espace
+  enseignant.
   Guide d'utilisation : `src/data/guide.ts`, page autonome `public/guide.html`.
 
 ## Où trouver quoi

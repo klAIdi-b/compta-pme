@@ -38,8 +38,9 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 
 ## Navigation
 
-- Trois espaces dans le bandeau (`BandeauRubriques.svelte`) : Accueil · Comptabilité (Mes dossiers, Exercices,
-  Évaluation) · Cours (Apprendre, Théorie), puis Guide et Espace enseignant. Pages de l'accueil par
+- Espaces dans le bandeau (`BandeauRubriques.svelte`) : Accueil · Comptabilité (Mes dossiers, Exercices,
+  Évaluation) · Facturation (Exercices, Mes documents, Évaluation ; module Facturation seulement, maquette
+  `onglet-facturation.html` validée le 30.11.2026) · Cours (Apprendre, Théorie), puis Guide et Espace enseignant. Pages de l'accueil par
   `etat.pageAccueil`, historique du navigateur par `history.pushState` sans changer l'adresse.
 - Dans un dossier : en-tête avec dossier, exercice, niveau et mode ; barre latérale groupée (Votre mission, Saisie,
   Comptes, États financiers, Clôture, Fiches, Outils), étapes cochées, « Étape suivante » (`parcours.ts`) ; rubriques

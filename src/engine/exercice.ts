@@ -8,6 +8,7 @@ import type { DateISO } from './dates';
 import type { Dossier, FormeJuridique, LigneEcriture } from './dossier';
 import { comptesDisponibles, controlerOuverture, ouvertureDepuisBilan } from './dossier';
 import { estDateValide } from './dates';
+import { controlerModuleFacturation } from './documents-vente';
 import type { ModeBouclement } from './closing';
 import type { Compte, Niveau } from './plan';
 import { comptesDuNiveau, NIVEAUX } from './plan';
@@ -337,6 +338,7 @@ export function controlerExercice(ex: Exercice, plan: Compte[]): { erreurs: stri
     if (debit !== credit) erreurs.push(`La pièce automatique ${a.piece} n'est pas équilibrée.`);
     for (const l of a.lignes) for (const n of [l.debit, l.credit]) if (n && !dispo.has(n)) erreurs.push(`Pièce automatique ${a.piece} : le compte ${n} n'est pas disponible.`);
   }
+  if (ex.parametres.facturation?.module) erreurs.push(...controlerModuleFacturation(ex.parametres.facturation.module).map((x) => `Facturation, ${x.charAt(0).toLowerCase()}${x.slice(1)}`));
   const vus = new Set<string>();
   ex.operations.forEach((o) => {
     if (vus.has(o.numero)) erreurs.push(`Le numéro d'opération ${o.numero} figure deux fois.`);
@@ -466,6 +468,9 @@ export const LIBELLES_PARCOURS: Record<Parcours, string> = {
   finances: 'Option Finances (3e année)',
   mp: 'Maturité professionnelle',
 };
+/** Exercice du module Facturation (espace Facturation, décision de l'enseignant du 30.11.2026). */
+export const estModuleFacturation = (ex: Pick<Exercice, 'parametres'>) => !!ex.parametres.facturation?.module;
+
 export function parcoursDe(ex: Pick<Exercice, 'filiere' | 'niveau' | 'difficulte' | 'parcours'>): Parcours {
   if (ex.parcours) return ex.parcours;
   if (filiereDe(ex) === 'MP') return 'mp';

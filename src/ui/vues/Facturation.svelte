@@ -11,6 +11,11 @@
   } from '../../engine/facturation';
   import { annee } from '../../engine/dates';
   import PieceVue from '../composants/PieceVue.svelte';
+  import DocumentsVente from './DocumentsVente.svelte';
+  import Debiteurs from './Debiteurs.svelte';
+  import Creanciers from './Creanciers.svelte';
+  import ArticlesStock from './ArticlesStock.svelte';
+  import PiecesATraiter from './PiecesATraiter.svelte';
   import { dt, m } from '../format';
 
   const donnees = $derived(etat.exercice.parametres.facturation!);
@@ -27,6 +32,7 @@
   for (const p of etat.exercice.parametres.facturation?.paiements ?? []) fiche.paiements[p.id] ??= {};
 
   type Onglet = 'factures' | 'paiements' | 'controle';
+  let ongletModule = $state<string>('');
   let onglet = $state<Onglet>('factures');
   let numeroFacture = $state(etat.exercice.parametres.facturation?.factures[0]?.numero ?? '');
   let idPaiement = $state(etat.exercice.parametres.facturation?.paiements[0]?.id ?? '');
@@ -63,6 +69,36 @@
   const SITUATIONS = Object.keys(LIBELLES_SITUATION) as Situation[];
 </script>
 
+{#if donnees.module}
+  {@const parties = [
+    ...(donnees.module.pieces?.length ? [{ id: 'pieces', libelle: 'Pièces à traiter' }] : []),
+    ...(donnees.module.documents.length ? [{ id: 'documents', libelle: 'Documents de vente' }] : []),
+    ...(donnees.module.debiteurs ? [{ id: 'debiteurs', libelle: 'Débiteurs' }] : []),
+    ...(donnees.module.creanciers ? [{ id: 'creanciers', libelle: 'Créanciers' }] : []),
+    ...(donnees.module.stock ? [{ id: 'stock', libelle: 'Articles et stock' }] : []),
+  ]}
+  {@const partie = parties.some((p) => p.id === ongletModule) ? ongletModule : parties[0]?.id}
+  {#if parties.length > 1}
+    <div class="segments onglets" role="group" aria-label="Partie de la facturation">
+      {#each parties as p}<button aria-pressed={partie === p.id} onclick={() => (ongletModule = p.id)}>{p.libelle}</button>{/each}
+    </div>
+  {/if}
+  {#if partie === 'pieces'}
+    <div class="titre"><h1>Pièces à traiter</h1><span class="sous">Trier le courrier du jour avant de le traiter</span></div>
+    <PiecesATraiter />
+  {:else if partie === 'documents'}
+    <DocumentsVente />
+  {:else if partie === 'debiteurs'}
+    <div class="titre"><h1>Débiteurs</h1><span class="sous">Encaissements, situation des factures et rappels · montants en CHF</span></div>
+    <Debiteurs />
+  {:else if partie === 'creanciers'}
+    <div class="titre"><h1>Créanciers</h1><span class="sous">Factures des fournisseurs, ordres de paiement et factures ouvertes · montants en CHF</span></div>
+    <Creanciers />
+  {:else if partie === 'stock'}
+    <div class="titre"><h1>Articles et stock</h1><span class="sous">Fichier des articles, mouvements et état du stock</span></div>
+    <ArticlesStock />
+  {/if}
+{:else}
 <div class="titre">
   <h1>Facturation</h1>
   <span class="sous">Factures, ordres de paiement et contrôle des paiements · montants en CHF</span>
@@ -279,6 +315,7 @@
     </div>
   </section>
   {#if avecJournal}<p class="discret note">Ensuite, comptabilisez chaque encaissement au journal, d'après les avis de crédit.</p>{/if}
+{/if}
 {/if}
 
 <style>

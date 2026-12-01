@@ -9,7 +9,7 @@
   import { vueEleve } from '../modes';
   import { comptesDisponibles } from '../../engine/dossier';
   import { ajouterEcriture, estExtournee, extourner, modifierEcriture, nouvelId, supprimerEcriture } from '../../engine/journal';
-  import { diagnostiquer, ecrituresRetenues, enregistrerTentative, solutionDisponible, indiceNiveau2, INDICES, type Diagnostic } from '../../engine/correction';
+  import { contexteCorrection, corrigeAttendu, diagnostiquer, ecrituresRetenues, enregistrerTentative, solutionDisponible, indiceNiveau2, INDICES, type Diagnostic } from '../../engine/correction';
   import { erreurTypique } from '../../engine/erreurs-typiques';
   import { raisonnementEcriture } from '../../engine/raisonnement';
   import { SOMMAIRE } from '../../data/theorie-index';
@@ -57,7 +57,9 @@
   /** Numéros de pièce saisis qui ne sont ni une opération de l'énoncé ni une écriture de bouclement : à signaler à l'élève. */
   const horsEnonce = $derived(vueEleve(etat.genre) ? piecesHorsEnonce(d, ex) : []);
   function solutionDe(k: string) {
-    return k === PIECE_BOUCLEMENT ? corrigeBouclement(d, ex) : corrigeParPiece.get(k);
+    if (k === PIECE_BOUCLEMENT) return corrigeBouclement(d, ex);
+    const c = corrigeParPiece.get(k);
+    return c ? corrigeAttendu(d.ecritures, c, contexteCorrection(ex)) : c;
   }
   /** Modification d'une écriture validée : toujours possible pour l'élève (choix de l'enseignant le 18.11.2026). */
   const modifAutorisee = $derived(vueEleve(etat.genre) && !etat.verrouille && !etat.consultation);
@@ -90,7 +92,7 @@
     if (p === PIECE_BOUCLEMENT) diag = diagnostiquerBouclement(dossier, ex);
     else {
       const c = corrigeParPiece.get(p);
-      diag = c ? diagnostiquer(dossier.ecritures, c) : null;
+      diag = c ? diagnostiquer(dossier.ecritures, c, contexteCorrection(ex)) : null;
     }
     if (!diag) return;
     if (compter) etat.majSuivi(enregistrerTentative(suivi, p, diag));

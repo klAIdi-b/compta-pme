@@ -1,6 +1,7 @@
 <!--
   Bandeau de l'accueil et du Cours. Phase V1 de VISION_LOGICIEL.md (maquette public/maquettes/comptabilite-cours.html,
-  validée le 27.11.2026) : trois espaces, Accueil · Comptabilité · Cours, puis le guide et l'espace enseignant ; sous
+  validée le 27.11.2026) : espaces Accueil · Comptabilité · Facturation (maquette onglet-facturation.html, validée le
+  30.11.2026) · Cours, puis le guide et l'espace enseignant ; sous
   l'espace choisi, ses rubriques (Comptabilité : Mes dossiers, Exercices, Évaluation ; Cours : Apprendre, Théorie).
   Sur téléphone, les espaces passent sur une seconde ligne, sans menu caché.
 -->
@@ -13,6 +14,7 @@
   const ESPACES: { id: Espace; libelle: string; rubrique: Rubrique }[] = [
     { id: 'accueil', libelle: 'Accueil', rubrique: 'accueil' },
     { id: 'comptabilite', libelle: 'Comptabilité', rubrique: 'dossiers' },
+    { id: 'facturation', libelle: 'Facturation', rubrique: 'facturation' },
     { id: 'cours', libelle: 'Cours', rubrique: 'apprendre' },
   ];
   const RUBRIQUES: Record<Espace, { id: Rubrique; libelle: string }[]> = {
@@ -21,6 +23,11 @@
       { id: 'dossiers', libelle: 'Mes dossiers' },
       { id: 'exercices', libelle: 'Exercices' },
       { id: 'evaluation', libelle: 'Évaluation' },
+    ],
+    facturation: [
+      { id: 'facturation', libelle: 'Exercices' },
+      { id: 'facturation-documents', libelle: 'Mes documents' },
+      { id: 'facturation-evaluation', libelle: 'Évaluation' },
     ],
     cours: [
       { id: 'apprendre', libelle: 'Apprendre' },
@@ -97,6 +104,9 @@
   @media (max-width: 420px) {
     .lien.guide { display: none; }
     .rubriques button { padding: 0 var(--e-2); }
+    /* Quatre espaces depuis l'espace Facturation (30.11.2026) : ils tiennent sur une ligne à 360 px. */
+    .espaces { padding: 0 var(--e-1); }
+    .espaces button { padding: 0 var(--e-1); font-size: var(--t-14); }
   }
   @media (prefers-reduced-motion: reduce) { .espaces button, .rubriques button { transition: none; } }
 </style>
