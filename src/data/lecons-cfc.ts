@@ -541,6 +541,33 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
     },
   ],
 
+  // CREME, vol. 3, ch. 25 (documents, déroulement, paiements ; 01.12.2026).
+  'documents-paiements': [
+    {
+      titre: '1. Reconnaître un document',
+      texte: ['Chaque document d’une vente a son rôle : proposer un prix, commander, livrer, réclamer le paiement, corriger une facture ou récapituler.'],
+      definitions: [
+        { terme: 'Offre (devis)', definition: 'proposition de prix, valable jusqu’à une date.' },
+        { terme: 'Facture d’acompte', definition: 'demande d’une partie du prix, pour une livraison qui s’étend sur une longue période.' },
+        { terme: 'Facture pro forma', definition: 'facture provisoire, pour information, sans demande de paiement.' },
+        { terme: 'Relevé de compte', definition: 'récapitulatif des factures et des paiements d’un client, en général chaque mois.' },
+      ],
+      exemple: ex('Après le retour de deux lampes défectueuses, le vendeur diminue la dette du client de 96.00.', {
+        lignes: ['Le document diminue ce que le client doit : c’est une note de crédit, une facture négative.'],
+      }),
+      retenir: 'Seule la facture (et la facture d’acompte) réclame un paiement ; la note de crédit le diminue.',
+    },
+    {
+      titre: '2. Le déroulement et le paiement',
+      texte: ['Vente : commande, livraison avec le bulletin, facture, comptabilisation, contrôle des paiements, rappel. Achat : contrôle de la facture, comptabilisation, saisie du paiement, validation, comptabilisation du paiement, classement.'],
+      methode: [
+        'Une personne saisit le paiement, une autre le valide : règle des quatre yeux.',
+        'Au-delà d’un plafond de montant, un responsable valide.',
+        'Après l’envoi, on contrôle que les paiements ont été exécutés.',
+      ],
+      questions: [{ question: 'Avec eBill, où la facture arrive-t-elle ?', reponse: 'Directement dans l’e-banking du client, qui la vérifie et l’approuve pour paiement.' }],
+    },
+  ],
   'livres-auxiliaires': [
     {
       titre: '1. Un compte pour tous, un compte pour chacun',

@@ -12,7 +12,7 @@ import { tvaSurHT, tvaSurTTC } from './tva';
 import { montantRetenue } from './salaire';
 import type { Compte } from './plan';
 import type { Hasard } from './exercices-courts';
-import { ajouterJours, calculFacture, LIBELLES_SITUATION, montantEscompte, situationFacture, type ControlePaiements, type FactureAEtablir, type FactureOuverte, type Situation } from './facturation';
+import { ajouterJours, calculFacture, LIBELLES_SITUATION, MENTIONS_FACTURE, montantEscompte, situationFacture, type ControlePaiements, type FactureAEtablir, type FactureOuverte, type Situation } from './facturation';
 import { appreciation, type NaturePoste } from './budget';
 import { formatDate, type DateISO } from './dates';
 
@@ -703,11 +703,73 @@ function amortissementCalcul(h: Hasard): QuestionCalcul {
   };
 }
 
+/**
+ * Tableau d'amortissement sur trois exercices (idée de l'exercice ec8c31 du cours de 2ème CFC, 01.12.2026 ; énoncé et
+ * corrigé non disponibles) : constant sur la valeur d'acquisition ou dégressif sur la valeur comptable, au prorata des
+ * mois la première année. Montants au centime.
+ */
+export function tableauAmortissement(acquisition: Centimes, taux: number, degressif: boolean, mois: number, annees = 3): Centimes[] {
+  const amorts: Centimes[] = [];
+  let vc = acquisition;
+  for (let i = 0; i < annees; i++) {
+    const a = Math.round(((degressif ? vc : acquisition) * taux) / 100 * (i === 0 ? mois / 12 : 1));
+    amorts.push(a);
+    vc -= a;
+  }
+  return amorts;
+}
+/** Ducroire nécessaire : 5 % des créances sur les clients suisses, 10 % sur les clients étrangers facturés en francs. */
+export const ducroireNecessaire = (suisses: Centimes, etrangers: Centimes): Centimes => Math.round((suisses * 5) / 100) + Math.round((etrangers * 10) / 100);
+
+function amortissementTableau(h: Hasard): QuestionCalcul {
+  const [bien, e] = tirer(h, [['Un véhicule de livraison', ''], ['Une machine', 'e'], ['Un équipement de magasin', ''], ['Une installation', 'e']] as const);
+  const degressif = h() < 0.5;
+  const acquisition = entier(h, 16, 90) * 200000;
+  const taux = degressif ? tirer(h, [20, 25, 30, 40]) : tirer(h, [10, 12.5, 20, 25]);
+  const moisDebut = tirer(h, [1, 1, 4, 7, 10]);
+  const mois = 13 - moisDebut;
+  const annee = entier(h, 2024, 2027);
+  const amorts = tableauAmortissement(acquisition, taux, degressif, mois);
+  const vc = acquisition - amorts.reduce((x, y) => x + y, 0);
+  const debut = `01.${String(moisDebut).padStart(2, '0')}.${annee}`;
+  const methode = degressif ? 'dégressif, sur la valeur comptable' : "constant, sur la valeur d'acquisition";
+  let v = acquisition;
+  const explication = [
+    mois === 12 ? 'Première année entière : pas de prorata.' : `Première année : mise en service le ${debut}, ${mois} mois d'utilisation jusqu'au 31.12 (prorata ${mois}/12).`,
+    ...amorts.map((a, i) => {
+      const base = degressif ? v : acquisition;
+      const s = `${annee + i} : ${m(base)} × ${frT(taux)} %${i === 0 && mois !== 12 ? ` × ${mois} ÷ 12` : ''} = ${m(a)} ; valeur comptable ${m(v)} − ${m(a)} = ${m(v - a)}.`;
+      v -= a;
+      return s;
+    }),
+    degressif ? "Dégressif : chaque année, le taux s'applique à la nouvelle valeur comptable ; l'amortissement diminue." : "Constant : dès la deuxième année, l'amortissement est le même chaque année.",
+  ];
+  return {
+    format: 'calcul',
+    sujet: "Tableau d'amortissement",
+    enonce: [
+      `${bien}, acquis${e} pour ${m(acquisition)}, est mis${e} en service le ${debut}. L'exercice se termine le 31 décembre.`,
+      `Amortissement ${methode}, de ${frT(taux)} % par an.`,
+      `Complétez le tableau des trois premiers exercices (au centime).`,
+    ],
+    champs: [
+      chf(`Amortissement ${annee}`, amorts[0]!),
+      chf(`Amortissement ${annee + 1}`, amorts[1]!),
+      chf(`Amortissement ${annee + 2}`, amorts[2]!),
+      chf(`Valeur comptable au 31.12.${annee + 2}`, vc),
+    ],
+    explication,
+  };
+}
+
 /** Ajustement du ducroire au 31.12 : ducroire nécessaire moins ducroire existant. */
 function ducroireCalcul(h: Hasard): QuestionCalcul {
+  // Deux taux une fois sur trois : 5 % sur les clients suisses, 10 % sur les clients étrangers facturés en francs
+  // (taux admis par le fisc, manuel E&S 2022, vol. 3, ch. 24, § 1.3 ; ajouté le 01.12.2026).
   const creances = entier(h, 30, 250) * 100000;
+  const etrangers = h() < 1 / 3 ? entier(h, 5, 60) * 100000 : 0;
   const taux = 5;
-  const necessaire = Math.round((creances * taux) / 100);
+  const necessaire = ducroireNecessaire(creances, etrangers);
   let ancien = Math.round((entier(h, 20, 150) * 100000 * taux) / 100);
   if (ancien === necessaire) ancien += 50000;
   const ecart = necessaire - ancien;
@@ -716,13 +778,17 @@ function ducroireCalcul(h: Hasard): QuestionCalcul {
     format: 'calcul',
     sujet: 'Ducroire',
     enonce: [
-      `Créances clients au 31.12 : ${m(creances)}. Ducroire de ${taux} % des créances clients.`,
+      etrangers
+        ? `Créances clients au 31.12 : ${m(creances)} sur des clients suisses (ducroire de 5 %) et ${m(etrangers)} sur des clients étrangers, facturés en francs (ducroire de 10 %).`
+        : `Créances clients au 31.12 : ${m(creances)}. Ducroire de ${taux} % des créances clients.`,
       `Ducroire existant (au bilan d'ouverture) : ${m(ancien)}.`,
       "Calculez le ducroire nécessaire et l'ajustement à comptabiliser.",
     ],
     champs: [chf('Ducroire nécessaire', necessaire), chf('Ajustement', Math.abs(ecart)), { libelle: "Sens de l'ajustement", type: 'choix', attendu: ecart > 0 ? 0 : 1, choix: SENS }],
     explication: [
-      `Ducroire nécessaire = ${m(creances)} × ${taux} % = ${m(necessaire)}.`,
+      etrangers
+        ? `Ducroire nécessaire = ${m(creances)} × 5 % + ${m(etrangers)} × 10 % = ${m((creances * 5) / 100)} + ${m((etrangers * 10) / 100)} = ${m(necessaire)}.`
+        : `Ducroire nécessaire = ${m(creances)} × ${taux} % = ${m(necessaire)}.`,
       `Ajustement = ${m(necessaire)} − ${m(ancien)} = ${m(ecart)} : ${ecart > 0 ? 'le ducroire augmente' : 'le ducroire diminue'} de ${m(Math.abs(ecart))}.`,
       'On ne passe que la différence avec le ducroire existant.',
     ],
@@ -898,6 +964,87 @@ const ARTICLES_FACTURE: [string, number, number][] = [
   ['Casque de vélo', 60, 140], ['Antivol', 25, 80], ['Pneu', 30, 70], ['Sacoche', 40, 110], ['Éclairage LED', 20, 60], ['Gourde isotherme', 15, 35],
 ];
 const dateAuHasard = (h: Hasard): DateISO => `2026-${String(entier(h, 1, 10)).padStart(2, '0')}-${String(entier(h, 2, 25)).padStart(2, '0')}`;
+
+// Documents d'une vente, mentions d'une facture, déroulement d'une vente (CREME, vol. 3, ch. 25, ec8c53 et support
+// p. 68 à 77, repris le 01.12.2026) : situations fictives, définitions de la théorie « Les documents d'une vente ».
+const TYPES_DOCUMENTS = ['Offre (devis)', 'Bon de commande', 'Bulletin de livraison', 'Facture', "Facture d'acompte", 'Facture pro forma', 'Note de crédit', 'Relevé de compte'] as const;
+const SITUATIONS_DOCUMENTS: { texte: string; type: number; pourquoi: string }[] = [
+  { texte: "Un menuisier propose à un client une armoire sur mesure à 2'400.00, prix valable jusqu’au 31 mars.", type: 0, pourquoi: "L'offre est une proposition de prix, valable jusqu'à une date ; elle ne réclame aucun paiement." },
+  { texte: 'Un restaurant envoie à son fournisseur la liste des boissons qu’il souhaite recevoir vendredi, avec les quantités.', type: 1, pourquoi: 'Le bon de commande dit ce que le client demande : articles, quantités, prix.' },
+  { texte: 'Le chauffeur remet au client un document qui énumère les cartons déchargés ; le client le signe à la réception.', type: 2, pourquoi: 'Le bulletin de livraison dit ce qui a été livré ; seule la marchandise livrée est facturée.' },
+  { texte: 'Un garage réclame 860.00, TVA 8,1 % comprise, pour un service fait le 12 mai, payable à 30 jours.', type: 3, pourquoi: 'La facture demande le paiement d’une livraison ou d’un service ; elle sert de pièce justificative.' },
+  { texte: 'Avant un chantier de quatre mois, une entreprise de peinture demande 30 % du prix convenu au début des travaux.', type: 4, pourquoi: "La facture d'acompte demande une partie du prix, pour une livraison qui s'étend sur une longue période." },
+  { texte: 'Un exportateur envoie au client, pour information, après sa commande et avant l’expédition, un document qui montre la valeur des marchandises ; il ne demande pas encore de paiement.', type: 5, pourquoi: 'La facture pro forma est une facture provisoire, pour information, sans valeur de demande de paiement.' },
+  { texte: 'Après le retour de deux lampes défectueuses, le vendeur diminue la dette du client de 96.00.', type: 6, pourquoi: 'La note de crédit est une facture négative : elle diminue ce que le client doit.' },
+  { texte: 'À la fin du mois, un grossiste envoie à un client le récapitulatif de ses factures et de ses paiements du mois.', type: 7, pourquoi: 'Le relevé de compte récapitule les factures et les paiements d’un client, en général chaque mois.' },
+];
+
+function documentsVente(h: Hasard): QuestionQcm {
+  const s = tirer(h, SITUATIONS_DOCUMENTS);
+  const autres = melanger(h, TYPES_DOCUMENTS.map((_, i) => i).filter((i) => i !== s.type)).slice(0, 3);
+  const ordre = melanger(h, [s.type, ...autres]);
+  return { format: 'qcm', sujet: "Les documents d'une vente", question: `${s.texte} De quel document s'agit-il ?`, choix: ordre.map((i) => TYPES_DOCUMENTS[i]!), reponse: ordre.indexOf(s.type), explication: s.pourquoi };
+}
+
+/** Une facture fictive à laquelle manque une mention obligatoire (art. 26 al. 2 LTVA, `MENTIONS_FACTURE`). */
+const CONTENU_MENTION: Record<string, string> = {
+  fournisseur: 'Atelier Vélo Rhône, rue du Stand 12, 1204 Genève, CHE-123.456.789 TVA',
+  client: 'Livré à : Café des Bastions, boulevard Helvétique 8, 1205 Genève',
+  date: 'Livraison du 14 mars',
+  nature: '3 antivols et 2 casques',
+  montant: 'Total hors TVA : 410.00 ; total à payer : 443.20',
+  tva: 'TVA 8,1 % : 33.20',
+};
+function factureMentions(h: Hasard): QuestionQcm {
+  const obligatoires = MENTIONS_FACTURE.filter((x) => x.obligatoire);
+  const manque = tirer(h, obligatoires);
+  const presentes = obligatoires.filter((x) => x.id !== manque.id).map((x) => CONTENU_MENTION[x.id]!);
+  // Distracteurs : les mentions facultatives et « rien ne manque » (les mentions présentes se liraient dans la question).
+  const AUCUNE = 'Aucune : la facture est complète';
+  const choix = [manque.libelle, ...MENTIONS_FACTURE.filter((x) => !x.obligatoire).map((x) => x.libelle), AUCUNE];
+  const ordre = melanger(h, choix.map((_, i) => i));
+  return {
+    format: 'qcm', sujet: 'Ce que contient une facture',
+    question: `Une facture porte : ${presentes.join(' ; ')}. Quelle mention obligatoire manque ?`,
+    choix: ordre.map((i) => choix[i]!), reponse: ordre.indexOf(0),
+    explication: `Il manque : ${manque.libelle.toLowerCase()}. Une facture contient le fournisseur (avec son numéro de TVA), le client, la date de la livraison, la nature et la quantité, le prix, le taux et le montant de la TVA. Le numéro de téléphone du client et la signature du fournisseur ne sont pas exigés.`,
+  };
+
+}
+
+/** Déroulement d'une vente, côté client puis côté fournisseur (support du manuel, p. 69 et 74 à 77). */
+const ETAPES_VENTE = ['On reçoit le bon de commande du client', 'On prépare la marchandise et on la livre avec le bulletin de livraison', 'On établit et envoie la facture', 'On comptabilise la facture', 'On contrôle les paiements reçus', 'On envoie un rappel pour les factures échues'];
+const ETAPES_ACHAT = ['On contrôle la facture reçue (commande, livraison, prix)', 'On comptabilise la facture', 'On saisit le paiement selon l’échéance, ou dans le délai d’escompte', 'Une autre personne valide le paiement', 'On comptabilise le paiement d’après l’avis de débit', 'On classe la facture'];
+function processusVente(h: Hasard): QuestionQcm {
+  const vente = h() < 0.6;
+  const etapes = vente ? ETAPES_VENTE : ETAPES_ACHAT;
+  const i = entier(h, 0, etapes.length - 2);
+  const bonne = etapes[i + 1]!;
+  const choix = melanger(h, etapes.filter((_, k) => k !== i)).slice(0, 4);
+  if (!choix.includes(bonne)) choix[0] = bonne;
+  const ordre = melanger(h, choix);
+  return {
+    format: 'qcm', sujet: vente ? "Le déroulement d'une vente" : "Le déroulement d'un achat",
+    question: `${vente ? 'Vente à un client' : 'Achat chez un fournisseur'} : « ${etapes[i]} ». Quelle est l'étape suivante ?`,
+    choix: ordre, reponse: ordre.indexOf(bonne),
+    explication: `Dans l'ordre : ${etapes.join(' → ')}.`,
+  };
+}
+
+/** Payer en sécurité et moyens de payer (support du manuel, p. 78). */
+const QUESTIONS_PAIEMENT: Omit<QuestionQcm, 'format' | 'sujet'>[] = [
+  { question: 'Dans une PME, la comptable saisit les paiements dans l’e-banking. Que prévoit la règle des quatre yeux ?', choix: ['Une autre personne valide chaque paiement avant son envoi', 'La comptable relit elle-même deux fois chaque paiement', 'Deux personnes saisissent chacune la moitié des paiements', 'Le fournisseur confirme chaque paiement reçu'], reponse: 0, explication: 'Règle des quatre yeux : une personne saisit, une autre valide. Une erreur doit échapper à deux personnes ; une fraude demande leur complicité.' },
+  { question: 'Pourquoi fixe-t-on un plafond de montant aux paiements qu’un collaborateur peut valider seul ?', choix: ['Pour limiter le risque d’erreur ou de fraude', 'Pour obtenir un escompte plus élevé', 'Pour payer les factures plus vite', 'Pour réduire les frais bancaires'], reponse: 0, explication: 'Au-delà du plafond, un responsable doit valider : les gros montants sont mieux contrôlés.' },
+  { question: 'Les paiements du jour ont été envoyés. Que reste-t-il à faire ?', choix: ['Contrôler qu’ils ont été exécutés', 'Envoyer un rappel aux fournisseurs payés', 'Demander une note de crédit aux fournisseurs', 'Annoncer les paiements à l’AFC'], reponse: 0, explication: 'Après l’envoi, on contrôle la bonne exécution des paiements et on corrige ceux qui sont erronés ; les factures se classent et se conservent dix ans.' },
+  { question: 'Avec eBill, comment la facture arrive-t-elle chez le client ?', choix: ['Directement dans son e-banking', 'Par la poste, avec un bulletin de versement', 'En PDF joint à un courriel', 'Par SMS, avec un lien de paiement'], reponse: 0, explication: 'eBill : la facture arrive de façon sécurisée dans l’e-banking ; on la vérifie et on l’approuve pour paiement, sans rien saisir.' },
+  { question: 'Quel moyen de payer une QR-facture est le plus courant dans les entreprises ?', choix: ['L’e-banking', 'Le guichet de la poste', 'L’envoi d’un ordre de paiement par la poste', 'Le paiement en espèces'], reponse: 0, explication: 'L’e-banking donne un accès direct à la banque et à eBill ; on y scanne le code QR ou on saisit la référence.' },
+  { question: 'Avant de payer les factures de la semaine, lesquelles choisit-on ?', choix: ['Celles déjà contrôlées qui arrivent à échéance', 'Toutes les factures reçues cette semaine', 'Seulement celles des fournisseurs qui ont relancé', 'Celles dont le montant est le plus petit'], reponse: 0, explication: 'On paie, d’après l’échéancier, les factures contrôlées qui arrivent à échéance, ou plus tôt pour profiter de l’escompte.' },
+];
+function paiementsSecurite(h: Hasard): QuestionQcm {
+  const q = tirer(h, QUESTIONS_PAIEMENT);
+  const ordre = melanger(h, q.choix.map((_, i) => i));
+  return { format: 'qcm', sujet: 'Payer en sécurité', ...q, choix: ordre.map((i) => q.choix[i]!), reponse: ordre.indexOf(q.reponse) };
+}
 
 /** Établir une facture : montant hors TVA après rabais, TVA, total TTC, échéance (et montant avec escompte). */
 function factureCalcul(h: Hasard): QuestionCalcul {
@@ -1178,6 +1325,7 @@ export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => Quest
   normes,
   'tva-calcul': tvaCalcul,
   'amortissement-calcul': amortissementCalcul,
+  'amortissement-tableau': amortissementTableau,
   'ducroire-calcul': ducroireCalcul,
   'transitoire-calcul': transitoireCalcul,
   'marge-calcul': margeCalcul,
@@ -1185,6 +1333,10 @@ export const GENERATEURS: Record<string, (h: Hasard, x: ContexteCalcul) => Quest
   'facture-calcul': factureCalcul,
   'paiement-situation': paiementSituation,
   'paiement-mesure': paiementMesure,
+  'documents-vente': documentsVente,
+  'facture-mentions': factureMentions,
+  'processus-vente': processusVente,
+  'paiements-securite': paiementsSecurite,
   'budget-ecart': budgetEcart,
   'budget-analyse': budgetAnalyse,
 };

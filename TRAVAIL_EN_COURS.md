@@ -85,6 +85,17 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   « Marchandises : rabais, escomptes, frais et stock » avec leçon et calcul de marge brute. Maquette
   `facturation-complements.html` (frais de port, note de crédit, escompte dès la livraison, « Aucune facture » et
   plusieurs crédits) en attente de validation avant le dossier de facturation.
+- Reprises, lots A à C (demande du 01.12.2026 : « tous les lots à la suite sans interruption » ; non commité).
+  Lot A : module Apprendre « Documents de vente et paiements » (2ème CFC ; reconnaître un document, mention
+  obligatoire qui manque, déroulement d'une vente et d'un achat, payer en sécurité ; leçon) d'après CREME, vol. 3,
+  ch. 25, p. 68 à 78 ; théorie : offre (ou devis), règle des quatre yeux, plafonds, contrôle d'exécution, cinq moyens
+  de payer. Lot B : exercice « Fleuriste Bovard » (huit transitoires de l'ancien ex. 192, extourne d'ouverture ;
+  6900 et 7500 ajoutés), calcul « tableau d'amortissement » sur trois exercices, ducroire à deux taux (5 % suisses,
+  10 % étrangers) et phrase de théorie nuancée sur les taux admis par le fisc. Lot C : « Torréfaction Ducret »
+  d'après Café Mocca (ec8c12, corrigé du manuel absent, écritures établies et vérifiées par l'expert-comptable ;
+  au programme). Librairies Boldi : source introuvable (disque E: absent, pas dans le corrigé CREME). Décisions du
+  01.12.2026 : Bovard au programme avec 7500 ; Ducret au programme ; transport sur la facture du fournisseur de
+  marchandises en 4270 / 2000 (2010 en variante) ; acompte publicitaire en 6600.
 - Module Facturation (demande du 30.11.2026 : niveau professionnel, exercices du manuel CREME, ch. 25). Maquette
   `facturation-module.html` validée le 30.11.2026 (l'élève passe les écritures au journal) ; règles de TVA vérifiées par
   l'expert-comptable (port au taux de la livraison, taux normal si deux taux ; rabais et TVA par taux ; frais de rappel

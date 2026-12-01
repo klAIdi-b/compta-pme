@@ -76,8 +76,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 ## Règles comptables essentielles (détail : `.claude/rules/comptabilite.md`)
 
 - Plan du cours, numérotation PME : `src/data/plan-pme.csv` (`numero;intitule;classe;type;niveau_min`).
-- 2000 Dettes fournisseurs seulement pour les marchandises à revendre ; 2010 Autres dettes pour les
-  investissements et les autres factures.
+- 2000 Dettes fournisseurs seulement pour les marchandises à revendre (et le transport facturé avec elles, 4270) ;
+  2010 Autres dettes pour les investissements et les autres factures.
 - Matériel informatique (ordinateurs, écrans, imprimantes…) en 1521 Infrastructure informatique, jamais en 1520.
 - 2205 Dettes AFC (TVA et impôt anticipé). 2800 « Capital » (raison individuelle), « Capital-actions » (SA)
   ou « Capital social » (Sàrl).

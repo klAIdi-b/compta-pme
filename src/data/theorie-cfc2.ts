@@ -399,6 +399,8 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             },
             { type: 'compteT', compte: '1109', debit: [P('SPB', 3600)], credit: [P('SÀN', 2900), P('Ajustement', 700)] },
             { type: 'tableau', entetes: ['Au bilan', 'CHF'], lignes: [['Créances clients', "72'000.00"], ['Ducroire', "−3'600.00"], ['Créances nettes', "68'400.00"]] },
+            // Taux admis par le fisc : manuel E&S 2022, vol. 3, ch. 24, § 1.3 ; formulation nuancée par l'expert-comptable (01.12.2026).
+            p("Le taux du ducroire dépend du risque. En pratique, les administrations fiscales admettent souvent un ducroire forfaitaire d'environ 5 % des créances sur les clients suisses et 10 % sur les clients étrangers (le manuel cite 15 % pour les créances en monnaie étrangère) ; ces taux varient selon les cantons. Un ducroire plus élevé diminue le bénéfice imposable : il doit être justifié."),
             // Décision de l'enseignant du 30.11.2026 : la méthode du manuel (utilisation de la provision) est admise.
             p("Pendant l'année, une perte de 1'200.00 survient. Deux façons de faire sont admises ; elles donnent le même ducroire et la même charge au 31 décembre."),
             {
@@ -516,7 +518,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
               {
                 type: 'liste',
                 items: [
-                  'Offre : proposition de prix faite au client, valable jusqu’à une date.',
+                  'Offre (ou devis) : proposition de prix faite au client, valable jusqu’à une date.',
                   'Bon de commande : ce que le client demande (articles, quantités, prix).',
                   'Bulletin de livraison : ce qui a été livré. Seule la marchandise livrée est facturée.',
                   'Facture : demande de paiement ; elle sert de pièce justificative au vendeur comme à l’acheteur.',
@@ -583,6 +585,18 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             blocs: [
               p("L'ordre de paiement reprend exactement les indications de la facture : le bénéficiaire, son IBAN, la référence, la date d'exécution et le montant."),
               p("On ne déduit l'escompte que si le paiement part dans le délai. Passé ce délai, on paie le montant entier, au plus tard à l'échéance."),
+              // Support du manuel CREME, vol. 3, ch. 25, p. 78 (repris le 01.12.2026).
+              p("Pour payer en sécurité, l'entreprise fixe qui peut saisir un paiement et qui peut le valider. Règle des quatre yeux : une personne saisit, une autre valide. Au-delà d'un plafond de montant, un responsable valide. Après l'envoi, on contrôle que les paiements ont été exécutés et on corrige ceux qui sont erronés."),
+              {
+                type: 'liste',
+                items: [
+                  "Application de la banque sur le téléphone : on scanne le code QR, puis on valide.",
+                  "E-banking : on scanne le code QR ou on saisit la référence, puis on valide. C'est le moyen le plus courant en entreprise.",
+                  "eBill : la facture arrive directement dans l'e-banking ; on la vérifie et on l'approuve pour paiement.",
+                  'Au guichet de la poste ou de la banque.',
+                  'Par la poste : on envoie les QR-factures avec un ordre de paiement.',
+                ],
+              },
             ],
           },
           {
