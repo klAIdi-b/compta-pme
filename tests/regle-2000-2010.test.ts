@@ -14,7 +14,9 @@ describe('règle 2000 / 2010 dans tous les corrigés', () => {
       for (const c of ex.corrige ?? []) {
         const debits = c.lignes.filter((l) => l.debit).map((l) => l.debit!);
         const credits = c.lignes.filter((l) => l.credit).map((l) => l.credit!);
-        if (credits.includes('2000') && debits.some((d) => !MARCHANDISES.has(d))) fautes.push(`${ex.id} pièce ${c.piece} : 2000`);
+        // Décision de l'enseignant du 01.12.2026 : frais de transport sur la facture du fournisseur de marchandises en 4270 / 2000.
+        const transport = debits.includes('4200') && debits.includes('4270');
+        if (credits.includes('2000') && debits.some((d) => !MARCHANDISES.has(d) && !(transport && d === '4270'))) fautes.push(`${ex.id} pièce ${c.piece} : 2000`);
         if (credits.includes('2010') && debits.includes('4200')) fautes.push(`${ex.id} pièce ${c.piece} : 2010`);
       }
     }

@@ -230,7 +230,7 @@ const MODULES_DEFINIS: ModuleApprendre[] = [
  */
 export const ORDRE_MODULES = [
   'bilan', 'comptes', 'charges-produits', 'factures', 'prive', 'marchandises', 'classer-pieces', 'synthese-cfc1',
-  'marchandises-cfc2', 'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+  'marchandises-cfc2', 'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements', 'documents-paiements',
   'tva-ecritures', 'livres-auxiliaires',
   'salaires-ecritures', 'declaration-salaire', 'marge-contributive', 'repartition-couts', 'synthese-cfc2',
   'classes-pme', 'interets', 'compte-courant', 'devises', 'prix-inverse', 'amortissements-mp', 'societes-ecritures',
@@ -243,6 +243,7 @@ export const ORDRE_MODULES = [
  */
 const MODULES_2EME_CFC = new Set([
   'marchandises-cfc2', 'amortissements-ecritures', 'transitoires-ecritures', 'creances-ecritures', 'budget-decompte', 'factures-paiements',
+  'documents-paiements',
 ]);
 export function parcoursModule(m: Pick<ModuleApprendre, 'id' | 'niveau'>): Parcours {
   if (m.niveau === 'CFC1') return 'cfc1';
@@ -294,7 +295,7 @@ function MODULES_CALCUL(): ModuleApprendre[] {
     ecritures('amortissements-ecritures', 'CFC2', 'Amortissements : méthode directe ou indirecte',
       'Choisir les comptes de l’amortissement direct et indirect.',
       ['Méthode directe : Amortissements au débit, compte de l’immobilisation au crédit.', 'Méthode indirecte : Amortissements au débit, fonds d’amortissements cumulés (xxx9) au crédit ; l’immobilisation garde sa valeur d’acquisition.'],
-      ['amortissements'], ['2ème CFC', 'MP 5.2'], 'amortissements', ['1500', '1509', '1510', '1519', '1520', '1521', '1530', '1539', '6800'], 30, ['amortissement-calcul']),
+      ['amortissements'], ['2ème CFC', 'MP 5.2'], 'amortissements', ['1500', '1509', '1510', '1519', '1520', '1521', '1530', '1539', '6800'], 30, ['amortissement-calcul', 'amortissement-tableau']),
     ecritures('transitoires-ecritures', 'CFC2', 'Actifs et passifs transitoires',
       'Régulariser charges et produits à la clôture, puis les extourner à la réouverture.',
       ['Charge payée d’avance ou produit à recevoir : Actifs transitoires au débit, la charge ou le produit au crédit.', 'Charge à payer ou produit reçu d’avance (par exemple des escomptes à accorder) : la charge ou la déduction au débit, Passifs transitoires au crédit.', 'À la réouverture, on extourne : écriture inverse.'],
@@ -338,6 +339,11 @@ function MODULES_CALCUL(): ModuleApprendre[] {
       'Établir une facture (TVA, total, échéance, escompte), contrôler la situation d’un paiement et choisir la mesure à prendre.',
       ['Facture : montant brut − rabais = hors TVA ; TVA 8,1 %, arrondie aux 5 centimes ; échéance = date + délai de paiement.', 'Contrôle : chaque versement est rapproché de sa facture ; une facture échue non payée, un paiement partiel ou un escompte déduit hors délai demandent un rappel.'],
       ['facture-calcul', 'paiement-situation', 'facture-calcul', 'paiement-mesure'], ['CFC c5.ep3a', 'CFC c5.ep5a'], 'facturation', 30),
+    // CREME, vol. 3, ch. 25 (documents, déroulement d'une vente, paiements ; repris le 01.12.2026).
+    calcul('documents-paiements', 'CFC2', 'Documents de vente et paiements',
+      'Reconnaître les documents d’une vente, contrôler qu’une facture est complète, situer chaque étape d’une vente ou d’un achat et payer en sécurité.',
+      ['Offre (devis), bon de commande, bulletin de livraison, facture, facture d’acompte, facture pro forma, note de crédit, relevé de compte : chacun a son rôle.', 'Une facture indique le fournisseur et son numéro de TVA, le client, la date de la livraison, la nature et la quantité, le prix, le taux et le montant de la TVA.', 'Règle des quatre yeux : une personne saisit le paiement, une autre le valide.'],
+      ['documents-vente', 'facture-mentions', 'processus-vente', 'paiements-securite'], ['CFC c5.ep3a', 'CFC c5.ep5a'], 'facturation', 20),
     calcul('livres-auxiliaires', 'CFC2', 'Livres auxiliaires des clients',
       'Tenir les comptes individuels des clients et les rapprocher du compte collectif Créances clients.',
       ['Chaque client a son compte dans le livre auxiliaire : solde initial + factures − paiements.', 'La somme des soldes des clients est égale au solde du compte collectif Créances clients.'],

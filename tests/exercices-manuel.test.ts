@@ -57,6 +57,16 @@ const attendus: Record<string, { resultat: number; soldes: Record<string, number
   },
   // Produits financiers 840 − 210 + 520 = 1'150 ; charges : maintenance 12'000, loyer 2'400, publicité 2'500,
   // téléphone 180, variation de stock 15'000, intérêt hypothécaire − 4'500 + 9'000 + 4'500 = 9'000 ; total 41'080.
+  // Fleuriste Bovard (01.12.2026) : produits 1'200 + 17'000 ; charges 4'800 + 6'000 + 3'250 ; bénéfice 4'150 (extourne d'ouverture).
+  'exercice-cfc3-fleuriste-bovard-transitoires': {
+    resultat: 4150,
+    soldes: { '1300': 15900, '2300': -4550, '1020': 49300, '6300': 4800, '6900': 6000, '6600': 3250, '6100': 0, '6700': 0, '6950': -1200, '7500': -17000 },
+  },
+  // Torréfaction Ducret (01.12.2026) : produits 18'500 − 3'270 + 480 = 15'710 ; charges 66'750 ; perte 51'040.
+  'exercice-cfc3-torrefaction-ducret-journal': {
+    resultat: -51040,
+    soldes: { '1020': 25010, '1010': 10030, '1530': 31500, '1100': 6100, '1200': 36000, '2000': -8000, '2010': -15000, '2850': -1070, '4209': -1800, '3209': 3270, '6900': 2520, '4280': -8000 },
+  },
   'exercice-cfc3-droguerie-mabillard-transitoires': {
     resultat: -39930,
     soldes: { '1300': 18640, '2300': -7390, '1020': 48320, '1200': 49000, '2010': -7000, '6200': 0, '6900': 9000, '6950': -1150 },

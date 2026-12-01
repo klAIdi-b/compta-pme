@@ -100,3 +100,16 @@ describe('classer la pièce', () => {
     for (const id of mod.modeles) expect(classeurDe(modeleParId(id).debit), id).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe('2ème CFC : tableau d’amortissement et ducroire à deux taux (01.12.2026)', async () => {
+  const { tableauAmortissement, ducroireNecessaire } = await import('../src/engine/calculs');
+  it('dégressif 25 % sur 40’000, mis en service le 01.04 (9 mois)', () => {
+    expect(tableauAmortissement(4000000, 25, true, 9)).toEqual([750000, 812500, 609375]);
+  });
+  it('constant 20 % sur 80’000, année entière', () => {
+    expect(tableauAmortissement(8000000, 20, false, 12)).toEqual([1600000, 1600000, 1600000]);
+  });
+  it('ducroire : 80’000 × 5 % + 20’000 × 10 % = 6’000', () => {
+    expect(ducroireNecessaire(8000000, 2000000)).toBe(600000);
+  });
+});

@@ -965,6 +965,136 @@ export const manuelArve: Exercice = {
   ],
 };
 
+// Ancien manuel du cours (exercice 192, huit transitoires avec calcul, sans corrigé ; corrigé recalculé dans
+// l'inventaire du 30.11.2026), transformé le 01.12.2026 : mêmes écritures, autre entreprise, autres montants, paiements
+// de l'année ajoutés. 6900 et 7500 ajoutés à l'exercice (comme Mabillard pour 6900) ; prêt accordé hors bilan
+// (décision de l'enseignant du 30.11.2026).
+export const manuelBovard: Exercice = {
+  id: 'exercice-cfc3-fleuriste-bovard-transitoires',
+  titre: 'Fleuriste Bovard — calculer et passer les transitoires',
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 3,
+  sujets: ['Charges payées d’avance', 'Charges à payer', 'Produit reçu d’avance', 'Produit à recevoir', 'Calcul des mois'],
+  raisonSociale: 'Fleuriste Bovard',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Pour cet exercice, la TVA est laissée de côté. Les opérations 1 à 8 ont eu lieu pendant l'année ; les opérations 9 à " +
+    "16 sont les écritures du 31 décembre : calculez d'abord la part qui concerne chaque exercice, en mois. " +
+    CONSIGNE,
+  situation:
+    "Claire Bovard tient un commerce de fleurs à Lancy, Fleuriste Bovard. Elle est propriétaire du bâtiment : elle loue " +
+    "l'appartement de l'étage depuis le 1er mars 2026. L'assurance du magasin court depuis le 1er mai 2026 ; elle a prêté de l'argent à un client le 1er octobre 2026.\n\n" +
+    "Avant le bouclement, elle vous demande de rattacher chaque charge et chaque produit à l'exercice qu'il concerne.",
+  operations: [
+    { numero: '1', date: '2026-01-01', texte: "Extourne du passif transitoire de l'exercice précédent : intérêt hypothécaire couru d'octobre à décembre 2025, 1'500.00." },
+    { numero: '2', date: '2026-05-01', texte: "Paiement par la banque de la prime d'assurance annuelle du magasin, du 01.05.2026 au 30.04.2027, 7'200.00." },
+    { numero: '3', date: '2026-09-30', texte: "Paiement par la banque de l'intérêt hypothécaire annuel : 2 % sur la dette hypothécaire de 300'000.00." },
+    { numero: '4', date: '2026-10-01', texte: "Le client à qui Claire Bovard a prêté de l'argent verse d'avance par la banque l'intérêt du 01.10.2026 au 31.03.2027, 2'400.00." },
+    { numero: '5', date: '2026-11-30', texte: "Encaissements par la banque des loyers de l'appartement pendant l'année : le locataire paie chaque trimestre à la fin de la période (mars à mai, juin à août, septembre à novembre), 5'100.00 par trimestre, au total 15'300.00." },
+    { numero: '6', date: '2026-12-01', texte: "Paiement par la banque de la location d'un panneau publicitaire pour décembre, janvier et février, 4'200.00." },
+    { numero: '7', date: '2026-12-15', texte: "Paiement par la banque d'un acompte de 6'000.00 pour la révision de la chambre froide, prévue en février 2027 (entretien et réparations)." },
+    { numero: '8', date: '2026-12-20', texte: "Paiement par la banque de l'abonnement 2027 du logiciel de caisse, 3'000.00 (autres charges d'exploitation)." },
+    { numero: '9', date: '2026-12-31', texte: "Panneau publicitaire (opération 6) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '10', date: '2026-12-31', texte: "Loyer de l'appartement : le trimestre de décembre à février sera encaissé à la fin de février 2027. Comptabiliser la part de cette année." },
+    { numero: '11', date: '2026-12-31', texte: "Intérêt hypothécaire (opération 3) : comptabiliser l'intérêt couru depuis le dernier paiement." },
+    { numero: '12', date: '2026-12-31', texte: "Prime d'assurance (opération 2) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '13', date: '2026-12-31', texte: "Révision de la chambre froide (opération 7) : elle concerne entièrement l'exercice prochain." },
+    { numero: '14', date: '2026-12-31', texte: "Intérêt reçu du client (opération 4) : tenir compte de la part qui concerne l'exercice prochain." },
+    { numero: '15', date: '2026-12-31', texte: "Abonnement du logiciel de caisse (opération 8) : il concerne entièrement l'exercice prochain." },
+    { numero: '16', date: '2026-12-31', texte: "Une annonce parue dans le journal local en décembre, 1'850.00, ne sera facturée qu'en janvier." },
+  ],
+  ouvertureActif: montants({ '1000': 2500, '1020': 58000, '1100': 21000, '1200': 45000, '1510': 30000, '1600': 520000 }),
+  ouverturePassif: montants({ '2000': 16000, '2300': 1500, '2401': 300000, '2800': 359000 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: false, comptesAjoutes: ['6900', '7500'] },
+  corrige: [
+    { piece: '1', lignes: s('2300', '6900', 1500) },
+    { piece: '2', lignes: s('6300', '1020', 7200) },
+    { piece: '3', lignes: s('6900', '1020', 6000) }, // 300'000 × 2 %
+    { piece: '4', lignes: s('1020', '6950', 2400) },
+    { piece: '5', lignes: s('1020', '7500', 15300) },
+    { piece: '6', lignes: s('6600', '1020', 4200) },
+    { piece: '7', lignes: s('6100', '1020', 6000) },
+    { piece: '8', lignes: s('6700', '1020', 3000), variantes: [s('6500', '1020', 3000)] },
+    { piece: '9', lignes: s('1300', '6600', 2800) }, // janvier et février : 2 mois sur 3
+    { piece: '10', lignes: s('1300', '7500', 1700) }, // décembre : 1 mois sur 3
+    { piece: '11', lignes: s('6900', '2300', 1500) }, // 300'000 × 2 % × 3/12 (octobre à décembre)
+    { piece: '12', lignes: s('1300', '6300', 2400) }, // janvier à avril : 4 mois sur 12
+    { piece: '13', lignes: s('1300', '6100', 6000) },
+    { piece: '14', lignes: s('6950', '2300', 1200) }, // janvier à mars : 3 mois sur 6
+    { piece: '15', lignes: s('1300', '6700', 3000), variantes: [s('1300', '6500', 3000)] },
+    { piece: '16', lignes: s('6600', '2300', 1850) },
+  ],
+};
+
+// Manuel CREME, vol. 3, ch. 22, exercice de journal ec8c12 (énoncé du corrigé du manuel, corrigé absent : écritures
+// établies le 01.12.2026 d'après les règles du cours, à vérifier), transformé : mêmes écritures, autre entreprise,
+// autres montants, dates précisées. Décisions de l'enseignant du 01.12.2026 : exercice au programme de 2ème CFC (le
+// manuel contient l'intérêt du propriétaire, 6900 / 2850 ; 6900 ajouté) ; acompte de publicité en 6600 ; transport sur
+// la facture du fournisseur de marchandises en 4270 / 2000.
+export const manuelDucret: Exercice = {
+  id: 'exercice-cfc3-torrefaction-ducret-journal',
+  titre: 'Torréfaction Ducret — marchandises, véhicule et clôture',
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 3,
+  sujets: ['Frais d’achats', 'Rabais et escomptes', 'Prélèvements du propriétaire', 'Échange de véhicule', 'Écritures composées', 'Variation de stock', 'Intérêt du propriétaire'],
+  raisonSociale: 'Torréfaction Ducret',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Pour cet exercice, la TVA est laissée de côté. Les opérations 1 à 9 sont un extrait des opérations de l'année ; les opérations 10 " +
+    "à 13 sont les écritures de clôture du 31 décembre. Plusieurs opérations demandent une écriture composée. " +
+    CONSIGNE,
+  situation:
+    "Julien Ducret torréfie du café à Plan-les-Ouates et le vend aux restaurants et aux hôtels de la région, " +
+    "Torréfaction Ducret. Il est propriétaire de l'atelier, financé en partie par une dette hypothécaire, et livre ses " +
+    "clients avec une camionnette.\n\n" +
+    "Il vous confie la comptabilité de l'année : passez les écritures des opérations ci-dessous.",
+  operations: [
+    { numero: '1', date: '2026-01-20', texte: "Facture d'un fournisseur brésilien (en francs) pour 8 tonnes de café vert, 64'000.00, et pour le transport jusqu'à l'atelier, 4'200.00 : total 68'200.00, payable à 30 jours." },
+    { numero: '2', date: '2026-02-10', texte: "Avis de débit de la banque : remboursement d'une partie de la dette hypothécaire, 6'000.00, et intérêts échus, 720.00 ; total 6'720.00." },
+    { numero: '3', date: '2026-02-18', texte: "Le fournisseur brésilien (opération 1) accorde une remise de 1'800.00 ; le solde de sa facture est payé par virement bancaire." },
+    { numero: '4', date: '2026-04-10', texte: "Julien Ducret prélève 250.00 dans la caisse et emporte du café pour 480.00 (prix d'achat) pour son usage privé." },
+    { numero: '5', date: '2026-04-30', texte: "Facture aux restaurateurs pour les livraisons du premier trimestre, 18'500.00, payable à 10 jours avec 2 % d'escompte ou net à 30 jours." },
+    { numero: '6', date: '2026-05-06', texte: "Virement postal d'un acompte de 600.00 à Réclame Léman SA pour la campagne de publicité de juin 2026." },
+    { numero: '7', date: '2026-05-07', texte: "Achat d'une nouvelle camionnette, 36'000.00. Le garage reprend l'ancienne pour 6'000.00 (sa valeur au bilan) ; la moitié du solde est payée par virement bancaire à titre d'acompte, le reste est payable à 30 jours. Passez l'achat pour son prix entier et la reprise de l'ancienne camionnette séparément, dans une même écriture composée." },
+    { numero: '8', date: '2026-05-07', texte: "Virements postaux : a) facture de charges d'exploitation déjà comptabilisée l'an dernier, 640.00 ; b) facture de fournitures de bureau reçue ce jour, 730.00." },
+    { numero: '9', date: '2026-05-08', texte: "Les restaurateurs paient la facture de l'opération 5 par virement bancaire, en déduisant l'escompte." },
+    { numero: '10', date: '2026-12-31', texte: "Intérêt sur les fonds investis par Julien Ducret dans son entreprise, 1'800.00." },
+    { numero: '11', date: '2026-12-31', texte: "Remise de fin d'année aux meilleurs clients, par notes de crédit, 2'900.00." },
+    { numero: '12', date: '2026-12-31', texte: "Amortissement direct de la camionnette, 4'500.00." },
+    { numero: '13', date: '2026-12-31', texte: "Stock de café : 28'000.00 au début de l'année, 36'000.00 selon l'inventaire final." },
+  ],
+  ouvertureActif: montants({ '1000': 3000, '1010': 12000, '1020': 95000, '1100': 9000, '1200': 28000, '1530': 6000, '1600': 250000 }),
+  ouverturePassif: montants({ '2000': 8000, '2010': 640, '2401': 150000, '2800': 244360 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, corrigerBouclement: false, comptesAjoutes: ['6900'] },
+  corrige: [
+    // Transport sur la facture du fournisseur de marchandises : 4270 / 2000 (décision de l'enseignant du 01.12.2026) ;
+    // 2010 pour le transport admis en variante (règle stricte 2000 / 2010).
+    { piece: '1', lignes: [D('4200', 64000), D('4270', 4200), C('2000', 68200)], variantes: [[D('4200', 64000), D('4270', 4200), C('2000', 64000), C('2010', 4200)]] },
+    { piece: '2', lignes: [D('2401', 6000), D('6900', 720), C('1020', 6720)] },
+    { piece: '3', lignes: [D('2000', 68200), C('4209', 1800), C('1020', 66400)], variantes: [[D('2000', 68200), C('4200', 1800), C('1020', 66400)], [D('2000', 64000), D('2010', 4200), C('4209', 1800), C('1020', 66400)], [D('2000', 64000), D('2010', 4200), C('4200', 1800), C('1020', 66400)]] },
+    { piece: '4', lignes: [D('2850', 730), C('1000', 250), C('3720', 480)] },
+    { piece: '5', lignes: s('1100', '3200', 18500) },
+    { piece: '6', lignes: s('6600', '1010', 600) },
+    { piece: '7', lignes: [D('1530', 36000), C('1530', 6000), C('1020', 15000), C('2010', 15000)] },
+    { piece: '8', lignes: [D('2010', 640), D('6500', 730), C('1010', 1370)] },
+    { piece: '9', lignes: [D('1020', 18130), D('3209', 370), C('1100', 18500)] }, // 18'500 × 2 % = 370
+    { piece: '10', lignes: s('6900', '2850', 1800) },
+    { piece: '11', lignes: s('3209', '1100', 2900) },
+    { piece: '12', lignes: s('6800', '1530', 4500) },
+    { piece: '13', lignes: s('1200', '4280', 8000) },
+  ],
+};
+
 export const exercicesManuel: Exercice[] = [
-  manuelGolay, manuelCaveEauxVives, manuelVuilleumier, manuelJaquier, manuelDelices, manuelMonnier, manuelMabillard, manuelDunand, manuelBonvin, manuelChevalley, manuelFavez, manuelPerrin, manuelAlize, manuelArve,
+  manuelGolay, manuelCaveEauxVives, manuelVuilleumier, manuelJaquier, manuelDelices, manuelMonnier, manuelMabillard, manuelBovard, manuelDunand, manuelDucret, manuelBonvin, manuelChevalley, manuelFavez, manuelPerrin, manuelAlize, manuelArve,
 ];

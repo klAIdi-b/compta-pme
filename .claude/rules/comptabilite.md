@@ -28,7 +28,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 
 ## Écritures courantes et conventions du cours
 
-- Facture d'un fournisseur hors marchandises : 2010. Escompte au paiement en écriture composée : 2000/1020 + 4209,
+- Facture d'un fournisseur hors marchandises : 2010. Frais de transport sur la facture du fournisseur de marchandises :
+  4270 / 2000, 2010 admis en variante (décision de l'enseignant du 01.12.2026, Torréfaction Ducret). Escompte au paiement en écriture composée : 2000/1020 + 4209,
   ou 1020 + 3209/1100. Déductions : 3209 accordées, 4209 obtenues ; frais : 3210 de ventes, 4270 d'achats.
 - TVA : 1170 IP s/marchandises et services, 1171 IP s/investissements et autres charges d'exploitation ; escompte
   avec correction de la TVA (maturité) : accordé 3209 + 2200 au débit, obtenu 4209 + 1170 au crédit.
