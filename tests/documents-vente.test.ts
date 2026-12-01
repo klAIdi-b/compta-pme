@@ -400,6 +400,8 @@ describe('situation complète (d’après ec8c60)', async () => {
     expect(saisiePieces(p, { 'p:1': '1', 'p:5': '2', 'p:2': '3', 'p:3': '4', 'p:4': '5', 'p:6': '0' })).toMatchObject({ 'u:1': '1', 'u:5': '1' });
     expect(saisiePieces(p, { 'p:1': '1', 'p:3': '2', 'p:5': '3', 'p:2': '4', 'p:4': '5' })).toMatchObject({ 'u:1': '1', 'u:5': '0' });
     expect(saisiePieces(p, {})['u:1']).toBeUndefined(); // sans priorité saisie : à revoir
+    // Décision du 01.12.2026 : une pièce à traiter sans priorité rend l'urgence fausse.
+    expect(saisiePieces(p, { 'p:1': '1', 'p:5': '2' })).toMatchObject({ 'u:1': '0', 'u:5': '0' });
   });
 
   it('évaluation : l’action attendue des pièces est retirée, le type de document gardé', async () => {
@@ -407,5 +409,27 @@ describe('situation complète (d’après ec8c60)', async () => {
     const m = JSON.parse(exporterExercice({ ...situationAnimalerie, mode: 'evaluation' })).exercice.parametres.facturation.module;
     expect(m.pieces.every((p: { action: string; urgente?: boolean }) => p.action === 'information' && p.urgente === undefined)).toBe(true);
     expect(m.documents[1].attendu).toMatchObject({ type: 'note-credit', client: '', lignes: [] });
+  });
+});
+
+describe('éditeur : contrôle des données du module (01.12.2026)', async () => {
+  const { controlerModuleFacturation } = await import('../src/engine/documents-vente');
+  const data = await import('../src/data/exercices-facturation-module');
+  const modules = [data.facturationAnimalerie, data.debiteursAnimalerie, data.fournisseursAnimalerie, data.stockAnimalerie, data.situationAnimalerie]
+    .map((ex) => ex.parametres.facturation!.module!);
+
+  it('les exercices fournis sont sans erreur', () => {
+    for (const m of modules) expect(controlerModuleFacturation(m)).toEqual([]);
+  });
+
+  it('numéros vides ou en double, renvois orphelins', () => {
+    const m = structuredClone(modules[4]!);
+    m.pieces![1]!.numero = m.pieces![0]!.numero;
+    m.debiteurs = { date: '2026-09-15', factures: [{ numero: '', client: 'X', date: '2026-09-01', total: 100, conditions: '30N' }], credits: [{ id: 'k1', date: '2026-09-02', donneur: 'A', montant: 100, facture: '9999' }], rappels: [], fraisRappel: 0, delaiRappel: 10 };
+    const e = controlerModuleFacturation(m);
+    expect(e).toContain(`Pièces à traiter : le numéro ${m.pieces![0]!.numero} figure deux fois.`);
+    expect(e).toContain('Débiteurs, factures ouvertes : un numéro est vide.');
+    expect(e).toContain('Débiteurs : la facture (sans numéro) cite un client absent du fichier.');
+    expect(e).toContain("Débiteurs : l'encaissement 1 cite la facture 9999, absente.");
   });
 });

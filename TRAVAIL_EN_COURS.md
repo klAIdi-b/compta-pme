@@ -106,12 +106,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   2ème CFC ; devis seulement si le plan d'études ou le manuel le demandent (vérifié : le plan d'études CFC dit « créent
   des documents de facturation et des ordres de paiement » ; le manuel CREME, ch. 25, ne fait que classer le devis
   parmi les documents, ec8c53 : pas de devis à établir) ; messages ciblés seulement s'ils apportent quelque chose sans
-  surcharger ; pas d'essai avec une application bancaire pour le moment ; priorités : seules les urgences sont
-  corrigées (`urgente`, `saisiePieces`). Espace « Facturation » dans le bandeau (maquette `onglet-facturation.html`
-  validée le 30.11.2026 : visible pour tous, évaluations dans cet espace, exercices du module retirés du catalogue
-  de Comptabilité) : Exercices par étape, Mes documents, Évaluation (non commité). Restent : formulaires de l'éditeur pour débiteurs, créanciers et stock (aujourd'hui en
-  JSON) ; messages ciblés (« la TVA porte aussi sur le port ») ; lecture du code QR par une application bancaire non
-  encore essayée ; fusion dans `main` sur accord.
+  surcharger ; pas d'essai avec une application bancaire pour le moment ; priorités : seules les urgences sont corrigées
+  (`urgente`, `saisiePieces`) ; depuis le 01.12.2026, une pièce à traiter laissée sans priorité rend l'urgence fausse
+  (les pièces « Information » peuvent rester sans numéro). Espace « Facturation » dans le bandeau (maquette
+  `onglet-facturation.html` validée le 30.11.2026 : visible pour tous, évaluations dans cet espace, exercices du module
+  retirés du catalogue de Comptabilité) : Exercices par étape, Mes documents, Évaluation (publié le 30.11.2026).
+  Formulaires de l'éditeur pour pièces, débiteurs, créanciers et stock (`EditeurFacturationAvance.svelte`, 01.12.2026,
+  sans maquette à la demande de l'enseignant ; JSON sous « Données brutes » ; `controlerModuleFacturation` bloque
+  numéros vides, doublons et renvois orphelins). Restent : messages ciblés (« la TVA porte aussi sur le port ») ;
+  lecture du code QR par une application bancaire non encore essayée ; fusion dans `main` sur accord.
 - Programme ORFO 23 (demande du 29.11.2026 ; étapes 1 à 4 fusionnées dans `main` le 29.11.2026 sur
   l'accord de l'enseignant, PR 36) : le plan d'études cantonal 2025 et le manuel CREME placent en 2e année
   seulement budget, facturation et paiements ; TVA comptabilisée, clôture et salaires sont dans l'option Finances

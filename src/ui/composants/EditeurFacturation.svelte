@@ -2,7 +2,8 @@
   Module Facturation, étape 5 : préparation d'un cas par l'enseignant, dans l'éditeur d'exercice (maquette
   facturation-module.html validée le 30.11.2026, question 4). Fichiers de base (entreprise, clients, articles,
   conditions), documents de vente à établir (positions commandées et livrées : la commande et le bulletin de livraison
-  se déduisent), puis les parties avancées (pièces à traiter, débiteurs, créanciers, stock) en données structurées.
+  se déduisent), puis les parties avancées (pièces à traiter, débiteurs, créanciers, stock) par formulaires
+  (`EditeurFacturationAvance.svelte`, 01.12.2026).
   Le corrigé se calcule seul à partir de ces données.
 -->
 <script lang="ts">
@@ -15,6 +16,7 @@
   import { dt } from '../format';
   import { facturationAnimalerie } from '../../data/exercices-facturation-module';
   import { dialogue } from '../dialogue.svelte';
+  import EditeurFacturationAvance from './EditeurFacturationAvance.svelte';
 
   let { module = $bindable(), raisonSociale, debut }: { module: ModuleFacturation | null; raisonSociale: string; debut: string } = $props();
 
@@ -43,7 +45,6 @@
         };
     module = m;
     commandes = positionsDe(m);
-    avance = avanceDe(m);
   }
 
   const prochain = (prefixe: string, codes: string[]) => {
@@ -108,31 +109,13 @@
     synchroniser(i);
   }
 
-  // Parties avancées : données structurées (JSON), contrôlées à la saisie.
-  const avanceDe = (m: ModuleFacturation | null) => (m ? JSON.stringify({ pieces: m.pieces, debiteurs: m.debiteurs, creanciers: m.creanciers, stock: m.stock }, null, 2) : '');
-  // svelte-ignore state_referenced_locally
-  let avance = $state(avanceDe(module));
-  let erreurAvance = $state('');
-  function appliquerAvance() {
-    try {
-      const o = avance.trim() ? JSON.parse(avance) : {};
-      module!.pieces = o.pieces ?? undefined;
-      module!.debiteurs = o.debiteurs ?? undefined;
-      module!.creanciers = o.creanciers ?? undefined;
-      module!.stock = o.stock ?? undefined;
-      erreurAvance = '';
-    } catch (e) {
-      erreurAvance = `Données illisibles : ${(e as Error).message}. Vérifiez les guillemets, les virgules et les accolades.`;
-    }
-  }
-
   async function retirerModule() {
     const oui = await dialogue.demander({
       titre: 'Retirer le module Facturation ?',
       texte: ["Les fichiers et les documents préparés seront retirés de l'exercice quand vous l'enregistrerez."],
       confirmer: 'Retirer le module', annuler: 'Garder le module', danger: true,
     });
-    if (oui) { module = null; commandes = []; avance = ''; }
+    if (oui) { module = null; commandes = []; }
   }
 
   const erreursDoc = (i: number) => {
@@ -249,11 +232,7 @@
       {/each}
       <button class="btn" onclick={ajouterDocument}>+ Document à établir</button>
 
-      <h3>Parties avancées : pièces à traiter, débiteurs, créanciers, stock</h3>
-      <p class="petit discret">Données structurées (format JSON), à partir d'un exercice fourni : copiez-les, adaptez noms, dates et montants, puis appliquez. Le corrigé se calcule seul.</p>
-      <textarea class="champ code" rows="10" bind:value={avance} aria-label="Parties avancées du module, au format JSON"></textarea>
-      <div class="actions"><button class="btn btn-petit" onclick={appliquerAvance}>Appliquer</button></div>
-      {#if erreurAvance}<p class="message erreur" role="alert">{erreurAvance}</p>{/if}
+      <EditeurFacturationAvance bind:module {debut} />
 
       <div class="actions"><button class="btn btn-petit btn-danger" onclick={retirerModule}>Retirer le module de l'exercice</button></div>
     {/if}
@@ -268,7 +247,7 @@
     <td><input class="champ court" aria-label="Numéro" bind:value={c.numero} /></td>
     <td><input class="champ court" aria-label="NPA" bind:value={c.npa} /></td>
     <td><input class="champ" aria-label="Localité" bind:value={c.localite} /></td>
-    <td><input class="champ court" aria-label="Pays (CH, DE…)" bind:value={c.pays} placeholder="CH" /></td>
+    <td><input class="champ court" aria-label="Pays (CH, DE…)" value={c.pays ?? ''} onchange={(e) => (c.pays = e.currentTarget.value.trim().toUpperCase() || undefined)} placeholder="CH" /></td>
     <td><button class="btn btn-petit" aria-label="Retirer le client" onclick={() => module!.fichiers.clients.splice(i, 1)}>×</button></td>
   </tr>
 {/snippet}
@@ -311,7 +290,6 @@
   .moyen { width: 100px !important; }
   .document { border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); padding: var(--e-3); margin-bottom: var(--e-3); display: grid; gap: var(--e-2); }
   .actions { display: flex; gap: var(--e-2); flex-wrap: wrap; margin-top: var(--e-2); }
-  .code { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: var(--t-12); }
   .petit { font-size: var(--t-12); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

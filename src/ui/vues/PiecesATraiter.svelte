@@ -26,6 +26,10 @@
   }
   const aRevoir = $derived(entrainement && verifie ? champs.filter((x) => controlerChamp(x, complete[x.cle]) !== true) : []);
   let ouverte = $state<string | null>(null);
+  // Urgence jugée fausse alors que des pièces n'ont pas de priorité : dire quoi corriger (sans révéler les actions).
+  const sansPriorite = $derived(
+    aRevoir.some((x) => x.cle.startsWith('u:')) ? pieces.filter((p) => !(saisie[`p:${p.numero}`] ?? '').trim()).map((p) => p.numero) : [],
+  );
 </script>
 
 <p class="consigne">Le courrier, les e-mails et les avis de la banque du jour : pour chaque pièce, que faut-il faire, et dans quel ordre ? Ouvrez une pièce pour la lire.</p>
@@ -67,10 +71,10 @@
   <button class="btn btn-principal" disabled={ferme} onclick={() => (saisie.verifie = '1')}>{verifie ? 'Vérifier à nouveau' : 'Vérifier'}</button>
   {#if entrainement && verifie}
     {#if aRevoir.length === 0}<p class="message succes" role="status">Tri juste. Traitez maintenant chaque pièce dans les autres onglets.</p>
-    {:else}<p class="message erreur" role="status">{aRevoir.length} {aRevoir.length > 1 ? 'pièces à revoir' : 'pièce à revoir'} : {aRevoir.map((x) => x.libelle).join(' ; ')}.</p>{/if}
+    {:else}<p class="message erreur" role="status">{aRevoir.length} {aRevoir.length > 1 ? 'pièces à revoir' : 'pièce à revoir'} : {aRevoir.map((x) => x.libelle).join(' ; ')}.{#if sansPriorite.length} Pièces sans priorité : {sansPriorite.join(', ')}. Une urgence se juge par rapport à toutes les autres pièces : numérotez-les aussi.{/if}</p>{/if}
   {/if}
 </div>
-<p class="discret note">Seules les urgences sont corrigées : une pièce urgente doit passer avant toutes les pièces qui ne le sont pas. Pour le reste, l'ordre est libre ; justifiez-le si l'enseignant le demande.</p>
+<p class="discret note">Numérotez toutes les pièces à traiter (une pièce « Information, rien à faire » peut rester sans numéro). Seules les urgences sont corrigées : une pièce urgente doit passer avant toutes les pièces qui ne le sont pas. Pour le reste, l'ordre est libre ; justifiez-le si l'enseignant le demande.</p>
 
 <style>
   .consigne { margin: 0 0 var(--e-3); }

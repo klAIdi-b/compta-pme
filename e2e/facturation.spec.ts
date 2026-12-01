@@ -62,4 +62,19 @@ test("l'enseignant ajoute le module Facturation à un exercice et prépare une f
   await documents.last().getByRole('button', { name: '+ Position' }).click();
   // Document complet : aucune erreur de calcul affichée.
   await expect(documents.last().locator('.message.erreur')).toHaveCount(0);
+
+
+  // Parties avancées par formulaires (01.12.2026) : contrôle des débiteurs, sans JSON.
+  await page.getByRole('button', { name: 'Ajouter le contrôle des débiteurs' }).click();
+  await page.getByRole('button', { name: '+ Facture ouverte' }).click();
+  await page.getByLabel('Total de la facture 4101').fill('540.00');
+  await page.getByLabel('Total de la facture 4101').blur();
+  await page.getByLabel('Rappel attendu pour la facture 4101').check();
+  await page.getByRole('button', { name: '+ Encaissement' }).click();
+  await page.getByLabel("Montant de l'encaissement 1").fill('529.20');
+  await page.getByLabel("Montant de l'encaissement 1").blur();
+  await expect(page.getByLabel("Facture payée par l'encaissement 1")).toHaveValue('4101');
+  await page.getByText('Données brutes').click();
+  const brut = await page.getByLabel('Parties avancées du module, au format JSON').inputValue();
+  expect(JSON.parse(brut).debiteurs).toMatchObject({ rappels: ['4101'], factures: [{ numero: '4101', total: 54000 }], credits: [{ montant: 52920, facture: '4101' }] });
 });

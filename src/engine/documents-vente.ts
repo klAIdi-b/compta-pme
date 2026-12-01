@@ -573,6 +573,47 @@ export const LIBELLES_ACTION_PIECE: Record<ActionPiece, string> = {
   information: 'Information, rien à faire',
 };
 
+/**
+ * Contrôle des données du module avant distribution (éditeur, 01.12.2026) : numéros vides ou en double (ils servent de
+ * clé dans les vues de l'élève) et renvois vers un client, une facture, un fournisseur ou un article absent.
+ */
+export function controlerModuleFacturation(m: ModuleFacturation): string[] {
+  const e: string[] = [];
+  const uniques = (quoi: string, valeurs: string[]) => {
+    const vus = new Set<string>();
+    for (const v of valeurs) {
+      if (!v.trim()) e.push(`${quoi} : un numéro est vide.`);
+      else if (vus.has(v)) e.push(`${quoi} : le numéro ${v} figure deux fois.`);
+      vus.add(v);
+    }
+  };
+  const clients = new Set(m.fichiers.clients.map((c) => c.code));
+  const articles = new Set(m.fichiers.articles.map((a) => a.code));
+  uniques('Clients', m.fichiers.clients.map((c) => c.code));
+  uniques('Articles', m.fichiers.articles.map((a) => a.code));
+  uniques('Documents à établir', m.documents.map((d) => d.attendu.numero));
+  if (m.pieces) uniques('Pièces à traiter', m.pieces.map((p) => p.numero));
+  if (m.debiteurs) {
+    const d = m.debiteurs;
+    uniques('Débiteurs, factures ouvertes', d.factures.map((f) => f.numero));
+    uniques('Débiteurs, encaissements', d.credits.map((k) => k.id));
+    const numeros = new Set(d.factures.map((f) => f.numero));
+    for (const f of d.factures) if (!clients.has(f.client)) e.push(`Débiteurs : la facture ${f.numero || '(sans numéro)'} cite un client absent du fichier.`);
+    d.credits.forEach((k, i) => {
+      if (k.facture !== AUCUNE_FACTURE && !numeros.has(k.facture)) e.push(`Débiteurs : l'encaissement ${i + 1} cite la facture ${k.facture}, absente.`);
+    });
+  }
+  if (m.creanciers) {
+    const c = m.creanciers;
+    uniques('Créanciers, fournisseurs', c.fournisseurs.map((f) => f.code));
+    uniques('Créanciers, factures reçues', c.factures.map((f) => f.numero));
+    const codes = new Set(c.fournisseurs.map((f) => f.code));
+    for (const f of c.factures) if (!codes.has(f.fournisseur)) e.push(`Créanciers : la facture ${f.numero || '(sans numéro)'} cite un fournisseur absent.`);
+  }
+  if (m.stock) m.stock.mouvements.forEach((mv, i) => { if (!articles.has(mv.article)) e.push(`Stock : le mouvement ${i + 1} cite un article absent.`); });
+  return [...new Set(e)];
+}
+
 export interface PieceATraiter {
   numero: string;
   /** Description de la pièce (courrier, e-mail, avis bancaire…). */
@@ -586,7 +627,8 @@ export interface PieceATraiter {
 
 /**
  * Champs des pièces à traiter (saisies dans `fiche.pieces`) : l'action attendue pour chaque pièce, puis, pour chaque
- * pièce urgente, sa priorité (décision de l'enseignant du 30.11.2026 : seules les urgences sont corrigées). Une
+ * pièce urgente, sa priorité (décision de l'enseignant du 30.11.2026 : seules les urgences sont corrigées ; depuis le
+ * 01.12.2026, une pièce à traiter laissée sans priorité rend l'urgence fausse). Une
  * pièce urgente est juste si sa priorité est plus haute (numéro plus petit) que celle de toutes les pièces non
  * urgentes ; les pièces « information » ne comptent pas, l'ordre entre deux urgences est libre. Le contrôle se fait
  * sur la saisie complétée par `saisiePieces` (clé calculée u:NUM).
@@ -608,7 +650,8 @@ export function saisiePieces(pieces: PieceATraiter[], saisie: Record<string, str
   const autres = pieces.filter((p) => !p.urgente && p.action !== 'information').map(rang);
   for (const p of pieces.filter((x) => x.urgente)) {
     const r = rang(p);
-    const ok = r !== null && autres.every((a) => a === null || r < a);
+    // Décision du 01.12.2026 : une pièce à traiter laissée sans priorité compte comme une erreur.
+    const ok = r !== null && autres.every((a) => a !== null && r < a);
     if (r !== null) s[`u:${p.numero}`] = ok ? '1' : '0';
   }
   return s;
