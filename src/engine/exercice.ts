@@ -188,6 +188,11 @@ export function planSelonForme(plan: Compte[], forme: FormeJuridique): Compte[] 
   return plan.map((c) => (c.numero === '2800' ? { ...c, intitule: INTITULE_CAPITAL[forme] } : c));
 }
 
+/** Exercice de bilan seul : fiche « Bilan d'ouverture » sans opération ni écriture déjà passée (01.12.2026). */
+export function estBilanSeul(ex: Pick<Exercice, 'operations' | 'ecrituresAutomatiques' | 'parametres'>): boolean {
+  return ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length && !!ex.parametres.ficheBilanOuverture;
+}
+
 /** Fonctions visibles pour un exercice : celles du niveau, plus les options choisies par l'enseignant. */
 export function fonctionsExercice(ex: Exercice): Set<Fonction> {
   const f = fonctionsDuNiveau(ex.niveau);
@@ -328,8 +333,9 @@ export function controlerExercice(ex: Exercice, plan: Compte[]): { erreurs: stri
     if (!dispo.has(n)) erreurs.push(`Bilan d'ouverture : le compte ${n} n'est pas disponible au niveau choisi.`);
   }
 
-  // Une fiche seule (budget ou facturation) peut se passer d'opérations au journal.
-  const ficheSeule = !!(ex.parametres.budget || ex.parametres.facturation);
+  // Une fiche seule (budget, facturation, ou bilan d'ouverture, accord de l'enseignant du 01.12.2026 pour la 1ère CFC,
+  // permis à tout niveau) peut se passer d'opérations au journal.
+  const ficheSeule = !!(ex.parametres.budget || ex.parametres.facturation) || estBilanSeul(ex);
   if (ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length && !ficheSeule) erreurs.push("Ajoutez au moins une opération à l'énoncé.");
   for (const a of ex.ecrituresAutomatiques ?? []) {
     if (ex.operations.some((o) => o.numero === a.piece)) erreurs.push(`La pièce automatique ${a.piece} porte le numéro d'une opération.`);

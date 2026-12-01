@@ -48,6 +48,19 @@ describe('diagnostic « incomplète » et écriture nette (F2)', () => {
     expect(suivi['14']!.essais).toBe(1);
     expect(solutionDisponible(suivi['14'])).toBe(true);
   });
+  it('passage par un compte intermédiaire : diagnostic propre, toujours faux (01.12.2026)', () => {
+    // Reprise de Golay passée par la banque : achat 1530/1020 38'000, puis reprise 1020/1530 14'000.
+    expect(diagnostiquer([e('14', [S('1530', '1020', 38000)]), e('14', [S('1020', '1530', 14000)])], reprise)).toBe('intermediaire');
+    // Achat d'un local : prêt hypothécaire passé par la banque au lieu de l'écriture composée.
+    const local: EcritureCorrigee = { piece: '8', lignes: [{ debit: '1600', credit: null, montant: 3600000 }, { debit: null, credit: '1020', montant: 1200000 }, { debit: null, credit: '2401', montant: 2400000 }] };
+    expect(diagnostiquer([e('8', [S('1600', '1020', 36000)]), e('8', [S('1020', '2401', 24000)])], local)).toBe('intermediaire');
+    // Facture passée par 2010 puis réglée : aller et retour sur 2010.
+    expect(diagnostiquer([e('14', [S('1530', '2010', 38000)]), e('14', [S('2010', '1530', 14000)]), e('14', [S('2010', '1020', 24000)])], reprise)).toBe('intermediaire');
+    expect(INDICES.intermediaire).toMatch(/aller et retour/);
+    // Une écriture fausse annulée à la main par l'écriture opposée : message propre, toujours faux.
+    const caisse: EcritureCorrigee = { piece: '7', lignes: [S('1000', '1020', 500)] };
+    expect(diagnostiquer([e('7', [S('1020', '2800', 500)]), e('7', [S('2800', '1020', 500)]), e('7', [S('1000', '1020', 500)])], caisse)).toBe('annulation');
+  });
   it('« incomplète » propose la solution et dit qu’un montant peut être trop faible', () => {
     const suivi = enregistrerTentative({}, '14', 'incomplete');
     expect(suivi['14']!.essais).toBe(0);
@@ -94,7 +107,8 @@ describe('variante d’évaluation (F5)', () => {
   it('varianteSure refuse facturation et budget, et signale chaque pièce dont la TVA reste décalée', () => {
     for (const ex of exercicesDemo) {
       const r = varianteSure(ex, 2, `${ex.id}-v`);
-      if (ex.parametres.facturation || ex.parametres.budget) {
+      // Refus aussi pour un exercice sans opération (bilan seul de 1ère CFC, 01.12.2026) : rien à noter.
+      if (ex.parametres.facturation || ex.parametres.budget || ex.operations.length === 0) {
         expect(r.ok).toBe(false);
         continue;
       }

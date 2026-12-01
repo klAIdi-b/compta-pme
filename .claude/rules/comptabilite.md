@@ -63,7 +63,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   (`estEcritureBouclement`) ; une clôture complète des comptes de gestion par 9000 est mise de côté
   (`clotureDeGestionPar9000`), une clôture partielle reste fausse.
 - Accompagnement en entraînement : « Besoin d'aide ? » en deux niveaux (la règle, puis les comptes par leur nom, sans
-  montants), aides enregistrées dans `suivi.Bouclement.aides`, sans effet sur les points. `bouclementAutomatique`
+  montants), aides enregistrées dans `suivi.Bouclement.aides`, sans effet sur les points. Rien à virer mais un virement passé : diagnostic `inutile`, faux en entraînement comme à la
+  note (01.12.2026). `bouclementAutomatique`
   (désactivé par défaut) : jamais corrigé ni noté. Barème `Bouclement` 3 points par défaut ; points seulement à partir
   de la moitié des opérations saisies.
 
@@ -82,7 +83,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   compte de change ; cours donnés par la pièce.
 - Raison individuelle : salaire du propriétaire 5200/2850, intérêt du capital 6900/2850 (facultatifs) ; revenu de
   l'entrepreneur = salaire + intérêt + résultat.
-- Immeubles : usage mixte 7500 / 7510 (classe 7, après l'EBIT) ; loyers internes 6000/7500 et 2850/7500 ; dépense
+- Immeubles : usage mixte 7500 / 7510 (classe 7, après l'EBIT ; loyers encaissés 7500 aussi en 1ère CFC « Pour aller
+  plus loin », Architecture Dumont, décision du 01.12.2026) ; loyers internes 6000/7500 et 2850/7500 ; dépense
   qui augmente la valeur → 1600 ; annuité = intérêt (6900, 7510 ou 8000 selon l'immeuble) + remboursement 2401 ;
   locatif hors exploitation 8000 / 8100.
 - Fondation et augmentation : souscription 1850/2800 ; libération au crédit de 1850 (créances apportées au brut en
@@ -114,7 +116,7 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 
 ## Fiches et calculs
 
-- Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné), marge brute (CAB, CAN, PRAMA, PRAMV),
+- Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné ; seule, sans opération, depuis le 01.12.2026 ; pas de variante d'évaluation), marge brute (CAB, CAN, PRAMA, PRAMV),
   échelle des prix (PAB → PVB, chaque étape au centime).
 - Facturation (`facturation.ts`) : échéance date + 30 jours, escompte jusqu'à date + 10 jours, TVA et montant avec
   escompte arrondis aux 5 centimes ; escompte non accepté : seul le montant reçu est encaissé, le solde reste en
@@ -137,6 +139,8 @@ crédit du grossiste jusqu'au tour suivant, client insolvable 3805/1100 sans cor
 
 - « Bonne classe mais mauvais compte » = même premier chiffre. Une opération incomplète n'est pas une erreur.
 - Diagnostics : `inversee`, `inversee_compte`, `nette` (mêmes soldes, mouvements regroupés : faux avec message),
+  `intermediaire` (mêmes soldes, aller et retour sur un compte : faux), `annulation` (écriture annulée à la main au lieu
+  d'« Extourner » : faux), depuis le 01.12.2026 ;
   montant, TVA oubliée ; indice du 2e niveau après deux essais faux.
 - `champJuste` et `lireNombre` acceptent l'apostrophe typographique, les espaces insécables et « CHF ».
 - Bénéficiaire d'un paiement comparé sans accents, forme juridique ni faute de frappe (`textesProches`).
@@ -160,7 +164,7 @@ parcours (décision du 29.11.2026, d'après le manuel CREME, vol. 3) : 2ème CFC
 marchandises (Cave des Eaux-Vives, Son & Image Servette) et la clôture (transitoires, provisions et ducroire,
 amortissements, prorata compris depuis le 30.11.2026 : Délices, Mandement, Mabillard) ; `plusLoin` pour ce qui dépasse
 le volume 3 (vente d'une immobilisation, créances douteuses, 8510, salaire du propriétaire : Grandjean, Sport-Évasion,
-Jaquier, Meubles Confort, Perrin) ; option Finances par
+Jaquier, Meubles Confort, Perrin ; en 1ère CFC : Architecture Dumont) ; option Finances par
 défaut pour les autres contenus CFC de niveau 2 à 4 (TVA comptabilisée, salaires, synthèses). Théorie : Amortissements,
 Transitoires, Créances et Provisions (depuis le 30.11.2026 ; 2600, 2660, 2690 en 2ème CFC, 2640 Provision pour impôts
 en maturité ; provision pour litige 8500 / 2660 comme les manuels) en 2ème CFC ; sections avancées de Marchandises « Au programme de 2ème CFC » ; Échelle des prix,

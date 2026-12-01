@@ -2,6 +2,7 @@
 import type { Exercice } from '../../engine/exercice';
 import type { TableauComplement } from './outils';
 import { dossierPolyglotte, dossierSaveurs } from './cfc-bases';
+import { dossierModeMarchand } from './cfc1-cours';
 import { dossierGarage, dossierSonImage } from './cfc-manuel';
 import { dossierElectromenager } from './cfc-manuel-tva';
 import { complementFacturationLeman, dossierFacturationLeman } from './cfc-facturation';
@@ -17,7 +18,7 @@ import { dossierRhoneMobilite } from './mp-tableaux';
 import { complementCartonnages, dossierCartonnages } from './mp-dissolution';
 
 export const DOSSIERS: Exercice[] = [
-  dossierSaveurs, dossierPolyglotte, dossierGarage, dossierSonImage, dossierOutils, dossierElectromenager, dossierFacturationLeman, dossierMenuiserie, dossierBabel,
+  dossierSaveurs, dossierPolyglotte, dossierModeMarchand, dossierGarage, dossierSonImage, dossierOutils, dossierElectromenager, dossierFacturationLeman, dossierMenuiserie, dossierBabel,
   dossierMeubles, dossierBoulangerie, dossierPatisserie, dossierFleurs, dossierTerroirs, dossierZufferey, dossierBrasserie, dossierLemanbio, dossierAteliers, dossierCartonnages, dossierOptique, dossierPrecimeca, dossierCarrosserie, dossierSports, dossierRhoneMobilite,
 ];
 

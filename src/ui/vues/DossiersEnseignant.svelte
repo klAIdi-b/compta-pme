@@ -12,7 +12,7 @@
   import { exercicesDemo } from '../../data/demos';
 
   /** Impression d'un exercice du logiciel (phase V2) : tous les exercices du catalogue, journal et dossiers de pièces. */
-  const imprimables = classerExercices(exercicesDemo.filter((e) => e.operations.length > 0));
+  const imprimables = classerExercices(exercicesDemo.filter((e) => e.operations.length > 0 || e.parametres.ficheBilanOuverture));
   let aImprimerId = $state('');
   const aImprimer = $derived(exercicesDemo.find((e) => e.id === aImprimerId));
 

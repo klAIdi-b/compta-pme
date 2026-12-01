@@ -20,6 +20,9 @@ export type Diagnostic =
   | 'manquante'
   | 'incomplete'
   | 'nette'
+  | 'intermediaire'
+  | 'annulation'
+  | 'inutile'
   | 'inversee'
   | 'inversee_compte'
   | 'tva_oubliee'
@@ -38,6 +41,15 @@ export const INDICES: Record<Diagnostic, string> = {
   nette:
     "Les soldes sont justes, mais l'écriture regroupe sur un même compte un mouvement au débit et un autre au crédit. " +
     "Présentez séparément chaque mouvement (par exemple l'entrée du nouveau bien et la sortie de l'ancien).",
+  intermediaire:
+    "Les soldes sont justes, mais un même compte est débité puis crédité (ou l'inverse) dans cette opération : le " +
+    "montant fait un aller et retour inutile. Passez chaque montant directement sur les comptes concernés, au besoin par " +
+    "une écriture composée (plusieurs comptes au débit ou au crédit).",
+  annulation:
+    "Une écriture et son annulation figurent dans cette opération. Pour annuler une écriture fausse, utilisez " +
+    "« Extourner » sur cette écriture : l'écriture et son extourne ne comptent alors plus.",
+  inutile:
+    "Rien n'est à virer : le résultat est nul et le compte privé est soldé. Extournez ce virement de bouclement.",
   inversee: 'Le débit et le crédit sont inversés.',
   inversee_compte: "Le débit et le crédit sont inversés, et au moins un compte n'est pas le bon : vérifiez d'abord les côtés.",
   tva_oubliee: "La TVA n'a pas été comptabilisée.",
@@ -55,6 +67,9 @@ export const LIBELLES_DIAGNOSTIC: Record<Diagnostic, string> = {
   manquante: 'Non saisie',
   incomplete: 'Incomplète',
   nette: 'Mouvements regroupés',
+  intermediaire: 'Passage par un compte intermédiaire',
+  annulation: 'Écriture annulée à la main',
+  inutile: 'Virement inutile',
   inversee: 'Débit et crédit inversés',
   inversee_compte: 'Inversée, mauvais compte',
   tva_oubliee: 'TVA oubliée',
@@ -205,7 +220,8 @@ function ajustementApresUtilisation(eleve: readonly Ecriture[], corrige: Ecritur
 }
 
 function diagnostiquerContre(eleve: readonly Ecriture[], corrige: EcritureCorrigee): Diagnostic {
-  const e = agreger(ecrituresRetenues(eleve).filter((x) => x.piece === corrige.piece).flatMap((x) => x.lignes));
+  const dePiece = ecrituresRetenues(eleve).filter((x) => x.piece === corrige.piece);
+  const e = agreger(dePiece.flatMap((x) => x.lignes));
   const c = agreger(corrige.lignes);
   if (e.size === 0) return 'manquante';
   if (egaux(e, c)) return 'juste';
@@ -215,11 +231,19 @@ function diagnostiquerContre(eleve: readonly Ecriture[], corrige: EcritureCorrig
   const tvaSaisie = [...e.keys()].some((k) => COMPTES_TVA.has(compteDe(k)));
   if (tvaAttendue && !tvaSaisie) return 'tva_oubliee';
 
+  // Une écriture annulée à la main par l'écriture opposée, au lieu d'« Extourner » (toujours faux, message propre).
+  const parEcriture = dePiece.map((x) => agreger(x.lignes));
+  if (parEcriture.some((a, i) => parEcriture.some((b, j) => j > i && egaux(a, inverser(b))))) return 'annulation';
+
   // Mêmes comptes, mêmes côtés : seul un montant diffère.
   if (e.size === c.size && [...e.keys()].every((k) => c.has(k))) return 'montant';
 
-  // Mêmes soldes que le corrigé, mais un débit et un crédit d'un même compte regroupés (écriture nette).
-  if (egauxNets(e, c)) return 'nette';
+  // Mêmes soldes que le corrigé : passage par un compte intermédiaire (un compte mouvementé des deux côtés par l'élève,
+  // pas par le corrigé), ou débit et crédit d'un même compte regroupés (écriture nette). Les deux restent fausses.
+  if (memesNets(e, c)) {
+    if (allerRetour(e, c)) return 'intermediaire';
+    if (deuxCotes(c)) return 'nette';
+  }
 
   // Partie juste d'une opération décomposée en plusieurs écritures.
   if ([...e].every(([k, v]) => c.has(k) && v <= c.get(k)! + TOLERANCE)) return 'incomplete';
@@ -240,10 +264,20 @@ function nets(a: Agregat): Map<string, Centimes> {
   return r;
 }
 
-/** Mêmes soldes nets, alors que le corrigé mouvemente un compte des deux côtés. */
-function egauxNets(e: Agregat, c: Agregat): boolean {
-  const deuxCotes = [...c.keys()].some((k) => sensDe(k) === 'D' && c.has(`${compteDe(k)}|C`));
-  if (!deuxCotes) return false;
+/** Comptes mouvementés au débit et au crédit. */
+function comptesDeuxCotes(a: Agregat): Set<string> {
+  return new Set([...a.keys()].filter((k) => sensDe(k) === 'D' && a.has(`${compteDe(k)}|C`)).map(compteDe));
+}
+const deuxCotes = (c: Agregat) => comptesDeuxCotes(c).size > 0;
+
+/** L'élève fait un aller et retour sur un compte que le corrigé ne mouvemente que d'un côté (ou pas du tout). */
+function allerRetour(e: Agregat, c: Agregat): boolean {
+  const dc = comptesDeuxCotes(c);
+  return [...comptesDeuxCotes(e)].some((n) => !dc.has(n));
+}
+
+/** Mêmes soldes nets par compte que le corrigé. */
+function memesNets(e: Agregat, c: Agregat): boolean {
   const ne = nets(e);
   const nc = nets(c);
   const comptes = new Set([...ne.keys(), ...nc.keys()]);

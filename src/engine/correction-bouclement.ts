@@ -21,7 +21,7 @@
 import { indexPlan, type Dossier, type Ecriture } from './dossier';
 import type { EcritureCorrigee, Exercice } from './exercice';
 import { ecrituresDeBouclement, optionsBouclement } from './closing';
-import { diagnostiquer, ecrituresRetenues, type Diagnostic } from './correction';
+import { diagnostiquer, ecrituresRetenues, TOLERANCE, type Diagnostic } from './correction';
 import { soldes } from './ledger';
 
 export const PIECE_BOUCLEMENT = 'Bouclement';
@@ -102,10 +102,25 @@ function bouclementDeLEleve(d: Dossier, ex: Exercice): Ecriture[] {
   return d.ecritures.filter((e) => estEcritureBouclement(e, ex, d) && !cloture.has(e.id)).map((e) => ({ ...e, piece: PIECE_BOUCLEMENT }));
 }
 
-/** Diagnostic du bouclement de l'élève (null si le bouclement n'est pas corrigé). */
+/** Écritures de bouclement passées alors qu'aucun virement n'était nécessaire (effet net non nul sur un compte). */
+export function bouclementInutile(ecritures: readonly Ecriture[]): boolean {
+  const net = new Map<string, number>();
+  for (const e of ecrituresRetenues(ecritures.filter((x) => x.piece === PIECE_BOUCLEMENT))) {
+    for (const l of e.lignes) {
+      if (l.debit) net.set(l.debit, (net.get(l.debit) ?? 0) + l.montant);
+      if (l.credit) net.set(l.credit, (net.get(l.credit) ?? 0) - l.montant);
+    }
+  }
+  return [...net.values()].some((v) => Math.abs(v) > TOLERANCE);
+}
+
+/**
+ * Diagnostic du bouclement de l'élève (null si le bouclement n'est pas corrigé, ou s'il n'y a rien à virer et que
+ * l'élève n'a rien viré). Rien à virer mais un virement passé : « inutile » (01.12.2026), comme à la notation.
+ */
 export function diagnostiquerBouclement(d: Dossier, ex: Exercice): Diagnostic | null {
   const c = corrigeBouclement(d, ex);
-  if (!c) return null;
+  if (!c) return ex.parametres.modeBouclement === 'compteDeResultat' && bouclementInutile(bouclementDeLEleve(d, ex)) ? 'inutile' : null;
   return diagnostiquer(bouclementDeLEleve(d, ex), c);
 }
 
