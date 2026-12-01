@@ -204,7 +204,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   bouclement ajoutée) et 1510 (caisse, Rey). Le prêt hypothécaire passé par la banque reste faux (règle du compte
   intermédiaire) ; ventes d'immobilisations à la valeur au bilan et vente par carte gardées comme les fiches. Maquette `exercices-1cfc.html` validée le 01.12.2026 et appliquée : onglet « 1ère CFC » en quatre étapes
   numérotées (`src/data/etapes-cfc1.ts`, `Accueil.svelte`), « Au programme » pour un exercice sans étape, « Pour aller
-  plus loin » inchangé ; la recherche garde l'ancien affichage. Reste : commit sur demande.
+  plus loin » inchangé ; la recherche garde l'ancien affichage. Commité (8236705) et fusionné dans `main` le
+  01.12.2026 à la demande de l'enseignant (PR 43), site des élèves vérifié.
 
 ## Prochaine étape
 
