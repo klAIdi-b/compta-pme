@@ -70,6 +70,8 @@ export function ecranAffiche(x: {
 
 /** Pages de l'accueil (sans exercice ouvert, ou par-dessus un travail en cours). */
 export type PageAccueil = 'accueil' | 'dossiers' | 'papier' | 'theorie' | 'exercices' | 'evaluation'
+  // « Comme en entreprise » (demande de l'enseignant du 01.12.2026) : la comptabilité telle qu'on la fait au bureau.
+  | 'entreprise'
   // Espace Facturation (maquette onglet-facturation.html, validée le 30.11.2026).
   | 'facturation' | 'facturation-documents' | 'facturation-evaluation';
 /** Rubriques du bandeau : les pages de l'accueil, plus le parcours Apprendre (écran à part). */
@@ -79,6 +81,6 @@ export type Espace = 'accueil' | 'comptabilite' | 'facturation' | 'cours';
 export function espaceDe(r: Rubrique): Espace {
   if (r === 'facturation' || r === 'facturation-documents' || r === 'facturation-evaluation') return 'facturation';
   if (r === 'apprendre' || r === 'theorie') return 'cours';
-  if (r === 'dossiers' || r === 'papier' || r === 'exercices' || r === 'evaluation') return 'comptabilite';
+  if (r === 'dossiers' || r === 'papier' || r === 'exercices' || r === 'evaluation' || r === 'entreprise') return 'comptabilite';
   return 'accueil';
 }

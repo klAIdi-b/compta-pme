@@ -132,6 +132,15 @@
   const etapesApres = $derived(etat.session ? etapesParcours(etat.exercice, etat.fonctions) : []);
   const rangAtteint = $derived(etat.etapeParcours ? rangParcours(etapesApres, etat.etapeParcours) : 0);
   const boucleFait = $derived(!!etat.session && etat.dossier.ecritures.length > 0 && estBoucle(etat.dossier));
+  /**
+   * Exercice sans journal (fiche seule : bilan d'ouverture, budget, facturation) : seules les vues du menu s'ouvrent.
+   * Les comptes, le journal ou le bilan, atteints par l'adresse ou la palette, montreraient les montants à trouver
+   * (bilan à partir d'inventaires, 01.12.2026) : retour à « Votre mission ».
+   */
+  const sansJournal = $derived(!!etat.session && etat.exercice.operations.length === 0 && !(etat.exercice.ecrituresAutomatiques ?? []).length && !etat.exercice.papier);
+  $effect(() => {
+    if (sansJournal && !rubriques.some((r) => r.entrees.some((e) => e.vue === etat.vue))) etat.aller('tableau');
+  });
   const rubriques = $derived.by((): Rubrique[] => {
     const f = etat.session ? etat.fonctions : new Set();
     const saisies = (etat.session?.dossier.ecritures.length ?? 0) > 0;
@@ -371,8 +380,9 @@
   <Palette
     bind:ouverte={paletteOuverte}
     rubriques={rubriques.flatMap((r) => r.entrees)}
+    avecComptes={!sansJournal}
     actions={[
-      { libelle: 'Nouvelle écriture', agir: () => { etat.aller('journal'); setTimeout(() => document.getElementById('saisie-libelle')?.focus(), 200); } },
+      ...(sansJournal ? [] : [{ libelle: 'Nouvelle écriture', agir: () => { etat.aller('journal'); setTimeout(() => document.getElementById('saisie-libelle')?.focus(), 200); } }]),
       ...(genre === 'travail' ? [{ libelle: 'Exporter ma copie', agir: exporterMaCopie }, { libelle: 'Mes dossiers', agir: () => etat.ouvrirRubrique('dossiers') }] : []),
     ]}
   />

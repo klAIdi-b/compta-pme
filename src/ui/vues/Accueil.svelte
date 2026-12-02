@@ -38,6 +38,8 @@
   /** Espace Facturation (maquette onglet-facturation.html, validée le 30.11.2026) : exercices du module seulement. */
   const espaceFacturation = $derived(page === 'facturation' || page === 'facturation-evaluation');
   const pageEvaluation = $derived(page === 'evaluation' || page === 'facturation-evaluation');
+  /** Rubrique « Comme en entreprise » (01.12.2026) : exercices tels qu'au bureau, seulement ici. */
+  const espaceEntreprise = $derived(page === 'entreprise');
 
   // ---- Travail en cours (reprise) ----
   /** Session au moment de l'ouverture de l'accueil : sert seulement à préremplir le formulaire. */
@@ -208,6 +210,13 @@
   }
 
   let filiere = $state<Filiere>(exLien ? filiereDe(exLien) : (etat.prefs.filiere ?? (depart ? filiereDe(depart.exercice) : 'CFC')));
+  // « Comme en entreprise » : une formation sans exercice dans la rubrique n'est pas proposée (01.12.2026).
+  $effect(() => {
+    if (espaceEntreprise && !exercicesDemo.some((e) => e.entreprise && filiereDe(e) === filiere)) {
+      const autre = (['CFC', 'MP'] as const).find((x) => exercicesDemo.some((e) => e.entreprise && filiereDe(e) === x));
+      if (autre) filiere = autre;
+    }
+  });
   function choisirFiliere(f: Filiere) {
     filiere = f;
     etat.prefs.filiere = f;
@@ -221,11 +230,11 @@
   const montrer = (t: TypeListe, ex?: Exercice) =>
     etat.ouvrirRubrique(ex && estModuleFacturation(ex)
       ? (t === 'evaluation' ? 'facturation-evaluation' : 'facturation')
-      : t === 'evaluation' ? 'evaluation' : 'exercices');
+      : t === 'evaluation' ? 'evaluation' : ex?.entreprise ? 'entreprise' : 'exercices');
   // Lien direct vers une évaluation, ou vers un exercice du module Facturation : la bonne page dès l'arrivée.
   if (exLien && etat.pageAccueil === 'exercices') {
     const ev = typeDe(exLien) === 'evaluation';
-    etat.pageAccueil = estModuleFacturation(exLien) ? (ev ? 'facturation-evaluation' : 'facturation') : ev ? 'evaluation' : 'exercices';
+    etat.pageAccueil = estModuleFacturation(exLien) ? (ev ? 'facturation-evaluation' : 'facturation') : ev ? 'evaluation' : exLien.entreprise ? 'entreprise' : 'exercices';
   }
   let recherche = $state('');
   let voirExercices = $state(true);
@@ -237,8 +246,8 @@
     return normaliser([ex.titre, ex.raisonSociale, ...(ex.sujets ?? [])].join(' ')).includes(r);
   };
   const visible = (ex: Exercice) =>
-    typeDe(ex) === typeListe && estModuleFacturation(ex) === espaceFacturation && (estDossier(ex) ? voirDossiers : voirExercices) && correspond(ex);
-  const importesVisibles = $derived(importes.filter((ex) => typeDe(ex) === typeListe && estModuleFacturation(ex) === espaceFacturation));
+    typeDe(ex) === typeListe && estModuleFacturation(ex) === espaceFacturation && !!ex.entreprise === espaceEntreprise && (estDossier(ex) ? voirDossiers : voirExercices) && correspond(ex);
+  const importesVisibles = $derived(importes.filter((ex) => typeDe(ex) === typeListe && estModuleFacturation(ex) === espaceFacturation && !!ex.entreprise === espaceEntreprise));
   /** Étapes du module Facturation, dans l'ordre du chapitre 25 du manuel CREME. */
   const etapeFacturation = (ex: Exercice): number => {
     const m = ex.parametres.facturation?.module;
@@ -250,7 +259,7 @@
   };
   const TITRES_ETAPES: Record<number, string> = { 1: 'Documents de vente', 2: 'Clients et fournisseurs', 3: 'Stock', 4: 'Situation complète' };
   /** Exercice choisi, rappelé dans la barre « Commencer » toujours visible en bas de la liste. */
-  const exChoisi = $derived(tous.find((x) => x.id === choix && estModuleFacturation(x) === espaceFacturation));
+  const exChoisi = $derived(tous.find((x) => x.id === choix && estModuleFacturation(x) === espaceFacturation && !!x.entreprise === espaceEntreprise));
   const rechercheActive = $derived(recherche.trim().length > 0);
   /**
    * Parcours CFC depuis l'ORFO 23 (maquette `parcours-orfo23.html`, validée le 29.11.2026) : un onglet par année ;
@@ -258,6 +267,14 @@
    */
   const departCfc = exLien ?? depart?.exercice;
   let parcoursChoisi = $state<Parcours>(departCfc && filiereDe(departCfc) === 'CFC' ? parcoursDe(departCfc) : 'cfc1');
+  /**
+   * Années proposées : toutes, sauf dans « Comme en entreprise » (01.12.2026), où seules les années qui ont des
+   * exercices s'affichent ; l'année affichée est alors la première qui en a, si la dernière choisie n'en a pas.
+   */
+  const parcoursProposes = $derived(
+    espaceEntreprise ? PARCOURS_CFC.filter((p) => exercicesDemo.some((ex) => ex.entreprise && filiereDe(ex) === 'CFC' && parcoursDe(ex) === p)) : PARCOURS_CFC,
+  );
+  const parcoursAffiche = $derived(parcoursProposes.includes(parcoursChoisi) ? parcoursChoisi : (parcoursProposes[0] ?? parcoursChoisi));
   /** Option Finances : la clôture courante est en 2ème CFC (CREME, vol. 3) ; il reste TVA, salaires et synthèses. */
   const TITRES_FINANCES: Record<number, string> = { 2: 'TVA', 3: 'Salaires et charges sociales', 4: 'Synthèse de plusieurs chapitres' };
   type Groupe = { cle: string; num: string; titre: string; detail: string; plusLoin: boolean; visibles: Exercice[] };
@@ -277,7 +294,7 @@
         .map((g) => ({ ...g, detail: `${g.detail} · ${nb(g.visibles.length)}` }));
     }
     // Une recherche porte sur les trois années CFC.
-    const parcours = rechercheActive ? PARCOURS_CFC : [parcoursChoisi];
+    const parcours = rechercheActive ? PARCOURS_CFC : [parcoursAffiche];
     const out: Groupe[] = [];
     for (const p of parcours) {
       const exs = exercicesDemo.filter((ex) => filiereDe(ex) === 'CFC' && parcoursDe(ex) === p);
@@ -470,7 +487,7 @@
     choisirFiliere(p === 'mp' ? 'MP' : 'CFC');
     if (p !== 'mp') parcoursChoisi = p;
   }
-  const programme = $derived(programmeDe(annee, exercicesDemo, progressionApprendre));
+  const programme = $derived(programmeDe(annee, exercicesDemo.filter((e) => !e.entreprise), progressionApprendre));
   /** Sur téléphone, le programme montre trois chapitres ; « Tout voir » déplie la liste (maquette, écran 2). */
   let programmeOuvert = $state(false);
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -866,14 +883,28 @@
     {:else}
     <!-- Pages « Exercices » et « Évaluation » : le choix en trois étapes, seul sur sa page. -->
     <section class="hero tete-page" aria-labelledby="titre-accueil">
-      <p class="surtitre">{espaceFacturation ? 'Facturation · ' : ''}{pageEvaluation ? 'Formative ou notée' : 'Entraînement, avec correction immédiate'}</p>
-      <h1 id="titre-accueil">{pageEvaluation ? (espaceFacturation ? 'Évaluation de facturation' : 'Faire une évaluation') : espaceFacturation ? 'Exercices de facturation' : 'Choisir un exercice'}</h1>
+      <p class="surtitre">{espaceFacturation ? 'Facturation · ' : espaceEntreprise ? 'Comme en entreprise · ' : ''}{pageEvaluation ? 'Formative ou notée' : 'Entraînement, avec correction immédiate'}</p>
+      <h1 id="titre-accueil">{pageEvaluation ? (espaceFacturation ? 'Évaluation de facturation' : 'Faire une évaluation') : espaceFacturation ? 'Exercices de facturation' : espaceEntreprise ? 'La comptabilité comme en entreprise' : 'Choisir un exercice'}</h1>
       <p class="accroche">
-        {#if espaceFacturation && !pageEvaluation}Établir les factures, suivre les clients et les fournisseurs, tenir le stock, dans l'ordre du chapitre 25 du manuel CREME (2ème CFC). Votre travail s'enregistre dans ce navigateur.
+        {#if espaceEntreprise}Au bureau, personne ne vous dicte les opérations : vous partez des pièces (relevé de la banque, factures, inventaires), vous les comptabilisez et vous contrôlez que tout concorde. Ces exercices vous montrent ce travail. Votre travail s'enregistre dans ce navigateur.
+        {:else if espaceFacturation && !pageEvaluation}Établir les factures, suivre les clients et les fournisseurs, tenir le stock, dans l'ordre du chapitre 25 du manuel CREME (2ème CFC). Votre travail s'enregistre dans ce navigateur.
         {:else if pageEvaluation}Ouvrez le fichier remis par votre enseignant, indiquez votre nom, puis commencez. À la fin, vous rendrez votre copie dans Google Classroom.
         {:else}Choisissez votre formation, puis une entreprise. Votre travail s'enregistre dans ce navigateur : vous pouvez vous arrêter et reprendre plus tard.{/if}
       </p>
     </section>
+    {#if espaceEntreprise}
+      <!-- Comment se passe la comptabilité dans une PME (01.12.2026) : le parcours réel, en cinq temps. -->
+      <section class="carte pratique" aria-labelledby="titre-pratique">
+        <h2 id="titre-pratique" class="tete-simple">Comment se passe la comptabilité dans une PME</h2>
+        <ol class="corps-carte">
+          <li><strong>Les pièces arrivent</strong> : factures des fournisseurs, relevé de la banque, tickets de caisse, inventaires. Pas d'écriture sans pièce (art. 957a CO).</li>
+          <li><strong>On les trie</strong> : à comptabiliser, déjà comptabilisée, privée, à classer.</li>
+          <li><strong>On les comptabilise</strong> dans le logiciel : date, numéro de pièce, comptes, montant.</li>
+          <li><strong>On contrôle que tout concorde</strong> : le compte Banque avec le relevé, la caisse avec le comptage, les clients avec les factures ouvertes.</li>
+          <li><strong>On clôture</strong> : le logiciel établit le bilan et le compte de résultat ; on vérifie chaque poste avant de boucler.</li>
+        </ol>
+      </section>
+    {/if}
     {#if exRecu && !exLien && estModuleFacturation(exRecu) === espaceFacturation}
       <section class="carte lien" aria-labelledby="titre-lien">
         <h2 id="titre-lien" class="tete-simple">Exercice reçu de votre enseignant</h2>
@@ -908,7 +939,7 @@
       <div class="corps-carte filtres">
         {#if !espaceFacturation}
         <div class="onglets" role="group" aria-label="Formation">
-          {#each ['CFC', 'MP'] as const as f}
+          {#each (['CFC', 'MP'] as const).filter((x) => !espaceEntreprise || exercicesDemo.some((e) => e.entreprise && filiereDe(e) === x)) as f}
             <button type="button" aria-pressed={filiere === f} onclick={() => choisirFiliere(f)}>{LIBELLES_FILIERE[f]}</button>
           {/each}
         </div>
@@ -954,8 +985,8 @@
       <div class="bloc-niveaux">
         {#if filiere === 'CFC' && !rechercheActive && !espaceFacturation}
           <div class="onglets annees" role="group" aria-label="Année">
-            {#each PARCOURS_CFC as p}
-              <button type="button" aria-pressed={parcoursChoisi === p} onclick={() => (parcoursChoisi = p)}>{LIBELLES_PARCOURS[p]}</button>
+            {#each parcoursProposes as p}
+              <button type="button" aria-pressed={parcoursAffiche === p} onclick={() => (parcoursChoisi = p)}>{LIBELLES_PARCOURS[p]}</button>
             {/each}
           </div>
         {/if}
@@ -1318,4 +1349,7 @@
     .fleche { transition: none; }
     button:hover .fleche { transform: none; }
   }
+  /* « Comme en entreprise » : le parcours réel en cinq temps. */
+  .pratique { margin-bottom: var(--e-4); }
+  .pratique ol { margin: 0; padding-left: calc(var(--e-5) + var(--e-3)); display: grid; gap: var(--e-2); }
 </style>

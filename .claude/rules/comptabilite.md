@@ -120,7 +120,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 
 ## Fiches et calculs
 
-- Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné ; seule, sans opération, depuis le 01.12.2026 ; pas de variante d'évaluation), marge brute (CAB, CAN, PRAMA, PRAMV),
+- Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné ; seule, sans opération, depuis le 01.12.2026 ; pas de variante d'évaluation ;
+  avec `inventaires`, montants tirés de documents d'inventaire et totaux contrôlés d'après les montants de l'élève), marge brute (CAB, CAN, PRAMA, PRAMV),
   échelle des prix (PAB → PVB, chaque étape au centime).
 - Facturation (`facturation.ts`) : échéance date + 30 jours, escompte jusqu'à date + 10 jours, TVA et montant avec
   escompte arrondis aux 5 centimes ; escompte non accepté : seul le montant reçu est encaissé, le solde reste en

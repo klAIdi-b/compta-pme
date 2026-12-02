@@ -224,6 +224,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   (`src/pdf/document-recu.ts`) ; articles choisis par « code · désignation ». Relu, corrections appliquées. Non commité.
   Pistes suivantes proposées : niveau « contrôle » (facture préparée depuis le bulletin, écarts à trouver) ; fichier
   des fournisseurs dans les données de base.
+- Rubrique « Comme en entreprise » (demande de l'enseignant du 01.12.2026, construite sans maquette à sa demande) :
+  espace Comptabilité, page `entreprise` (`modes.ts`, `BandeauRubriques.svelte`, `Accueil.svelte`), champ
+  `entreprise` des exercices (affichés seulement là côté élève, hors du programme de l'accueil), carte « Comment se
+  passe la comptabilité dans une PME ». Premier exercice : Atelier Vélo Gilliéron, relevé bancaire de mars (1ère CFC,
+  `src/data/exercices-entreprise.ts`), vérifié par l'expert-comptable et le relecteur. Deuxième exercice (02.12.2026) :
+  Papeterie Bonnet, bilan à partir d'inventaires (fiche « Bilan d'ouverture » avec `inventaires` : l'élève tire les
+  montants de huit documents ; totaux contrôlés d'après ses propres montants), vérifié et relu. Un exercice sans
+  journal ne laisse plus ouvrir par l'adresse ou Ctrl + K une vue hors du menu. Non commité. À venir : boîte à chaussures (pièces en vrac), versions « pièces » des exercices, clôture contrôlée.
+  Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
 - Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
   (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).
 

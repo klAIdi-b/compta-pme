@@ -41,7 +41,10 @@ export const GUIDE: PartieGuide[] = [
                 "(CFC ou maturité professionnelle), puis, en CFC, votre année (1ère CFC, 2ème CFC ou option Finances), et choisissez " +
                 "l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +
                 "La recherche trouve un exercice par sujet (« TVA », « salaires »…). Un fichier reçu de votre enseignant " +
-                "s'ouvre avec le bouton « Ouvrir un exercice reçu… ».",
+                "s'ouvre avec le bouton « Ouvrir un exercice reçu… ». Les blocs de la liste sont repliés : cliquez sur un bloc pour l'ouvrir.",
+              "La rubrique « Comme en entreprise » montre la comptabilité telle qu'on la fait au bureau : on part des pièces (relevé " +
+                "de la banque, factures, inventaires), on les comptabilise, puis on contrôle que tout concorde (par exemple le compte " +
+                "Banque avec le solde du relevé). Côté élève, ces exercices n'apparaissent que dans cette rubrique ; l'enseignant les distribue et les imprime comme les autres.",
               'Indiquez votre prénom, votre nom et votre classe (« Vos informations »), puis cliquez sur « Commencer ». ' +
                 '« Votre mission » présente l’entreprise et ce qui vous est demandé.',
               'Cliquez sur « Commencer la saisie » pour ouvrir le journal.',

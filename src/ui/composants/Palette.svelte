@@ -16,7 +16,8 @@
     ouverte = $bindable(false),
     rubriques,
     actions,
-  }: { ouverte: boolean; rubriques: { vue: Vue; libelle: string }[]; actions: { libelle: string; touche?: string; agir: () => void }[] } = $props();
+    avecComptes = true,
+  }: { ouverte: boolean; rubriques: { vue: Vue; libelle: string }[]; actions: { libelle: string; touche?: string; agir: () => void }[]; avecComptes?: boolean } = $props();
 
   let texte = $state('');
   let choix = $state(0);
@@ -28,7 +29,7 @@
     const d = etat.dossier;
     return [
       ...rubriques.map((r) => ({ groupe: 'Rubriques', libelle: r.libelle, agir: () => etat.aller(r.vue) })),
-      ...grandLivre(d).map((c) => ({
+      ...(avecComptes ? grandLivre(d) : []).map((c) => ({
         groupe: 'Comptes',
         libelle: `Grand livre · ${c.intitule}`,
         detail: c.numero,

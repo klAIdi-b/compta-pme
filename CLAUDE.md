@@ -143,7 +143,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 - Inspiration : logiciels suisses (Banana, Abacus, bexio). Charte, couleurs, police Inter, tailles et rayons par
   variables, exceptions de l'accueil : `.claude/rules/interface.md`. WCAG AA ; ordinateur, tablette, téléphone,
   projecteur. Aucun émoji.
-- Espaces : Comptabilité (Mes dossiers, Exercices, Évaluation), Facturation (Exercices, Mes documents, Évaluation ;
+- Espaces : Comptabilité (Mes dossiers, Exercices, Comme en entreprise, Évaluation ; « Comme en entreprise » : exercices
+  à partir des pièces avec contrôle final, `entreprise: true`, `src/data/exercices-entreprise.ts`, demande du 01.12.2026), Facturation (Exercices, Mes documents, Évaluation ;
   exercices du module Facturation, visibles pour tous, maquette du 30.11.2026), Cours (Apprendre, Théorie), Espace
   enseignant.
   Guide d'utilisation : `src/data/guide.ts`, page autonome `public/guide.html`.

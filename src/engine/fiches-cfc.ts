@@ -10,6 +10,20 @@ import { soldes } from './ledger';
 
 // ---------- Bilan d'ouverture ----------
 
+/**
+ * Document d'inventaire (« Comme en entreprise », 01.12.2026) : comptage de la caisse, relevé de banque, liste des
+ * factures ouvertes, inventaire du stock… L'élève en tire lui-même le montant de chaque compte du bilan d'ouverture.
+ */
+export interface DocumentInventaire {
+  titre: string;
+  /** Émetteur ou précision (« Banque Rhodanienne », « au prix d'achat »). */
+  sousTitre?: string;
+  entetes: string[];
+  lignes: string[][];
+  /** Lignes de pied (solde du relevé, mention) ; jamais le total que l'élève doit calculer. */
+  pied?: string[];
+}
+
 export type Masse = 'actifsCirculants' | 'actifsImmobilises' | 'ceCourtTerme' | 'ceLongTerme' | 'capitauxPropres';
 
 export const MASSES: { cle: Masse; titre: string; de: string; a: string; cote: 'actif' | 'passif' }[] = [

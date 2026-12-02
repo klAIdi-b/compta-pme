@@ -14,7 +14,7 @@ import type { Compte, Niveau } from './plan';
 import { comptesDuNiveau, NIVEAUX } from './plan';
 import type { DonneesRepartition } from './repartition';
 import type { DonneesSeuil } from './tableaux';
-import type { DonneesEchelle } from './fiches-cfc';
+import type { DocumentInventaire, DonneesEchelle } from './fiches-cfc';
 import type { PieceComptable } from './pieces';
 
 export type LibellesT = 'SI/SF' | 'San/Spb';
@@ -82,6 +82,11 @@ export interface Exercice {
   /** Contenu des anciens manuels E&S qui dépasse le programme de son parcours : groupe « Pour aller plus loin ». */
   plusLoin?: boolean;
   /**
+   * Exercice « Comme en entreprise » (demande de l'enseignant du 01.12.2026) : travail tel qu'il se fait au bureau
+   * (relevé bancaire, inventaires, pièces en vrac). Il n'apparaît que dans cette rubrique.
+   */
+  entreprise?: boolean;
+  /**
    * Variante d'évaluation : opérations que l'enseignant doit réécrire (texte et corrigé) avant de l'exporter, avec leur
    * texte d'origine (assistant de réécriture, 26.11.2026).
    */
@@ -147,6 +152,11 @@ export interface Exercice {
     seuil?: DonneesSeuil;
     /** Tous niveaux : fiche « Bilan d'ouverture » (classer les comptes dans les masses, fortune nette). */
     ficheBilanOuverture?: boolean;
+    /**
+     * Avec la fiche « Bilan d'ouverture » : documents d'inventaire d'où l'élève tire le montant de chaque compte, au lieu
+     * de le lire dans la fiche (« Comme en entreprise », 01.12.2026).
+     */
+    inventaires?: DocumentInventaire[];
     /** Tous niveaux : fiche « Marge brute » (CAB, CAN, PRAMA, PRAMV d'après les comptes). */
     ficheMargeBrute?: boolean;
     /** CFC 2 et MP : formulaire officiel de décompte TVA à remplir dans l'écran TVA (chiffres 200 à 510). */

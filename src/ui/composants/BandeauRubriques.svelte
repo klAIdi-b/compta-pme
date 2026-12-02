@@ -2,7 +2,7 @@
   Bandeau de l'accueil et du Cours. Phase V1 de VISION_LOGICIEL.md (maquette public/maquettes/comptabilite-cours.html,
   validée le 27.11.2026) : espaces Accueil · Comptabilité · Facturation (maquette onglet-facturation.html, validée le
   30.11.2026) · Cours, puis le guide et l'espace enseignant ; sous
-  l'espace choisi, ses rubriques (Comptabilité : Mes dossiers, Exercices, Évaluation ; Cours : Apprendre, Théorie).
+  l'espace choisi, ses rubriques (Comptabilité : Mes dossiers, Exercices, Comme en entreprise, Évaluation ; Cours : Apprendre, Théorie).
   Sur téléphone, les espaces passent sur une seconde ligne, sans menu caché.
 -->
 <script lang="ts">
@@ -22,6 +22,7 @@
     comptabilite: [
       { id: 'dossiers', libelle: 'Mes dossiers' },
       { id: 'exercices', libelle: 'Exercices' },
+      { id: 'entreprise', libelle: 'Comme en entreprise' },
       { id: 'evaluation', libelle: 'Évaluation' },
     ],
     facturation: [
