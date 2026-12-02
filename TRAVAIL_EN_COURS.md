@@ -330,7 +330,9 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   dans l'éditeur ; « Terminer » demande un nouvel export après une sortie. Limite : un élève qui vide le stockage de
   son navigateur peut refaire l'évaluation (rien ne le détecte dans le navigateur ; l'heure d'export le montre). Échap quitte le plein écran (écrit dans le guide).
 
-## Énoncé en Word et guide de l'évaluation (02.12.2026, sur `apercu`, non commité)
+## Énoncé en Word et guide de l'évaluation (02.12.2026)
+
+- Commité (b9bf42b) et publié sur la prévisualisation le 02.12.2026 ; fusion dans `main` à décider par l'enseignant.
 
 - Demande de l'enseignant du 02.12.2026 : énoncés téléchargeables en Word (mise en page du PDF parfois fautive, PDF
   non modifiable) et guide pour faire passer une évaluation et suivre les élèves.
