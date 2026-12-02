@@ -16,7 +16,7 @@ describe('classement des exercices par formation et niveau', () => {
   it('CFC avant MP, niveaux croissants', () => {
     const g = classerExercices(exercicesDemo);
     expect(g.map((x) => `${x.filiere}${x.difficulte}`)).toEqual(['CFC1', 'CFC2', 'CFC3', 'CFC4', 'MP1', 'MP2', 'MP3', 'MP4', 'MP5', 'MP6']);
-    expect(g[0]!.exercices).toHaveLength(26); // 21 exercices (dont les lots A à D et « Comme en entreprise » du 01.12.2026) + 5 dossiers de pièces
+    expect(g[0]!.exercices).toHaveLength(27); // 22 exercices (dont les lots A à D et « Comme en entreprise » du 01.12.2026) + 5 dossiers de pièces
     expect(g[0]!.titre).toMatch(/^Bases/);
   });
 

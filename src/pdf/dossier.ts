@@ -18,6 +18,7 @@ import { formatMontant as m } from '../engine/money';
 import { formatDate as dt } from '../engine/dates';
 import { cote, lignesEtat } from './copie';
 import { codeExercice, type VarianteCode } from '../engine/papier';
+import { LIBELLES_TRI } from '../engine/tri';
 
 /** Exercice accompagné de pièces comptables (même règle que `estDossier` du catalogue, sans charger le catalogue). */
 const estDossier = (ex: Exercice) => ex.operations.length > 0 && ex.operations.every((o) => o.piece);
@@ -291,7 +292,11 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
         ]
       : [
           `Ouvrez l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices).`,
-          estDossier(ex)
+          ex.parametres.tri?.length
+            ? 'Triez d\'abord les pièces de la boîte : pour chacune, décidez si elle se comptabilise ou pourquoi elle ' +
+              's\'écarte (fiche « Tri des pièces »). Comptabilisez ensuite les pièces retenues dans le journal, en ' +
+              'indiquant comme numéro de pièce leur numéro de la boîte.'
+            : estDossier(ex)
             ? 'Chaque pièce de ce dossier correspond à une opération. Lisez-la, déterminez les comptes touchés et ' +
               'comptabilisez-la dans le journal, en indiquant comme numéro de pièce le numéro de la pièce.'
             : "Comptabilisez chaque opération dans le journal, en indiquant son numéro comme numéro de pièce.",
@@ -341,18 +346,22 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
     y = finY(doc, y) + 6;
   }
 
-  if (!bilanSeul) y = titreSection(doc, estDossier(ex) ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
+  // Boîte de pièces à trier : toutes les pièces de la boîte, pas seulement celles qui se comptabilisent.
+  const tri = ex.parametres.tri ?? [];
+  const pages = tri.length ? tri.map((p) => ({ numero: p.numero, date: p.date, texte: `${p.piece.titre} · ${p.piece.emetteur.nom}`, piece: p.piece })) : ex.operations;
+  const dossierPieces = tri.length > 0 || estDossier(ex);
+  if (!bilanSeul) y = titreSection(doc, tri.length ? 'Pièces de la boîte' : dossierPieces ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
   if (!bilanSeul) autoTable(doc, {
     startY: y,
     margin: { left: MARGE, right: MARGE },
-    head: [[estDossier(ex) ? 'Pièce' : 'N°', 'Date', estDossier(ex) ? 'Document' : 'Opération']],
-    body: ex.operations.map((op) => [op.numero, dt(op.date), op.texte]),
+    head: [[dossierPieces ? 'Pièce' : 'N°', 'Date', dossierPieces ? 'Document' : 'Opération']],
+    body: pages.map((op) => [op.numero, dt(op.date), op.texte]),
     styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
     headStyles: { fillColor: BLEU, textColor: 255 },
     columnStyles: { 0: { cellWidth: 16 }, 1: { cellWidth: 24 } },
   });
 
-  for (const op of ex.operations) {
+  for (const op of pages) {
     if (!op.piece) continue;
     doc.addPage();
     doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...BLEU).text(`Pièce ${op.numero}`, MARGE, MARGE + 4);
@@ -398,6 +407,19 @@ export async function genererPdfCorrige(
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(60).text(`${ex.titre} · ${etiquetteNiveau(ex)} · document pour l'enseignant`, MARGE, y + 11);
   y += 18;
 
+  if (ex.parametres.tri?.length) {
+    y = titreSection(doc, 'Tri des pièces', y);
+    autoTable(doc, {
+      startY: y,
+      margin: { left: MARGE, right: MARGE },
+      head: [['Pièce', 'Document', 'Décision', 'Raison']],
+      body: ex.parametres.tri.map((p) => [p.numero, `${p.piece.titre} · ${p.piece.emetteur.nom}`, LIBELLES_TRI[p.attendu], p.explication]),
+      styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
+      headStyles: { fillColor: BLEU, textColor: 255 },
+      columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 46 }, 2: { cellWidth: 40 } },
+    });
+    y = finY(doc, y) + 6;
+  }
   const corrige = new Map((ex.corrige ?? []).map((c) => [c.piece, c]));
   const corps: (string | { content: string; colSpan: number; styles: Record<string, unknown> })[][] = [];
   for (const e of ex.ecrituresAutomatiques ?? []) {

@@ -909,7 +909,7 @@
       <section class="carte lien" aria-labelledby="titre-lien">
         <h2 id="titre-lien" class="tete-simple">Exercice reçu de votre enseignant</h2>
         <div class="corps-carte">
-          <strong>{exRecu.titre}</strong> <span class="discret petit">· {etiquetteNiveau(exRecu)} · {LIBELLES_MODE[exRecu.mode]} · {exRecu.operations.length} opérations</span>
+          <strong>{exRecu.titre}</strong> <span class="discret petit">· {etiquetteNiveau(exRecu)} · {LIBELLES_MODE[exRecu.mode]} · {exRecu.parametres.tri?.length ? `${exRecu.parametres.tri.length} pièces à trier` : `${exRecu.operations.length} opérations`}</span>
           <p class="petit">Indiquez votre prénom, votre nom et votre classe plus bas, puis cliquez sur « {etat.sessionDe(exRecu.id) ? 'Reprendre' : 'Commencer'} ». L'exercice rejoindra « Mes dossiers » : vous le retrouverez là, même sans le lien.</p>
         </div>
       </section>
@@ -968,7 +968,7 @@
               {#if !exercicesDemo.includes(ex)}<span class="type exo">{LIBELLES_MODE[ex.mode]}</span>{/if}
             </span>
             <span class="discret petit">
-              {ex.operations.length ? `${ex.operations.length} ${estDossier(ex) ? 'pièces' : 'opérations'}` : 'Fiche sans journal'}{ex.sujets?.length ? ` · ${ex.sujets.join(' · ')}` : ''}
+              {ex.parametres.tri?.length ? `${ex.parametres.tri.length} pièces à trier` : ex.operations.length ? `${ex.operations.length} ${estDossier(ex) ? 'pièces' : 'opérations'}` : 'Fiche sans journal'}{ex.sujets?.length ? ` · ${ex.sujets.join(' · ')}` : ''}
             </span>
           </span>
           {#if st.texte}<span class={`etat ${st.classe}`}>{st.texte}</span>{/if}

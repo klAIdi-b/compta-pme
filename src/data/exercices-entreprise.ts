@@ -2,6 +2,10 @@
 // bureau, à partir des pièces et avec un contrôle final. Entreprises genevoises fictives. Ces exercices n'apparaissent
 // que dans la rubrique « Comme en entreprise » (`entreprise: true`) ; les exercices existants ne changent pas.
 import type { Exercice } from '../engine/exercice';
+import type { LigneEcriture } from '../engine/dossier';
+import { avisBancaire, facture, noteInterne, ticket, type PieceComptable } from '../engine/pieces';
+import type { MotifTri } from '../engine/tri';
+import { BANQUE, texteDePiece } from './dossiers/outils';
 
 const f = (francs: number) => Math.round(francs * 100);
 const s = (debit: string, credit: string, francs: number) => [{ debit, credit, montant: f(francs) }];
@@ -192,5 +196,132 @@ export const inventairesPapeterieBonnet: Exercice = {
   corrige: [],
 };
 
+// ───────────────────────── La boîte à chaussures (1ère CFC) ─────────────────────────
+
+const librairie = { nom: 'Librairie Mendes', adresse: ['Rue de Berne 21', '1201 Genève'] };
+const compteLibrairie = 'CH47 0000 4471 5520 3381 6';
+const diffusion = { nom: 'Diffusion du Livre Romand SA', adresse: ['Route des Jeunes 4', '1227 Carouge'] };
+const energie = { nom: 'Énergie Léman Services', adresse: ['Route du Bois-des-Frères 50', '1219 Le Lignon'] };
+const mobilier = { nom: 'Mobilier Lémanique Sàrl', adresse: ['Rue Eugène-Marziano 12', '1227 Les Acacias'] };
+
+const b1 = facture({
+  emetteur: diffusion, destinataire: librairie, numero: 'DLR-26-0047', date: '2026-01-05',
+  articles: [
+    { designation: 'Romans, nouveautés de janvier', quantite: 40, prixUnitaire: f(24) },
+    { designation: 'Guides de voyage', quantite: 20, prixUnitaire: f(36) },
+  ],
+  mentions: ['Payable à 30 jours net.'],
+});
+// Copie de la même facture, reçue aussi par e-mail.
+const b2 = facture({
+  emetteur: diffusion, destinataire: librairie, numero: 'DLR-26-0047', date: '2026-01-05', titre: 'FACTURE (copie envoyée par e-mail)',
+  articles: [
+    { designation: 'Romans, nouveautés de janvier', quantite: 40, prixUnitaire: f(24) },
+    { designation: 'Guides de voyage', quantite: 20, prixUnitaire: f(36) },
+  ],
+  mentions: ['Payable à 30 jours net.'],
+});
+const b3 = ticket({
+  emetteur: { nom: 'Supermarché des Pâquis', adresse: ['Rue de Neuchâtel 8', '1201 Genève'] }, date: '2026-01-07', numero: '5520-118',
+  articles: [{ designation: 'Pain, lait, fruits', montant: f(38.6) }, { designation: 'Lessive', montant: f(14.9) }],
+  mentions: ['Payé par la carte bancaire personnelle de L. Mendes.'],
+});
+const b4 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: librairie, compte: compteLibrairie, date: '2026-01-08',
+  operations: [{ designation: 'Ordre permanent — loyer de janvier de la librairie, Régie des Pâquis', montant: f(2400) }] });
+const b5 = facture({
+  emetteur: energie, destinataire: librairie, numero: 'EL-8812204', date: '2025-12-22',
+  articles: [{ designation: 'Électricité de la librairie, novembre et décembre 2025', prixUnitaire: f(312.6) }],
+  mentions: ['Payable dans les 30 jours.', 'Tampon de la fiduciaire : COMPTABILISÉ le 31.12.2025.'],
+});
+const b6 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: librairie, compte: compteLibrairie, date: '2026-01-12',
+  operations: [{ designation: 'Paiement à Énergie Léman Services, facture EL-8812204 du 22.12.2025', montant: f(312.6) }] });
+const b7 = noteInterne({
+  emetteur: mobilier, destinataire: librairie, date: '2026-01-09', numero: 'OF-26-012', titre: 'OFFRE',
+  texte: ['Étagère murale en chêne, 6 rayons, pose comprise : 1\'250.00.', 'Offre valable 30 jours. Ceci n\'est pas une facture.'],
+});
+const b8 = facture({
+  emetteur: mobilier, destinataire: librairie, numero: 'ML-26-033', date: '2026-01-19',
+  articles: [{ designation: "Étagère murale en chêne, 6 rayons, pose comprise (selon offre OF-26-012)", prixUnitaire: f(1250) }],
+  mentions: ['Payable à 30 jours net.'],
+});
+const b9 = ticket({
+  emetteur: librairie, date: '2026-01-17', titre: 'RAPPORT DE CAISSE — VENTES DU 12 AU 17.01', numero: 'Z-003',
+  articles: [{ designation: 'Livres', montant: f(2740) }, { designation: 'Cartes et papeterie', montant: f(440) }],
+  mentions: ['Encaissements en espèces.'],
+});
+const b10 = ticket({
+  emetteur: { nom: 'La Poste, office de Cornavin', adresse: ['Rue du Mont-Blanc 18', '1201 Genève'] }, date: '2026-01-20', numero: '0420-77',
+  articles: [{ designation: 'Timbres-poste', montant: f(30) }, { designation: 'Enveloppes renforcées', montant: f(16.8) }],
+  mentions: ['Payé en espèces, caisse de la librairie.'],
+});
+const b11 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: librairie, compte: compteLibrairie, date: '2026-01-23',
+  operations: [{ designation: 'Paiement par carte de la librairie — Optique du Rhône, lunettes de L. Mendes', montant: f(420) }] });
+const b12 = noteInterne({
+  emetteur: diffusion, destinataire: librairie, date: '2026-01-05', numero: 'BL-26-0047', titre: 'BULLETIN DE LIVRAISON',
+  texte: ['Livré : 40 romans, nouveautés de janvier ; 20 guides de voyage.', 'La facture DLR-26-0047 suit par courrier.'],
+});
+
+type ElementBoite = { piece: PieceComptable; date: string; attendu: MotifTri; explication: string; lignes?: LigneEcriture[] };
+const boite: ElementBoite[] = [
+  { piece: b1.piece, date: '2026-01-05', attendu: 'comptabiliser', explication: 'Achat de livres destinés à la vente, à crédit.', lignes: s('4200', '2000', 1680) },
+  { piece: b2.piece, date: '2026-01-05', attendu: 'doublon', explication: "Même facture que la pièce 1 (même numéro) : on garde l'original et on écarte la copie, sinon la dette serait comptée deux fois." },
+  { piece: b3.piece, date: '2026-01-07', attendu: 'prive', explication: "Courses du ménage payées avec la carte personnelle de Mme Mendes : rien ne sort de l'entreprise. On lui rend le ticket." },
+  { piece: b4.piece, date: '2026-01-08', attendu: 'comptabiliser', explication: 'Loyer de la librairie payé par la banque.', lignes: s('6000', '1020', 2400) },
+  { piece: b5.piece, date: '2025-12-22', attendu: 'exercicePrecedent', explication: "Facture de décembre déjà comptabilisée le 31.12.2025 (tampon) : elle est dans les autres dettes du bilan d'ouverture." },
+  { piece: b6.piece, date: '2026-01-12', attendu: 'comptabiliser', explication: 'Paiement de la facture de la pièce 5, déjà comptabilisée : la dette diminue.', lignes: s('2010', '1020', 312.6) },
+  { piece: b7.piece, date: '2026-01-09', attendu: 'pasPiece', explication: "Une offre n'engage rien et ne change aucun compte : on ne comptabilise que la facture (pièce 8)." },
+  { piece: b8.piece, date: '2026-01-19', attendu: 'comptabiliser', explication: 'Achat à crédit d\'une étagère : un bien durable, en autres dettes.', lignes: s('1510', '2010', 1250) },
+  { piece: b9.piece, date: '2026-01-17', attendu: 'comptabiliser', explication: 'Ventes au comptant de la semaine, encaissées en caisse.', lignes: s('1000', '3200', 3180) },
+  { piece: b10.piece, date: '2026-01-20', attendu: 'comptabiliser', explication: "Timbres et enveloppes de la librairie payés en espèces : frais d'administration.", lignes: s('6500', '1000', 46.8) },
+  { piece: b11.piece, date: '2026-01-23', attendu: 'comptabiliser', explication: "Dépense privée, mais payée par la banque de l'entreprise : elle se comptabilise au compte privé.", lignes: s('2850', '1020', 420) },
+  { piece: b12.piece, date: '2026-01-05', attendu: 'pasPiece', explication: "Le bulletin de livraison confirme la marchandise reçue, sans rien à payer : on contrôle les quantités, puis on le joint à la facture (pièce 1), qui seule se comptabilise." },
+];
+
+/**
+ * Boîte de pièces de janvier : 12 pièces en vrac, à trier (fiche « Tri des pièces ») avant de comptabiliser les 7
+ * pièces retenues (doublon, dépense privée payée en privé, facture déjà comptabilisée en 2025, offre, bulletin de
+ * livraison écartés).
+ */
+export const boiteLibrairieMendes: Exercice = {
+  id: 'entreprise-cfc1-librairie-mendes-boite-a-chaussures',
+  titre: 'Librairie Mendes — la boîte de pièces de janvier',
+  entreprise: true,
+  niveau: 'CFC1',
+  filiere: 'CFC',
+  difficulte: 1,
+  sujets: ['Tri des pièces', 'Doublon', 'Dépense privée', 'Pièce déjà comptabilisée', 'Journal'],
+  raisonSociale: 'Librairie Mendes',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Ouvrez d'abord la fiche « Tri des pièces » : décidez pour chaque pièce de la boîte si elle se comptabilise, ou " +
+    "pourquoi elle s'écarte. Le journal s'ouvre quand le tri est juste : comptabilisez alors les pièces retenues, en " +
+    "indiquant leur numéro de la boîte comme numéro de pièce. La TVA est laissée de côté ; le bouclement n'est pas demandé.",
+  situation:
+    "Laura Mendes tient la Librairie Mendes, rue de Berne, aux Pâquis. Comme beaucoup d'indépendants, elle met toutes " +
+    "les pièces du mois dans une boîte : factures, tickets, avis de la banque, mais aussi des copies, des offres et " +
+    "quelques papiers personnels.\n\n" +
+    "Au début de février, elle vous apporte la boîte de janvier (les rapports de caisse des autres semaines ont " +
+    "déjà été comptabilisés). Avant de comptabiliser, il faut trier : une pièce " +
+    "comptée deux fois, une dépense privée prise pour une charge ou une facture de l'an dernier passée une seconde " +
+    "fois fausseraient toute la comptabilité.",
+  operations: boite
+    .map((e, i) => ({ ...e, numero: String(i + 1) }))
+    .filter((e) => e.attendu === 'comptabiliser')
+    .map((e) => ({ numero: e.numero, date: e.date, texte: texteDePiece(e.piece), piece: e.piece })),
+  ouvertureActif: montants({ '1000': 800, '1020': 22000, '1200': 35000, '1510': 18000 }),
+  ouverturePassif: montants({ '2000': 4200, '2010': 312.6, '2800': 71287.4 }),
+  mode: 'entrainement',
+  parametres: {
+    ...parametresBase,
+    tri: boite.map((e, i) => ({ numero: String(i + 1), date: e.date, piece: e.piece, attendu: e.attendu, explication: e.explication })),
+  },
+  corrige: boite
+    .map((e, i) => ({ ...e, numero: String(i + 1) }))
+    .filter((e) => e.lignes)
+    .map((e) => ({ piece: e.numero, lignes: e.lignes! })),
+};
+
 /** Exercices « Comme en entreprise », dans l'ordre des années. */
-export const exercicesEntreprise: Exercice[] = [releveVeloGillieron, inventairesPapeterieBonnet];
+export const exercicesEntreprise: Exercice[] = [releveVeloGillieron, inventairesPapeterieBonnet, boiteLibrairieMendes];

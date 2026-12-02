@@ -120,6 +120,11 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 
 ## Fiches et calculs
 
+- Tri des pièces (`tri.ts`, « Comme en entreprise », 02.12.2026) : motifs à comptabiliser, doublon, dépense privée payée
+  hors de l'entreprise, déjà comptabilisée l'année précédente, rien à comptabiliser (offre ; bulletin de livraison, joint
+  à sa facture) ; une dépense privée payée par l'entreprise se comptabilise (2850) ; journal ouvert seulement après un
+  tri juste ; indice puis « Voir la solution » sur un choix faux ; entraînement seulement (pas d'évaluation, pas de
+  variante), tri non noté.
 - Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné ; seule, sans opération, depuis le 01.12.2026 ; pas de variante d'évaluation ;
   avec `inventaires`, montants tirés de documents d'inventaire et totaux contrôlés d'après les montants de l'élève), marge brute (CAB, CAN, PRAMA, PRAMV),
   échelle des prix (PAB → PVB, chaque étape au centime).

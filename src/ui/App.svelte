@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { triTermine } from '../engine/tri';
   import { dialogue } from './dialogue.svelte';
   import Dialogue from './composants/Dialogue.svelte';
   import { tick } from 'svelte';
@@ -138,8 +139,16 @@
    * (bilan à partir d'inventaires, 01.12.2026) : retour à « Votre mission ».
    */
   const sansJournal = $derived(!!etat.session && etat.exercice.operations.length === 0 && !(etat.exercice.ecrituresAutomatiques ?? []).length && !etat.exercice.papier);
+  /**
+   * Boîte de pièces à trier (« Comme en entreprise », 01.12.2026) : tant que le tri n'est pas terminé, le journal et
+   * les comptes restent fermés (ils montreraient quelles pièces sont retenues).
+   */
+  const triAFaire = $derived(
+    !!etat.session && vueEleve(etat.genre) && !!etat.exercice.parametres.tri?.length &&
+      !triTermine(etat.exercice.parametres.tri, etat.session.fiches.tri, avecCorrection(etat.session) && !etat.verrouille),
+  );
   $effect(() => {
-    if (sansJournal && !rubriques.some((r) => r.entrees.some((e) => e.vue === etat.vue))) etat.aller('tableau');
+    if ((sansJournal || triAFaire) && !rubriques.some((r) => r.entrees.some((e) => e.vue === etat.vue))) etat.aller('tableau');
   });
   const rubriques = $derived.by((): Rubrique[] => {
     const f = etat.session ? etat.fonctions : new Set();
@@ -169,6 +178,10 @@
         { titre: 'Outils', entrees: outils },
       ];
     }
+    // Pièces à trier d'abord : la mission, la fiche de tri et les outils seulement.
+    if (triAFaire) {
+      return [{ titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission' }] }, { titre: 'Fiches', entrees: [{ vue: 'tri', libelle: 'Tri des pièces' }] }, { titre: 'Outils', entrees: outils }];
+    }
     // Exercice sans journal (fiche seule : budget, facturation, bilan d'ouverture) : la mission, puis les fiches.
     if (etat.session && etat.exercice.operations.length === 0) {
       const fiches: Entree[] = f.has('bilanOuverture') ? [{ vue: 'bilanOuverture', libelle: "Bilan d'ouverture" }] : [];
@@ -182,8 +195,8 @@
       { titre: 'Comptes', entrees: [{ vue: 'comptes', libelle: 'Comptes en T' }, { vue: 'grandlivre', libelle: 'Grand livre' }, entree('balance', 'Balance')] },
       { titre: 'États financiers', entrees: [entree('resultat', 'Compte de résultat'), entree('bilan', 'Bilan')] },
       { titre: 'Clôture', entrees: [entree('bouclement', 'Bouclement'), { vue: 'cloture', libelle: "Clôture de l'exercice" }] },
-      ...(fichesParcours.length || f.has('bilanOuverture')
-        ? [{ titre: 'Fiches', entrees: [...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture" }] : []), ...fichesParcours] }]
+      ...(fichesParcours.length || f.has('bilanOuverture') || f.has('tri')
+        ? [{ titre: 'Fiches', entrees: [...(f.has('tri') ? [{ vue: 'tri' as Vue, libelle: 'Tri des pièces', fait: true }] : []), ...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture" }] : []), ...fichesParcours] }]
         : []),
       { titre: 'Outils', entrees: outils },
     ];
@@ -365,6 +378,7 @@
       {:else if etat.vue === 'degres' && etat.fonctions.has('degres')}<Differe charger={() => import('./vues/FicheDegres.svelte')} props={{}} />
       {:else if etat.vue === 'flux' && etat.fonctions.has('flux')}<Differe charger={() => import('./vues/FicheFlux.svelte')} props={{}} />
       {:else if etat.vue === 'seuil' && etat.fonctions.has('seuil')}<Differe charger={() => import('./vues/FicheSeuil.svelte')} props={{}} />
+      {:else if etat.vue === 'tri' && etat.fonctions.has('tri')}<Differe charger={() => import('./vues/FicheTri.svelte')} props={{}} />
       {:else if etat.vue === 'bilanOuverture' && etat.fonctions.has('bilanOuverture')}<Differe charger={() => import('./vues/FicheBilanOuverture.svelte')} props={{}} />
       {:else if etat.vue === 'margeBrute' && etat.fonctions.has('margeBrute')}<Differe charger={() => import('./vues/FicheMargeBrute.svelte')} props={{}} />
       {:else if etat.vue === 'echelle' && etat.fonctions.has('echelle')}<Differe charger={() => import('./vues/FicheEchelle.svelte')} props={{}} />
@@ -380,9 +394,9 @@
   <Palette
     bind:ouverte={paletteOuverte}
     rubriques={rubriques.flatMap((r) => r.entrees)}
-    avecComptes={!sansJournal}
+    avecComptes={!sansJournal && !triAFaire}
     actions={[
-      ...(sansJournal ? [] : [{ libelle: 'Nouvelle écriture', agir: () => { etat.aller('journal'); setTimeout(() => document.getElementById('saisie-libelle')?.focus(), 200); } }]),
+      ...(sansJournal || triAFaire ? [] : [{ libelle: 'Nouvelle écriture', agir: () => { etat.aller('journal'); setTimeout(() => document.getElementById('saisie-libelle')?.focus(), 200); } }]),
       ...(genre === 'travail' ? [{ libelle: 'Exporter ma copie', agir: exporterMaCopie }, { libelle: 'Mes dossiers', agir: () => etat.ouvrirRubrique('dossiers') }] : []),
     ]}
   />
