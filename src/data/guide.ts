@@ -169,7 +169,8 @@ export const GUIDE: PartieGuide[] = [
               'Chaque chapitre annonce ses objectifs, définit les termes à connaître, puis explique la règle avec des exemples résolus pas à pas.',
               '« Erreurs fréquentes » montre les pièges habituels et comment les éviter.',
               '« Vérifiez vos connaissances » : cherchez la réponse, puis cliquez sur la question pour l’afficher. Rien n’est noté ni enregistré.',
-              '« Pour s’exercer » ouvre le module d’Apprendre pas à pas ou un exercice sur le même sujet.',
+              '« Pour s’exercer » ouvre le module d’Apprendre pas à pas ou un exercice sur le même sujet. En fin de chapitre, ' +
+                '« D’autres exercices sur ce chapitre » propose ceux qui en ont le plus d’opérations : un clic le choisit dans la liste des exercices.',
             ],
           },
         ],
@@ -657,10 +658,12 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'etapes',
             items: [
-              "Imprimez l'énoncé : onglet « Dossiers », « Imprimer un exercice du logiciel » (tous les exercices fournis), ou " +
+              "Imprimez l'énoncé : dans la liste des exercices, choisissez l'exercice puis « Imprimer l'énoncé » en bas de la " +
+                "liste ; ou onglet « Dossiers », « Imprimer un exercice du logiciel » (énoncé et corrigé), ou " +
                 "section « Imprimer l'énoncé et le corrigé » de l'éditeur pour vos exercices. Choisissez « bilan d'ouverture " +
                 "fourni » (le code le remplit chez l'élève) ou « à saisir » (l'élève le recopie). Le code est imprimé en haut de " +
-                'la feuille ; dans l’éditeur, vous pouvez choisir votre propre code.',
+                'la feuille ; dans l’éditeur, vous pouvez choisir votre propre code. Un exercice de Facturation ou de Budget ' +
+                's’imprime aussi (situation, consignes, données de base) : le travail se fait ensuite dans le logiciel.',
               'L’élève crée son dossier avec ce code (« Comptabilité › Nouveau dossier › Énoncé sur papier »), saisit les ' +
                 'opérations avec les numéros de la feuille, puis rend sa copie dans le devoir Google Classroom.',
               "Onglet « Copies » : choisissez l'exercice (son corrigé doit être saisi), puis importez les copies. Une copie " +

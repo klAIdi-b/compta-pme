@@ -3,11 +3,14 @@
 <script lang="ts">
   import { etat } from '../etat.svelte';
   import { CHAPITRES, CHAPITRES_PLUS_LOIN, chapitresDuNiveau, parcoursChapitre, THEORIE_VALIDEE } from '../../data/theorie';
-  import { etiquetteNiveau, LIBELLES_PARCOURS, type Parcours } from '../../engine/exercice';
+  import { estModuleFacturation, etiquetteNiveau, LIBELLES_PARCOURS, type Exercice, type Parcours } from '../../engine/exercice';
   import ChapitreTheorie from '../composants/ChapitreTheorie.svelte';
   import { plan } from '../../data/plan';
   import { LIBELLES_ANNEE } from '../../engine/exercice';
   import type { Niveau } from '../../engine/plan';
+  import { exercicesDemo } from '../../data/demos';
+  import { exercicesDuChapitre, mentionFiche } from '../../data/programme';
+  import { peutOuvrirAccueil } from '../modes';
 
   let { libre = false }: { libre?: boolean } = $props();
   const NIVEAUX: Niveau[] = ['CFC1', 'CFC2', 'MP'];
@@ -32,6 +35,20 @@
   etat.chapitreCible = null;
   const chapitre = $derived(chapitres.find((c) => c.id === choisi) ?? null);
   const rang = $derived(chapitre ? chapitres.indexOf(chapitre) : -1);
+  /**
+   * Exercices en complément de « Pour s'exercer » (comparaison avec lacompta.ch, 02.12.2026) : ceux qui travaillent le
+   * plus le chapitre, de l'année du lecteur, sans répéter les exercices déjà choisis ; quatre au plus. Seulement quand
+   * l'élève peut quitter ce qu'il fait pour la liste : pas pendant une évaluation, un aperçu ou un corrigé.
+   */
+  const dejaProposes = $derived(
+    new Set(chapitre ? chapitre.sections.flatMap((sec) => sec.blocs).flatMap((b) => (b.type === 'liens' ? (b.exercices ?? []) : [])) : []),
+  );
+  const peutSExercer = $derived(libre || (peutOuvrirAccueil(etat.genre) && etat.exercice.mode === 'entrainement'));
+  const aFaire = $derived(chapitre && peutSExercer ? exercicesDuChapitre(chapitre, exercicesDemo, { niveauLecteur: niveau, exclure: dejaProposes }) : []);
+  function sExercer(ex: Exercice) {
+    etat.exerciceCible = ex.id;
+    etat.ouvrirRubrique(estModuleFacturation(ex) ? 'facturation' : 'exercices');
+  }
 
   function ouvrir(id: string | null) {
     choisi = id;
@@ -100,6 +117,19 @@
         <h3>Bases légales</h3>
         <ul class="bases">{#each chapitre.bases as base}<li>{base}</li>{/each}</ul>
       {/if}
+      {#if aFaire.length}
+        <section class="s-exercer" aria-labelledby="titre-s-exercer">
+          <h3 id="titre-s-exercer">{dejaProposes.size ? "D'autres exercices sur ce chapitre" : "S'exercer sur ce chapitre"}</h3>
+          <ul>
+            {#each aFaire as a (a.exercice.id)}
+              <li>
+                <button type="button" class="lien-chapitre" onclick={() => sExercer(a.exercice)}>{a.exercice.titre}</button>
+                <span class="discret petit">{a.operations === null ? mentionFiche(chapitre.id) : `${a.operations} opération${a.operations > 1 ? 's' : ''} sur ce chapitre`}{a.exercice.plusLoin ? ' · Pour aller plus loin' : ''}</span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
     </div>
   </article>
 
@@ -139,5 +169,10 @@
   .chapitre p, .chapitre li { max-width: 80ch; line-height: 1.5; }
   .resume { font-style: italic; color: var(--c-texte-2); margin-top: 0; }
   .bases { font-size: var(--t-13); }
+  .s-exercer { margin-top: var(--e-5); padding: var(--e-3) var(--e-4); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); background: var(--c-fond-tete); max-width: 80ch; }
+  .s-exercer h3 { margin: 0 0 var(--e-2); }
+  .s-exercer ul { margin: 0; padding-left: var(--e-5); display: grid; gap: var(--e-2); }
+  .s-exercer li span { display: block; }
+  .s-exercer .lien-chapitre { min-height: var(--h-cible); }
   .suivants { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 </style>

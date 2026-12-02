@@ -2,24 +2,31 @@
   Imprimer l'énoncé et le corrigé d'un exercice (phase V2, écran V2.5 de la maquette validée le 27.11.2026) : pour
   l'enseignant qui distribue ses énoncés sur papier. L'énoncé porte le code de l'exercice ; l'élève le tape dans
   « Nouveau dossier, énoncé sur papier », et sa copie se corrige ensuite dans l'onglet « Copies ».
-  Les PDF sont créés dans le navigateur (jsPDF chargé à la demande), rien n'est envoyé en ligne.
+  Les PDF sont créés dans le navigateur (jsPDF chargé à la demande), rien n'est envoyé en ligne. Depuis la liste des
+  exercices (demande de l'enseignant du 02.12.2026), le corrigé n'est proposé qu'à l'enseignant (`avecCorrige`).
 -->
 <script lang="ts">
-  import { estBilanSeul, type Exercice } from '../../engine/exercice';
+  import { estBilanSeul, estSansJournal, type Exercice } from '../../engine/exercice';
   import { codeExercice, type VarianteCode } from '../../engine/papier';
   import { plan } from '../../data/plan';
   import { nomFichier } from '../../io/fichiers';
   import { telechargerBlob } from '../fichiers-navigateur';
   import type { TableauComplement } from '../../pdf/dossier';
 
-  let { ex, complements }: { ex: Exercice; complements?: TableauComplement[] } = $props();
+  /** `sansCode` : exercice hors du catalogue (fichier reçu), dont le code papier ne serait pas reconnu. */
+  let { ex, complements, avecCorrige = true, sansCode = false }: { ex: Exercice; complements?: TableauComplement[]; avecCorrige?: boolean; sansCode?: boolean } = $props();
 
   /** « logiciel » : l'énoncé dit d'ouvrir l'exercice dans le logiciel ; sinon énoncé papier, avec son code. */
-  let forme = $state<'fourni' | 'saisi' | 'logiciel'>('fourni');
+  // svelte-ignore state_referenced_locally
+  let forme = $state<'fourni' | 'saisi' | 'logiciel'>(sansCode ? 'logiciel' : 'fourni');
   let enCours = $state<'enonce' | 'corrige' | null>(null);
   let erreur = $state('');
   /** Bilan seul (fiche sans opération) : pas de code papier ; le corrigé est celui de la fiche. */
   const bilanSeul = $derived(estBilanSeul(ex));
+  /** Fiche sans journal (Facturation, Budget) : situation, consignes et données de base, sans code papier. */
+  const sansJournal = $derived(!bilanSeul && estSansJournal(ex));
+  /** Exercice en cours de création (éditeur) : rien à imprimer tant qu'il n'a pas d'opération. */
+  const vide = $derived(ex.operations.length === 0 && !bilanSeul && !sansJournal);
   const aCorrige = $derived((ex.corrige?.length ?? 0) > 0 || bilanSeul);
 
   async function imprimer(quoi: 'enonce' | 'corrige') {
@@ -29,7 +36,7 @@
       const m = await import('../../pdf/dossier');
       if (quoi === 'enonce') {
         const nom = nomFichier([ex.raisonSociale, 'enonce'], '.pdf');
-        telechargerBlob(nom, await m.genererPdfDossier(ex, plan, nom, forme === 'logiciel' || bilanSeul ? undefined : (forme as VarianteCode)));
+        telechargerBlob(nom, await m.genererPdfDossier(ex, plan, nom, forme === 'logiciel' || bilanSeul || sansJournal ? undefined : (forme as VarianteCode)));
       } else {
         const nom = nomFichier([ex.raisonSociale, 'corrige'], '.pdf');
         telechargerBlob(nom, await m.genererPdfCorrige(ex, plan, nom, complements));
@@ -45,6 +52,10 @@
 <div class="imprimer">
   {#if bilanSeul}
     <p class="discret petit">Exercice de bilan seul : l'énoncé donne les éléments d'inventaire et un bilan vide à compléter, sans code d'énoncé papier.</p>
+  {:else if sansJournal}
+    <p class="discret petit">Exercice sans journal : l'énoncé donne la situation, les consignes{ex.parametres.facturation?.module ? ', les données de base et les documents à établir' : ''} ; le travail se fait dans le logiciel.</p>
+  {:else if sansCode}
+    <p class="discret petit">Exercice reçu par fichier : l'énoncé imprimé dit de l'ouvrir dans le logiciel, sans code d'énoncé papier.</p>
   {:else}
   <fieldset>
     <legend>Énoncé à imprimer</legend>
@@ -54,10 +65,12 @@
   </fieldset>
   {/if}
   <div class="boutons">
-    <button class="btn btn-principal" disabled={enCours !== null || (ex.operations.length === 0 && !bilanSeul)} onclick={() => imprimer('enonce')}>{enCours === 'enonce' ? 'Création…' : "Imprimer l'énoncé (PDF)"}</button>
-    <button class="btn" disabled={enCours !== null || !aCorrige} onclick={() => imprimer('corrige')}>{enCours === 'corrige' ? 'Création…' : 'Imprimer le corrigé (PDF)'}</button>
+    <button type="button" class="btn btn-principal" disabled={enCours !== null || vide} onclick={() => imprimer('enonce')}>{enCours === 'enonce' ? 'Création…' : "Imprimer l'énoncé (PDF)"}</button>
+    {#if avecCorrige && !sansJournal}<button type="button" class="btn" disabled={enCours !== null || !aCorrige} onclick={() => imprimer('corrige')}>{enCours === 'corrige' ? 'Création…' : 'Imprimer le corrigé (PDF)'}</button>{/if}
   </div>
-  {#if ex.operations.length === 0 && !bilanSeul}<p class="discret petit">Ajoutez d'abord des opérations à l'énoncé.</p>{:else if !aCorrige}<p class="discret petit">Le corrigé n'est pas encore saisi.</p>{/if}
+  {#if vide}<p class="discret petit">Ajoutez d'abord des opérations à l'énoncé.</p>
+  {:else if avecCorrige && sansJournal}<p class="discret petit">Le corrigé de cet exercice se consulte dans le logiciel.</p>
+  {:else if avecCorrige && !aCorrige}<p class="discret petit">Le corrigé n'est pas encore saisi.</p>{/if}
   {#if erreur}<div class="alerte" role="alert">{erreur}</div>{/if}
 </div>
 

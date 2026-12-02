@@ -3,7 +3,7 @@
 // Fonctionne dans le navigateur (export à la demande) et dans Node (script de génération des fichiers).
 
 import type { Exercice } from '../engine/exercice';
-import { creerDossier, difficulteDe, estBilanSeul, etiquetteNiveau, planSelonForme } from '../engine/exercice';
+import { creerDossier, difficulteDe, estBilanSeul, estSansJournal, etiquetteNiveau, planSelonForme } from '../engine/exercice';
 import type { Compte } from '../engine/plan';
 import type { PieceComptable } from '../engine/pieces';
 import type { Dossier, LigneEcriture } from '../engine/dossier';
@@ -19,6 +19,7 @@ import { formatDate as dt } from '../engine/dates';
 import { cote, lignesEtat } from './copie';
 import { codeExercice, type VarianteCode } from '../engine/papier';
 import { LIBELLES_TRI } from '../engine/tri';
+import { prixTtcDuModule, tableArticles, tableClients, tableConditions } from '../engine/donnees-base';
 
 /** Exercice accompagné de pièces comptables (même règle que `estDossier` du catalogue, sans charger le catalogue). */
 const estDossier = (ex: Exercice) => ex.operations.length > 0 && ex.operations.every((o) => o.piece);
@@ -251,7 +252,10 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
   const plan = planSelonForme(planCours, ex.formeJuridique);
   // Bilan seul : pas de journal, donc pas de code d'énoncé papier ; l'inventaire remplace le bilan d'ouverture.
   const bilanSeul = estBilanSeul(ex);
-  const papier = bilanSeul ? undefined : papierDemande;
+  // Fiche sans journal (Facturation, Budget ; demande de l'enseignant du 02.12.2026) : situation, consignes et données
+  // de base sur papier, le travail se fait dans le logiciel.
+  const sansJournal = !bilanSeul && estSansJournal(ex);
+  const papier = bilanSeul || sansJournal ? undefined : papierDemande;
   const { doc, autoTable } = await outils();
   let y = MARGE + 4;
   if (papier) {
@@ -282,6 +286,8 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
         `Comptabilisez chaque ${estDossier(ex) ? 'pièce' : 'opération'} dans le journal, en indiquant son numéro comme numéro de pièce.`,
         'À la fin, cliquez sur « Exporter ma copie » et rendez le fichier dans le devoir Google Classroom.',
       ]
+    : sansJournal
+      ? [`Faites l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices) : les fiches et les documents s'y trouvent.`]
     : bilanSeul
       ? [
           ...(ex.parametres.inventaires?.length
@@ -307,6 +313,41 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
     papier || bilanSeul ? '' : ex.introduction,
   ].filter(Boolean)) {
     y = paragraphe(doc, `• ${c}`, y + 1);
+  }
+
+  if (sansJournal) {
+    const mod = ex.parametres.facturation?.module;
+    if (mod) {
+      const tables = [tableClients(mod.fichiers.clients), tableArticles(mod.fichiers.articles, prixTtcDuModule(mod)), tableConditions(mod.fichiers.conditions)];
+      for (const t of tables) {
+        if (!t.lignes.length) continue;
+        y = titreSection(doc, `Données de base · ${t.titre}`, y + 4);
+        autoTable(doc, {
+          startY: y,
+          margin: { left: MARGE, right: MARGE },
+          head: [t.entetes],
+          body: t.lignes,
+          styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
+          headStyles: { fillColor: BLEU, textColor: 255 },
+          columnStyles: Object.fromEntries(t.nombres.map((i) => [i, { halign: 'right' as const }])),
+        });
+        y = finY(doc, y) + 2;
+      }
+      if (mod.documents.length) {
+        y = titreSection(doc, 'Documents à établir', y + 4);
+        autoTable(doc, {
+          startY: y,
+          margin: { left: MARGE, right: MARGE },
+          head: [['N°', 'Document', 'Consigne']],
+          body: mod.documents.map((d) => [d.attendu.numero, d.attendu.type === 'note-credit' ? 'Note de crédit' : 'Facture', d.consigne]),
+          styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
+          headStyles: { fillColor: BLEU, textColor: 255 },
+          columnStyles: { 0: { cellWidth: 22 }, 1: { cellWidth: 28 } },
+        });
+      }
+    }
+    piedDePage(doc, nomDocument);
+    return doc.output('blob');
   }
 
   if (bilanSeul) y = inventaireABilan(doc, autoTable, ex, plan, y);

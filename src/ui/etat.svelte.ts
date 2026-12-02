@@ -166,6 +166,8 @@ class Etat {
   compteCible = $state<string | null>(null);
   /** Chapitre de théorie à ouvrir (lien « Revoir la théorie » sous un indice). */
   chapitreCible = $state<string | null>(null);
+  /** Exercice à choisir dans la liste, demandé depuis un chapitre de théorie (« S'exercer sur ce chapitre »). */
+  exerciceCible = $state<string | null>(null);
 
   constructor() {
     const s = lire<Sauvegarde>();

@@ -211,6 +211,15 @@ export function estBilanSeul(ex: Pick<Exercice, 'operations' | 'ecrituresAutomat
   return ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length && !!ex.parametres.ficheBilanOuverture;
 }
 
+/**
+ * Exercice sans journal : fiche Facturation ou Budget seule, sans opération ni écriture déjà passée. Son énoncé imprimé
+ * donne la situation et les consignes ; le travail se fait dans le logiciel (02.12.2026). Un exercice vide de l'éditeur
+ * n'en est pas un.
+ */
+export function estSansJournal(ex: Pick<Exercice, 'operations' | 'ecrituresAutomatiques' | 'parametres'>): boolean {
+  return ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length && !!(ex.parametres.facturation || ex.parametres.budget);
+}
+
 /** Fonctions visibles pour un exercice : celles du niveau, plus les options choisies par l'enseignant. */
 export function fonctionsExercice(ex: Exercice): Set<Fonction> {
   const f = fonctionsDuNiveau(ex.niveau);
