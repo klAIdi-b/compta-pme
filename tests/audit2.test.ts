@@ -40,13 +40,26 @@ describe('réponses justes acceptées (F1)', () => {
 
 describe('diagnostic « incomplète » et écriture nette (F2)', () => {
   const reprise: EcritureCorrigee = manuelGolay.corrige!.find((c) => c.piece === '14')!;
-  it('une écriture nette est signalée comme telle, et comptée comme un essai', () => {
+  // Mouvements d'un même compte regroupés en un seul montant : juste partout (décision de l'enseignant du 02.12.2026).
+  it('une écriture nette (mêmes soldes, mouvements regroupés) est juste', () => {
     const nette = [e('14', [S('1530', '1020', 24000)])];
-    const d = diagnostiquer(nette, reprise);
-    expect(d).toBe('nette');
-    const suivi = enregistrerTentative({}, '14', d);
-    expect(suivi['14']!.essais).toBe(1);
-    expect(solutionDisponible(suivi['14'])).toBe(true);
+    expect(diagnostiquer(nette, reprise)).toBe('juste');
+  });
+  it("un compte du corrigé omis parce que son net est nul reste faux (passage par le privé, relecture du 02.12.2026)", () => {
+    const L = (debit: string | null, credit: string | null, montant: number) => ({ debit, credit, montant });
+    // Bouclement d'une raison individuelle sans prélèvements : B1 9000/2850, B2 2850/2800 ; 9000/2800 direct est faux.
+    const bouclement: EcritureCorrigee = { piece: 'Bouclement', lignes: [L('9000', '2850', 1000000), L('2850', '2800', 1000000)] };
+    expect(diagnostiquer([e('Bouclement', [S('9000', '2800', 10000)])], bouclement)).not.toBe('juste');
+    expect(diagnostiquer([e('Bouclement', [S('9000', '2850', 10000)]), e('Bouclement', [S('2850', '2800', 10000)])], bouclement)).toBe('juste');
+    // Facture puis paiement dans la même pièce : 1020/3200 sans passer par 1100 est faux.
+    const vente: EcritureCorrigee = { piece: '3', lignes: [L('1100', '3200', 50000), L('1020', '1100', 50000)] };
+    expect(diagnostiquer([e('3', [S('1020', '3200', 500)])], vente)).not.toBe('juste');
+  });
+  it("bouclement B1 et B2 en une seule écriture composée : juste (décision de l'enseignant du 02.12.2026)", () => {
+    const L = (debit: string | null, credit: string | null, montant: number) => ({ debit, credit, montant });
+    const bouclement: EcritureCorrigee = { piece: 'Bouclement', lignes: [L('9000', '2850', 1608540), L('2850', '2800', 408540)] };
+    const composee = e('Bouclement', [L('9000', null, 1608540), L(null, '2850', 1200000), L(null, '2800', 408540)]);
+    expect(diagnostiquer([composee], bouclement)).toBe('juste');
   });
   it('passage par un compte intermédiaire : diagnostic propre, toujours faux (01.12.2026)', () => {
     // Reprise de Golay passée par la banque : achat 1530/1020 38'000, puis reprise 1020/1530 14'000.

@@ -4,6 +4,7 @@ import { exercicesDemo } from '../src/data/demos';
 import { controlerExercice, creerDossier } from '../src/engine/exercice';
 import { ajouterEcriture } from '../src/engine/journal';
 import { balance, soldeDe } from '../src/engine/ledger';
+import type { LigneEcriture } from '../src/engine/dossier';
 import { chf, plan } from './fixtures';
 
 // « Comme en entreprise » (demande de l'enseignant du 01.12.2026).
@@ -129,6 +130,114 @@ describe('exercices « Comme en entreprise »', () => {
     expect(await (await genererPdfCorrige(ex, plan, 'corrige.pdf')).text()).toContain('Tri des pi');
     // Chaque motif a un libellé et un indice.
     for (const motif of Object.keys(LIBELLES_TRI)) expect(INDICES_TRI[motif as keyof typeof INDICES_TRI]).toBeTruthy();
+  });
+
+  it('clôture contrôlée : avant les contrôles les comptes ne concordent pas, après chacun concorde avec son document', async () => {
+    const { clotureFleursRochat: ex } = await import('../src/data/exercices-entreprise');
+    const { resultatExercice } = await import('../src/engine/statements');
+    let d = creerDossier(ex, plan);
+    // Soldes tenus jusqu'au 28.12 (annoncés dans le commentaire de l'exercice).
+    expect([soldeDe(d, '1000'), soldeDe(d, '1020'), soldeDe(d, '1100'), soldeDe(d, '2000'), soldeDe(d, '2010')]).toEqual([
+      chf(1250), chf(21050), chf(3250), -chf(4400), -chf(500),
+    ]);
+    const passer = (piece: string, date: string, lignes: LigneEcriture[]) => {
+      const r = ajouterEcriture(d, { id: `E${piece}`, date, piece, libelle: 'x', lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+    };
+    for (const c of ex.corrige!) passer(c.piece, '2026-12-31', c.lignes);
+    // Chaque compte concorde avec le total de son document de contrôle.
+    const total = (n: string) => ex.operations.find((o) => o.numero === n)!.piece!.totaux.at(-1)!.montant;
+    expect(soldeDe(d, '1000')).toBe(total('1'));
+    expect(soldeDe(d, '1020')).toBe(total('2'));
+    expect(soldeDe(d, '1100')).toBe(total('3'));
+    expect(-soldeDe(d, '2000') - soldeDe(d, '2010')).toBe(total('4'));
+    expect([soldeDe(d, '2000'), soldeDe(d, '2010')]).toEqual([-chf(4400), -chf(960)]);
+    expect(soldeDe(d, '1510')).toBe(total('5'));
+    expect(soldeDe(d, '1200')).toBe(chf(6000));
+    expect(balance(d).equilibree).toBe(true);
+    // Bouclement de la raison individuelle : B1 résultat au privé, B2 privé au capital.
+    expect(resultatExercice(d)).toBe(chf(16085.4));
+    passer('B1', '2026-12-31', [{ debit: '9000', credit: '2850', montant: chf(16085.4) }]);
+    passer('B2', '2026-12-31', [{ debit: '2850', credit: '2800', montant: chf(4085.4) }]);
+    expect(soldeDe(d, '2850')).toBe(0);
+    expect(soldeDe(d, '2800')).toBe(-chf(47885.4));
+    const actif = ['1000', '1020', '1100', '1200', '1510'].reduce((t, c) => t + soldeDe(d, c), 0);
+    expect(actif).toBe(chf(53245.4));
+    expect(-soldeDe(d, '2000') - soldeDe(d, '2010') - soldeDe(d, '2800')).toBe(actif);
+  });
+
+  it("clôture contrôlée : la banque au net en écriture composée est juste (décision du 02.12.2026), un montant faux non", async () => {
+    const { clotureFleursRochat: ex } = await import('../src/data/exercices-entreprise');
+    const { diagnostiquer } = await import('../src/engine/correction');
+    const attendu = ex.corrige!.find((c) => c.piece === '2')!;
+    const ecr = (b: number) => [{ id: 'E', date: '2026-12-31', piece: '2', libelle: 'x', lignes: [
+      { debit: '1020', credit: null, montant: chf(b) }, { debit: '6900', credit: null, montant: chf(36) }, { debit: null, credit: '1100', montant: chf(b + 36) },
+    ] }];
+    expect(diagnostiquer(ecr(1314), attendu)).toBe('juste');
+    expect(diagnostiquer(ecr(1350), attendu)).not.toBe('juste');
+  });
+
+  it('travaux de clôture (2ème CFC) : stock, perte, ducroire, transitoires, amortissement, puis B1 et B2', async () => {
+    const { clotureEpicerieLachat: ex } = await import('../src/data/exercices-entreprise');
+    const { resultatExercice } = await import('../src/engine/statements');
+    let d = creerDossier(ex, plan);
+    expect([soldeDe(d, '1000'), soldeDe(d, '1020'), soldeDe(d, '1100'), soldeDe(d, '2000'), soldeDe(d, '2010')]).toEqual([
+      chf(5200), chf(10100), chf(18200), -chf(7500), -chf(800),
+    ]);
+    const passer = (piece: string, lignes: LigneEcriture[]) => {
+      const r = ajouterEcriture(d, { id: `E${piece}`, date: '2026-12-31', piece, libelle: 'x', lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+    };
+    for (const c of ex.corrige!) passer(c.piece, c.lignes);
+    const total = (n: string) => ex.operations.find((o) => o.numero === n)!.piece!.totaux.at(-1)!.montant;
+    expect(soldeDe(d, '1200')).toBe(total('1'));
+    expect(soldeDe(d, '1100')).toBe(total('3'));
+    expect(-soldeDe(d, '1109')).toBe(Math.round(total('3') * 0.05));
+    expect(soldeDe(d, '1300')).toBe(chf(1800));
+    expect(-soldeDe(d, '2300')).toBe(total('5'));
+    expect(-soldeDe(d, '1519')).toBe(chf(12000));
+    expect(resultatExercice(d)).toBe(chf(24760));
+    passer('B1', [{ debit: '9000', credit: '2850', montant: chf(24760) }]);
+    passer('B2', [{ debit: '2800', credit: '2850', montant: chf(5240) }]);
+    expect(soldeDe(d, '2850')).toBe(0);
+    expect(soldeDe(d, '2800')).toBe(-chf(63660));
+    const actif = ['1000', '1020', '1100', '1109', '1200', '1300', '1510', '1519'].reduce((t, c) => t + soldeDe(d, c), 0);
+    expect(actif).toBe(chf(72270));
+    expect(-['2000', '2010', '2300', '2800'].reduce((t, c) => t + soldeDe(d, c), 0)).toBe(actif);
+  });
+
+  it('travaux de clôture : la note accepte le ducroire utilisé pour la perte, et refuse un ajustement faux', async () => {
+    const { clotureEpicerieLachat: ex } = await import('../src/data/exercices-entreprise');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    const copie = (ajustement: number) => {
+      let d = creerDossier(ex, plan);
+      const lignes: [string, LigneEcriture[]][] = [
+        ...ex.corrige!.filter((c) => c.piece !== '3').map((c) => [c.piece, c.lignes] as [string, LigneEcriture[]]),
+        // Utilisation du ducroire lors de la perte (méthode du manuel), puis ajustement à 830.00.
+        ['2', [{ debit: '1109', credit: '3805', montant: chf(1200) }]],
+        ['3', [{ debit: '3805', credit: '1109', montant: chf(ajustement) }]],
+      ];
+      lignes.forEach(([piece, l], i) => {
+        const r = ajouterEcriture(d, { id: `E${i}`, date: '2026-12-31', piece, libelle: 'x', lignes: l });
+        if (!r.ok) throw new Error(r.erreurs.join());
+        d = r.valeur;
+      });
+      return corrigerCopie(ex, d).operations.find((o) => o.piece === '3')!.diagnostic;
+    };
+    expect(copie(830)).toBe('juste');
+    expect(copie(2030)).not.toBe('juste');
+  });
+
+  it('travaux de clôture : facture de janvier en 2010 admise (02.12.2026), amortissement à calculer', async () => {
+    const { clotureEpicerieLachat: ex } = await import('../src/data/exercices-entreprise');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    const r = ajouterEcriture(creerDossier(ex, plan), { id: 'E1', date: '2026-12-31', piece: '5', libelle: 'x', lignes: [{ debit: '6400', credit: '2010', montant: chf(310) }] });
+    if (!r.ok) throw new Error(r.erreurs.join());
+    expect(corrigerCopie(ex, r.valeur).operations.find((o) => o.piece === '5')!.diagnostic).toBe('juste');
+    const t6 = ex.operations.find((o) => o.numero === '6')!.piece!;
+    expect(JSON.stringify(t6)).not.toContain('Amortissement 2026');
   });
 
   it('ces exercices sont dans le catalogue (affichés seulement dans « Comme en entreprise »)', () => {

@@ -76,7 +76,7 @@
   /** Aides seulement en entraînement, comme le retour gradué. */
   const aidesPermises = $derived(ex.mode === 'entrainement' && vueEleve(etat.genre));
   /** Évaluation formative terminée : la solution de chaque opération fausse est consultable sans nouvel essai. */
-  const solutionsOuvertes = $derived(etat.verrouille);
+  const solutionsOuvertes = $derived(etat.verrouille && ex.mode === 'formative');
   const niveauAide = $derived(etapeCourante ? (suivi[PIECE_BOUCLEMENT]?.aides?.[etapeCourante.piece] ?? 0) : 0);
   function demanderAide(niveau: number) {
     if (!etapeCourante) return;
@@ -653,6 +653,11 @@
       <section class="carte formative-fin" aria-label="Exercice clôturé">
         <h2>Exercice {d.debut.slice(0, 4)} clôturé</h2>
         <p class="corps-carte">Cet exercice est clôturé : son journal se consulte, mais plus rien ne peut y être saisi ni modifié.</p>
+      </section>
+    {:else if etat.verrouille && ex.mode === 'evaluation'}
+      <section class="carte formative-fin" aria-label="Évaluation terminée">
+        <h2>Évaluation terminée</h2>
+        <p class="corps-carte">La saisie est fermée : votre copie a été rendue et ne peut plus être modifiée. Votre enseignant la corrige.</p>
       </section>
     {:else if etat.verrouille}
       <section class="carte formative-fin" aria-label="Évaluation formative terminée">

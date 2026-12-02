@@ -45,6 +45,13 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   données par l'énoncé ; taux AVS/AI/APG 5,3 % + 5,3 %, AC 1,1 % + 1,1 % (donnés). LPP d'après les paramètres de
   2022, dits comme tels. Non repris faute de compte : LAA AANP, allocations familiales versées avec le salaire.
 - Abonnements : 6500 et 6700 admis tous les deux (`EcritureCorrigee.variantes`).
+- Comptes ouverts en 1ère CFC à montant donné par `comptesAjoutes` : 6800 Amortissements et 6900 Charges financières
+  (frais bancaires), confirmé par l'enseignant le 02.12.2026 (Cabinet Keller, Atelier Vélo Gilliéron, Fleurs Rochat).
+- Écritures composées : toujours admises quand elles sont justes. Mouvements d'un même compte regroupés en un seul
+  montant (banque au net, reprise d'un véhicule 1530/1020 pour la différence) : justes partout (décision de
+  l'enseignant du 02.12.2026, qui remplace celle du 01.12.2026), à condition de garder tous les comptes du corrigé
+  (9000/2800 direct sans le privé reste faux ; B1 et B2 en une seule écriture composée 9000 / 2850 + 2800 est
+  juste, décision du 02.12.2026) ; le passage par un compte intermédiaire reste faux.
 - Rabais ou remise obtenu sur marchandises : 4209 dans les corrigés, la théorie et Apprendre ; 4200 admis en variante
   dans les exercices (décision de l'enseignant du 29.11.2026, Maison Vuilleumier op. 8).
 - Provisions : dissolution permise, pas obligatoire (art. 960e al. 4 CO) ; dissolution au crédit du compte de charge
@@ -148,7 +155,7 @@ crédit du grossiste jusqu'au tour suivant, client insolvable 3805/1100 sans cor
   attendues, arrondi au demi-point inférieur.
 
 - « Bonne classe mais mauvais compte » = même premier chiffre. Une opération incomplète n'est pas une erreur.
-- Diagnostics : `inversee`, `inversee_compte`, `nette` (mêmes soldes, mouvements regroupés : faux avec message),
+- Diagnostics : `inversee`, `inversee_compte`, `nette` (plus produit depuis le 02.12.2026 : mouvements regroupés justes),
   `intermediaire` (mêmes soldes, aller et retour sur un compte : faux), `annulation` (écriture annulée à la main au lieu
   d'« Extourner » : faux), depuis le 01.12.2026 ;
   montant, TVA oubliée ; indice du 2e niveau après deux essais faux.

@@ -38,6 +38,7 @@ export const INDICES: Record<Diagnostic, string> = {
   incomplete:
     "L'opération n'est pas encore complète : il manque une partie de l'écriture, ou un montant est trop faible " +
     "(par exemple un montant net au lieu du montant brut). Si vous pensez avoir terminé, revoyez les montants et les comptes manquants.",
+  // Depuis le 02.12.2026, seulement quand un compte du corrigé manque (son net est nul) ; sinon le regroupement est juste.
   nette:
     "Les soldes sont justes, mais l'écriture regroupe sur un même compte un mouvement au débit et un autre au crédit. " +
     "Présentez séparément chaque mouvement (par exemple l'entrée du nouveau bien et la sortie de l'ancien).",
@@ -239,10 +240,15 @@ function diagnostiquerContre(eleve: readonly Ecriture[], corrige: EcritureCorrig
   if (e.size === c.size && [...e.keys()].every((k) => c.has(k))) return 'montant';
 
   // Mêmes soldes que le corrigé : passage par un compte intermédiaire (un compte mouvementé des deux côtés par l'élève,
-  // pas par le corrigé), ou débit et crédit d'un même compte regroupés (écriture nette). Les deux restent fausses.
+  // pas par le corrigé), toujours faux ; débit et crédit d'un même compte regroupés en un seul montant (écriture
+  // nette), juste partout depuis la décision de l'enseignant du 02.12.2026. Le diagnostic `nette` n'est plus produit,
+  // mais reste lisible dans les suivis déjà enregistrés. Le regroupement n'est juste que si l'élève garde tous les
+  // comptes du corrigé : un compte omis parce que son net est nul (bouclement 9000/2800 sans passer par le privé,
+  // facture et paiement réduits à 1020/3200) reste faux.
   if (memesNets(e, c)) {
     if (allerRetour(e, c)) return 'intermediaire';
-    if (deuxCotes(c)) return 'nette';
+    const comptesEleve = new Set([...e.keys()].map(compteDe));
+    if (deuxCotes(c)) return [...c.keys()].every((k) => comptesEleve.has(compteDe(k))) ? 'juste' : 'nette';
   }
 
   // Partie juste d'une opération décomposée en plusieurs écritures.

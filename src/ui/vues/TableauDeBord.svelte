@@ -12,6 +12,7 @@
   import { dateHeure } from '../format';
   import { triTermine } from '../../engine/tri';
   import { avecCorrection } from '../avancement';
+  import { sortiesSuivies } from '../sorties';
 
   const s = $derived(etat.session!);
   const saisies = $derived(operationsSaisies(s.dossier).size);
@@ -35,10 +36,28 @@
   async function terminer() {
     if (!(await dialogue.demander({ titre: "Terminer l'évaluation formative ?", texte: ["La saisie sera fermée et la correction s'affichera.", 'Vous ne pourrez plus modifier vos écritures.'], confirmer: 'Voir la correction', annuler: 'Continuer la saisie' }))) return;
     s.formativeTerminee = true;
+    s.absentDepuis = null;
   }
 
   async function recommencer() {
     if (await dialogue.demander({ titre: "Recommencer l'exercice ?", texte: ['Toutes vos écritures seront effacées.'], confirmer: 'Tout effacer et recommencer', danger: true })) etat.recommencer();
+  }
+  /** Évaluation : l'élève est prévenu du suivi des sorties de la page ; il peut passer en plein écran (02.12.2026). */
+  const suivi = $derived(sortiesSuivies(s, etat.genre));
+  let pleinEcranActif = $state(typeof document !== 'undefined' && !!document.fullscreenElement);
+  $effect(() => {
+    const maj = () => (pleinEcranActif = !!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', maj);
+    return () => document.removeEventListener('fullscreenchange', maj);
+  });
+  const pleinEcranPossible = typeof document !== 'undefined' && !!document.documentElement.requestFullscreen;
+  async function passerEnPleinEcran() {
+    try {
+      await document.documentElement.requestFullscreen();
+      s.pleinEcran = true;
+    } catch {
+      // Refusé par le navigateur : l'évaluation continue sans plein écran.
+    }
   }
   // L'accueil s'ouvre par-dessus le travail en cours : rien n'est effacé tant qu'un autre exercice n'est pas commencé.
   function quitter() {
@@ -48,7 +67,7 @@
 
 <section class="mission">
   <h1><span class="surtitre">Votre mission</span>{s.dossier.raisonSociale}</h1>
-  <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}` : `${s.exercice.titre} · ${etiquetteNiveau(s.exercice)} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
+  <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}${s.exercice.mode === 'evaluation' ? ' · Évaluation' : ''}` : `${s.exercice.titre} · ${etiquetteNiveau(s.exercice)} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
   {#if paragraphes.length}
     <p class="accroche">{paragraphes[0]}</p>
     {#if paragraphes.length > 1}
@@ -57,6 +76,24 @@
         {#each paragraphes.slice(1) as p}<p>{p}</p>{/each}
       </details>
     {/if}
+  {/if}
+  {#if suivi}
+    <div class="info suivi-sorties">
+      <b>Restez sur cette page pendant l'évaluation.</b>
+      Chaque fois que vous quittez la page (autre onglet, autre fenêtre, autre application{s.pleinEcran ? ', plein écran quitté' : ''}), l'heure et la durée sont notées dans votre copie, et votre enseignant les verra.
+      La théorie, Apprendre et vos autres dossiers restent fermés jusqu'à la fin de l'évaluation.
+      {#if pleinEcranPossible && !pleinEcranActif}
+        <div class="actions-suivi">
+          <button class="btn" type="button" onclick={passerEnPleinEcran}>{s.pleinEcran ? 'Revenir en plein écran' : 'Travailler en plein écran'}</button>
+          {#if !s.pleinEcran}<span class="discret">Conseillé : en plein écran, rien ne vous distrait. Le quitter compte ensuite comme une sortie.</span>{/if}
+        </div>
+      {/if}
+    </div>
+  {:else if s.evaluationRendue && vueEleve(etat.genre)}
+    <div class="info suivi-sorties" role="status">
+      <b>Évaluation terminée.</b>
+      Votre copie ne peut plus être modifiée. La théorie, Apprendre et vos autres dossiers sont de nouveau ouverts.
+    </div>
   {/if}
 </section>
 
@@ -165,12 +202,15 @@
   </div>
   <div class="options">
     <button class="btn-lien" onclick={() => (etat.visiteOuverte = true)}>Revoir la visite guidée</button>
-    <button class="btn-lien" onclick={recommencer}>Recommencer l'exercice</button>
+    {#if !(etat.verrouille && s.exercice.mode === 'evaluation')}<button class="btn-lien" onclick={recommencer}>Recommencer l'exercice</button>{/if}
     {#if etat.genre === 'travail'}<button class="btn-lien" onclick={quitter}>Changer d'exercice</button>{/if}
   </div>
 </section>
 
 <style>
+  .suivi-sorties { margin-top: var(--e-4); font-size: var(--t-14); }
+  .suivi-sorties b { display: block; margin-bottom: 2px; }
+  .actions-suivi { margin-top: var(--e-3); display: flex; gap: var(--e-2) var(--e-4); flex-wrap: wrap; align-items: center; }
   .retour { border-left: 4px solid var(--c-succes); margin-bottom: var(--e-4); }
   .surtitre-retour { margin: 0; font-size: var(--t-12); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-succes); }
   .ligne-retour { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-3); flex-wrap: wrap; margin-top: 4px; }

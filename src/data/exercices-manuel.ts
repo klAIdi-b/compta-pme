@@ -1064,7 +1064,7 @@ export const manuelDucret: Exercice = {
     { numero: '4', date: '2026-04-10', texte: "Julien Ducret prélève 250.00 dans la caisse et emporte du café pour 480.00 (prix d'achat) pour son usage privé." },
     { numero: '5', date: '2026-04-30', texte: "Facture aux restaurateurs pour les livraisons du premier trimestre, 18'500.00, payable à 10 jours avec 2 % d'escompte ou net à 30 jours." },
     { numero: '6', date: '2026-05-06', texte: "Virement postal d'un acompte de 600.00 à Réclame Léman SA pour la campagne de publicité de juin 2026." },
-    { numero: '7', date: '2026-05-07', texte: "Achat d'une nouvelle camionnette, 36'000.00. Le garage reprend l'ancienne pour 6'000.00 (sa valeur au bilan) ; la moitié du solde est payée par virement bancaire à titre d'acompte, le reste est payable à 30 jours. Passez l'achat pour son prix entier et la reprise de l'ancienne camionnette séparément, dans une même écriture composée." },
+    { numero: '7', date: '2026-05-07', texte: "Achat d'une nouvelle camionnette, 36'000.00. Le garage reprend l'ancienne pour 6'000.00 (sa valeur au bilan) ; la moitié du solde est payée par virement bancaire à titre d'acompte, le reste est payable à 30 jours." },
     { numero: '8', date: '2026-05-07', texte: "Virements postaux : a) facture de charges d'exploitation déjà comptabilisée l'an dernier, 640.00 ; b) facture de fournitures de bureau reçue ce jour, 730.00." },
     { numero: '9', date: '2026-05-08', texte: "Les restaurateurs paient la facture de l'opération 5 par virement bancaire, en déduisant l'escompte." },
     { numero: '10', date: '2026-12-31', texte: "Intérêt sur les fonds investis par Julien Ducret dans son entreprise, 1'800.00." },

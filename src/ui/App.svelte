@@ -18,6 +18,10 @@
   import { estBoucle } from '../engine/closing';
   import { dossierDeLEnonce } from '../engine/cloture';
   import { dateHeure, periode } from './format';
+  import SuiviSorties from './composants/SuiviSorties.svelte';
+  import AlerteSorties from './composants/AlerteSorties.svelte';
+  import { marquerExport, sortiesSuivies } from './sorties';
+  import { dureeLisible, resumeSorties, suiviSorties, totalSecondes } from '../engine/sorties';
   import Accueil from './vues/Accueil.svelte';
 
   // Rubriques du logiciel chargées à la demande (24.11.2026) : la page d'accueil n'a pas à télécharger le journal et
@@ -65,7 +69,11 @@
       // Énoncé papier : l'exercice créé par l'élève voyage avec la copie (reprise, rattachement au corrigé).
       ...(s.exercice.papier ? { papier: { exercice: $state.snapshot(s.exercice) } } : {}),
       ...(s.historique?.length ? { historique: $state.snapshot(s.historique) } : {}),
+      // Évaluation : les sorties de la page, même aucune (une copie plus ancienne n'en a pas : « Non enregistré »).
+      ...(suiviSorties(s.exercice.mode) ? { sorties: $state.snapshot(s.sorties ?? []) } : {}),
+      ...(suiviSorties(s.exercice.mode) && s.suiviPartiel ? { suiviPartiel: true } : {}),
     });
+    if (sortiesSuivies(s, etat.genre)) marquerExport();
     telecharger(nomFichier([s.eleve.nom, s.eleve.prenom, s.eleve.classe, s.exercice.titre], EXT_COPIE), texte);
     s.dernierExport = { le: new Date().toISOString(), empreinte: empreinteTravail(dossier, $state.snapshot(s.fiches)) };
   }
@@ -88,7 +96,9 @@
     try {
       const { genererPdfCopie } = await import('../pdf/copie');
       const nom = nomFichier([s.eleve.nom, s.eleve.prenom, s.eleve.classe, s.exercice.titre], '.pdf');
-      telechargerBlob(nom, await genererPdfCopie(s.eleve, s.exercice, dossierDeLEnonce(s.exercice, s.dossier, s.archives).dossier, nom));
+      const pdf = await genererPdfCopie(s.eleve, s.exercice, dossierDeLEnonce(s.exercice, s.dossier, s.archives).dossier, nom);
+      if (sortiesSuivies(s, etat.genre)) marquerExport();
+      telechargerBlob(nom, pdf);
     } catch {
       dialogue.informer("Le PDF n'a pas pu être créé", ['Vérifiez votre connexion lors du premier export, puis réessayez.']);
     } finally {
@@ -164,7 +174,8 @@
       ...(f.has('salaire') ? [{ vue: 'salaire' as Vue, libelle: 'Décompte de salaire' }] : []),
       ...(f.has('facturation') ? [{ vue: 'facturation' as Vue, libelle: 'Facturation' }] : []),
       ...(f.has('budget') ? [{ vue: 'budget' as Vue, libelle: 'Budget' }] : []),
-      { vue: 'theorie', libelle: 'Théorie' },
+      // Évaluation en cours : la théorie est fermée (02.12.2026).
+      ...(etat.coursBloque ? [] : [{ vue: 'theorie' as Vue, libelle: 'Théorie' }]),
     ];
     // Énoncé papier : le bilan d'ouverture puis le journal, sans parcours (pas d'opérations dans le logiciel).
     if (etat.session && etat.exercice.papier) {
@@ -237,6 +248,8 @@
 
 <svelte:window onkeydown={toucheGlobale} />
 <Dialogue />
+<!-- Évaluation : le suivi des sorties continue sur l'accueil, la théorie, Apprendre et le guide. -->
+{#if sortiesSuivies(etat.session, etat.genre)}<SuiviSorties />{/if}
 
 {#if ecran === 'guide' && etat.guide}
   <Differe charger={() => import('./vues/Guide.svelte')} props={{ partie: etat.guide, onFermer: () => (etat.guide = null) }} />
@@ -274,9 +287,10 @@
         <span class="meta">Exercice {periode(s.dossier.debut, s.dossier.fin)}</span>
         <span class="badge badge-niveau" title="Formation et niveau de difficulté">{etiquetteNiveau(s.exercice)}</span>
         <span class="badge badge-mode" class:corrige={genre === 'corrige'} title="Mode">
-          {genre === 'corrige' ? 'Saisie du corrigé' : s.exercice.papier ? 'Énoncé papier' : LIBELLES_MODE[s.exercice.mode]}
+          {genre === 'corrige' ? 'Saisie du corrigé' : s.exercice.papier ? (s.exercice.mode === 'evaluation' ? 'Énoncé papier · Évaluation' : 'Énoncé papier') : LIBELLES_MODE[s.exercice.mode]}
         </span>
       </div>
+      {#if sortiesSuivies(s, genre)}<span class="badge badge-sorties" class:avec={!!s.sorties?.length} title={`Sorties de la page pendant l'évaluation (notées dans votre copie) : ${resumeSorties(s.sorties ?? []).toLowerCase()}`}>Sorties : {s.sorties?.length ?? 0}{#if s.sorties?.length}<span class="duree-sorties"> · {dureeLisible(totalSecondes(s.sorties))}</span>{/if}</span>{/if}
       <button class="loupe" aria-label="Rechercher : rubrique, compte, pièce ou action (Ctrl + K)" title="Rechercher (Ctrl + K)" onclick={() => (paletteOuverte = true)}><span aria-hidden="true">⌕</span></button>
       {#if vueEleve(genre)}<AvancementEntete />{/if}
       {#if vueEleve(genre)}
@@ -333,7 +347,7 @@
           <button class="action-lateral" onclick={exporterPdf} disabled={pdfEnCours}>{pdfEnCours ? 'Création du PDF…' : 'Exporter en PDF'}</button>
           <button class="action-lateral discrete" onclick={() => { basculerMenu(false, false); etat.ouvrirRubrique('dossiers'); }}>Mes dossiers</button>
           <button class="action-lateral discrete recherche-menu" onclick={() => { basculerMenu(false, false); paletteOuverte = true; }}>Rechercher (rubrique, compte, pièce)</button>
-          <button class="action-lateral discrete" onclick={() => (etat.apprendre = true)}>Cours : apprendre pas à pas</button>
+          {#if !etat.coursBloque}<button class="action-lateral discrete" onclick={() => etat.ouvrirRubrique('apprendre')}>Cours : apprendre pas à pas</button>{/if}
         <button class="action-lateral discrete" onclick={() => (etat.guide = 'eleve')}>Guide d'utilisation</button>
           <button class="action-lateral discrete" onclick={() => (enseignant.ouvert = true)}>Espace enseignant</button>
         {/if}
@@ -355,6 +369,7 @@
           <button class="btn" onclick={() => (etat.anneeConsultee = null)}>Revenir à {s.dossier.fin.slice(0, 4)}</button>
         </div>
       {/if}
+      {#if sortiesSuivies(s, genre)}<AlerteSorties />{/if}
       {#if etat.stockageIndisponible}
         <div class="alerte" role="alert" style="margin-bottom:16px">
           Le navigateur refuse l'enregistrement local (navigation privée ?). Votre travail sera perdu à la fermeture de
@@ -384,6 +399,7 @@
       {:else if etat.vue === 'echelle' && etat.fonctions.has('echelle')}<Differe charger={() => import('./vues/FicheEchelle.svelte')} props={{}} />
       {:else if etat.vue === 'facturation' && etat.fonctions.has('facturation')}<Differe charger={() => import('./vues/Facturation.svelte')} props={{}} />
       {:else if etat.vue === 'budget' && etat.fonctions.has('budget')}<Differe charger={() => import('./vues/Budget.svelte')} props={{}} />
+      {:else if etat.vue === 'theorie' && etat.coursBloque}<p class="message information" role="status">La théorie n'est pas disponible pendant une évaluation. Elle sera de nouveau ouverte quand vous aurez terminé l'évaluation.</p>
       {:else if etat.vue === 'theorie'}<Differe charger={() => import('./vues/Theorie.svelte')} props={{}} />
       {:else}<Differe charger={VUES_BASE.tableau} props={{}} />
       {/if}
@@ -417,6 +433,8 @@
   .badge-niveau { background: var(--c-structure); color: #fff; }
   .entete .badge { align-self: center; }
   .badge-mode { background: var(--c-selection); color: var(--c-structure); }
+  .badge-sorties { background: var(--c-bleu-doux); color: var(--c-structure); white-space: nowrap; flex-shrink: 0; }
+  .badge-sorties.avec { background: var(--c-avert-fond); color: var(--c-avert); }
   .eleve { color: var(--c-texte-2); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
   .initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-selection); color: var(--c-structure); display: grid; place-items: center; font-weight: bold; font-size: var(--t-12); text-transform: uppercase; }
   .lateral { background: var(--c-nuit); color: #fff; padding: 14px 12px; overflow-y: auto; gap: 2px; }
@@ -501,6 +519,9 @@
   .recherche-menu { display: none; }
   @media (max-width: 600px) {
     .dossier, .eleve { display: none; }
+    .duree-sorties { display: none; }
+    /* Évaluation suivie : le compteur de sorties prend la place de la barre (le nombre de pièces reste). */
+    .entete:has(.badge-sorties) :global(.avancement .barre) { display: none; }
     /* Téléphone : la loupe passe dans le menu, l'en-tête garde le menu et l'avancement. */
     .loupe { display: none; }
     .recherche-menu { display: block; }

@@ -46,7 +46,11 @@ export const GUIDE: PartieGuide[] = [
                 "de la banque, factures, inventaires), on les comptabilise, puis on contrôle que tout concorde (par exemple le compte " +
                 "Banque avec le solde du relevé). Dans « la boîte de pièces », une fiche « Tri des pièces » vient d'abord : pour " +
                 "chaque pièce, décidez si elle se comptabilise ou pourquoi elle s'écarte (doublon, dépense privée, déjà " +
-                "comptabilisée, offre) ; le journal s'ouvre quand le tri est juste. Côté élève, ces exercices n'apparaissent que dans cette rubrique ; l'enseignant les distribue et les imprime comme les autres.",
+                "comptabilisée, offre) ; le journal s'ouvre quand le tri est juste. Dans « contrôler les comptes avant de boucler », " +
+                "l'année est déjà comptabilisée : comparez chaque document de contrôle au 31.12 (comptage de caisse, relevé, listes) " +
+                "avec le solde du compte, comptabilisez ce qui manque sous le numéro du contrôle, puis bouclez. En 2ème CFC, " +
+                "« les travaux de clôture » partent de documents (inventaire du stock, acte de défaut de biens, liste des clients, " +
+                "assurance, facture de janvier, tableau des amortissements). Côté élève, ces exercices n'apparaissent que dans cette rubrique ; l'enseignant les distribue et les imprime comme les autres.",
               'Indiquez votre prénom, votre nom et votre classe (« Vos informations »), puis cliquez sur « Commencer ». ' +
                 '« Votre mission » présente l’entreprise et ce qui vous est demandé.',
               'Cliquez sur « Commencer la saisie » pour ouvrir le journal.',
@@ -90,7 +94,9 @@ export const GUIDE: PartieGuide[] = [
               '« Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier ».',
               "Tapez le code imprimé en haut de la feuille (majuscules et tirets sans importance). Si le logiciel le reconnaît, " +
                 "l'entreprise se remplit seule, et parfois aussi le bilan d'ouverture. Sans code, recopiez le nom de " +
-                "l'entreprise, sa forme juridique, votre année et les dates de l'exercice.",
+                "l'entreprise, sa forme juridique, votre année et les dates de l'exercice. Un code qui commence par EVAL- " +
+                'est celui d’une évaluation : vos sorties de la page sont notées et la théorie, Apprendre et vos autres ' +
+                'dossiers restent fermés jusqu’à la fin.',
               "« Bilan d'ouverture » : recopiez chaque compte de la feuille, choisi par son nom, et son montant. L'actif doit " +
                 'être égal au passif.',
               'Journal : passez chaque opération de la feuille avec son numéro comme numéro de pièce. Le logiciel propose le ' +
@@ -334,7 +340,12 @@ export const GUIDE: PartieGuide[] = [
               'En évaluation, aucun retour n’est affiché pendant le travail : votre enseignant corrige votre copie. En ' +
               'évaluation formative, aucun retour non plus pendant la saisie ; quand vous avez fini, « Terminer et voir la ' +
               'correction » (« Votre mission ») ferme la saisie et affiche ce qui est juste ou à revoir, les solutions et une ' +
-              'note indicative. Dans l’espace « Comptabilité », la rubrique « Évaluation » regroupe les évaluations reçues de votre enseignant.',
+              'note indicative. Dans l’espace « Comptabilité », la rubrique « Évaluation » regroupe les évaluations reçues de votre enseignant. ' +
+              'Pendant une évaluation, restez sur la page : chaque fois que vous la quittez (autre onglet, autre fenêtre, autre ' +
+              'application), l’heure et la durée sont notées dans votre copie, un message vous le dit à votre retour et le ' +
+              'compteur « Sorties » de l’en-tête les additionne. L’enregistrement de votre copie n’est pas compté. Ouvrez ' +
+              'l’évaluation dans un seul onglet. La théorie, Apprendre et vos autres dossiers sont fermés jusqu’à la fin de l’évaluation. Évaluation notée : quand vous avez exporté votre copie et l’avez rendue, « Terminer l’évaluation » (proposé quand vous voulez quitter) ferme la saisie et rouvre le reste ; évaluation formative : « Terminer et voir la correction ». Vous pouvez travailler en plein écran (« Votre mission ») : le quitter, ' +
+              'même avec la touche Échap, compte ensuite comme une sortie.',
           },
         ],
       },
@@ -662,13 +673,19 @@ export const GUIDE: PartieGuide[] = [
                 "liste ; ou onglet « Dossiers », « Imprimer un exercice du logiciel » (énoncé et corrigé), ou " +
                 "section « Imprimer l'énoncé et le corrigé » de l'éditeur pour vos exercices. Choisissez « bilan d'ouverture " +
                 "fourni » (le code le remplit chez l'élève) ou « à saisir » (l'élève le recopie). Le code est imprimé en haut de " +
-                'la feuille ; dans l’éditeur, vous pouvez choisir votre propre code. Un exercice de Facturation ou de Budget ' +
+                'la feuille ; dans l’éditeur, vous pouvez choisir votre propre code. Cochez « Énoncé d’évaluation » : le code ' +
+                'commence alors par EVAL- et le dossier de l’élève devient une évaluation notée (sorties de la page notées, ' +
+                'théorie et autres dossiers fermés) ; une copie tapée sans EVAL- est marquée « Non surveillée ». Un exercice de Facturation ou de Budget ' +
                 's’imprime aussi (situation, consignes, données de base) : le travail se fait ensuite dans le logiciel.',
               'L’élève crée son dossier avec ce code (« Comptabilité › Nouveau dossier › Énoncé sur papier »), saisit les ' +
                 'opérations avec les numéros de la feuille, puis rend sa copie dans le devoir Google Classroom.',
               "Onglet « Copies » : choisissez l'exercice (son corrigé doit être saisi), puis importez les copies. Une copie " +
                 "d'énoncé papier est acceptée si son code est celui de l'exercice ; une copie sans code est acceptée et " +
-                'signalée.',
+                'signalée. Pour une évaluation, notée ou formative, la colonne « Sorties de la page » montre combien de fois ' +
+                "et combien de temps l'élève a quitté la page (moins de 2 secondes : pas compté), avec l'heure de chaque sortie ; " +
+                '« Non enregistré » pour une copie faite avec une version précédente, « Suivi partiel » pour une copie reprise ' +
+                'd’une version précédente. C’est un indice, pas une preuve : le ' +
+                'logiciel ne voit pas un téléphone, et une notification peut compter comme une sortie.',
             ],
           },
           {

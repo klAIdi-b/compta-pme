@@ -233,7 +233,17 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   montants de huit documents ; totaux contrôlés d'après ses propres montants), vérifié et relu. Un exercice sans
   journal ne laisse plus ouvrir par l'adresse ou Ctrl + K une vue hors du menu. Commité (24e8c73). Troisième exercice
   (02.12.2026) : Librairie Mendes, la boîte de pièces de janvier (12 pièces, fiche « Tri des pièces » `src/engine/tri.ts`,
-  `FicheTri.svelte` ; journal fermé tant que le tri n'est pas juste ; 7 pièces à comptabiliser). Commité (40b1d3b). Les trois exercices sont fusionnés dans `main` le 02.12.2026 (PR 44), site des élèves vérifié. Entraînement seulement : indice et solution sur un choix faux, pas de variante ni d'évaluation. À venir : versions « pièces » des exercices, clôture contrôlée.
+  `FicheTri.svelte` ; journal fermé tant que le tri n'est pas juste ; 7 pièces à comptabiliser). Commité (40b1d3b). Les trois exercices sont fusionnés dans `main` le 02.12.2026 (PR 44), site des élèves vérifié. Entraînement seulement : indice et solution sur un choix faux, pas de variante ni d'évaluation. Quatrième exercice (02.12.2026) : Fleurs Rochat, contrôler les comptes avant de boucler (1ère CFC ; R1 à R12
+  passées jusqu'au 28.12, cinq documents de contrôle au 31.12, écarts à comptabiliser, puis bouclement noté ; bénéfice
+  16'085.40), vérifié par l'expert-comptable et relu. Mouvements d'un même compte regroupés en un seul
+  montant (banque au net, reprise d'un véhicule) justes partout si tous les comptes du corrigé restent (`correction.ts`,
+  décision du 02.12.2026 ; bouclement B1 + B2 en une écriture composée admis ; consigne de Ducret op. 7 retirée) ; 6800 et 6900 en 1ère CFC confirmés (02.12.2026) ; tests de comptage passés à 28 et 26 avec accord. Cinquième exercice (02.12.2026) : Épicerie Lachat, les travaux de clôture (2ème CFC ;
+  stock 1200/4280, acte de défaut de biens, ducroire 5 %, assurance payée d'avance, charge à payer, amortissement
+  indirect, bouclement avec capital en baisse ; bénéfice 24'760.00), vérifié et relu (test de comptage 2ème CFC passé à 21 avec accord). Correction du moteur :
+  la note (`notation.ts`) appliquait deux fois l'ajustement du ducroire après une utilisation (réponse juste refusée).
+  Lachat (décisions du 02.12.2026) : facture de janvier 6400/2010 admise en variante ; total « Amortissement 2026 »
+  retiré du tableau, l'élève calcule les 10 %.
+  À venir : versions « pièces » des exercices.
   Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
 - Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
   (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).
@@ -286,11 +296,36 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   « Imprimer l'énoncé » dans la barre de l'exercice choisi (`Accueil.svelte`), panneau `ImprimerExercice.svelte` chargé
   à la demande ; corrigé seulement avec l'espace enseignant déverrouillé ; exercice reçu par fichier : énoncé sans code
   papier. Les exercices sans journal (Facturation, Budget, `estSansJournal`) s'impriment aussi : situation, consignes,
-  données de base et documents à établir (numéro et consigne seulement). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026.
+  données de base et documents à établir (numéro et consigne seulement). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026 (PR 45), site des élèves vérifié.
   Non imprimé : les étapes débiteurs, créanciers, stock et pièces du module Facturation (faites dans le logiciel).
 - Comparaison avec lacompta.ch (02.12.2026) : cours en ligne et Journalizer (environ 70 exercices de journal, correction
   à la fin, passage par un compte intermédiaire accepté ; licence sans modification). Idée retenue à la demande de
   l'enseignant : en fin de chapitre de théorie, « D'autres exercices sur ce chapitre » (`exercicesDuChapitre`,
   `programme.ts` ; quatre au plus, sans répéter « Pour s'exercer », classés par nombre d'opérations du chapitre ; un
-  clic choisit l'exercice dans la liste, `etat.exerciceCible` ; année du lecteur, au moins deux opérations ou le quart de l'exercice, caché pendant une évaluation). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026. Idée en attente : une entreprise fil rouge
+  clic choisit l'exercice dans la liste, `etat.exerciceCible` ; année du lecteur, au moins deux opérations ou le quart de l'exercice, caché pendant une évaluation). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026 (PR 45), site des élèves vérifié. Idée en attente : une entreprise fil rouge
   dans les exemples de la théorie (contenu à soumettre chapitre par chapitre).
+
+## Sorties de la page pendant une évaluation (02.12.2026)
+
+- Publié sur la prévisualisation `/apercu/` le 02.12.2026 (commit 0f6680b, avec Fleurs Rochat, Épicerie Lachat et les
+  écritures composées) ; pas encore dans `main`, en attente de l'accord de l'enseignant.
+
+- Maquette `public/maquettes/sorties-evaluation.html` validée le 02.12.2026 (toutes les évaluations, notées et
+  formatives ; seuil 2 s ; compteur visible ; plein écran facultatif). Réalisé : `src/engine/sorties.ts`,
+  `SuiviSorties.svelte` (message au retour, plein écran quitté), compteur « Sorties » dans l'en-tête, avertissement et
+  bouton plein écran sur « Votre mission », champ `sorties` de la copie (absent = « Non enregistré »), colonne et CSV de
+  la synthèse des copies ; tests `tests/sorties.test.ts`. Limites : pas de blocage possible, téléphone
+  invisible. Après relecture : transitions dans `transitionSortie` (moteur, testées) ; suivi monté à la racine (continue
+  sur l'accueil, la théorie, Apprendre et le guide), message dans `AlerteSorties.svelte` ; fenêtre « Enregistrer sous »
+  de l'export ignorée ; évaluation ouverte dans un autre onglet : avertissement « Recharger la page » et plus aucune
+  écriture des sorties dans cet onglet ; reprise d'une copie : sorties réunies sans doublon, `suiviPartiel` si la copie
+  n'avait pas de suivi ; compteur court sur téléphone. Théorie, Apprendre et autres dossiers fermés pendant une
+  évaluation en cours (décisions de l'enseignant du 02.12.2026, `etat.retenuParEvaluation`) ; fin d'une évaluation
+  notée par « Terminer l'évaluation » après l'export de la copie (`evaluationRendue`, saisie verrouillée, solutions
+  jamais montrées). Énoncé papier en évaluation (code EVAL-, maquette
+  `enonce-papier-evaluation.html` validée le 02.12.2026 : préfixe, toujours notée, copie sans préfixe signalée)
+  réalisé, tests `tests/papier-evaluation.test.ts`, test d'écran `e2e/evaluation-fermee.spec.ts`. Après relecture :
+  changement de nom d'élève retenu pendant une évaluation ; remise gardée à la reprise d'une copie et code papier déjà
+  rendu refusé ; « Recommencer » masqué après la remise ; préfixe reconnu seulement avec séparateur ; code EVAL refusé
+  dans l'éditeur ; « Terminer » demande un nouvel export après une sortie. Limite : un élève qui vide le stockage de
+  son navigateur peut refaire l'évaluation (rien ne le détecte dans le navigateur ; l'heure d'export le montre). Échap quitte le plein écran (écrit dans le guide).

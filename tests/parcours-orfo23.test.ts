@@ -21,11 +21,11 @@ describe('parcours des exercices', () => {
     expect(ex('exercice-cfc1-cave-eaux-vives').plusLoin).toBeFalsy();
     expect(parcoursDe(ex('dossier-cfc1-son-image-servette'))).toBe('cfc2');
     const cfc2 = exercicesDemo.filter((e) => parcoursDe(e) === 'cfc2');
-    expect(cfc2.filter((e) => !e.plusLoin)).toHaveLength(20); // + Mabillard, Bonvin, Chevalley, Favez, Animalerie (5) ; Délices et Mandement (prorata) : 30.11.2026 ; Bovard et Ducret : 01.12.2026
+    expect(cfc2.filter((e) => !e.plusLoin)).toHaveLength(21); // + Mabillard, Bonvin, Chevalley, Favez, Animalerie (5) ; Délices et Mandement (prorata) : 30.11.2026 ; Bovard et Ducret : 01.12.2026 ; Lachat (« Comme en entreprise ») : 02.12.2026
     expect(cfc2.filter((e) => e.plusLoin)).toHaveLength(6); // + Dunand (30.11.2026)
   });
-  it('1ère CFC : 25 exercices ; option Finances : TVA, salaires et synthèses (8)', () => {
-    expect(exercicesDemo.filter((e) => parcoursDe(e) === 'cfc1')).toHaveLength(25); // + lots A (5), B (4), C (5) et D (1, pour aller plus loin) des cours de 1ère CFC, et « Comme en entreprise » (3), 01.12.2026
+  it('1ère CFC : 26 exercices ; option Finances : TVA, salaires et synthèses (8)', () => {
+    expect(exercicesDemo.filter((e) => parcoursDe(e) === 'cfc1')).toHaveLength(26); // + lots A (5), B (4), C (5) et D (1, pour aller plus loin) des cours de 1ère CFC, et « Comme en entreprise » (4), 01.12.2026
     expect(exercicesDemo.filter((e) => parcoursDe(e) === 'finances')).toHaveLength(9); // + Imprimerie Rossetti (01.12.2026)
   });
 });

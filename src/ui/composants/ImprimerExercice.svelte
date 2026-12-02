@@ -19,6 +19,8 @@
   /** « logiciel » : l'énoncé dit d'ouvrir l'exercice dans le logiciel ; sinon énoncé papier, avec son code. */
   // svelte-ignore state_referenced_locally
   let forme = $state<'fourni' | 'saisi' | 'logiciel'>(sansCode ? 'logiciel' : 'fourni');
+  /** Énoncé d'évaluation (02.12.2026) : le code imprimé commence par « EVAL- ». */
+  let evaluation = $state(false);
   let enCours = $state<'enonce' | 'corrige' | null>(null);
   let erreur = $state('');
   /** Bilan seul (fiche sans opération) : pas de code papier ; le corrigé est celui de la fiche. */
@@ -36,7 +38,7 @@
       const m = await import('../../pdf/dossier');
       if (quoi === 'enonce') {
         const nom = nomFichier([ex.raisonSociale, 'enonce'], '.pdf');
-        telechargerBlob(nom, await m.genererPdfDossier(ex, plan, nom, forme === 'logiciel' || bilanSeul || sansJournal ? undefined : (forme as VarianteCode)));
+        telechargerBlob(nom, await m.genererPdfDossier(ex, plan, nom, forme === 'logiciel' || bilanSeul || sansJournal ? undefined : (forme as VarianteCode), evaluation && forme !== 'logiciel'));
       } else {
         const nom = nomFichier([ex.raisonSociale, 'corrige'], '.pdf');
         telechargerBlob(nom, await m.genererPdfCorrige(ex, plan, nom, complements));
@@ -59,10 +61,17 @@
   {:else}
   <fieldset>
     <legend>Énoncé à imprimer</legend>
-    <label><input type="radio" bind:group={forme} value="fourni" /> Papier, bilan d'ouverture fourni par le logiciel · code <b class="num">{codeExercice(ex, 'fourni')}</b></label>
-    <label><input type="radio" bind:group={forme} value="saisi" /> Papier, bilan d'ouverture à saisir par l'élève · code <b class="num">{codeExercice(ex, 'saisi')}</b></label>
+    <label><input type="radio" bind:group={forme} value="fourni" /> Papier, bilan d'ouverture fourni par le logiciel · code <b class="num">{codeExercice(ex, 'fourni', evaluation)}</b></label>
+    <label><input type="radio" bind:group={forme} value="saisi" /> Papier, bilan d'ouverture à saisir par l'élève · code <b class="num">{codeExercice(ex, 'saisi', evaluation)}</b></label>
     <label><input type="radio" bind:group={forme} value="logiciel" /> Exercice à ouvrir dans le logiciel (pas de code)</label>
   </fieldset>
+  {#if avecCorrige && forme !== 'logiciel'}
+    <!-- Maquette enonce-papier-evaluation.html, validée le 02.12.2026 : seulement côté enseignant. -->
+    <label class="case-evaluation">
+      <input type="checkbox" bind:checked={evaluation} />
+      <span><b>Énoncé d'évaluation</b><br />Le code commence par EVAL- : le dossier de l'élève devient une évaluation (sorties de la page notées, théorie et autres dossiers fermés jusqu'à la fin).</span>
+    </label>
+  {/if}
   {/if}
   <div class="boutons">
     <button type="button" class="btn btn-principal" disabled={enCours !== null || vide} onclick={() => imprimer('enonce')}>{enCours === 'enonce' ? 'Création…' : "Imprimer l'énoncé (PDF)"}</button>
@@ -76,6 +85,8 @@
 
 <style>
   .imprimer { display: flex; flex-direction: column; gap: var(--e-3); }
+  .case-evaluation { display: flex; align-items: flex-start; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--c-bordure); border-radius: var(--r-2); font-size: var(--t-14); }
+  .case-evaluation input { margin-top: 3px; }
   fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--e-2); }
   legend { font-weight: var(--graisse-fort); margin-bottom: var(--e-2); }
   label { display: flex; gap: var(--e-2); align-items: baseline; flex-wrap: wrap; }
