@@ -248,7 +248,7 @@ function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: 
  * pour être distribué sur papier : le code de l'exercice est imprimé en haut, et les consignes expliquent comment créer
  * le dossier dans Compta PME (« fourni » : le code remplit le bilan d'ouverture ; « saisi » : l'élève le recopie).
  */
-export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDocument: string, papierDemande?: VarianteCode): Promise<Blob> {
+export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDocument: string, papierDemande?: VarianteCode, evaluation = false): Promise<Blob> {
   const plan = planSelonForme(planCours, ex.formeJuridique);
   // Bilan seul : pas de journal, donc pas de code d'énoncé papier ; l'inventaire remplace le bilan d'ouverture.
   const bilanSeul = estBilanSeul(ex);
@@ -259,7 +259,7 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
   const { doc, autoTable } = await outils();
   let y = MARGE + 4;
   if (papier) {
-    const code = codeExercice(ex, papier);
+    const code = codeExercice(ex, papier, evaluation);
     doc.setFont('helvetica', 'bold').setFontSize(12);
     const l = doc.getTextWidth(code) + 8;
     const x = doc.internal.pageSize.getWidth() - MARGE - l;
@@ -269,7 +269,7 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
   }
   doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...BLEU).text(ex.raisonSociale, MARGE, y + 4);
   doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(60);
-  doc.text(`${estDossier(ex) ? "Dossier d'exercices" : 'Exercice'} · ${etiquetteNiveau(ex)} · exercice du ${dt(ex.debut)} au ${dt(ex.fin)}`, MARGE, y + 11);
+  doc.text(`${papier && evaluation ? 'Évaluation' : estDossier(ex) ? "Dossier d'exercices" : 'Exercice'} · ${etiquetteNiveau(ex)} · exercice du ${dt(ex.debut)} au ${dt(ex.fin)}`, MARGE, y + 11);
   if (ex.sujets?.length) doc.text(`Sujets traités : ${ex.sujets.join(' · ')}`, MARGE, y + 17);
   y += 26;
 
@@ -279,12 +279,17 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
   y = titreSection(doc, 'Consignes', y + 4);
   const consignesPapier = papier
     ? [
-        `Dans Compta PME, ouvrez « Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier », et tapez le code ${codeExercice(ex, papier)}.`,
+        `Dans Compta PME, ouvrez « Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier », et tapez le code ${codeExercice(ex, papier, evaluation)}.`,
+        ...(evaluation
+          ? ["C'est une évaluation : restez sur la page jusqu'à la fin, chaque sortie est notée dans votre copie. La théorie, Apprendre et vos autres dossiers sont fermés jusqu'à ce que vous ayez terminé."]
+          : []),
         papier === 'fourni'
           ? "L'entreprise et le bilan d'ouverture se remplissent seuls : vérifiez-les avec cette feuille, puis passez au journal."
           : "L'entreprise se remplit seule. Recopiez ensuite le bilan d'ouverture de cette feuille, puis passez au journal.",
         `Comptabilisez chaque ${estDossier(ex) ? 'pièce' : 'opération'} dans le journal, en indiquant son numéro comme numéro de pièce.`,
-        'À la fin, cliquez sur « Exporter ma copie » et rendez le fichier dans le devoir Google Classroom.',
+        evaluation
+          ? 'À la fin, cliquez sur « Exporter ma copie », rendez le fichier dans le devoir Google Classroom, puis terminez l’évaluation.'
+          : 'À la fin, cliquez sur « Exporter ma copie » et rendez le fichier dans le devoir Google Classroom.',
       ]
     : sansJournal
       ? [`Faites l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices) : les fiches et les documents s'y trouvent.`]

@@ -26,7 +26,7 @@
   import { dateHeure, dt, m, normaliser, TITRES_CLASSES } from '../format';
   import ChampCompte from '../composants/ChampCompte.svelte';
   import ImprimerExercice from '../composants/ImprimerExercice.svelte';
-  import { codeExercice } from '../../engine/papier';
+  import { codeExercice, estCodeEvaluation } from '../../engine/papier';
   import { cleJustifie, montantsHorsTexte, type MontantAVerifier } from '../../engine/import-enonce';
   import ChampMontant from '../composants/ChampMontant.svelte';
   import BoutonRetirer from '../composants/BoutonRetirer.svelte';
@@ -169,7 +169,8 @@
       difficulte: Math.max(1, Math.floor(Number(difficulte) || 1)),
       sujets: sujets.split(SAUT).map((c) => c.trim()).filter(Boolean),
       raisonSociale: raisonSociale.trim(),
-      code: code.trim() || undefined,
+      // Code réservé (EVAL-…) : l'ancien code est gardé, l'enregistrement par le bouton est refusé.
+      code: estCodeEvaluation(code) ? actuel.code : code.trim() || undefined,
       formeJuridique,
       debut: iso(debut),
       fin: iso(fin),
@@ -259,13 +260,18 @@
     enseignant.enregistrer({ ...actuel, importe: { ...actuel.importe, justifies: [...(actuel.importe.justifies ?? []), cleJustifie(mv)] } });
   }
 
-  function enregistrer() {
+  function enregistrer(): boolean {
+    if (estCodeEvaluation(code)) {
+      message = 'Le code ne peut pas commencer par EVAL : choisissez-en un autre, ou laissez le champ vide.';
+      return false;
+    }
     enseignant.enregistrer(construire());
     message = 'Exercice enregistré dans ce navigateur.';
+    return true;
   }
 
   function fermer() {
-    enregistrer();
+    if (!enregistrer()) return;
     enseignant.edition = null;
   }
 
@@ -414,7 +420,8 @@
     <div>
       <label class="bloc" for="ex-code">Code pour l'énoncé papier</label>
       <input id="ex-code" class="champ" bind:value={code} placeholder={codeExercice({ id, raisonSociale, code: undefined })} aria-describedby="aide-ex-code" />
-      <p id="aide-ex-code" class="discret petit aide-code">Facultatif : sinon le code proposé.</p>
+      <p id="aide-ex-code" class="discret petit aide-code">Facultatif : sinon le code proposé. EVAL- est ajouté à l'impression d'un énoncé d'évaluation.</p>
+      {#if estCodeEvaluation(code)}<p class="message erreur petit" role="alert">Un code ne peut pas commencer par EVAL : ce préfixe est réservé aux énoncés d'évaluation.</p>{/if}
     </div>
     <div>
       <label class="bloc" for="ex-forme">Forme juridique</label>

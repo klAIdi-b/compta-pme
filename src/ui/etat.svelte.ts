@@ -12,9 +12,14 @@ import { plan as planParDefaut } from '../data/plan';
 import { exercicesDemo } from '../data/demos';
 import { ecrire, lire } from '../io/stockage';
 import { chapitreDuLien } from './lien';
+import { dialogue } from './dialogue.svelte';
+import { sortiesSuivies } from './sorties';
 import type { Retour } from '../io/retour';
 import { noterEvenement, type EvenementHistorique, type ModeleEcriture } from '../engine/historique';
-import { empreinteTravail, type DernierExport } from '../io/fichiers';
+import { empreinteTravail, statutExport, type DernierExport } from '../io/fichiers';
+import { dossierDeLEnonce } from '../engine/cloture';
+import { normaliserCode } from '../engine/papier';
+import { reunirSorties, suiviSorties, type SortiePage } from '../engine/sorties';
 import type { Suivi } from '../engine/correction';
 import { aMettreDeCote, ecranAffiche, genreSession, peutOuvrirAccueil, vueEleve, type Ecran, type GenreSession } from './modes';
 
@@ -80,6 +85,16 @@ export interface Session {
   historique?: EvenementHistorique[];
   /** Modèles d'écritures de l'élève (phase V4). */
   modeles?: ModeleEcriture[];
+  /** Évaluation : sorties de la page (02.12.2026), notées dans la copie. */
+  sorties?: SortiePage[];
+  /** Évaluation : sortie en cours (page fermée ou rechargée pendant une sortie : comptée à la réouverture). */
+  absentDepuis?: { depart: string; cause: SortiePage['cause'] } | null;
+  /** Évaluation : l'élève a commencé en plein écran ; le quitter compte comme une sortie. */
+  pleinEcran?: boolean;
+  /** Évaluation reprise d'une copie sans suivi des sorties (version précédente) : suivi partiel. */
+  suiviPartiel?: boolean;
+  /** Évaluation notée terminée par l'élève après l'export de sa copie : saisie verrouillée, cours et dossiers rouverts. */
+  evaluationRendue?: boolean;
 }
 
 export interface FicheSalaire {
@@ -152,6 +167,10 @@ class Etat {
   /** Parcours « Apprendre » ouvert (écran à part, comme le guide). */
   apprendre = $state(false);
   stockageIndisponible = $state(false);
+  /** Dernière sortie de la page notée, montrée à l'élève jusqu'à « J'ai compris » (non enregistrée). */
+  derniereSortie = $state<SortiePage | null>(null);
+  /** L'exercice a été enregistré par un autre onglet : le suivi des sorties de cet onglet n'écrit plus rien. */
+  autreOnglet = $state(false);
   /** Accueil affiché par-dessus une session en cours (reprise ou choix d'un autre exercice). */
   accueilOuvert = $state(false);
   /** Page affichée par l'accueil : l'accueil lui-même, le choix d'un exercice ou l'ouverture d'une évaluation. */
@@ -206,7 +225,7 @@ class Etat {
 
   /** Écran à afficher ; `enseignantOuvert` vient de l'état de l'espace enseignant. */
   ecran(enseignantOuvert: boolean): Ecran {
-    return ecranAffiche({ guide: this.guide !== null, apprendre: this.apprendre, enseignantOuvert, session: this.session, accueilOuvert: this.accueilOuvert });
+    return ecranAffiche({ guide: this.guide !== null, apprendre: this.apprendre && !this.coursBloque, enseignantOuvert, session: this.session, accueilOuvert: this.accueilOuvert });
   }
 
   /** Dossier affiché : l'année en cours, ou l'année archivée consultée (phase V5). */
@@ -255,7 +274,8 @@ class Etat {
 
   /** Évaluation formative terminée : correction affichée, saisie verrouillée. */
   get verrouille(): boolean {
-    return !!this.session && this.session.exercice.mode === 'formative' && !!this.session.formativeTerminee;
+    const s = this.session;
+    return !!s && ((s.exercice.mode === 'formative' && !!s.formativeTerminee) || (s.exercice.mode === 'evaluation' && !!s.evaluationRendue));
   }
 
   get fonctions() {
@@ -303,6 +323,7 @@ class Etat {
    * l'élève l'avait laissé, sinon une session neuve est créée.
    */
   commencer(eleve: Eleve, exercice: Exercice, role: Session['role'] = 'eleve') {
+    if (role === 'eleve' && this.retenuParEvaluation(exercice.id, () => this.commencer(eleve, exercice, role))) return;
     this.anneeConsultee = null;
     if (role !== 'eleve') return this.nouvelleSession(eleve, exercice, role);
     const actif = this.session;
@@ -341,10 +362,15 @@ class Etat {
     eleve: Eleve,
     exercice: Exercice,
     dossier: Dossier,
-    copie: { suivi: Suivi; fiches?: unknown; formativeTerminee?: boolean; exporteLe: string },
+    copie: { suivi: Suivi; fiches?: unknown; formativeTerminee?: boolean; exporteLe: string; sorties?: SortiePage[]; suiviPartiel?: boolean },
   ) {
+    if (this.retenuParEvaluation(exercice.id, () => this.reprendreCopie(eleve, exercice, dossier, copie))) return;
     this.anneeConsultee = null;
     const actif = this.session;
+    // Sorties de ce navigateur sur le même exercice : gardées avec celles de la copie (reprise d'un fichier plus ancien).
+    const locale = actif?.exercice.id === exercice.id ? actif : this.autres[exercice.id];
+    const sorties = reunirSorties(copie.sorties, locale?.role === 'eleve' ? locale.sorties : undefined);
+    const partiel = suiviSorties(exercice.mode) && (copie.suiviPartiel || !copie.sorties);
     if (actif && this.genre === 'travail' && actif.exercice.id !== exercice.id) this.autres[actif.exercice.id] = actif;
     delete this.autres[exercice.id];
     const fiches = (copie.fiches && typeof copie.fiches === 'object' ? copie.fiches : {}) as Fiches;
@@ -360,6 +386,11 @@ class Etat {
       dernierExport: { le: copie.exporteLe, empreinte: empreinteTravail(dossier, fiches) },
       derniereActivite: new Date().toISOString(),
       formativeTerminee: exercice.mode === 'formative' && copie.formativeTerminee ? true : undefined,
+      // Les sorties déjà notées suivent la copie reprise sur un autre ordinateur.
+      ...(sorties ? { sorties } : {}),
+      ...(partiel ? { suiviPartiel: true } : {}),
+      // Évaluation déjà rendue dans ce navigateur : reprendre la copie ne rouvre pas la saisie.
+      ...(exercice.mode === 'evaluation' && locale?.role === 'eleve' && locale.evaluationRendue ? { evaluationRendue: true } : {}),
     };
     this.accueilOuvert = false;
     this.aller('tableau');
@@ -384,6 +415,16 @@ class Etat {
    * l'élève saisit d'abord le bilan d'ouverture, sauf s'il a été fourni par le code de l'exercice.
    */
   commencerPapier(eleve: Eleve, exercice: Exercice) {
+    if (this.retenuParEvaluation(exercice.id, () => this.commencerPapier(eleve, exercice))) return;
+    // Énoncé papier en évaluation déjà rendu dans ce navigateur : le même code ne crée pas un nouveau dossier.
+    const code = normaliserCode(exercice.papier?.code ?? '');
+    const rendue = code && exercice.mode === 'evaluation'
+      ? [this.session, ...Object.values(this.autres)].find((x) => x?.evaluationRendue && normaliserCode(x.exercice.papier?.code ?? '') === code)
+      : undefined;
+    if (rendue) {
+      void dialogue.informer('Évaluation déjà rendue', ['Vous avez déjà terminé cette évaluation dans ce navigateur : votre copie ne peut plus être modifiée.']);
+      return;
+    }
     const actif = this.session;
     if (actif && this.genre === 'travail') this.autres[actif.exercice.id] = actif;
     this.session = { eleve, exercice, dossier: creerDossier(exercice, planParDefaut), archives: [], suivi: {}, role: 'eleve', fiches: {}, derniereActivite: new Date().toISOString() };
@@ -435,7 +476,10 @@ class Etat {
 
   recommencer() {
     const s = this.session!;
+    // Évaluation notée rendue : la copie est fermée, rien ne s'efface.
+    if (s.exercice.mode === 'evaluation' && s.evaluationRendue) return;
     s.formativeTerminee = false;
+    s.absentDepuis = null;
     s.dossier = creerDossier(s.exercice, s.dossier.plan);
     s.archives = [];
     s.suivi = {};
@@ -476,8 +520,59 @@ class Etat {
     if (peutOuvrirAccueil(this.genre)) this.accueilOuvert = true;
   }
 
+  /**
+   * Pendant une évaluation en cours (notée ou formative non terminée), la théorie et Apprendre sont fermés (décision de
+   * l'enseignant du 02.12.2026). Le guide d'utilisation reste ouvert.
+   */
+  get coursBloque(): boolean {
+    return sortiesSuivies(this.session, this.genre);
+  }
+
+  /**
+   * Pendant une évaluation en cours, la théorie, Apprendre et les autres dossiers sont fermés (décisions de l'enseignant
+   * du 02.12.2026). Renvoie `true` si l'action est retenue ; l'élève est prévenu et peut terminer une évaluation notée
+   * dont la copie est exportée, puis l'action reprend (`ensuite`). `exerciceId` : exercice visé (le même reste ouvert).
+   */
+  retenuParEvaluation(exerciceId: string | null, ensuite: () => void): boolean {
+    const s = this.session;
+    if (!s || !this.coursBloque || (exerciceId !== null && exerciceId === s.exercice.id)) return false;
+    void this.proposerFinEvaluation(s, ensuite);
+    return true;
+  }
+
+  private async proposerFinEvaluation(s: Session, ensuite: () => void) {
+    const ferme = 'Pendant une évaluation, la théorie, Apprendre et vos autres dossiers sont fermés.';
+    if (s.exercice.mode === 'formative') {
+      await dialogue.informer('Évaluation en cours', [ferme, 'Ils rouvriront quand vous aurez cliqué sur « Terminer et voir la correction » (« Votre mission »).']);
+      return;
+    }
+    const terminer = await dialogue.demander({
+      titre: 'Évaluation en cours',
+      texte: [
+        ferme,
+        'Vous avez fini ? Exportez votre copie, rendez-la dans Google Classroom, puis terminez l’évaluation : votre copie ne pourra plus être modifiée.',
+      ],
+      confirmer: 'Terminer l’évaluation',
+      annuler: 'Continuer l’évaluation',
+    });
+    if (!terminer || this.session !== s) return;
+    const { dossier } = dossierDeLEnonce(s.exercice, s.dossier, s.archives);
+    const sortieApresExport = !!s.dernierExport && (s.sorties ?? []).some((x) => x.depart > s.dernierExport!.le);
+    if (statutExport(dossier, $state.snapshot(s.fiches), s.dernierExport) !== 'a-jour' || sortieApresExport) {
+      await dialogue.informer('Exportez d’abord votre copie', [
+        'Votre copie n’a pas été exportée depuis votre dernière modification ou votre dernière sortie de la page.',
+        'Utilisez « Exporter ma copie » dans le menu, rendez le fichier dans Google Classroom, puis terminez l’évaluation.',
+      ]);
+      return;
+    }
+    s.evaluationRendue = true;
+    s.absentDepuis = null;
+    ensuite();
+  }
+
   /** Onglets du bandeau (Accueil, Apprendre, Exercices, Évaluation) ; `historique` : mémoriser pour le bouton Retour. */
   ouvrirRubrique(r: Rubrique, historique = true) {
+    if ((r === 'apprendre' || r === 'theorie') && this.retenuParEvaluation(null, () => this.ouvrirRubrique(r, historique))) return;
     const avant: Rubrique = this.apprendre ? 'apprendre' : this.pageAccueil;
     this.guide = null;
     this.apprendre = r === 'apprendre';

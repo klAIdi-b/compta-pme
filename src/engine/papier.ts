@@ -43,7 +43,8 @@ export function normaliserCode(code: string): string {
  * l'identifiant de l'exercice (« CYCLES-K7Q »). Le code choisi par l'enseignant dans l'éditeur l'emporte pour la
  * variante « fourni » ; la variante « saisi » ajoute toujours « S ».
  */
-export function codeExercice(ex: Pick<Exercice, 'id' | 'raisonSociale' | 'code'>, variante: VarianteCode = 'fourni'): string {
+export function codeExercice(ex: Pick<Exercice, 'id' | 'raisonSociale' | 'code'>, variante: VarianteCode = 'fourni', evaluation = false): string {
+  if (evaluation) return PREFIXE_EVALUATION + codeExercice(ex, variante);
   if (ex.code?.trim()) return variante === 'fourni' ? ex.code.trim().toUpperCase() : `${ex.code.trim().toUpperCase()}-S`;
   const mot = normaliserCode(ex.raisonSociale.split(/\s+/).find((m) => /[A-Za-zÀ-ÿ]{3,}/.test(m)) ?? ex.raisonSociale).replace(/[0-9]/g, '').slice(0, 8) || 'EX';
   // La version d'évaluation d'un exercice fourni garde le code de l'exercice : la feuille est la même.
@@ -56,12 +57,29 @@ export function codeExercice(ex: Pick<Exercice, 'id' | 'raisonSociale' | 'code'>
   return `${mot}-${suite}`;
 }
 
+/**
+ * Énoncé papier en évaluation (maquette `enonce-papier-evaluation.html`, validée le 02.12.2026) : le code imprimé commence
+ * par « EVAL- ». Le navigateur de l'élève le reconnaît sans connaître l'exercice : le dossier devient une évaluation
+ * notée (sorties de la page suivies, théorie et autres dossiers fermés). Le préfixe est ignoré pour retrouver l'exercice.
+ */
+export const PREFIXE_EVALUATION = 'EVAL-';
+const EVAL = normaliserCode(PREFIXE_EVALUATION);
+
+/**
+ * Le code tapé est-il un code d'évaluation (« EVAL-… », séparateur exigé : un code ordinaire tiré d'un nom comme
+ * « Evaluna » n'en est pas un) ?
+ */
+export const estCodeEvaluation = (code: string | undefined): boolean => /^\s*EVAL[\s\-_.]+[A-Z0-9]/i.test(code ?? '');
+
 /** Les deux codes d'un exercice se correspondent-ils au code tapé par l'élève ? Rend la variante reconnue, ou null. */
 export function varianteDuCode(ex: Pick<Exercice, 'id' | 'raisonSociale' | 'code'>, code: string): VarianteCode | null {
-  const c = normaliserCode(code);
-  if (!c) return null;
-  if (normaliserCode(codeExercice(ex, 'fourni')) === c) return 'fourni';
-  if (normaliserCode(codeExercice(ex, 'saisi')) === c) return 'saisi';
+  const brut = normaliserCode(code);
+  if (!brut) return null;
+  // Code d'évaluation : le préfixe est retiré ; un code d'exercice qui commencerait lui-même par EVAL reste reconnu.
+  for (const c of estCodeEvaluation(code) ? [brut, brut.slice(EVAL.length)] : [brut]) {
+    if (normaliserCode(codeExercice(ex, 'fourni')) === c) return 'fourni';
+    if (normaliserCode(codeExercice(ex, 'saisi')) === c) return 'saisi';
+  }
   return null;
 }
 
@@ -108,7 +126,8 @@ export function exercicePapier(id: string, infos: InfosPapier, source?: { exerci
     operations: [],
     ouvertureActif: fourni ? { ...s!.ouvertureActif } : {},
     ouverturePassif: fourni ? { ...s!.ouverturePassif } : {},
-    mode: 'entrainement',
+    // Code « EVAL-… » : évaluation notée (décision de l'enseignant du 02.12.2026) ; sinon entraînement, comme avant.
+    mode: estCodeEvaluation(infos.code) ? 'evaluation' : 'entrainement',
     parametres: {
       libellesT: s?.parametres.libellesT ?? 'San/Spb',
       modificationDirecte: false,

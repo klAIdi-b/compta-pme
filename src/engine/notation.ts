@@ -65,8 +65,11 @@ export function pointsOperation(
   pointsPartiels: boolean,
   ctx?: ContexteCorrection,
 ): ResultatOperation {
-  corrige = corrigeAttendu(eleve, corrige, ctx);
+  // `diagnostiquer` recalcule lui-même l'ajustement du ducroire d'après les utilisations de l'élève : il reçoit le
+  // corrigé d'origine (l'ajustement appliqué deux fois refusait une réponse juste, contrôle du 02.12.2026). Le corrigé
+  // ajusté ne sert qu'aux points partiels.
   const diagnostic = diagnostiquer(eleve, corrige, ctx);
+  corrige = corrigeAttendu(eleve, corrige, ctx);
   if (diagnostic === 'juste') return { piece: corrige.piece, diagnostic, points: max, max };
   if (!pointsPartiels || !estMultiple(corrige) || diagnostic === 'manquante') {
     return { piece: corrige.piece, diagnostic, points: 0, max };

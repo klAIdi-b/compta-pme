@@ -114,12 +114,19 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   pénalité. Une pièce hors énoncé qui n'est pas un bouclement est signalée, pas corrigée.
 - Entraînement : indice dès la première erreur, « Voir la solution » dès cette erreur, raisonnement sous la
   solution, statut « Juste avec la solution » ; l'élève peut toujours modifier une écriture validée.
+- Évaluation (notée et formative) : sorties de la page notées dans la copie (heure, durée, 2 s au moins ; plein écran
+  facultatif ; message à l'élève, compteur dans l'en-tête, colonne de la synthèse ; `src/engine/sorties.ts`, maquette
+  `sorties-evaluation.html` validée le 02.12.2026), rien en ligne. Théorie, Apprendre et autres dossiers
+  fermés tant que l'évaluation est en cours (`etat.retenuParEvaluation`, 02.12.2026) ; le guide reste ouvert ; une
+  évaluation notée se termine après l'export de la copie (`evaluationRendue`, saisie verrouillée).
 - Évaluation : aucun retour pendant la saisie. Barème par défaut 1 point, 2 points dès trois comptes ou côtés ;
   points partiels pour les écritures multiples (formule dans `.claude/rules/comptabilite.md`). Note = 1 + points / max × 5, au demi-point, bornée de 1 à 6.
   Formative : correction et note indicative après « Terminer et voir la correction ».
 - Fichiers : `.compta-exercice.json` (corrigé absent en évaluation, encodé sinon), version enseignant en clair,
   `.compta-copie.json` (prénom, nom, classe). Une copie reprise est rejouée sur l'exercice (`dossierDeCopie`).
-- Énoncé papier : copie rattachée par le code d'exercice ; ouverture contrôlée, non notée par défaut.
+- Énoncé papier : copie rattachée par le code d'exercice ; ouverture contrôlée, non notée par défaut. Code « EVAL- »
+  (case « Énoncé d'évaluation » à l'impression, maquette `enonce-papier-evaluation.html` validée le 02.12.2026) :
+  dossier en évaluation notée ; copie papier sans EVAL- « Non surveillée » dans la synthèse.
 - Les corrigés des exercices fournis sont publics : en évaluation notée, l'enseignant utilise ses propres exercices
   ou une variante réécrite (assistant de réécriture) ; les dossiers fournis s'exportent en formative. À l'import,
   les copies sont rejouées et contrôlées (`alertesCopie`, `copiesIdentiques`). Fiches incluses dans la copie.

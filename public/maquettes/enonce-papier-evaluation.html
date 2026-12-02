@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Compta PME · Énoncé papier en évaluation</title>
+<style>
+/* Maquette du 02.12.2026 : énoncé papier en évaluation (demande de l'enseignant). Variables du
+   design system validé (theme.css). Maquette statique, à valider avant toute réalisation. */
+:root {
+  --c-structure: #1f4e78; --c-structure-2: #163a5a; --c-nuit: #11304d; --c-encre: #0f2742;
+  --c-selection: #d6e4f0; --c-bleu-doux: #eaf1f8; --c-fond-tete: #f8fafc; --c-fond-page: #f6f7f9; --c-fond: #ffffff;
+  --c-zebra: #fafbfd;
+  --c-action: #c4501a; --c-action-fonce: #a8420f; --c-accent: #e8601c; --c-orange-doux: #fdf0e8;
+  --c-texte: #1b2430; --c-texte-2: #56616f; --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6;
+  --c-succes: #1d6b3a; --c-succes-fond: #e6f3ea; --c-erreur: #b00020; --c-erreur-fond: #fdecee;
+  --c-avert: #7a5200; --c-avert-fond: #fff5db; --c-avert-trait: #c98a00; --c-info-fond: #eaf1f8;
+  --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  --r-1: 4px; --r-2: 6px; --r-3: 8px;
+  --ombre-haute: 0 10px 30px rgba(15, 39, 66, 0.1), 0 2px 6px rgba(15, 39, 66, 0.06);
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-15); line-height: 1.5; color: var(--c-texte); background: var(--c-fond-page); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.num, .montant { font-variant-numeric: tabular-nums lining-nums; }
+.montant { text-align: right; white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+button, input, select { font: inherit; }
+
+.doc { max-width: 1180px; margin: 0 auto; padding: var(--e-6) var(--e-5) var(--e-7); }
+.doc > header p { margin-top: var(--e-2); max-width: 85ch; }
+h1 { font-size: var(--t-26); color: var(--c-encre); letter-spacing: -0.015em; }
+.ecran { margin-top: var(--e-7); }
+.ecran > h2 { font-size: var(--t-20); color: var(--c-encre); padding-bottom: var(--e-2); border-bottom: 2px solid var(--c-structure); }
+.ecran > p { max-width: 90ch; margin: var(--e-3) 0 var(--e-4); }
+.cadre { background: var(--c-fond); border: 1px solid #c3ccd7; border-radius: var(--r-3); box-shadow: var(--ombre-haute); overflow: hidden; }
+.barre { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-4); background: var(--c-structure); color: #fff; font-size: var(--t-14); }
+.barre .titre { font-weight: 600; }
+.barre .compteur { margin-left: auto; background: rgba(255,255,255,.14); border-radius: 999px; padding: 2px 10px; }
+.corps { padding: var(--e-5); }
+.encadre { border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); }
+.encadre.info { background: var(--c-info-fond); border-left: 4px solid var(--c-structure); }
+.encadre.avert { background: var(--c-avert-fond); border-left: 4px solid var(--c-avert-trait); }
+.encadre b { display: block; margin-bottom: 2px; }
+.encadre .actions { margin-top: var(--e-3); }
+.btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--e-4); border-radius: var(--r-2); border: 1px solid var(--c-bordure); background: var(--c-fond); color: var(--c-structure); font-weight: 600; }
+.grise { opacity: .45; margin-top: var(--e-4); font-size: var(--t-14); }
+table { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
+th, td { text-align: left; padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--c-bordure-2); vertical-align: top; }
+th { background: var(--c-fond-tete); color: var(--c-texte-2); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; }
+.pastille { display: inline-block; font-size: var(--t-12); font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.pastille.ok { background: var(--c-succes-fond); color: var(--c-succes); }
+.pastille.avert { background: var(--c-avert-fond); color: var(--c-avert); }
+.pastille.neutre { background: var(--c-bleu-doux); color: var(--c-structure); }
+.detail { margin-top: var(--e-2); color: var(--c-texte-2); font-size: var(--t-13); }
+.question { max-width: 90ch; margin-top: var(--e-6); background: var(--c-orange-doux); border-left: 4px solid var(--c-accent); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); }
+.question b { display: block; }
+.question ol { margin: var(--e-2) 0 0; padding-left: var(--e-5); }
+.radio { display: flex; align-items: center; gap: var(--e-2); padding: var(--e-1) 0; font-size: var(--t-14); }
+.radio input { width: 18px; height: 18px; }
+.case { display: flex; align-items: flex-start; gap: var(--e-2); margin-top: var(--e-3); padding: var(--e-3); border: 1px solid var(--c-bordure); border-radius: var(--r-2); font-size: var(--t-14); }
+.case input { width: 18px; height: 18px; margin-top: 2px; }
+.code { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .04em; }
+.nouveau { background: var(--c-orange-doux); border-radius: var(--r-1); padding: 0 4px; }
+.feuille { background: #fff; border: 1px solid var(--c-bordure); padding: var(--e-5); max-width: 640px; font-size: var(--t-14); }
+.feuille .tete { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--c-structure); padding-bottom: var(--e-2); }
+.feuille .tete .code { font-size: var(--t-17); color: var(--c-structure); }
+.feuille .consigne { margin-top: var(--e-3); padding: var(--e-2) var(--e-3); border: 1px solid var(--c-structure); }
+.champ { display: block; width: 320px; min-height: 40px; padding: 0 var(--e-3); border: 1px solid var(--c-bordure); border-radius: var(--r-2); font: inherit; }
+label.bloc { display: block; font-weight: 600; margin-bottom: var(--e-1); font-size: var(--t-14); }
+</style>
+</head>
+<body>
+<main class="doc">
+<header>
+  <h1>Énoncé papier en évaluation</h1>
+  <p>Aujourd'hui, un dossier créé à partir d'un énoncé papier est toujours un entraînement : le logiciel ne sait pas
+  qu'il s'agit d'une évaluation, donc rien n'est surveillé. Proposition : l'enseignant coche « Énoncé d'évaluation » en
+  imprimant la feuille ; le code imprimé commence alors par <b class="code">EVAL-</b>. Quand l'élève tape ce code, son
+  dossier devient une évaluation : sorties de la page notées, théorie, Apprendre et autres dossiers fermés, fin par
+  « Terminer l'évaluation » après l'export de la copie, comme une évaluation ouverte dans le logiciel. Le préfixe se
+  reconnaît dans le navigateur de l'élève même pour vos propres exercices, que ce navigateur ne connaît pas.</p>
+</header>
+
+<section class="ecran">
+  <h2>1. Espace enseignant : imprimer l'énoncé</h2>
+  <p>Une case de plus sous le choix de la forme de l'énoncé. Cochée, les deux codes papier prennent le préfixe
+  <b class="code">EVAL-</b>.</p>
+  <div class="cadre">
+    <div class="barre"><span class="titre">Imprimer l'énoncé · Cycles du Léman</span></div>
+    <div class="corps">
+      <div class="radio"><input type="radio" checked> Papier, bilan d'ouverture fourni par le logiciel · code <span class="code">EVAL-CYCLES-K7Q</span></div>
+      <div class="radio"><input type="radio"> Papier, bilan d'ouverture à saisir par l'élève · code <span class="code">EVAL-CYCLES-K7Q-S</span></div>
+      <div class="radio"><input type="radio"> Exercice à ouvrir dans le logiciel (pas de code)</div>
+      <label class="case nouveau"><input type="checkbox" checked>
+        <span><b>Énoncé d'évaluation</b><br>Le code commence par EVAL- : le dossier de l'élève devient une évaluation
+        (sorties de la page notées, théorie et autres dossiers fermés jusqu'à la fin).</span></label>
+      <p class="grise">Bouton « Imprimer l'énoncé (PDF) »…</p>
+    </div>
+  </div>
+</section>
+
+<section class="ecran">
+  <h2>2. La feuille imprimée</h2>
+  <p>Le code d'évaluation figure en haut, avec une consigne d'une ligne.</p>
+  <div class="feuille">
+    <div class="tete"><b>Cycles du Léman · Évaluation</b><span>Code : <span class="code">EVAL-CYCLES-K7Q</span></span></div>
+    <div class="consigne">Dans Compta PME : Mes dossiers › Nouveau dossier › Énoncé sur papier, tapez le code ci-dessus.
+      Restez sur la page jusqu'à la fin ; exportez votre copie et rendez-la dans Google Classroom.</div>
+    <p class="grise">Situation, opérations numérotées…</p>
+  </div>
+</section>
+
+<section class="ecran">
+  <h2>3. L'élève crée son dossier</h2>
+  <p>Dès que le code est tapé, le logiciel annonce l'évaluation. La suite est celle d'une évaluation ordinaire
+  (avertissement sur « Votre mission », compteur dans l'en-tête, message à chaque sortie).</p>
+  <div class="cadre">
+    <div class="barre"><span class="titre">Nouveau dossier, énoncé sur papier</span></div>
+    <div class="corps">
+      <label class="bloc">Code de l'exercice</label>
+      <div class="champ" style="display:flex;align-items:center"><span class="code">EVAL-CYCLES-K7Q</span></div>
+      <div class="encadre info" style="margin-top:var(--e-3)"><b>Exercice reconnu : Cycles du Léman, 1ère CFC. Évaluation.</b>
+        Le bilan d'ouverture est déjà rempli. Pendant l'évaluation, restez sur la page : chaque sortie est notée dans
+        votre copie. La théorie, Apprendre et vos autres dossiers seront fermés jusqu'à la fin.</div>
+      <p class="grise">Bouton « Créer le dossier »…</p>
+    </div>
+  </div>
+</section>
+
+<section class="ecran">
+  <h2>4. Côté enseignant : la synthèse des copies</h2>
+  <p>Les copies papier ont la colonne « Sorties de la page ». Une copie tapée sans le préfixe (l'élève a omis
+  « EVAL- ») est signalée : elle n'a pas été surveillée.</p>
+  <div class="cadre">
+    <div class="corps">
+      <table>
+        <thead><tr><th>Élève</th><th>Classe</th><th>Note</th><th>Sorties de la page</th></tr></thead>
+        <tbody>
+          <tr><td>Aline Rochat</td><td>1CFC1</td><td class="num">5.5</td><td><span class="pastille ok">Aucune</span></td></tr>
+          <tr><td>Bruno Teixeira</td><td>1CFC1</td><td class="num">4.5</td><td><span class="pastille avert">2 sorties · 1 min 20</span>
+            <div class="detail">10 h 12 · 35 s — 10 h 31 · 45 s</div></td></tr>
+          <tr><td>Chloé Morand</td><td>1CFC1</td><td class="num">5</td><td><span class="pastille avert">Non surveillée</span>
+            <div class="detail">Code tapé sans EVAL- : la copie a été faite comme un entraînement.</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="question"><b>Questions à l'enseignant</b>
+  <ol>
+    <li>Le préfixe <b class="code">EVAL-</b> imprimé sur la feuille vous convient-il ?</li>
+    <li>Une évaluation sur papier est-elle toujours « notée » (proposition : oui ; une évaluation formative a besoin
+      du corrigé dans le navigateur de l'élève, ce qui n'est pas le cas pour vos propres exercices) ?</li>
+    <li>Copie tapée sans le préfixe : simple signalement dans la synthèse (proposition), ou refus de la copie ?</li>
+  </ol>
+</div>
+</main>
+</body>
+</html>

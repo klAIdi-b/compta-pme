@@ -9,6 +9,7 @@ import type { Dossier } from '../engine/dossier';
 import type { EcritureCorrigee, Exercice } from '../engine/exercice';
 import type { Suivi } from '../engine/correction';
 import type { Relecture } from './relecture';
+import { lireSorties, type SortiePage } from '../engine/sorties';
 
 /**
  * Version du format des fichiers. Quand le format change : augmenter VERSION et ajouter dans MIGRATIONS la fonction
@@ -72,6 +73,10 @@ interface FichierCopie {
   historique?: EvenementHistorique[];
   /** Années ouvertes après l'exercice de l'énoncé (phase V5), pour information. */
   annees?: Dossier[];
+  /** Sorties de la page pendant une évaluation (02.12.2026) ; absent dans une copie plus ancienne. */
+  sorties?: SortiePage[];
+  /** Suivi des sorties commencé en cours de travail (copie reprise d'une version précédente). */
+  suiviPartiel?: boolean;
   exporteLe: string;
 }
 
@@ -95,6 +100,13 @@ export interface Copie {
   historique?: EvenementHistorique[];
   /** Années ouvertes après l'exercice de l'énoncé (phase V5) : pour information, jamais corrigées. */
   annees?: Dossier[];
+  /**
+   * Sorties de la page pendant une évaluation (02.12.2026) : heure, durée, cause. Absent : copie d'entraînement ou faite
+   * avec une version précédente du logiciel (« Non enregistré » dans la synthèse).
+   */
+  sorties?: SortiePage[];
+  /** Suivi des sorties commencé en cours de travail : la première partie n'a pas été suivie. */
+  suiviPartiel?: boolean;
   /** Fichier de classe seulement : exercice de correction auquel une copie d'énoncé papier a été rattachée. */
   rattacheeA?: string;
   exporteLe: string;
@@ -349,6 +361,8 @@ export function importerCopie(texte: string): Copie {
     formativeTerminee: c.formativeTerminee === true ? true : undefined,
     ...(Array.isArray(c.historique) ? { historique: c.historique } : {}),
     ...(Array.isArray(c.annees) ? { annees: c.annees } : {}),
+    ...(Array.isArray(c.sorties) ? { sorties: lireSorties(c.sorties) } : {}),
+    ...(c.suiviPartiel === true ? { suiviPartiel: true } : {}),
     ...(c.papier && typeof c.papier === 'object' && c.papier.exercice ? { papier: { exercice: { ...verifierExercice(c.papier.exercice), corrige: undefined } } } : {}),
     exporteLe: c.exporteLe,
   };

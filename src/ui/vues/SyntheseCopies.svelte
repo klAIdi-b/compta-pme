@@ -27,6 +27,7 @@
   import { creerRetour, EXT_RETOUR, exporterRetour } from '../../io/retour';
   import { historiqueDePiece, resumeHistorique } from '../../engine/historique';
   import { dateHeure } from '../format';
+  import { detailSorties, resumeSorties, suiviSorties, totalSecondes } from '../../engine/sorties';
 
   const disponibles = $derived<Exercice[]>(
     [...enseignant.exercices, ...exercicesDemo, ...DOSSIERS_EVALUATION].filter((e) => (e.corrige?.length ?? 0) > 0),
@@ -219,10 +220,16 @@
     signalerSansCopie();
   }
 
+  /** Évaluation (notée ou formative) : sorties de la page notées dans chaque copie (02.12.2026). */
+  /** Énoncé papier en évaluation (code EVAL-, 02.12.2026) : la colonne apparaît aussi pour ces copies. */
+  const avecSorties = $derived(!!exercice && (suiviSorties(exercice.mode) || lignes.some((l) => l.copie.papier && suiviSorties(l.copie.mode))));
+  /** Copie papier faite comme un entraînement (code tapé sans EVAL-) : rien n'a été surveillé. */
+  const nonSurveillee = (c: Copie) => !!c.papier && !suiviSorties(c.mode);
+
   function exporterCsv() {
     if (!exercice) return;
     const pieces = [...exercice.operations.map((o) => o.numero), ...(bouclementCorrige(exercice) ? [PIECE_BOUCLEMENT] : [])];
-    const entete = ['Nom', 'Prénom', 'Classe', 'Points', 'Maximum', 'Note', ...pieces.map((p) => (p === PIECE_BOUCLEMENT ? p : `Op. ${p}`))];
+    const entete = ['Nom', 'Prénom', 'Classe', 'Points', 'Maximum', 'Note', ...(avecSorties ? ['Sorties de la page', 'Durée hors de la page (s)'] : []), ...pieces.map((p) => (p === PIECE_BOUCLEMENT ? p : `Op. ${p}`))];
     const rangs = lignes.map((l) => [
       l.copie.eleve.nom,
       l.copie.eleve.prenom,
@@ -230,6 +237,7 @@
       String(l.correction.points),
       String(l.correction.max),
       l.correction.note.toFixed(1),
+      ...(avecSorties ? (nonSurveillee(l.copie) ? ['Non surveillée', ''] : l.copie.sorties ? [String(l.copie.sorties.length), String(totalSecondes(l.copie.sorties))] : ['Non enregistré', '']) : []),
       ...pieces.map((p) => String(l.correction.operations.find((x) => x.piece === p)?.points ?? '')),
     ]);
     const csv = [entete, ...rangs].map((r) => r.map((x) => `"${x.replace(/"/g, '""')}"`).join(';')).join('\r\n');
@@ -333,7 +341,8 @@
     <p class="petit aide codes-papier">
       Énoncé sur papier : les élèves tapent <b class="num">{codeExercice(exercice, 'fourni')}</b> (bilan d'ouverture fourni
       par le logiciel) ou <b class="num">{codeExercice(exercice, 'saisi')}</b> (bilan d'ouverture à saisir). Leurs copies
-      se corrigent ici, pièce par pièce ; l'ouverture saisie est comparée, sans points.
+      se corrigent ici, pièce par pièce ; l'ouverture saisie est comparée, sans points. En évaluation, les mêmes codes
+      précédés de EVAL- (énoncé imprimé avec « Énoncé d'évaluation »).
     </p>
   {/if}
 </section>
@@ -356,6 +365,7 @@
           <th style="width:90px">Classe</th>
           <th class="montant" style="width:110px">Points</th>
           <th class="montant" style="width:70px">Note</th>
+          {#if avecSorties}<th style="width:260px">Sorties de la page</th>{/if}
           <th style="width:110px"><span class="sr-only">Détail</span></th>
         </tr>
       </thead>
@@ -369,6 +379,19 @@
             <td>{l.copie.eleve.classe}</td>
             <td class="montant">{fmt(l.correction.points)} / {fmt(l.correction.max)}</td>
             <td class="montant"><b>{l.correction.note.toFixed(1)}</b></td>
+            {#if avecSorties}
+              <td>
+                {#if nonSurveillee(l.copie)}
+                <span class="sorties avec">Non surveillée</span>
+                <span class="detail-sorties">Code tapé sans EVAL- : la copie a été faite comme un entraînement.</span>
+                {:else}
+                <span class="sorties" class:avec={!!l.copie.sorties?.length} class:inconnu={!l.copie.sorties}>{resumeSorties(l.copie.sorties)}</span>
+                {#if l.copie.sorties?.length}<span class="detail-sorties">{detailSorties(l.copie.sorties)}</span>
+                {:else if !l.copie.sorties}<span class="detail-sorties">Copie faite avec une version précédente du logiciel.</span>{/if}
+                {#if l.copie.suiviPartiel}<span class="detail-sorties">Suivi partiel : copie reprise d'une version précédente du logiciel, le début du travail n'a pas été suivi.</span>{/if}
+                {/if}
+              </td>
+            {/if}
             <td class="actions">
               <button class="btn-lien" onclick={() => (detail = detail === l.cle ? null : l.cle)}>
                 {detail === l.cle ? 'Masquer' : 'Détail'}
@@ -377,7 +400,7 @@
           </tr>
           {#if detail === l.cle}
             <tr>
-              <td colspan="5" class="detail">
+              <td colspan={avecSorties ? 6 : 5} class="detail">
                 <table>
                   <tbody>
                     <tr>
@@ -590,5 +613,9 @@
   .erreur summary { cursor: pointer; }
   .erreur + .erreur { margin-top: 3px; }
   .eleves { font-size: var(--t-12); color: var(--c-texte-2); padding: 2px 0 4px 14px; }
+  .sorties { display: inline-block; font-size: var(--t-12); font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--c-succes-fond); color: var(--c-succes); }
+  .sorties.avec { background: var(--c-avert-fond); color: var(--c-avert); }
+  .sorties.inconnu { background: var(--c-bleu-doux); color: var(--c-structure); }
+  .detail-sorties { display: block; margin-top: 4px; font-size: var(--t-12); color: var(--c-texte-2); }
   .alerte-copie { display: block; font-size: var(--t-12); color: var(--c-alerte-texte); }
 </style>

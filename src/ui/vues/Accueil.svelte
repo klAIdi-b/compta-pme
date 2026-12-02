@@ -9,7 +9,7 @@
   import { EXT_COPIE, EXT_EXERCICE, ErreurFichier, importerCopie, importerExercice, statutExport, type Copie } from '../../io/fichiers';
   import { dossierDeCopie } from '../../engine/reprise';
   import { dossierDeLEnonce } from '../../engine/cloture';
-  import { exerciceDuCode, exercicePapier } from '../../engine/papier';
+  import { estCodeEvaluation, exerciceDuCode, exercicePapier } from '../../engine/papier';
   import { exerciceDansAdresse, lireExerciceDuLien } from '../../io/lien-exercice';
   import { importerRetour, type Retour } from '../../io/retour';
   import { lireDate } from '../../engine/dates';
@@ -190,6 +190,8 @@
         danger: true,
       });
       if (!oui) return;
+      // Évaluation en cours : un autre nom ne la fait pas disparaître (contournement de la fermeture des cours).
+      if (etat.retenuParEvaluation(null, () => {})) return;
       etat.quitter();
     } else {
       const ici = etat.sessionDe(ex.id);
@@ -432,6 +434,7 @@
       montrerCeQuiManque();
       return;
     }
+    if (autreEleve && etat.retenuParEvaluation(null, () => {})) return;
     if (autreEleve) etat.quitter();
     confirmer = false;
     oublierLien();
@@ -449,6 +452,8 @@
   let erreursPapier = $state<string[]>([]);
   /** Code d'un exercice du logiciel tapé par l'élève : l'entreprise (et parfois le bilan d'ouverture) se remplit seule. */
   const reconnu = $derived(codePapier.trim() ? exerciceDuCode(codePapier, exercicesDemo) : null);
+  /** Code « EVAL-… » (maquette enonce-papier-evaluation.html, validée le 02.12.2026) : le dossier sera une évaluation. */
+  const evaluationPapier = $derived(estCodeEvaluation(codePapier));
 
   async function creerPapier(e: SubmitEvent) {
     e.preventDefault();
@@ -474,6 +479,8 @@
         danger: true,
       });
       if (!oui) return;
+      // Évaluation en cours : un autre nom ne la fait pas disparaître (contournement de la fermeture des cours).
+      if (etat.retenuParEvaluation(null, () => {})) return;
       etat.quitter();
     }
     const ex = exercicePapier(
@@ -854,6 +861,12 @@
                 {reconnu.variante === 'fourni' ? "Le bilan d'ouverture est déjà rempli : vous passerez directement au journal." : "Vous saisirez vous-même le bilan d'ouverture."}
               </span></p>
             {/if}
+            {#if evaluationPapier}
+              <div class="info evaluation-papier" role="status">
+                <b>Évaluation.</b> Pendant l'évaluation, restez sur la page : chaque sortie est notée dans votre copie. La
+                théorie, Apprendre et vos autres dossiers seront fermés jusqu'à la fin.
+              </div>
+            {/if}
           </div>
           {#if !reconnu}
             <div class="large">
@@ -901,6 +914,8 @@
           <button type="submit" class="btn btn-principal btn-grand">Créer le dossier</button>
         </div>
       </form>
+    {:else if page === 'theorie' && etat.coursBloque}
+      <p class="message information" role="status">La théorie n'est pas disponible pendant une évaluation. Elle sera de nouveau ouverte quand vous aurez terminé l'évaluation.</p>
     {:else if page === 'theorie'}
       <!-- Théorie ouverte sans exercice : l'élève choisit son année. Fichier chargé à la demande. -->
       <Differe charger={() => import('./Theorie.svelte')} props={{ libre: true }} />
@@ -1402,4 +1417,5 @@
   /* « Comme en entreprise » : le parcours réel en cinq temps. */
   .pratique { margin-bottom: var(--e-4); }
   .pratique ol { margin: 0; padding-left: calc(var(--e-5) + var(--e-3)); display: grid; gap: var(--e-2); }
+  .evaluation-papier { margin-top: var(--e-3); font-size: var(--t-14); }
 </style>
