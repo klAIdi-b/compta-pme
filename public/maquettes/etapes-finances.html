@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compta PME · maquette : exercices de l’option Finances par étape</title>
+<style>
+/* Maquette du 01.12.2026 : les exercices de l'option Finances rangés en étapes, dans l'ordre des cours de
+   l'enseignant (manuel CREME, option Finances), comme la 1ère CFC. Variables du design system (theme.css).
+   Rien n'est appliqué. */
+:root {
+  --t-12: .75rem; --t-13: .8125rem; --t-14: .875rem; --t-15: .9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px; --r-2: 6px; --r-3: 8px;
+  --c-structure: #1f4e78; --c-encre: #0f2742; --c-action: #c4501a; --c-accent: #e8601c; --c-texte: #1b2430; --c-texte-2: #56616f;
+  --c-bordure: #8793a2; --c-bordure-2: #dfe5ec; --c-bordure-3: #eef2f6; --c-fond: #fff; --c-fond-page: #f6f7f9; --c-bleu-doux: #eaf1f8;
+  --c-selection: #d6e4f0; --c-avert: #7a5200; --c-avert-fond: #fff5db; --c-avert-trait: #c98a00;
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-14); line-height: 1.5; color: var(--c-texte); background: #e9edf3; padding-bottom: var(--e-7); }
+h1, h2, h3, p { margin: 0; }
+.cadre { max-width: 1180px; margin: 0 auto; padding: 0 var(--e-4); }
+.intro { margin-top: var(--e-6); display: grid; gap: var(--e-2); }
+.intro h1 { font-size: var(--t-26); color: var(--c-encre); }
+.sous { color: var(--c-texte-2); }
+.note { margin-top: var(--e-3); background: var(--c-avert-fond); border: 1px solid var(--c-avert-trait); border-left-width: 4px; border-radius: var(--r-2); padding: var(--e-3) var(--e-4); color: var(--c-avert); }
+.etiquette { max-width: 1180px; margin: var(--e-6) auto var(--e-2); padding: 0 var(--e-4); font-size: var(--t-12); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--c-texte-2); }
+.ecran { border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,39,66,.1); background: var(--c-fond-page); }
+.contenu { padding: var(--e-5); display: grid; gap: var(--e-3); }
+.onglets { display: flex; gap: var(--e-1); flex-wrap: wrap; }
+.onglets span { padding: 6px var(--e-3); border: 1px solid var(--c-bordure-2); border-radius: 999px; background: var(--c-fond); font-size: var(--t-13); color: var(--c-texte-2); }
+.onglets span.actif { background: var(--c-encre); border-color: var(--c-encre); color: #fff; font-weight: 600; }
+details { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
+details.loin { background: transparent; border-style: dashed; }
+summary { display: flex; align-items: baseline; gap: var(--e-2); flex-wrap: wrap; padding: var(--e-3) var(--e-4); cursor: pointer; }
+summary strong { color: var(--c-encre); font-size: var(--t-15); }
+.num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c-bleu-doux); color: var(--c-structure); font-weight: 700; font-size: var(--t-12); }
+.detail { color: var(--c-texte-2); font-size: var(--t-12); }
+.lignes { display: grid; gap: 1px; background: var(--c-bordure-3); border-top: 1px solid var(--c-bordure-3); }
+.lig { display: grid; grid-template-columns: 1fr auto auto; gap: var(--e-3); align-items: center; background: var(--c-fond); padding: var(--e-2) var(--e-4); }
+.lig .t { font-weight: 600; }
+.lig .m { font-size: var(--t-12); color: var(--c-texte-2); }
+.badge { font-size: var(--t-12); border-radius: 999px; padding: 1px 9px; border: 1px solid var(--c-bordure-2); color: var(--c-texte-2); white-space: nowrap; }
+.badge.neuf { color: var(--c-action); border-color: var(--c-action); }
+.badge.avenir { border-style: dashed; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-4); max-width: 1180px; margin: 0 auto; padding: 0 var(--e-4); align-items: start; }
+.legende { color: var(--c-texte-2); font-size: var(--t-12); margin-bottom: var(--e-2); font-weight: 600; }
+.questions { max-width: 1180px; margin: var(--e-6) auto 0; padding: 0 var(--e-4); }
+.boite { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-4); }
+.boite h2 { font-size: var(--t-17); color: var(--c-encre); margin-bottom: var(--e-2); }
+.boite ol { margin: 0; padding-left: 1.3rem; display: grid; gap: var(--e-2); }
+@media (max-width: 900px) { .deux { grid-template-columns: 1fr; } .lig { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="cadre intro">
+  <h1>Option Finances : des étapes, dans l'ordre du cours</h1>
+  <p class="sous">Maquette du 01.12.2026. Aujourd'hui, l'onglet « Option Finances » range les exercices par niveau interne
+  (TVA, salaires, synthèse). La proposition suit l'ordre des corrigés du manuel CREME de l'option : six étapes numérotées,
+  toutes ouvertes, comme la 1ère CFC. Rien d'autre ne change : mêmes cartes, mêmes liens, mêmes exercices.</p>
+  <div class="note">Maquette statique. Les exercices « à venir » sont ceux des lots B à E proposés le 01.12.2026. Les
+  amortissements et la clôture de 2ème CFC ne bougent pas.</div>
+</div>
+
+<div class="etiquette">Comptabilité · Exercices · onglet « Option Finances »</div>
+<div class="deux">
+  <div>
+    <p class="legende">Aujourd'hui (avec le lot A ajouté)</p>
+    <div class="ecran"><div class="contenu">
+      <div class="onglets"><span>1ère CFC</span><span>2ème CFC</span><span class="actif">Option Finances (3e année)</span></div>
+      <details open><summary><span class="num">2</span><strong>TVA</strong><span class="detail">Option Finances · 4 exercices</span></summary>
+        <div class="lignes">
+          <div class="lig"><span class="t">Imprimerie Rossetti — intérêts, coupons et impôt anticipé</span><span class="m">8 opérations</span><span class="badge neuf">nouveau</span></div>
+          <div class="lig"><span class="t">Électro Salève — TVA du premier trimestre</span><span class="m">13 opérations</span><span></span></div>
+          <div class="lig"><span class="t">Maison Vuilleumier — TVA du premier trimestre</span><span class="m">15 opérations</span><span></span></div>
+          <div class="lig"><span class="t">Outils & Cie — dossier de pièces</span><span class="m">11 pièces</span><span></span></div>
+        </div>
+      </details>
+      <details open><summary><span class="num">3</span><strong>Salaires et charges sociales</strong><span class="detail">Option Finances · 3 exercices</span></summary><div class="lignes">          <div class="lig"><span class="t">Jardins Morel, Boulangerie Au Bon Grain, Pâtisserie du Molard</span><span class="m">10 à 12 opérations</span><span></span></div>
+</div></details>
+      <details open><summary><span class="num">4</span><strong>Synthèse de plusieurs chapitres</strong><span class="detail">Option Finances · 2 exercices</span></summary><div class="lignes">          <div class="lig"><span class="t">Papeterie de l'Arve, Fleurs & Jardins Mermoud</span><span class="m">12 et 16 opérations</span><span></span></div>
+</div></details>
+    </div></div>
+  </div>
+  <div>
+    <p class="legende">Proposition</p>
+    <div class="ecran"><div class="contenu">
+      <div class="onglets"><span>1ère CFC</span><span>2ème CFC</span><span class="actif">Option Finances (3e année)</span></div>
+      <details open><summary><span class="num">1</span><strong>Intérêts et impôt anticipé</strong><span class="detail">Option Finances · 1 exercice</span></summary>
+        <div class="lignes">
+          <div class="lig"><span class="t">Imprimerie Rossetti — intérêts, coupons et impôt anticipé</span><span class="m">8 opérations</span><span class="badge neuf">nouveau</span></div>
+        </div>
+      </details>
+      <details open><summary><span class="num">2</span><strong>TVA</strong><span class="detail">Option Finances · 3 exercices + 2 à venir</span></summary>
+        <div class="lignes">
+          <div class="lig"><span class="t">Électro Salève — TVA du premier trimestre</span><span class="m">13 opérations</span><span></span></div>
+          <div class="lig"><span class="t">Outils & Cie — dossier de pièces</span><span class="m">11 pièces</span><span></span></div>
+          <div class="lig"><span class="t">Maison Vuilleumier — TVA du premier trimestre</span><span class="m">15 opérations</span><span></span></div>
+          <div class="lig"><span class="t">TVA d’un commerce ; escomptes, rabais et retours avec TVA</span><span class="m">10 et 12 opérations</span><span class="badge avenir">à venir</span></div>
+        </div>
+      </details>
+      <details open><summary><span class="num">3</span><strong>Salaires et charges sociales</strong><span class="detail">Option Finances · 3 exercices + 1 à venir</span></summary>
+        <div class="lignes">
+          <div class="lig"><span class="t">Jardins Morel — salaires du premier trimestre</span><span class="m">12 opérations</span><span></span></div>
+          <div class="lig"><span class="t">Boulangerie Au Bon Grain, Pâtisserie du Molard</span><span class="m">10 et 11 pièces</span><span></span></div>
+          <div class="lig"><span class="t">Salaires d’une agence de randonnée (allocations, LAA, 13e salaire)</span><span class="m">10 à 12 pièces</span><span class="badge avenir">à venir</span></div>
+        </div>
+      </details>
+      <details open><summary><span class="num">4</span><strong>Amortissements et immobilisations</strong><span class="detail">Option Finances · à venir</span></summary>
+        <div class="lignes">
+          <div class="lig"><span class="t">Amortissements et vente d’une machine</span><span class="m">8 opérations</span><span class="badge avenir">à venir</span></div>
+        </div>
+      </details>
+      <details open><summary><span class="num">5</span><strong>Société anonyme et titres</strong><span class="detail">Option Finances · à venir</span></summary>
+        <div class="lignes">
+          <div class="lig"><span class="t">Fondation d’une SA ; titres d’une PME</span><span class="m">8 et 7 opérations</span><span class="badge avenir">à venir</span></div>
+        </div>
+      </details>
+      <details open><summary><span class="num">6</span><strong>Synthèse de plusieurs chapitres</strong><span class="detail">Option Finances · 2 exercices</span></summary>
+        <div class="lignes">
+          <div class="lig"><span class="t">Fleurs & Jardins Mermoud — dossier de pièces</span><span class="m">12 pièces</span><span></span></div>
+          <div class="lig"><span class="t">Papeterie de l'Arve — exercice complet</span><span class="m">16 opérations</span><span></span></div>
+        </div>
+      </details>
+    </div></div>
+  </div>
+</div>
+
+<div class="questions"><div class="boite">
+  <h2>Ce qui change, et ce qui ne change pas</h2>
+  <ol>
+    <li>Chaque exercice de l'option Finances reçoit une étape (1 à 6) ; une étape encore vide ne s'affiche pas.</li>
+    <li>Un exercice sans étape reste dans « Au programme », après l'étape 6 ; la recherche garde l'affichage par année.</li>
+    <li>Identifiants, liens <code>?exercice=</code>, travaux en cours et fichiers des élèves : inchangés.</li>
+    <li>Question : les intitulés des étapes vous conviennent-ils ?</li>
+  </ol>
+</div></div>
+</body>
+</html>

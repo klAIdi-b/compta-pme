@@ -10,6 +10,8 @@
   import { PIECE_BOUCLEMENT } from '../../engine/correction-bouclement';
   import { formatMontant } from '../../engine/money';
   import { dateHeure } from '../format';
+  import { triTermine } from '../../engine/tri';
+  import { avecCorrection } from '../avancement';
 
   const s = $derived(etat.session!);
   const saisies = $derived(operationsSaisies(s.dossier).size);
@@ -20,6 +22,8 @@
       : s.exercice.parametres.facturation ? [{ vue: 'facturation' as const, libelle: 'Facturation' }]
         : s.exercice.parametres.ficheBilanOuverture ? [{ vue: 'bilanOuverture' as const, libelle: "Bilan d'ouverture" }] : [],
   );
+  /** Boîte de pièces (« Comme en entreprise ») : on trie d'abord, on comptabilise ensuite. */
+  const triAFaire = $derived(vueEleve(etat.genre) && !!s.exercice.parametres.tri?.length && !triTermine(s.exercice.parametres.tri, s.fiches.tri, avecCorrection(s) && !etat.verrouille));
   const paragraphes = $derived(
     (s.exercice.situation ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
   );
@@ -123,7 +127,7 @@
       <h2>{s.dossier.debut === s.exercice.debut ? 'Ce qui vous est demandé' : 'Exercice suivant'}</h2>
       {#if s.dossier.debut === s.exercice.debut}
         <p>{s.exercice.introduction}</p>
-        {#if total > 0}
+        {#if total > 0 && !triAFaire}
           <div class="progression" aria-label="Avancement du journal">
             <div class="jauge"><span style:width={`${Math.round((saisies / total) * 100)}%`}></span></div>
             <span><b>{saisies}</b> opération{saisies > 1 ? 's' : ''} sur {total} saisie{saisies > 1 ? 's' : ''} · balance {balance(s.dossier).equilibree ? 'équilibrée' : 'non équilibrée'}</span>
@@ -146,6 +150,8 @@
             {s.dossier.ecritures.some((e) => !e.automatique) ? 'Continuer la saisie' : 'Commencer la saisie'}
           </button>
         {/if}
+      {:else if triAFaire}
+        <button class="btn btn-principal btn-grand" onclick={() => etat.aller('tri')}>Trier les pièces</button>
       {:else if total > 0}
         <button class="btn btn-principal btn-grand" onclick={() => etat.commencerSaisie()}>
           {s.dossier.ecritures.some((e) => !e.automatique) ? 'Continuer la saisie' : 'Commencer la saisie'}

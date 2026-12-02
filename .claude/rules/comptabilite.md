@@ -49,6 +49,10 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   dans les exercices (décision de l'enseignant du 29.11.2026, Maison Vuilleumier op. 8).
 - Provisions : dissolution permise, pas obligatoire (art. 960e al. 4 CO) ; dissolution au crédit du compte de charge
   d'origine.
+- Option Finances (corrigés CREME de l'enseignant, décision du 01.12.2026 : seulement les comptes de ces corrigés) :
+  intérêts, coupons et dividendes reçus en écriture composée Banque ou Poste 65 % et 1176 Créances AFC 35 % /
+  6950 Produits financiers 100 % (6952 reste le compte des titres en maturité) ; 1060 et 1176 ouverts par
+  `comptesAjoutes`. Escompte avec correction de la TVA admis dans l'option Finances (même décision).
 - Conventions gardées comme telles et écrites dans les énoncés : « la TVA est laissée de côté » ; impôt anticipé
   d'une raison individuelle en 1176 (art. 30 LIA) ; intérêt d'un compte courant généré toujours supérieur à 200.00
   (art. 5 LIA).
@@ -116,7 +120,13 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 
 ## Fiches et calculs
 
-- Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné ; seule, sans opération, depuis le 01.12.2026 ; pas de variante d'évaluation), marge brute (CAB, CAN, PRAMA, PRAMV),
+- Tri des pièces (`tri.ts`, « Comme en entreprise », 02.12.2026) : motifs à comptabiliser, doublon, dépense privée payée
+  hors de l'entreprise, déjà comptabilisée l'année précédente, rien à comptabiliser (offre ; bulletin de livraison, joint
+  à sa facture) ; une dépense privée payée par l'entreprise se comptabilise (2850) ; journal ouvert seulement après un
+  tri juste ; indice puis « Voir la solution » sur un choix faux ; entraînement seulement (pas d'évaluation, pas de
+  variante), tri non noté.
+- Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné ; seule, sans opération, depuis le 01.12.2026 ; pas de variante d'évaluation ;
+  avec `inventaires`, montants tirés de documents d'inventaire et totaux contrôlés d'après les montants de l'élève), marge brute (CAB, CAN, PRAMA, PRAMV),
   échelle des prix (PAB → PVB, chaque étape au centime).
 - Facturation (`facturation.ts`) : échéance date + 30 jours, escompte jusqu'à date + 10 jours, TVA et montant avec
   escompte arrondis aux 5 centimes ; escompte non accepté : seul le montant reçu est encaissé, le solde reste en

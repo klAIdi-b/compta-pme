@@ -38,6 +38,7 @@ export type Vue =
   | 'flux'
   | 'seuil'
   | 'bilanOuverture'
+  | 'tri'
   | 'margeBrute'
   | 'echelle'
   | 'facturation'
@@ -94,6 +95,8 @@ export interface Fiches {
   flux?: Record<string, string>;
   seuil?: Record<string, string>;
   bilanOuverture?: Record<string, string>;
+  /** Tri des pièces (« Comme en entreprise ») : `tri:<numéro>` → motif. */
+  tri?: Record<string, string>;
   margeBrute?: Record<string, string>;
   facturation?: FicheFacturation;
   budget?: FicheBudget;
@@ -128,7 +131,7 @@ function completer(s: (Partial<Session> & Omit<Session, 'suivi' | 'role' | 'fich
     : null;
 }
 
-const VUES: Vue[] = ['tableau', 'journal', 'comptes', 'grandlivre', 'balance', 'bilan', 'resultat', 'tva', 'salaire', 'repartition', 'analyse', 'degres', 'flux', 'seuil', 'bilanOuverture', 'margeBrute', 'echelle', 'facturation', 'budget', 'bouclement', 'ouverture', 'cloture', 'theorie'];
+const VUES: Vue[] = ['tableau', 'journal', 'comptes', 'grandlivre', 'balance', 'bilan', 'resultat', 'tva', 'salaire', 'repartition', 'analyse', 'degres', 'flux', 'seuil', 'bilanOuverture', 'tri', 'margeBrute', 'echelle', 'facturation', 'budget', 'bouclement', 'ouverture', 'cloture', 'theorie'];
 
 function vueDepuisAdresse(): Vue {
   const h = location.hash.replace('#', '') as Vue;

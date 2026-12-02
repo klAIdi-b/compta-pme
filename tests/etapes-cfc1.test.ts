@@ -18,7 +18,8 @@ describe('étapes des exercices de 1ère CFC', () => {
       expect(parcoursDe(ex!), id).toBe('cfc1');
       expect(ex!.plusLoin, id).toBeFalsy();
     }
-    for (const ex of exercicesDemo.filter((e) => parcoursDe(e) === 'cfc1' && !e.plusLoin)) expect(etapeCfc1(ex.id), ex.id).toBeGreaterThan(0);
+    // Les exercices « Comme en entreprise » ont leur propre rubrique (01.12.2026).
+    for (const ex of exercicesDemo.filter((e) => parcoursDe(e) === 'cfc1' && !e.plusLoin && !e.entreprise)) expect(etapeCfc1(ex.id), ex.id).toBeGreaterThan(0);
   });
 
   it('un exercice inconnu (fichier ancien, importé) n’a pas d’étape', () => {

@@ -599,6 +599,41 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
     },
   ],
 
+  // --------------------------------------------------------------------------------- Intérêts et impôt anticipé
+  // Option Finances (manuel CREME, corrigés c53 et c54 de l'enseignant, 01.12.2026).
+  'interets-finances': [
+    {
+      titre: "1. Calculer l'intérêt",
+      texte: [
+        "En comptabilité commerciale, l'année compte 360 jours et chaque mois 30 jours. L'intérêt dépend du capital, du taux et de la durée.",
+      ],
+      definitions: [
+        { terme: 'Intérêt brut', definition: "intérêt calculé sur le capital, avant toute retenue." },
+        { terme: 'Impôt anticipé', definition: "impôt de 35 % que le débiteur (la banque, l'émetteur d'une obligation, la société qui verse un dividende) retient sur le montant brut et verse à la Confédération ; il est récupérable." },
+      ],
+      methode: ['Compter la durée en jours : 30 jours par mois.', 'Calculer I = C × t × j ÷ 36 000.'],
+      exemple: ex("Un dépôt de 84'000.00 placé à 1,25 % pendant 6 mois :", { lignes: ['Durée : 6 × 30 = 180 jours.', "I = 84'000.00 × 1,25 × 180 ÷ 36 000 = 525.00."] }),
+    },
+    {
+      titre: '2. Brut, impôt anticipé et net',
+      texte: [
+        "La banque ne verse pas l'intérêt brut : elle retient 35 % d'impôt anticipé et crédite le net, soit 65 % du brut. Quand on ne connaît que le net, on retrouve le brut en divisant par 65 et en multipliant par 100.",
+        "Les intérêts d'un avoir bancaire de 200.00 au plus par année civile sont exonérés ; les coupons d'obligations et les dividendes subissent toujours l'impôt anticipé.",
+      ],
+      exemple: ex('Un intérêt net de 364.00 est crédité :', { lignes: ['Brut = 364.00 × 100 ÷ 65 = 560.00.', 'Impôt anticipé = 560.00 − 364.00 = 196.00.'] }),
+      retenir: 'Net = 65 % du brut ; impôt anticipé = 35 % du brut.',
+    },
+    {
+      titre: "3. Comptabiliser l'intérêt reçu",
+      texte: [
+        "L'entreprise a gagné l'intérêt brut, et non le seul montant reçu. L'impôt retenu est récupérable : dans le cours, il s'inscrit en Créances AFC. Pour une raison individuelle, c'est le propriétaire qui le récupère par sa déclaration d'impôt.",
+        "L'écriture est composée : Banque (le net) et Créances AFC (l'impôt anticipé) au débit, Produits financiers (le brut) au crédit. Il en va de même pour les coupons d'obligations et les dividendes.",
+      ],
+      exemple: ex("Intérêt net de 364.00 crédité par la banque :", { lignes: ['Au débit : Banque 364.00 et Créances AFC 196.00.', 'Au crédit : Produits financiers 560.00.'] }),
+      questions: [{ question: 'Pourquoi ne passe-t-on pas seulement Banque / Produits financiers pour le montant net ?', reponse: "Parce que le produit de l'entreprise est l'intérêt brut : l'impôt anticipé retenu reste à elle, sous forme de créance envers l'AFC." }],
+    },
+  ],
+
   // --------------------------------------------------------------------------------- Déclaration de salaire
   'declaration-salaire': [
     {

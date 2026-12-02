@@ -10,8 +10,10 @@
   import { controlerChamp, type ChampAttendu } from '../../engine/champs';
   import {
     calculDocument, champsDocument, documentDeSaisie, estEtranger, lignesSaisies, MENTION_ETRANGER, TAUX_NORMAL,
-    type ArticleFacturation, type ModuleFacturation, type SaisieDocument,
+    type ArticleFacturation, type ModuleFacturation, type PieceSource, type SaisieDocument,
   } from '../../engine/documents-vente';
+  import { nomFichier } from '../../io/fichiers';
+  import { lignesAdresse } from '../../engine/donnees-base';
   import { annee } from '../../engine/dates';
   import { lireMontant } from '../../engine/money';
   import { telechargerBlob } from '../fichiers-navigateur';
@@ -19,6 +21,46 @@
 
   /** Le module ne change pas pendant la session : lu une fois. */
   const module: ModuleFacturation = etat.exercice.parametres.facturation!.module!;
+
+  /**
+   * Nature d'une pièce reçue : le bon de commande et le retour (source d'une note de crédit) viennent du client ; le
+   * bulletin de livraison vient de l'entreprise, signé par le client (01.12.2026).
+   */
+  const natureSource = (s: PieceSource) =>
+    s.type === 'commande' ? 'Bon de commande' : docCourant.attendu.type === 'note-credit' ? 'Bulletin de retour' : 'Bulletin de livraison';
+  const duClient = (s: PieceSource) => natureSource(s) !== 'Bulletin de livraison';
+  const clientCourant = $derived(module.fichiers.clients.find((x) => x.code === docCourant.attendu.client));
+
+  /** Pièce reçue en PDF, comme une pièce jointe d'e-mail. */
+  let sourceEnCours = $state('');
+  let erreurSource = $state('');
+  async function ouvrirSource(s: PieceSource) {
+    erreurSource = '';
+    sourceEnCours = s.numero;
+    try {
+      const ent = lignesAdresse(module.fichiers.entreprise);
+      const cli = clientCourant ? lignesAdresse(clientCourant) : [];
+      const { pdfDocumentRecu } = await import('../../pdf/document-recu');
+      const nature = natureSource(s);
+      // Un « numéro » qui contient déjà sa date (« Commande du 12.06.2026 ») ne reçoit ni « N° » ni la date en double.
+      const avecDate = /\d{2}\.\d{2}\.\d{4}/.test(s.numero);
+      const blob = await pdfDocumentRecu({
+        titre: nature.toUpperCase(),
+        numero: avecDate ? '' : s.numero,
+        dateTexte: avecDate ? s.numero : dt(s.date),
+        emetteur: duClient(s) ? cli : ent,
+        destinataire: duClient(s) ? ent : cli,
+        lignes: s.lignes.map((l) => ({ code: l.article, designation: article(l.article)?.designation ?? l.article, quantite: String(l.quantite) })),
+        remarque: s.remarque,
+        signature: !duClient(s),
+      });
+      telechargerBlob(nomFichier([nature, avecDate ? dt(s.date) : s.numero], '.pdf'), blob);
+    } catch (e) {
+      erreurSource = `Le PDF n'a pas pu être créé : ${e instanceof Error ? e.message : String(e)}`;
+    } finally {
+      sourceEnCours = '';
+    }
+  }
 
   const entrainement = $derived(etat.retour);
   /** Titre du document : facture ou note de crédit (même calcul, sans section de paiement). */
@@ -32,7 +74,8 @@
   const docCourant = $derived(module.documents.find((d) => d.attendu.numero === numero) ?? module.documents[0]!);
   const saisie = $derived(fichier.factures[docCourant.attendu.numero]!);
   const f = module.fichiers;
-  const articles = [...f.articles].sort((a, b) => a.designation.localeCompare(b.designation, 'fr'));
+  // Articles rangés par code, libellés « code · désignation », comme dans un logiciel de gestion (01.12.2026).
+  const articles = [...f.articles].sort((a, b) => a.code.localeCompare(b.code));
   const article = (code: string): ArticleFacturation | undefined => f.articles.find((a) => a.code === code);
   const pc = (dixiemes: number) => `${String(dixiemes / 10).replace('.', ',')} %`;
 
@@ -184,10 +227,13 @@
     <div class="consigne">
       <h3>Consigne</h3>
       <p>{docCourant.consigne}</p>
+      <p class="discret petit">Les prix des articles et les adresses des clients sont dans l'onglet « Données de base ».</p>
     </div>
     {#each docCourant.sources as s}
       <div class="source">
-        <h3>{s.type === 'commande' ? 'Bon de commande' : 'Bulletin de livraison'} <span class="discret">· {s.numero} · {dt(s.date)}</span></h3>
+        <h3>{natureSource(s)} <span class="discret">· {s.numero} · {dt(s.date)}</span></h3>
+        {#if duClient(s) && clientCourant}<p class="petit">De : {clientCourant.nom}, {clientCourant.localite}</p>{/if}
+        <button class="btn btn-petit" aria-label={`Télécharger le PDF : ${natureSource(s)} ${s.numero}`} disabled={sourceEnCours !== ''} onclick={() => ouvrirSource(s)}>{sourceEnCours === s.numero ? 'Création…' : 'Télécharger le PDF'}</button>
         <table>
           <thead><tr><th>Article</th><th class="montant">Quantité</th></tr></thead>
           <tbody>
@@ -197,6 +243,7 @@
         {#if s.remarque}<p class="remarque">{s.remarque}</p>{/if}
       </div>
     {/each}
+    {#if erreurSource}<p class="message erreur" role="alert">{erreurSource}</p>{/if}
   </aside>
 
   <section class="edition">
@@ -237,7 +284,7 @@
               <td>
                 <select class="champ article" aria-label={`Article de la position ${l.index + 1}`} disabled={ferme} value={l.article.trim()} onchange={(e) => choisirArticle(l.index, (e.currentTarget as HTMLSelectElement).value)} class:faux={etatDe(`a${l.index}`) === 'faux'}>
                   <option value="">Choisir un article…</option>
-                  {#each articles as x}<option value={x.code}>{x.designation}</option>{/each}
+                  {#each articles as x}<option value={x.code}>{x.code} · {x.designation}</option>{/each}
                 </select>
               </td>
               <td class="montant"><input class="champ num court" inputmode="decimal" aria-label={`Quantité de la position ${l.index + 1}`} aria-invalid={etatDe(`q${l.index}`) === 'faux'} disabled={ferme} bind:value={saisie[`q${l.index}`]} class:faux={etatDe(`q${l.index}`) === 'faux'} class:juste={etatDe(`q${l.index}`) === 'juste'} /></td>
@@ -261,7 +308,7 @@
               <td>
                 <select class="champ article" aria-label={`Article de la position ${i + 1}`} disabled={ferme} value="" onchange={(e) => choisirArticle(i, (e.currentTarget as HTMLSelectElement).value)}>
                   <option value="">Choisir un article…</option>
-                  {#each articles as x}<option value={x.code}>{x.designation}</option>{/each}
+                  {#each articles as x}<option value={x.code}>{x.code} · {x.designation}</option>{/each}
                 </select>
               </td>
               <td></td><td></td><td></td>

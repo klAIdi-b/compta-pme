@@ -204,7 +204,39 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   bouclement ajoutée) et 1510 (caisse, Rey). Le prêt hypothécaire passé par la banque reste faux (règle du compte
   intermédiaire) ; ventes d'immobilisations à la valeur au bilan et vente par carte gardées comme les fiches. Maquette `exercices-1cfc.html` validée le 01.12.2026 et appliquée : onglet « 1ère CFC » en quatre étapes
   numérotées (`src/data/etapes-cfc1.ts`, `Accueil.svelte`), « Au programme » pour un exercice sans étape, « Pour aller
-  plus loin » inchangé ; la recherche garde l'ancien affichage. Reste : commit sur demande.
+  plus loin » inchangé ; la recherche garde l'ancien affichage. Commité (8236705) et fusionné dans `main` le
+  01.12.2026 à la demande de l'enseignant (PR 43), site des élèves vérifié.
+
+- Option Finances tirée des cours de l'enseignant (01.12.2026) : inventaire des 9 corrigés (CREME c53, c54, c112,
+  c136, c165, c167, c184, c236, exercice Lambert) et propositions dans le dossier réservé
+  (`inventaire-cours-finances/propositions-finances.md`). Réponses de l'enseignant : comptes ouverts seulement s'ils
+  figurent dans ses corrigés (1176, 6950, 1060) ; escompte avec correction de la TVA admis dans l'option Finances ;
+  salaires comme le corrigé c136 ; vente d'immobilisation au programme (c167) ; SA et titres en option Finances ;
+  organisation en étapes (maquette `etapes-finances.html`, à valider).
+  Lot A fait sur `apercu`, non commité : Imprimerie Rossetti (intérêts, coupons, dividendes, impôt anticipé ;
+  `src/data/exercices-finances.ts`), module Apprendre « Intérêts et impôt anticipé » (générateur `impot-anticipe`,
+  leçon). Vérifié par l'expert-comptable et le relecteur (corrections appliquées). Reste : lots B (TVA, escomptes avec
+  TVA), C (salaires), D (amortissements et vente), E (SA et titres) ; étapes après validation de la maquette.
+  Question ouverte : impôt anticipé d'une raison individuelle au débit de 2850 Privé en variante ?
+- Facturation plus proche de la pratique (demande de l'enseignant du 01.12.2026, construit sans maquette à sa demande) :
+  onglet « Données de base » du module (liste de prix, clients, conditions ; PDF et CSV pour Excel,
+  `src/engine/donnees-base.ts`, `DonneesBase.svelte`) ; bons de commande, bulletins de livraison et de retour en PDF
+  (`src/pdf/document-recu.ts`) ; articles choisis par « code · désignation ». Relu, corrections appliquées. Non commité.
+  Pistes suivantes proposées : niveau « contrôle » (facture préparée depuis le bulletin, écarts à trouver) ; fichier
+  des fournisseurs dans les données de base.
+- Rubrique « Comme en entreprise » (demande de l'enseignant du 01.12.2026, construite sans maquette à sa demande) :
+  espace Comptabilité, page `entreprise` (`modes.ts`, `BandeauRubriques.svelte`, `Accueil.svelte`), champ
+  `entreprise` des exercices (affichés seulement là côté élève, hors du programme de l'accueil), carte « Comment se
+  passe la comptabilité dans une PME ». Premier exercice : Atelier Vélo Gilliéron, relevé bancaire de mars (1ère CFC,
+  `src/data/exercices-entreprise.ts`), vérifié par l'expert-comptable et le relecteur. Deuxième exercice (02.12.2026) :
+  Papeterie Bonnet, bilan à partir d'inventaires (fiche « Bilan d'ouverture » avec `inventaires` : l'élève tire les
+  montants de huit documents ; totaux contrôlés d'après ses propres montants), vérifié et relu. Un exercice sans
+  journal ne laisse plus ouvrir par l'adresse ou Ctrl + K une vue hors du menu. Commité (24e8c73). Troisième exercice
+  (02.12.2026) : Librairie Mendes, la boîte de pièces de janvier (12 pièces, fiche « Tri des pièces » `src/engine/tri.ts`,
+  `FicheTri.svelte` ; journal fermé tant que le tri n'est pas juste ; 7 pièces à comptabiliser). Non commité. Entraînement seulement : indice et solution sur un choix faux, pas de variante ni d'évaluation. À venir : versions « pièces » des exercices, clôture contrôlée.
+  Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
+- Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
+  (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).
 
 ## Prochaine étape
 

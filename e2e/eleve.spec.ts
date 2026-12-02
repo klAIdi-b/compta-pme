@@ -58,6 +58,8 @@ test('un élève comptabilise, voit le retour et son avancement, puis reprend so
   await expect(page.getByRole('heading', { name: 'Bon retour, Léa' })).toBeVisible();
   await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
   await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Exercices' }).click();
+  // Blocs repliés par défaut (demande de l'enseignant du 01.12.2026) : on ouvre l'étape de l'exercice.
+  await page.locator('#choisir-exercice summary', { hasText: 'Cycle complet et bouclement' }).click();
   await expect(page.locator('#choisir-exercice').getByText(/En cours · 2 \/ 15/)).toBeVisible();
   await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Accueil' }).click();
   await page.getByRole('button', { name: 'Reprendre' }).first().click();

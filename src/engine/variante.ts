@@ -150,6 +150,9 @@ export function varianteSure(
   souhaite: number,
   id: string,
 ): { ok: true; valeur: Exercice; avertissements: string[] } | { ok: false; erreurs: string[] } {
+  if (ex.parametres.tri?.length) {
+    return { ok: false, erreurs: ["Variante impossible : cet exercice commence par un tri des pièces, qui se fait en entraînement."] };
+  }
   if (ex.parametres.facturation || ex.parametres.budget) {
     return {
       ok: false,

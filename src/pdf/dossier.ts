@@ -18,6 +18,7 @@ import { formatMontant as m } from '../engine/money';
 import { formatDate as dt } from '../engine/dates';
 import { cote, lignesEtat } from './copie';
 import { codeExercice, type VarianteCode } from '../engine/papier';
+import { LIBELLES_TRI } from '../engine/tri';
 
 /** Exercice accompagné de pièces comptables (même règle que `estDossier` du catalogue, sans charger le catalogue). */
 const estDossier = (ex: Exercice) => ex.operations.length > 0 && ex.operations.every((o) => o.piece);
@@ -169,18 +170,47 @@ export function lignesParMasse(b: Pick<BilanOuvertureFiche, 'postes'>): number {
 function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: Compte[], y0: number): number {
   const nom = new Map(plan.map((c) => [c.numero, c.intitule]));
   const b = bilanOuverture(ex.ouvertureActif, ex.ouverturePassif);
-  const elements = b.postes.map((p) => [nom.get(p.numero) ?? p.numero, m(p.montant)]).sort((a, c) => a[0]!.localeCompare(c[0]!, 'fr'));
-  let y = titreSection(doc, `Éléments d'inventaire au ${dt(ex.debut)}`, y0 + 4);
-  autoTable(doc, {
-    startY: y,
-    margin: { left: MARGE, right: MARGE },
-    head: [['Élément', 'CHF']],
-    body: elements,
-    styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
-    headStyles: { fillColor: BLEU, textColor: 255 },
-    columnStyles: { 1: { halign: 'right', cellWidth: 32 } },
-  });
-  y = finY(doc, y) + 6;
+  let y = y0;
+  const inventaires = ex.parametres.inventaires ?? [];
+  if (inventaires.length) {
+    // Documents d'inventaire (« Comme en entreprise », 01.12.2026) : l'élève en tire lui-même les montants.
+    y = titreSection(doc, "Documents d'inventaire", y + 4);
+    for (const d of inventaires) {
+      if (y > 230) {
+        doc.addPage();
+        y = MARGE + 4;
+      }
+      doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(20).text(`${d.titre}${d.sousTitre ? ` · ${d.sousTitre}` : ''}`, MARGE, y + 3);
+      autoTable(doc, {
+        startY: y + 5,
+        margin: { left: MARGE, right: MARGE },
+        head: [d.entetes],
+        body: d.lignes,
+        styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
+        headStyles: { fillColor: BLEU, textColor: 255 },
+        // Colonnes de nombres alignées à droite (montants, quantités), le texte à gauche.
+        columnStyles: Object.fromEntries(
+          d.entetes.map((_, i) => i).filter((i) => d.lignes.every((l) => (l[i] ?? '').trim() === '' || /^[−-]?[\d'’]+(\.\d+)?$/.test((l[i] ?? '').trim())) && d.lignes.some((l) => (l[i] ?? '').trim() !== '')).map((i) => [i, { halign: 'right' }]),
+        ),
+      });
+      y = finY(doc, y) + 2;
+      for (const p of d.pied ?? []) y = paragraphe(doc, p, y + 1);
+      y += 4;
+    }
+  } else {
+    const elements = b.postes.map((p) => [nom.get(p.numero) ?? p.numero, m(p.montant)]).sort((a, c) => a[0]!.localeCompare(c[0]!, 'fr'));
+    y = titreSection(doc, `Éléments d'inventaire au ${dt(ex.debut)}`, y + 4);
+    autoTable(doc, {
+      startY: y,
+      margin: { left: MARGE, right: MARGE },
+      head: [['Élément', 'CHF']],
+      body: elements,
+      styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
+      headStyles: { fillColor: BLEU, textColor: 255 },
+      columnStyles: { 1: { halign: 'right', cellWidth: 32 } },
+    });
+    y = finY(doc, y) + 6;
+  }
   // Autant de lignes vides dans chaque masse (le plus grand effectif + 1) : la feuille ne dit pas combien il y en a.
   const n = lignesParMasse(b);
   const vides = (k: number) => Array.from({ length: k }, () => ['', '', '', '']);
@@ -254,12 +284,19 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
       ]
     : bilanSeul
       ? [
+          ...(ex.parametres.inventaires?.length
+            ? ["Les montants ne sont pas donnés : tirez-les des documents d'inventaire ci-dessous (additionnez ce qui doit l'être ; pour un compte bancaire ou postal, prenez le solde du relevé)."]
+            : []),
           "Établissez sur cette feuille le bilan d'ouverture en cinq masses et calculez le capital, ou faites l'exercice " +
             `« ${ex.titre} » dans Compta PME (fiche « Bilan d'ouverture »).`,
         ]
       : [
           `Ouvrez l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices).`,
-          estDossier(ex)
+          ex.parametres.tri?.length
+            ? 'Triez d\'abord les pièces de la boîte : pour chacune, décidez si elle se comptabilise ou pourquoi elle ' +
+              's\'écarte (fiche « Tri des pièces »). Comptabilisez ensuite les pièces retenues dans le journal, en ' +
+              'indiquant comme numéro de pièce leur numéro de la boîte.'
+            : estDossier(ex)
             ? 'Chaque pièce de ce dossier correspond à une opération. Lisez-la, déterminez les comptes touchés et ' +
               'comptabilisez-la dans le journal, en indiquant comme numéro de pièce le numéro de la pièce.'
             : "Comptabilisez chaque opération dans le journal, en indiquant son numéro comme numéro de pièce.",
@@ -309,18 +346,22 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
     y = finY(doc, y) + 6;
   }
 
-  if (!bilanSeul) y = titreSection(doc, estDossier(ex) ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
+  // Boîte de pièces à trier : toutes les pièces de la boîte, pas seulement celles qui se comptabilisent.
+  const tri = ex.parametres.tri ?? [];
+  const pages = tri.length ? tri.map((p) => ({ numero: p.numero, date: p.date, texte: `${p.piece.titre} · ${p.piece.emetteur.nom}`, piece: p.piece })) : ex.operations;
+  const dossierPieces = tri.length > 0 || estDossier(ex);
+  if (!bilanSeul) y = titreSection(doc, tri.length ? 'Pièces de la boîte' : dossierPieces ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
   if (!bilanSeul) autoTable(doc, {
     startY: y,
     margin: { left: MARGE, right: MARGE },
-    head: [[estDossier(ex) ? 'Pièce' : 'N°', 'Date', estDossier(ex) ? 'Document' : 'Opération']],
-    body: ex.operations.map((op) => [op.numero, dt(op.date), op.texte]),
+    head: [[dossierPieces ? 'Pièce' : 'N°', 'Date', dossierPieces ? 'Document' : 'Opération']],
+    body: pages.map((op) => [op.numero, dt(op.date), op.texte]),
     styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
     headStyles: { fillColor: BLEU, textColor: 255 },
     columnStyles: { 0: { cellWidth: 16 }, 1: { cellWidth: 24 } },
   });
 
-  for (const op of ex.operations) {
+  for (const op of pages) {
     if (!op.piece) continue;
     doc.addPage();
     doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...BLEU).text(`Pièce ${op.numero}`, MARGE, MARGE + 4);
@@ -366,6 +407,19 @@ export async function genererPdfCorrige(
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(60).text(`${ex.titre} · ${etiquetteNiveau(ex)} · document pour l'enseignant`, MARGE, y + 11);
   y += 18;
 
+  if (ex.parametres.tri?.length) {
+    y = titreSection(doc, 'Tri des pièces', y);
+    autoTable(doc, {
+      startY: y,
+      margin: { left: MARGE, right: MARGE },
+      head: [['Pièce', 'Document', 'Décision', 'Raison']],
+      body: ex.parametres.tri.map((p) => [p.numero, `${p.piece.titre} · ${p.piece.emetteur.nom}`, LIBELLES_TRI[p.attendu], p.explication]),
+      styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
+      headStyles: { fillColor: BLEU, textColor: 255 },
+      columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 46 }, 2: { cellWidth: 40 } },
+    });
+    y = finY(doc, y) + 6;
+  }
   const corrige = new Map((ex.corrige ?? []).map((c) => [c.piece, c]));
   const corps: (string | { content: string; colSpan: number; styles: Record<string, unknown> })[][] = [];
   for (const e of ex.ecrituresAutomatiques ?? []) {
@@ -523,7 +577,13 @@ export async function genererPdfCorrige(
   if (ex.parametres.ficheBilanOuverture) {
     const b = bilanOuverture(ex.ouvertureActif, ex.ouverturePassif);
     const titreMasse = new Map(MASSES.map((x) => [x.cle, x.titre]));
-    tableauFiche("Fiche « Bilan d'ouverture » : classement des comptes", b.postes.map((x): [string, string] => [`${nom.get(x.numero) ?? x.numero} (${x.numero})`, titreMasse.get(x.masse) ?? '']), 70);
+    // Avec des inventaires, le corrigé donne aussi le montant tiré des documents.
+    const avecMontant = !!ex.parametres.inventaires?.length;
+    tableauFiche(
+      avecMontant ? "Fiche « Bilan d'ouverture » : montants et classement des comptes" : "Fiche « Bilan d'ouverture » : classement des comptes",
+      b.postes.map((x): [string, string] => [`${nom.get(x.numero) ?? x.numero} (${x.numero})${avecMontant ? ` · ${m(x.montant)}` : ''}`, titreMasse.get(x.masse) ?? '']),
+      70,
+    );
     tableauFiche("Fiche « Bilan d'ouverture » : totaux", [
       ...MASSES.filter((x) => x.cle !== 'capitauxPropres').map((x): [string, string] => [x.titre, m(b.totaux[x.cle])]),
       ['Total des actifs', m(b.totalActifs)],

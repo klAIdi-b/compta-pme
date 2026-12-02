@@ -33,7 +33,8 @@ describe('variante d’évaluation', () => {
     expect(v.introduction).toContain('31.12.2026');
   });
 
-  it.each(exercicesDemo.map((e) => [e.titre, e] as const))('%s : variante valide, corrigé équilibré, bénéfice × facteur', (_t, ex) => {
+  // Tri des pièces (accord de l'enseignant du 02.12.2026) : entraînement seulement, sans variante.
+  it.each(exercicesDemo.filter((e) => !e.parametres.tri?.length).map((e) => [e.titre, e] as const))('%s : variante valide, corrigé équilibré, bénéfice × facteur', (_t, ex) => {
     const v = varianteExercice(ex, 2, `${ex.id}-v`);
     expect(v.mode).toBe('evaluation');
     expect(controlerExercice(v, plan).erreurs).toEqual([]);

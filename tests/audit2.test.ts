@@ -107,8 +107,9 @@ describe('variante d’évaluation (F5)', () => {
   it('varianteSure refuse facturation et budget, et signale chaque pièce dont la TVA reste décalée', () => {
     for (const ex of exercicesDemo) {
       const r = varianteSure(ex, 2, `${ex.id}-v`);
-      // Refus aussi pour un exercice sans opération (bilan seul de 1ère CFC, 01.12.2026) : rien à noter.
-      if (ex.parametres.facturation || ex.parametres.budget || ex.operations.length === 0) {
+      // Refus aussi pour un exercice sans opération (bilan seul de 1ère CFC, 01.12.2026) : rien à noter ; et pour un
+      // tri des pièces (accord de l'enseignant du 02.12.2026) : entraînement seulement.
+      if (ex.parametres.facturation || ex.parametres.budget || ex.operations.length === 0 || ex.parametres.tri?.length) {
         expect(r.ok).toBe(false);
         continue;
       }

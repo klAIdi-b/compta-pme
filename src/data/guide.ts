@@ -41,7 +41,12 @@ export const GUIDE: PartieGuide[] = [
                 "(CFC ou maturité professionnelle), puis, en CFC, votre année (1ère CFC, 2ème CFC ou option Finances), et choisissez " +
                 "l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +
                 "La recherche trouve un exercice par sujet (« TVA », « salaires »…). Un fichier reçu de votre enseignant " +
-                "s'ouvre avec le bouton « Ouvrir un exercice reçu… ».",
+                "s'ouvre avec le bouton « Ouvrir un exercice reçu… ». Les blocs de la liste sont repliés : cliquez sur un bloc pour l'ouvrir.",
+              "La rubrique « Comme en entreprise » montre la comptabilité telle qu'on la fait au bureau : on part des pièces (relevé " +
+                "de la banque, factures, inventaires), on les comptabilise, puis on contrôle que tout concorde (par exemple le compte " +
+                "Banque avec le solde du relevé). Dans « la boîte de pièces », une fiche « Tri des pièces » vient d'abord : pour " +
+                "chaque pièce, décidez si elle se comptabilise ou pourquoi elle s'écarte (doublon, dépense privée, déjà " +
+                "comptabilisée, offre) ; le journal s'ouvre quand le tri est juste. Côté élève, ces exercices n'apparaissent que dans cette rubrique ; l'enseignant les distribue et les imprime comme les autres.",
               'Indiquez votre prénom, votre nom et votre classe (« Vos informations »), puis cliquez sur « Commencer ». ' +
                 '« Votre mission » présente l’entreprise et ce qui vous est demandé.',
               'Cliquez sur « Commencer la saisie » pour ouvrir le journal.',
@@ -373,7 +378,10 @@ export const GUIDE: PartieGuide[] = [
                 '« Créanciers » pour contrôler les factures des fournisseurs (commande, réception, note de crédit), préparer les ordres ' +
                 'de paiement et lister les factures ouvertes. « Valider » ou « Vérifier » marque chaque champ « Juste » ou « À revoir » ' +
                 'en entraînement. « Articles et stock » fait établir l’état du stock (stock final, valeur au prix d’achat, articles à ' +
-                'recommander) ; « Pièces à traiter » fait trier le courrier du jour avant de le traiter. Les écritures se passent ' +
+                'recommander) ; « Pièces à traiter » fait trier le courrier du jour avant de le traiter. « Données de base » ' +
+                'montre, comme un logiciel de gestion, la liste de prix des articles, les adresses des clients et les conditions ' +
+                'de paiement, à imprimer en PDF ou à télécharger pour Excel (CSV). Chaque bon de commande, bulletin de livraison ' +
+                'ou bulletin de retour se télécharge aussi en PDF, comme une pièce reçue. Les écritures se passent ' +
                 'toujours au journal. Dans l’espace enseignant, l’éditeur d’exercice permet d’ajouter le module (vide ou d’après ' +
                 'l’exemple) : entreprise, clients, articles, conditions et documents à établir ; le corrigé se calcule seul.',
               'Budget (2ème CFC et maturité, si l’enseignant le propose) : préparez le budget d’après la note de la direction, puis ' +

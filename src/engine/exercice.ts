@@ -14,7 +14,8 @@ import type { Compte, Niveau } from './plan';
 import { comptesDuNiveau, NIVEAUX } from './plan';
 import type { DonneesRepartition } from './repartition';
 import type { DonneesSeuil } from './tableaux';
-import type { DonneesEchelle } from './fiches-cfc';
+import type { DocumentInventaire, DonneesEchelle } from './fiches-cfc';
+import { controlerTri, type PieceATrier } from './tri';
 import type { PieceComptable } from './pieces';
 
 export type LibellesT = 'SI/SF' | 'San/Spb';
@@ -43,7 +44,9 @@ export type Fonction =
   | 'margeBrute'
   | 'echelle'
   | 'facturation'
-  | 'budget';
+  | 'budget'
+  // Tri des pièces avant la comptabilisation (« Comme en entreprise », 01.12.2026).
+  | 'tri';
 
 export interface Operation {
   numero: string;
@@ -81,6 +84,11 @@ export interface Exercice {
   parcours?: Parcours;
   /** Contenu des anciens manuels E&S qui dépasse le programme de son parcours : groupe « Pour aller plus loin ». */
   plusLoin?: boolean;
+  /**
+   * Exercice « Comme en entreprise » (demande de l'enseignant du 01.12.2026) : travail tel qu'il se fait au bureau
+   * (relevé bancaire, inventaires, pièces en vrac). Il n'apparaît que dans cette rubrique.
+   */
+  entreprise?: boolean;
   /**
    * Variante d'évaluation : opérations que l'enseignant doit réécrire (texte et corrigé) avant de l'exporter, avec leur
    * texte d'origine (assistant de réécriture, 26.11.2026).
@@ -147,6 +155,16 @@ export interface Exercice {
     seuil?: DonneesSeuil;
     /** Tous niveaux : fiche « Bilan d'ouverture » (classer les comptes dans les masses, fortune nette). */
     ficheBilanOuverture?: boolean;
+    /**
+     * Avec la fiche « Bilan d'ouverture » : documents d'inventaire d'où l'élève tire le montant de chaque compte, au lieu
+     * de le lire dans la fiche (« Comme en entreprise », 01.12.2026).
+     */
+    inventaires?: DocumentInventaire[];
+    /**
+     * Boîte de pièces à trier avant de comptabiliser (« Comme en entreprise », 01.12.2026) : toutes les pièces, dans
+     * l'ordre de la boîte ; les pièces « à comptabiliser » sont les opérations de l'exercice, avec le même numéro.
+     */
+    tri?: PieceATrier[];
     /** Tous niveaux : fiche « Marge brute » (CAB, CAN, PRAMA, PRAMV d'après les comptes). */
     ficheMargeBrute?: boolean;
     /** CFC 2 et MP : formulaire officiel de décompte TVA à remplir dans l'écran TVA (chiffres 200 à 510). */
@@ -201,6 +219,7 @@ export function fonctionsExercice(ex: Exercice): Set<Fonction> {
   const ficheSeule = ex.operations.length === 0 && !(ex.ecrituresAutomatiques ?? []).length && !ex.papier;
   if (ficheSeule && (ex.parametres.budget || ex.parametres.facturation)) f.delete('tva');
   if (ex.parametres.ficheBilanOuverture) f.add('bilanOuverture');
+  if (ex.parametres.tri?.length) f.add('tri');
   if (ex.parametres.ficheMargeBrute) f.add('margeBrute');
   if (ex.parametres.echellePrix) f.add('echelle');
   const cfc2 = NIVEAUX.indexOf(ex.niveau) >= NIVEAUX.indexOf('CFC2');
@@ -343,6 +362,11 @@ export function controlerExercice(ex: Exercice, plan: Compte[]): { erreurs: stri
     const credit = a.lignes.reduce((t, l) => t + (l.credit ? l.montant : 0), 0);
     if (debit !== credit) erreurs.push(`La pièce automatique ${a.piece} n'est pas équilibrée.`);
     for (const l of a.lignes) for (const n of [l.debit, l.credit]) if (n && !dispo.has(n)) erreurs.push(`Pièce automatique ${a.piece} : le compte ${n} n'est pas disponible.`);
+  }
+  if (ex.parametres.tri?.length) {
+    erreurs.push(...controlerTri(ex.parametres.tri, ex.operations));
+    // Le journal ne montre que les pièces retenues et le tri n'est pas noté : seul l'entraînement le contrôle.
+    if (ex.mode !== 'entrainement') erreurs.push("Un exercice avec tri des pièces se fait en entraînement : le tri n'est pas noté et le journal montrerait les pièces retenues.");
   }
   if (ex.parametres.facturation?.module) erreurs.push(...controlerModuleFacturation(ex.parametres.facturation.module).map((x) => `Facturation, ${x.charAt(0).toLowerCase()}${x.slice(1)}`));
   const vus = new Set<string>();
