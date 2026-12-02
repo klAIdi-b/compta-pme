@@ -307,8 +307,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## Sorties de la page pendant une évaluation (02.12.2026)
 
-- Publié sur la prévisualisation `/apercu/` le 02.12.2026 (commit 0f6680b, avec Fleurs Rochat, Épicerie Lachat et les
-  écritures composées) ; pas encore dans `main`, en attente de l'accord de l'enseignant.
+- Publié sur la prévisualisation puis fusionné dans `main` le 02.12.2026 (PR 46, avec Fleurs Rochat, Épicerie Lachat
+  et les écritures composées), sur accord de l'enseignant.
 
 - Maquette `public/maquettes/sorties-evaluation.html` validée le 02.12.2026 (toutes les évaluations, notées et
   formatives ; seuil 2 s ; compteur visible ; plein écran facultatif). Réalisé : `src/engine/sorties.ts`,
