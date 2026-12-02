@@ -124,6 +124,7 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   Formative : correction et note indicative après « Terminer et voir la correction ».
 - Fichiers : `.compta-exercice.json` (corrigé absent en évaluation, encodé sinon), version enseignant en clair,
   `.compta-copie.json` (prénom, nom, classe). Une copie reprise est rejouée sur l'exercice (`dossierDeCopie`).
+- Énoncé aussi en Word modifiable (`src/pdf/dossier-word.ts`, .docx fait sans dépendance par `src/pdf/word.ts`, 02.12.2026).
 - Énoncé papier : copie rattachée par le code d'exercice ; ouverture contrôlée, non notée par défaut. Code « EVAL- »
   (case « Énoncé d'évaluation » à l'impression, maquette `enonce-papier-evaluation.html` validée le 02.12.2026) :
   dossier en évaluation notée ; copie papier sans EVAL- « Non surveillée » dans la synthèse.

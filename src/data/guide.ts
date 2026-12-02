@@ -673,7 +673,7 @@ export const GUIDE: PartieGuide[] = [
                 "liste ; ou onglet « Dossiers », « Imprimer un exercice du logiciel » (énoncé et corrigé), ou " +
                 "section « Imprimer l'énoncé et le corrigé » de l'éditeur pour vos exercices. Choisissez « bilan d'ouverture " +
                 "fourni » (le code le remplit chez l'élève) ou « à saisir » (l'élève le recopie). Le code est imprimé en haut de " +
-                'la feuille ; dans l’éditeur, vous pouvez choisir votre propre code. Cochez « Énoncé d’évaluation » : le code ' +
+                'la feuille ; dans l’éditeur, vous pouvez choisir votre propre code. « Énoncé modifiable (Word) » donne le même énoncé en .docx, à retoucher avant de l’imprimer. Cochez « Énoncé d’évaluation » : le code ' +
                 'commence alors par EVAL- et le dossier de l’élève devient une évaluation notée (sorties de la page notées, ' +
                 'théorie et autres dossiers fermés) ; une copie tapée sans EVAL- est marquée « Non surveillée ». Un exercice de Facturation ou de Budget ' +
                 's’imprime aussi (situation, consignes, données de base) : le travail se fait ensuite dans le logiciel.',
@@ -699,6 +699,70 @@ export const GUIDE: PartieGuide[] = [
               'Pour un exercice à vous, le code ne remplit rien chez l’élève (il ne connaît pas votre exercice) : il sert à ' +
                 'rattacher la copie au bon corrigé.',
             ],
+          },
+        ],
+      },
+      {
+        id: 'faire-passer-evaluation',
+        titre: 'Faire passer une évaluation et suivre les élèves',
+        blocs: [
+          {
+            type: 'p',
+            texte:
+              'Une évaluation se déroule en cinq temps : préparer l’exercice, le distribuer, laisser les élèves travailler, ' +
+              'ramasser les copies, puis corriger. Le logiciel ne met rien en ligne : tout passe par des fichiers.',
+          },
+          {
+            type: 'etapes',
+            items: [
+              'Préparer : choisissez « évaluation » (notée, aucun retour pendant le travail) ou « formative » (aucun retour ' +
+                'non plus, mais l’élève voit sa correction et une note indicative à la fin). Les corrigés des exercices fournis ' +
+                'sont publics : pour une note, prenez votre propre exercice (onglet « Exercices », « Créer » ou « Importer un ' +
+                'énoncé ») ou une « Variante d’évaluation » d’un exercice fourni, relue et réécrite. Gardez la « Version ' +
+                'enseignant » : elle sert à corriger.',
+              'Distribuer à l’écran : onglet « Exercices », « Distribuer », mode « évaluation » ou « formative », puis le lien, ' +
+                'le code QR ou le fichier, déposé dans le devoir Google Classroom.',
+              'Distribuer sur papier : « Imprimer l’énoncé », case « Énoncé d’évaluation » cochée. Le code imprimé commence ' +
+                'par EVAL- : le dossier créé avec ce code est une évaluation notée. « Énoncé modifiable (Word) » donne le ' +
+                'même énoncé en .docx, à retoucher (mise en page, consignes) avant de l’imprimer ; ne changez ni le code, ni ' +
+                'les numéros des opérations, ni les montants, qui doivent rester ceux du corrigé.',
+              'Pendant l’évaluation, l’élève est prévenu dans « Votre mission » que ses sorties de la page sont notées ; il ' +
+                'peut travailler en plein écran (conseillé). Chaque sortie de 2 secondes au moins (autre onglet, autre ' +
+                'fenêtre, autre application, plein écran quitté) est notée avec son heure et sa durée ; un message le lui dit à ' +
+                'son retour et un compteur reste dans l’en-tête. La théorie, Apprendre et ses autres dossiers sont fermés ; le ' +
+                'guide reste ouvert. Une évaluation ouverte dans un deuxième onglet est signalée.',
+              'Terminer : en évaluation notée, l’élève clique sur « Exporter ma copie », la rend dans le devoir Classroom, ' +
+                'puis « Terminer l’évaluation » : la saisie est verrouillée et le reste se rouvre. Le logiciel refuse de ' +
+                'terminer tant que la copie à jour n’est pas exportée. En formative, « Terminer et voir la correction ».',
+              'Corriger : onglet « Copies », choisissez l’exercice, puis « Importer des copies… » (tous les fichiers, ou ' +
+                'l’archive ZIP des travaux rendus de Classroom). Voir « Corriger les copies » pour la note, le détail et les ' +
+                'retours aux élèves.',
+            ],
+          },
+          {
+            type: 'liste',
+            items: [
+              'Colonne « Sorties de la page » : « Aucune » ; « N sorties » avec la durée totale et, en dessous, l’heure et ' +
+                'la durée de chacune ; « Non enregistré » pour une copie faite avec une version précédente du logiciel ; ' +
+                '« Suivi partiel » pour un travail repris d’une copie plus ancienne ; « Non surveillée » pour une copie ' +
+                'd’énoncé papier dont le code a été tapé sans EVAL- (faite comme un entraînement). Ces informations figurent ' +
+                'aussi dans l’export CSV.',
+              'Chaque copie est rejouée sur l’exercice. Une alerte s’affiche si elle a été faite en entraînement alors que ' +
+                'l’exercice est une évaluation (fichier d’exercice modifié), ou si son journal ne passe pas les contrôles du ' +
+                'logiciel (copie modifiée à la main). Les copies aux écritures identiques sont signalées ensemble.',
+              '« Détail » montre, pièce par pièce, les écritures de l’élève à côté du corrigé et l’historique de ses ' +
+                'modifications (créée, modifiée, extournée, supprimée, avec l’heure), sans effet sur les points.',
+              'Pour suivre la classe dans la durée : « Ma classe » (notes de tous les exercices rendus, élèves qui n’ont pas ' +
+                'rendu, notes sous 4), « Bilan de la classe par notion » dans « Copies », et « Progression » pour Apprendre.',
+            ],
+          },
+          {
+            type: 'retenir',
+            texte:
+              'Les sorties de la page sont un indice, pas une preuve : le logiciel ne voit pas un téléphone, et une ' +
+              'notification peut compter comme une sortie. Un élève qui efface les données de son navigateur peut recommencer ' +
+              'l’évaluation : surveillez la salle comme pour une épreuve sur papier, et demandez la copie avant la fin de la ' +
+              'période.',
           },
         ],
       },

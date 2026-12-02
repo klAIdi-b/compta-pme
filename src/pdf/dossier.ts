@@ -22,7 +22,7 @@ import { LIBELLES_TRI } from '../engine/tri';
 import { prixTtcDuModule, tableArticles, tableClients, tableConditions } from '../engine/donnees-base';
 
 /** Exercice accompagné de pièces comptables (même règle que `estDossier` du catalogue, sans charger le catalogue). */
-const estDossier = (ex: Exercice) => ex.operations.length > 0 && ex.operations.every((o) => o.piece);
+export const estDossier = (ex: Exercice) => ex.operations.length > 0 && ex.operations.every((o) => o.piece);
 
 type JsPDF = import('jspdf').jsPDF;
 type AutoTable = (typeof import('jspdf-autotable'))['autoTable'];
@@ -152,7 +152,7 @@ function dessinerPiece(doc: JsPDF, autoTable: AutoTable, p: PieceComptable, y: n
   return y;
 }
 
-function texteBilanOuverture(ex: Exercice, plan: Compte[]): { actif: string[][]; passif: string[][]; total: string } {
+export function texteBilanOuverture(ex: Exercice, plan: Compte[]): { actif: string[][]; passif: string[][]; total: string } {
   const nom = new Map(plan.map((c) => [c.numero, c.intitule]));
   const liste = (r: Record<string, number>) => Object.entries(r).map(([n, v]) => [nom.get(n) ?? n, m(v)]);
   const total = Object.values(ex.ouvertureActif).reduce((s, v) => s + v, 0);
@@ -243,40 +243,8 @@ function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: 
   return finY(doc, y) + 6;
 }
 
-/**
- * Dossier de l'élève : à imprimer ou à déposer sur la plateforme de l'école. Avec `papier` (phase V2), l'énoncé est fait
- * pour être distribué sur papier : le code de l'exercice est imprimé en haut, et les consignes expliquent comment créer
- * le dossier dans Compta PME (« fourni » : le code remplit le bilan d'ouverture ; « saisi » : l'élève le recopie).
- */
-export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDocument: string, papierDemande?: VarianteCode, evaluation = false): Promise<Blob> {
-  const plan = planSelonForme(planCours, ex.formeJuridique);
-  // Bilan seul : pas de journal, donc pas de code d'énoncé papier ; l'inventaire remplace le bilan d'ouverture.
-  const bilanSeul = estBilanSeul(ex);
-  // Fiche sans journal (Facturation, Budget ; demande de l'enseignant du 02.12.2026) : situation, consignes et données
-  // de base sur papier, le travail se fait dans le logiciel.
-  const sansJournal = !bilanSeul && estSansJournal(ex);
-  const papier = bilanSeul || sansJournal ? undefined : papierDemande;
-  const { doc, autoTable } = await outils();
-  let y = MARGE + 4;
-  if (papier) {
-    const code = codeExercice(ex, papier, evaluation);
-    doc.setFont('helvetica', 'bold').setFontSize(12);
-    const l = doc.getTextWidth(code) + 8;
-    const x = doc.internal.pageSize.getWidth() - MARGE - l;
-    doc.setDrawColor(...BLEU).setLineWidth(0.5).rect(x, y - 2, l, 9);
-    doc.setTextColor(...BLEU).text(code, x + 4, y + 4.2);
-    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(90).text("Code de l'exercice", x, y + 11);
-  }
-  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...BLEU).text(ex.raisonSociale, MARGE, y + 4);
-  doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(60);
-  doc.text(`${papier && evaluation ? 'Évaluation' : estDossier(ex) ? "Dossier d'exercices" : 'Exercice'} · ${etiquetteNiveau(ex)} · exercice du ${dt(ex.debut)} au ${dt(ex.fin)}`, MARGE, y + 11);
-  if (ex.sujets?.length) doc.text(`Sujets traités : ${ex.sujets.join(' · ')}`, MARGE, y + 17);
-  y += 26;
-
-  y = titreSection(doc, 'Votre situation', y);
-  for (const par of (ex.situation ?? '').split(/\n\s*\n/).filter(Boolean)) y = paragraphe(doc, par.trim(), y + 1);
-
-  y = titreSection(doc, 'Consignes', y + 4);
+/** Consignes de l'énoncé (communes au PDF et au document Word). */
+export function consignesEnonce(ex: Exercice, papier: VarianteCode | undefined, evaluation: boolean, bilanSeul: boolean, sansJournal: boolean): string[] {
   const consignesPapier = papier
     ? [
         `Dans Compta PME, ouvrez « Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier », et tapez le code ${codeExercice(ex, papier, evaluation)}.`,
@@ -313,12 +281,47 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
             : "Comptabilisez chaque opération dans le journal, en indiquant son numéro comme numéro de pièce.",
         ];
   // Bilan seul : la consigne papier remplace l'introduction écrite pour l'écran.
-  for (const c of [
+  return [
     ...consignesPapier,
     papier || bilanSeul ? '' : ex.introduction,
-  ].filter(Boolean)) {
-    y = paragraphe(doc, `• ${c}`, y + 1);
+  ].filter(Boolean);
+}
+
+/**
+ * Dossier de l'élève : à imprimer ou à déposer sur la plateforme de l'école. Avec `papier` (phase V2), l'énoncé est fait
+ * pour être distribué sur papier : le code de l'exercice est imprimé en haut, et les consignes expliquent comment créer
+ * le dossier dans Compta PME (« fourni » : le code remplit le bilan d'ouverture ; « saisi » : l'élève le recopie).
+ */
+export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDocument: string, papierDemande?: VarianteCode, evaluation = false): Promise<Blob> {
+  const plan = planSelonForme(planCours, ex.formeJuridique);
+  // Bilan seul : pas de journal, donc pas de code d'énoncé papier ; l'inventaire remplace le bilan d'ouverture.
+  const bilanSeul = estBilanSeul(ex);
+  // Fiche sans journal (Facturation, Budget ; demande de l'enseignant du 02.12.2026) : situation, consignes et données
+  // de base sur papier, le travail se fait dans le logiciel.
+  const sansJournal = !bilanSeul && estSansJournal(ex);
+  const papier = bilanSeul || sansJournal ? undefined : papierDemande;
+  const { doc, autoTable } = await outils();
+  let y = MARGE + 4;
+  if (papier) {
+    const code = codeExercice(ex, papier, evaluation);
+    doc.setFont('helvetica', 'bold').setFontSize(12);
+    const l = doc.getTextWidth(code) + 8;
+    const x = doc.internal.pageSize.getWidth() - MARGE - l;
+    doc.setDrawColor(...BLEU).setLineWidth(0.5).rect(x, y - 2, l, 9);
+    doc.setTextColor(...BLEU).text(code, x + 4, y + 4.2);
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(90).text("Code de l'exercice", x, y + 11);
   }
+  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...BLEU).text(ex.raisonSociale, MARGE, y + 4);
+  doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(60);
+  doc.text(`${papier && evaluation ? 'Évaluation' : estDossier(ex) ? "Dossier d'exercices" : 'Exercice'} · ${etiquetteNiveau(ex)} · exercice du ${dt(ex.debut)} au ${dt(ex.fin)}`, MARGE, y + 11);
+  if (ex.sujets?.length) doc.text(`Sujets traités : ${ex.sujets.join(' · ')}`, MARGE, y + 17);
+  y += 26;
+
+  y = titreSection(doc, 'Votre situation', y);
+  for (const par of (ex.situation ?? '').split(/\n\s*\n/).filter(Boolean)) y = paragraphe(doc, par.trim(), y + 1);
+
+  y = titreSection(doc, 'Consignes', y + 4);
+  for (const c of consignesEnonce(ex, papier, evaluation, bilanSeul, sansJournal)) y = paragraphe(doc, `• ${c}`, y + 1);
 
   if (sansJournal) {
     const mod = ex.parametres.facturation?.module;

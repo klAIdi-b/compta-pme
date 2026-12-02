@@ -329,3 +329,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   rendu refusé ; « Recommencer » masqué après la remise ; préfixe reconnu seulement avec séparateur ; code EVAL refusé
   dans l'éditeur ; « Terminer » demande un nouvel export après une sortie. Limite : un élève qui vide le stockage de
   son navigateur peut refaire l'évaluation (rien ne le détecte dans le navigateur ; l'heure d'export le montre). Échap quitte le plein écran (écrit dans le guide).
+
+## Énoncé en Word et guide de l'évaluation (02.12.2026, sur `apercu`, non commité)
+
+- Demande de l'enseignant du 02.12.2026 : énoncés téléchargeables en Word (mise en page du PDF parfois fautive, PDF
+  non modifiable) et guide pour faire passer une évaluation et suivre les élèves.
+- Réalisé : `src/pdf/word.ts` (document .docx minimal, archive faite par `src/io/zip.ts`, sans dépendance nouvelle),
+  `src/pdf/dossier-word.ts` (`genererWordDossier`, même contenu que `genererPdfDossier` : code, situation, consignes
+  communes `consignesEnonce`, bilan d'ouverture, écritures déjà passées, opérations, une pièce par page dans un cadre ;
+  bilan seul et fiches sans journal comme le PDF). Bouton « Énoncé modifiable (Word) » à côté de « Imprimer l'énoncé
+  (PDF) » dans `ImprimerExercice.svelte` (sans maquette : un bouton à côté d'un bouton existant). Tests
+  `tests/dossier-word.test.ts`. Guide : section enseignant « Faire passer une évaluation et suivre les élèves ».
+- Ouverture dans Word confirmée par l'enseignant le 02.12.2026 (exemple Épicerie Lachat, énoncé d'évaluation).

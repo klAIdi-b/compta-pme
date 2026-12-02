@@ -21,7 +21,7 @@
   let forme = $state<'fourni' | 'saisi' | 'logiciel'>(sansCode ? 'logiciel' : 'fourni');
   /** Énoncé d'évaluation (02.12.2026) : le code imprimé commence par « EVAL- ». */
   let evaluation = $state(false);
-  let enCours = $state<'enonce' | 'corrige' | null>(null);
+  let enCours = $state<'enonce' | 'word' | 'corrige' | null>(null);
   let erreur = $state('');
   /** Bilan seul (fiche sans opération) : pas de code papier ; le corrigé est celui de la fiche. */
   const bilanSeul = $derived(estBilanSeul(ex));
@@ -31,20 +31,29 @@
   const vide = $derived(ex.operations.length === 0 && !bilanSeul && !sansJournal);
   const aCorrige = $derived((ex.corrige?.length ?? 0) > 0 || bilanSeul);
 
-  async function imprimer(quoi: 'enonce' | 'corrige') {
+  async function imprimer(quoi: 'enonce' | 'word' | 'corrige') {
     erreur = '';
     enCours = quoi;
+    const papier = forme === 'logiciel' || bilanSeul || sansJournal ? undefined : (forme as VarianteCode);
     try {
+      if (quoi === 'word') {
+        // Énoncé modifiable (demande de l'enseignant du 02.12.2026) : même contenu que le PDF.
+        const w = await import('../../pdf/dossier-word');
+        const { TYPE_DOCX } = await import('../../pdf/word');
+        const nom = nomFichier([ex.raisonSociale, 'enonce'], '.docx');
+        telechargerBlob(nom, new Blob([w.genererWordDossier(ex, plan, nom, papier, evaluation && forme !== 'logiciel')], { type: TYPE_DOCX }));
+        return;
+      }
       const m = await import('../../pdf/dossier');
       if (quoi === 'enonce') {
         const nom = nomFichier([ex.raisonSociale, 'enonce'], '.pdf');
-        telechargerBlob(nom, await m.genererPdfDossier(ex, plan, nom, forme === 'logiciel' || bilanSeul || sansJournal ? undefined : (forme as VarianteCode), evaluation && forme !== 'logiciel'));
+        telechargerBlob(nom, await m.genererPdfDossier(ex, plan, nom, papier, evaluation && forme !== 'logiciel'));
       } else {
         const nom = nomFichier([ex.raisonSociale, 'corrige'], '.pdf');
         telechargerBlob(nom, await m.genererPdfCorrige(ex, plan, nom, complements));
       }
     } catch (e) {
-      erreur = `Le PDF n'a pas pu être créé : ${e instanceof Error ? e.message : String(e)}`;
+      erreur = `${quoi === 'word' ? 'Le document Word' : 'Le PDF'} n'a pas pu être créé : ${e instanceof Error ? e.message : String(e)}`;
     } finally {
       enCours = null;
     }
@@ -75,6 +84,7 @@
   {/if}
   <div class="boutons">
     <button type="button" class="btn btn-principal" disabled={enCours !== null || vide} onclick={() => imprimer('enonce')}>{enCours === 'enonce' ? 'Création…' : "Imprimer l'énoncé (PDF)"}</button>
+    <button type="button" class="btn" disabled={enCours !== null || vide} onclick={() => imprimer('word')}>{enCours === 'word' ? 'Création…' : "Énoncé modifiable (Word)"}</button>
     {#if avecCorrige && !sansJournal}<button type="button" class="btn" disabled={enCours !== null || !aCorrige} onclick={() => imprimer('corrige')}>{enCours === 'corrige' ? 'Création…' : 'Imprimer le corrigé (PDF)'}</button>{/if}
   </div>
   {#if vide}<p class="discret petit">Ajoutez d'abord des opérations à l'énoncé.</p>
