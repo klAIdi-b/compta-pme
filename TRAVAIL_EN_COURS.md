@@ -286,11 +286,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   « Imprimer l'énoncé » dans la barre de l'exercice choisi (`Accueil.svelte`), panneau `ImprimerExercice.svelte` chargé
   à la demande ; corrigé seulement avec l'espace enseignant déverrouillé ; exercice reçu par fichier : énoncé sans code
   papier. Les exercices sans journal (Facturation, Budget, `estSansJournal`) s'impriment aussi : situation, consignes,
-  données de base et documents à établir (numéro et consigne seulement). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026.
+  données de base et documents à établir (numéro et consigne seulement). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026 (PR 45), site des élèves vérifié.
   Non imprimé : les étapes débiteurs, créanciers, stock et pièces du module Facturation (faites dans le logiciel).
 - Comparaison avec lacompta.ch (02.12.2026) : cours en ligne et Journalizer (environ 70 exercices de journal, correction
   à la fin, passage par un compte intermédiaire accepté ; licence sans modification). Idée retenue à la demande de
   l'enseignant : en fin de chapitre de théorie, « D'autres exercices sur ce chapitre » (`exercicesDuChapitre`,
   `programme.ts` ; quatre au plus, sans répéter « Pour s'exercer », classés par nombre d'opérations du chapitre ; un
-  clic choisit l'exercice dans la liste, `etat.exerciceCible` ; année du lecteur, au moins deux opérations ou le quart de l'exercice, caché pendant une évaluation). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026. Idée en attente : une entreprise fil rouge
+  clic choisit l'exercice dans la liste, `etat.exerciceCible` ; année du lecteur, au moins deux opérations ou le quart de l'exercice, caché pendant une évaluation). Relu, corrections appliquées. Fusionné dans `main` le 02.12.2026 (PR 45), site des élèves vérifié. Idée en attente : une entreprise fil rouge
   dans les exemples de la théorie (contenu à soumettre chapitre par chapitre).
