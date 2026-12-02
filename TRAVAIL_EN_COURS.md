@@ -213,7 +213,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   figurent dans ses corrigés (1176, 6950, 1060) ; escompte avec correction de la TVA admis dans l'option Finances ;
   salaires comme le corrigé c136 ; vente d'immobilisation au programme (c167) ; SA et titres en option Finances ;
   organisation en étapes (maquette `etapes-finances.html`, à valider).
-  Lot A fait sur `apercu`, non commité : Imprimerie Rossetti (intérêts, coupons, dividendes, impôt anticipé ;
+  Lot A (commité ba3e028, fusionné dans `main` le 02.12.2026, PR 44) : Imprimerie Rossetti (intérêts, coupons, dividendes, impôt anticipé ;
   `src/data/exercices-finances.ts`), module Apprendre « Intérêts et impôt anticipé » (générateur `impot-anticipe`,
   leçon). Vérifié par l'expert-comptable et le relecteur (corrections appliquées). Reste : lots B (TVA, escomptes avec
   TVA), C (salaires), D (amortissements et vente), E (SA et titres) ; étapes après validation de la maquette.
@@ -221,7 +221,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 - Facturation plus proche de la pratique (demande de l'enseignant du 01.12.2026, construit sans maquette à sa demande) :
   onglet « Données de base » du module (liste de prix, clients, conditions ; PDF et CSV pour Excel,
   `src/engine/donnees-base.ts`, `DonneesBase.svelte`) ; bons de commande, bulletins de livraison et de retour en PDF
-  (`src/pdf/document-recu.ts`) ; articles choisis par « code · désignation ». Relu, corrections appliquées. Non commité.
+  (`src/pdf/document-recu.ts`) ; articles choisis par « code · désignation ». Relu, corrections appliquées. Commité (ba3e028), fusionné dans `main` le 02.12.2026 (PR 44).
   Pistes suivantes proposées : niveau « contrôle » (facture préparée depuis le bulletin, écarts à trouver) ; fichier
   des fournisseurs dans les données de base.
 - Rubrique « Comme en entreprise » (demande de l'enseignant du 01.12.2026, construite sans maquette à sa demande) :
@@ -233,7 +233,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   montants de huit documents ; totaux contrôlés d'après ses propres montants), vérifié et relu. Un exercice sans
   journal ne laisse plus ouvrir par l'adresse ou Ctrl + K une vue hors du menu. Commité (24e8c73). Troisième exercice
   (02.12.2026) : Librairie Mendes, la boîte de pièces de janvier (12 pièces, fiche « Tri des pièces » `src/engine/tri.ts`,
-  `FicheTri.svelte` ; journal fermé tant que le tri n'est pas juste ; 7 pièces à comptabiliser). Non commité. Entraînement seulement : indice et solution sur un choix faux, pas de variante ni d'évaluation. À venir : versions « pièces » des exercices, clôture contrôlée.
+  `FicheTri.svelte` ; journal fermé tant que le tri n'est pas juste ; 7 pièces à comptabiliser). Commité (40b1d3b). Les trois exercices sont fusionnés dans `main` le 02.12.2026 (PR 44), site des élèves vérifié. Entraînement seulement : indice et solution sur un choix faux, pas de variante ni d'évaluation. À venir : versions « pièces » des exercices, clôture contrôlée.
   Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
 - Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
   (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).
