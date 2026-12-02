@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { etat } from '../etat.svelte';
   import { lireProgression } from '../../io/apprendre';
   import { aRevoir } from '../../engine/revision';
@@ -374,6 +374,20 @@
   let nom = $state(depart?.eleve.nom ?? '');
   let classe = $state(depart?.eleve.classe ?? '');
   let choix = $state(exLien?.id ?? depart?.exercice.id ?? '');
+  /** Panneau « Imprimer l'énoncé » de l'exercice choisi : il s'ouvre au-dessus de la barre, amené à l'écran. */
+  let imprimerOuvert = $state(false);
+  async function basculerImpression() {
+    imprimerOuvert = !imprimerOuvert;
+    if (!imprimerOuvert) return;
+    await tick();
+    const titre = document.getElementById('titre-impression');
+    titre?.scrollIntoView({ block: 'center' });
+    titre?.focus({ preventScroll: true });
+  }
+  function fermerImpression() {
+    imprimerOuvert = false;
+    document.getElementById('bouton-imprimer')?.focus();
+  }
   let erreurs = $state<string[]>([]);
   /** Un autre élève sur le même ordinateur : confirmation avant d'effacer le travail enregistré. */
   let confirmer = $state(false);
@@ -510,6 +524,16 @@
   ]
     .map((x) => ({ ...x, ex: exercicesDemo.find((e) => e.id === x.id) }))
     .filter((x): x is { id: string; etape: string; ex: Exercice } => !!x.ex);
+  // Exercice demandé depuis la théorie (« S'exercer sur ce chapitre ») : choisi dans la liste, comme le fil rouge.
+  $effect(() => {
+    const id = etat.exerciceCible;
+    if (!id) return;
+    untrack(() => {
+      etat.exerciceCible = null;
+      const ex = exercicesDemo.find((e) => e.id === id);
+      if (ex) choisirFilRouge(ex);
+    });
+  });
   function choisirFilRouge(ex: Exercice) {
     choisirFiliere(filiereDe(ex));
     if (filiereDe(ex) === 'CFC') parcoursChoisi = parcoursDe(ex);
@@ -1058,11 +1082,26 @@
           </div>
         </div>
       {:else}
+        {#if imprimerOuvert && exChoisi}
+          <!-- Énoncé à imprimer depuis la liste (demande de l'enseignant du 02.12.2026) ; corrigé seulement pour l'enseignant. -->
+          {@const duCatalogue = exercicesDemo.includes(exChoisi)}
+          <section class="panneau-impression" id="panneau-impression" aria-labelledby="titre-impression">
+            <div class="entete-impression">
+              <h3 id="titre-impression" tabindex="-1">Imprimer « {exChoisi.titre} »</h3>
+              <button type="button" class="btn btn-petit" onclick={fermerImpression}>Fermer</button>
+            </div>
+            {#key exChoisi.id}<Differe charger={() => import('../composants/ImprimerExercice.svelte')} props={{ ex: exChoisi, avecCorrige: enseignant.deverrouille && duCatalogue, sansCode: !duCatalogue }} />{/key}
+            {#if !enseignant.deverrouille}<p class="discret petit">Enseignants : le corrigé s'imprime dans l'espace enseignant, onglet « Dossiers ».</p>{/if}
+          </section>
+        {/if}
         <div class="actions">
           <span class="choisi-texte">
             {#if exChoisi}<span class="discret">Exercice choisi :</span> <b>{exChoisi.titre}</b>{:else}<span class="discret">Choisissez un exercice dans la liste.</span>{/if}
           </span>
-          <button type="submit" class="btn btn-principal btn-grand">{exChoisi && etat.sessionDe(exChoisi.id) ? 'Reprendre' : 'Commencer'}</button>
+          <span class="boutons-actions">
+            <button type="button" id="bouton-imprimer" class="btn" disabled={!exChoisi} aria-expanded={imprimerOuvert && !!exChoisi} aria-controls="panneau-impression" onclick={basculerImpression}>Imprimer l'énoncé</button>
+            <button type="submit" class="btn btn-principal btn-grand">{exChoisi && etat.sessionDe(exChoisi.id) ? 'Reprendre' : 'Commencer'}</button>
+          </span>
         </div>
       {/if}
     </form>
@@ -1291,6 +1330,17 @@
     border-radius: 0 0 var(--rayon) var(--rayon);
   }
   .choisi-texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .boutons-actions { display: flex; gap: var(--e-2); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .panneau-impression { margin: 0 var(--e-4) var(--e-3); padding: var(--e-3) var(--e-4); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); background: var(--c-fond); display: grid; gap: var(--e-2); }
+  .entete-impression { display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); }
+  .entete-impression h3 { margin: 0; font-size: var(--t-15); }
+  .panneau-impression .petit { margin: 0; }
+  .entete-impression h3:focus { outline: none; }
+  @media (max-width: 640px) {
+    .actions { flex-wrap: wrap; }
+    .boutons-actions { width: 100%; }
+    .boutons-actions .btn { flex: 1; justify-content: center; }
+  }
   .actions-confirmation { display: flex; gap: 8px; margin-top: 10px; }
   .pied-page { text-align: center; margin: 28px 0 0; }
   .porte-espace { font-size: var(--t-12); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-action-fonce); }
