@@ -332,7 +332,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## Énoncé en Word et guide de l'évaluation (02.12.2026)
 
-- Commité (b9bf42b) et publié sur la prévisualisation le 02.12.2026 ; fusion dans `main` à décider par l'enseignant.
+- Commité (b9bf42b), publié sur la prévisualisation le 02.12.2026, fusionné dans `main` le 03.12.2026 sur l'accord de
+  l'enseignant (PR 47), site des élèves vérifié.
 
 - Demande de l'enseignant du 02.12.2026 : énoncés téléchargeables en Word (mise en page du PDF parfois fautive, PDF
   non modifiable) et guide pour faire passer une évaluation et suivre les élèves.
