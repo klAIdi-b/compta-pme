@@ -188,7 +188,7 @@
           </button>
         {/if}
       {:else if triAFaire}
-        <button class="btn btn-principal btn-grand" onclick={() => etat.aller('tri')}>Trier les pièces</button>
+        <button class="btn btn-principal btn-grand" onclick={() => etat.aller('tri')}>{s.exercice.parametres.genreTri === 'factures' ? 'Contrôler les factures' : 'Trier les pièces'}</button>
       {:else if total > 0}
         <button class="btn btn-principal btn-grand" onclick={() => etat.commencerSaisie()}>
           {s.dossier.ecritures.some((e) => !e.automatique) ? 'Continuer la saisie' : 'Commencer la saisie'}

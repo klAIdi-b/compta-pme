@@ -240,6 +240,203 @@ describe('exercices « Comme en entreprise »', () => {
     expect(JSON.stringify(t6)).not.toContain('Amortissement 2026');
   });
 
+  it('Comptoir Berthoud : les comptes concordent avec les factures ouvertes au 31.03', async () => {
+    const { marchandisesComptoirBerthoud: ex } = await import('../src/data/exercices-entreprise');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    let d = creerDossier(ex, plan);
+    ex.corrige!.forEach((c, i) => {
+      const op = ex.operations.find((o) => o.numero === c.piece)!;
+      const r = ajouterEcriture(d, { id: `E${i}`, date: op.date, piece: c.piece, libelle: 'x', lignes: c.lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+    });
+    expect(balance(d).equilibree).toBe(true);
+    expect(ex.introduction).toContain("17'860.80");
+    expect(soldeDe(d, '1020')).toBe(chf(17860.8));
+    expect(soldeDe(d, '1100')).toBe(chf(5050)); // Vieux-Carouge 2'850.00 + Glycines 2'200.00
+    expect(soldeDe(d, '2000')).toBe(-chf(5140)); // Cuisinox C-4512
+    expect(soldeDe(d, '2010')).toBe(-chf(190));
+    // Chaque montant de la pièce se retrouve dans le corrigé (escomptes calculés après la note de crédit).
+    expect(JSON.stringify(ex.operations[6]!.piece)).toContain(String(chf(2646)));
+    expect(JSON.stringify(ex.operations[8]!.piece)).toContain(String(chf(2606.8)));
+    // Transport en 2010 admis en variante.
+    const r = ajouterEcriture(creerDossier(ex, plan), { id: 'E1', date: '2026-03-03', piece: '1', libelle: 'x', lignes: [
+      { debit: '4200', credit: '2000', montant: chf(5200) }, { debit: '4270', credit: '2010', montant: chf(180) }] });
+    if (!r.ok) throw new Error(r.erreurs.join());
+    expect(corrigerCopie(ex, r.valeur).operations.find((o) => o.piece === '1')!.diagnostic).toBe('juste');
+    // Avec cette variante, les soldes annoncés dans la consigne pour ce cas (relecture de l'expert-comptable).
+    expect(ex.introduction).toContain("4'960.00");
+    expect(ex.introduction).toContain("370.00");
+    expect(chf(5380 - 240 - 180)).toBe(chf(4960));
+    // Rabais obtenu en 4200 admis (décision du 29.11.2026).
+    const r6 = ajouterEcriture(creerDossier(ex, plan), { id: 'E6', date: '2026-03-12', piece: '6', libelle: 'x', lignes: [{ debit: '2000', credit: '4200', montant: chf(300) }] });
+    if (!r6.ok) throw new Error(r6.erreurs.join());
+    expect(corrigerCopie(ex, r6.valeur).operations.find((o) => o.piece === '6')!.diagnostic).toBe('juste');
+  });
+
+  it('Sport Brunner : factures contrôlées, puis comptabilisées avec les notes de crédit', async () => {
+    const { facturesSportBrunner: ex } = await import('../src/data/exercices-entreprise');
+    const { controlerTri, estRetenue, MOTIFS_GENRE, piecesImprimees, triTermine } = await import('../src/engine/tri');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    const tri = ex.parametres.tri!;
+    expect(ex.parametres.genreTri).toBe('factures');
+    // Une facture conforme, chaque écart une fois, un doublon ; toutes les factures sauf le doublon sont des opérations.
+    expect(tri.map((p) => p.attendu)).toEqual(MOTIFS_GENRE.factures);
+    expect(tri.filter((p) => estRetenue('factures', p.attendu)).map((p) => p.numero)).toEqual(['1', '2', '3', '4', '5']);
+    expect(controlerTri(tri, [...ex.operations, { numero: '6' }], 'factures')).toEqual(["Contrôle des factures : l'opération 6 n'est pas une pièce à comptabiliser."]);
+    expect(controlerTri(tri, ex.operations.filter((o) => o.numero !== '3'), 'factures')).toEqual(["Contrôle des factures : la pièce 3 est à comptabiliser mais n'est pas une opération."]);
+    // Un motif de la boîte n'est pas proposé dans le contrôle des factures.
+    expect(controlerTri([{ ...tri[0]!, attendu: 'prive' }], ex.operations.filter((o) => o.numero !== '1'), 'factures')).toContain(
+      "Contrôle des factures : la pièce 1 attend un motif qui n'est pas proposé.",
+    );
+    // Le journal s'ouvre quand toutes les factures sont bien contrôlées.
+    const juste = Object.fromEntries(tri.map((p) => [`tri:${p.numero}`, p.attendu]));
+    expect(triTermine(tri, juste, true)).toBe(true);
+    expect(triTermine(tri, { ...juste, 'tri:4': 'conforme' }, true)).toBe(false);
+    // Le total imprimé de la facture 4 est faux (2'600.00) ; ses lignes donnent 2'500.00.
+    const f4 = tri[3]!.piece;
+    expect(f4.totaux[0]!.montant).toBe(chf(2600));
+    expect(f4.lignes.reduce((t, l) => t + l.montant, 0)).toBe(chf(2500));
+    // Corrigé : dettes fournisseurs 10'405.00, annoncées dans la consigne.
+    let d = creerDossier(ex, plan);
+    ex.corrige!.forEach((c, i) => {
+      const op = ex.operations.find((o) => o.numero === c.piece)!;
+      const r = ajouterEcriture(d, { id: `E${i}`, date: op.date, piece: c.piece, libelle: 'x', lignes: c.lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+    });
+    expect(balance(d).equilibree).toBe(true);
+    expect(ex.introduction).toContain("10'405.00");
+    expect(soldeDe(d, '2000')).toBe(-chf(10405));
+    expect(corrigerCopie(ex, d).operations.every((o) => o.diagnostic === 'juste')).toBe(true);
+    // Notes de crédit 7 à 9 en 4209 admises (décision de l'enseignant du 03.12.2026).
+    for (const [n, montant] of [['7', 475], ['8', 160], ['9', 100]] as const) {
+      const r = ajouterEcriture(creerDossier(ex, plan), { id: `V${n}`, date: '2026-10-28', piece: n, libelle: 'x', lignes: [{ debit: '2000', credit: '4209', montant: chf(montant) }] });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      expect(corrigerCopie(ex, r.valeur).operations.find((o) => o.piece === n)!.diagnostic, n).toBe('juste');
+    }
+    // Énoncé imprimé : six factures, leurs documents joints, puis les quatre notes de crédit.
+    const imprimees = piecesImprimees(tri, ex.operations);
+    expect(imprimees).toHaveLength(6 + 6 + 4);
+    expect(imprimees.filter((p) => p.numero.includes(', '))).toHaveLength(6);
+    expect(imprimees.map((p) => p.numero)).toContain('1, bon de commande');
+    // Libellés et indices propres aux factures ; la boîte garde les siens.
+    const { libelleTri, indiceTri, LIBELLES_TRI, INDICES_TRI } = await import('../src/engine/tri');
+    expect(libelleTri('factures', 'doublon')).toContain('Facture déjà reçue');
+    expect(indiceTri('factures', 'doublon')).toContain('autres factures');
+    expect(libelleTri('boite', 'doublon')).toBe(LIBELLES_TRI.doublon);
+    expect(indiceTri('boite', 'doublon')).toBe(INDICES_TRI.doublon);
+    // Le doublon ne se signale pas par son titre : il faut comparer numéro, date et montant.
+    expect(tri[5]!.piece.titre).toBe(tri[0]!.piece.titre);
+    // Énoncé Word : les factures, les documents joints et les notes de crédit.
+    const { genererWordDossier } = await import('../src/pdf/dossier-word');
+    const { lireZip } = await import('../src/io/zip');
+    const { fichiers } = await lireZip(genererWordDossier(ex, plan, 'enonce.docx'));
+    const xml = new TextDecoder().decode(fichiers.find((x) => x.nom === 'word/document.xml')!.donnees);
+    for (const t of ['Factures et documents', 'BULLETIN DE LIVRAISON', 'NC-ME-310', 'OF-26-118']) expect(xml).toContain(t);
+    const { genererPdfDossier, genererPdfCorrige } = await import('../src/pdf/dossier');
+    const enonce = await (await genererPdfDossier(ex, plan, 'enonce.pdf')).text();
+    expect(enonce.match(/\/Type \/Page(?!s)/g)?.length).toBeGreaterThanOrEqual(1 + 16);
+    expect(await (await genererPdfCorrige(ex, plan, 'corrige.pdf')).text()).toContain('Contr');
+  });
+
+  it('Salon Ferreira : retenues aux 5 centimes, dettes sociales égales aux factures des caisses, puis soldées', async () => {
+    const { salairesSalonFerreira: ex } = await import('../src/data/exercices-entreprise');
+    const { montantRetenue } = await import('../src/engine/salaire');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    const { parcoursDe } = await import('../src/engine/exercice');
+    expect(parcoursDe(ex)).toBe('finances');
+    expect(ex.parametres.ficheSalaire).toBe(true);
+    // Retenues calculées comme la fiche « Décompte de salaire » (taux en centièmes de pour cent).
+    const brutChloe = chf(92 * 28.5);
+    expect(brutChloe).toBe(chf(2622));
+    expect(montantRetenue(chf(4800), 530) + montantRetenue(chf(4800), 110)).toBe(chf(307.2));
+    expect(montantRetenue(brutChloe, 530)).toBe(chf(138.95));
+    expect(montantRetenue(brutChloe, 110)).toBe(chf(28.85));
+    expect(montantRetenue(chf(4800) + brutChloe, 240)).toBe(chf(178.15));
+    // Les heures du relevé font 92 heures.
+    const releve = ex.operations[2]!.piece!;
+    const heures = releve.texte!.filter((x) => x.startsWith('Semaine')).map((x) => parseInt(x.split(' : ')[1]!, 10));
+    expect(heures.reduce((s, h) => s + h, 0)).toBe(92);
+    // Aucun montant de salaire sur les pièces 2 à 4 : brut de Chloé, retenues AVS/AC et charges patronales à calculer.
+    const textes = JSON.stringify(ex.operations.slice(1, 4).map((o) => o.piece));
+    for (const m of [2622, 307.2, 167.8, 3882.8, 2369.2, 948.15, 475, 178.15]) expect(textes).not.toContain(`"montant":${chf(m)}`);
+    let d = creerDossier(ex, plan);
+    ex.corrige!.forEach((c, i) => {
+      const op = ex.operations.find((o) => o.numero === c.piece)!;
+      const r = ajouterEcriture(d, { id: `E${i}`, date: op.date, piece: c.piece, libelle: 'x', lignes: c.lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+      // Avant les paiements : chaque dette sociale égale la facture de sa caisse.
+      if (c.piece === '4') {
+        expect(soldeDe(d, '2170')).toBe(-chf(950));
+        expect(soldeDe(d, '2171')).toBe(-chf(590));
+        expect(soldeDe(d, '2172')).toBe(-chf(178.15));
+        for (const [n, compte] of [[4, '2170'], [5, '2171'], [6, '2172']] as const)
+          expect(ex.operations[n]!.piece!.totaux[0]!.montant).toBe(-soldeDe(d, compte));
+      }
+    });
+    expect(balance(d).equilibree).toBe(true);
+    for (const n of ['2170', '2171', '2172', '1140']) expect(soldeDe(d, n), n).toBe(0);
+    expect(soldeDe(d, '1020')).toBe(chf(27029.85));
+    expect(soldeDe(d, '1000')).toBe(chf(1600));
+    expect(soldeDe(d, '5200')).toBe(chf(7422));
+    expect(soldeDe(d, '5270')).toBe(chf(948.15));
+    const corr = corrigerCopie(ex, d);
+    expect(corr.piecesHorsEnonce).toEqual([]);
+    expect(corr.operations.every((o) => o.diagnostic === 'juste')).toBe(true);
+  });
+
+  it('Fromagerie Vuagnat : formulaire de l\'AFC d\'après les comptes, décompte et paiement soldent la TVA', async () => {
+    const { tvaFromagerieVuagnat: ex } = await import('../src/data/exercices-entreprise');
+    const { formulaireTva } = await import('../src/engine/formulaire-tva');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    const { parcoursDe } = await import('../src/engine/exercice');
+    expect(parcoursDe(ex)).toBe('finances');
+    expect(ex.parametres.formulaireTva).toBe(true);
+    const d0 = creerDossier(ex, plan);
+    const attendu = (fo: ReturnType<typeof formulaireTva>) => {
+      expect(fo.c200).toBe(chf(80000));
+      expect(fo.parTaux.find((t) => t.chiffre === '303')).toMatchObject({ base: chf(20000), impot: chf(1620) });
+      expect(fo.parTaux.find((t) => t.chiffre === '313')).toMatchObject({ base: chf(60000), impot: chf(1560) });
+      expect(fo.c399).toBe(chf(3180));
+      expect(fo.c400).toBe(chf(1584));
+      expect(fo.c405).toBe(chf(874.8));
+      expect(fo.c479).toBe(chf(2458.8));
+      expect(fo.c500).toBe(chf(721.2));
+      expect(fo.c510).toBe(0);
+    };
+    attendu(formulaireTva(d0));
+    expect(soldeDe(d0, '2200')).toBe(-chf(3180));
+    let d = d0;
+    ex.corrige!.forEach((c, i) => {
+      const op = ex.operations.find((o) => o.numero === c.piece)!;
+      const r = ajouterEcriture(d, { id: `E${i}`, date: op.date, piece: c.piece, libelle: 'x', lignes: c.lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+    });
+    expect(balance(d).equilibree).toBe(true);
+    for (const n of ['1170', '1171', '2200', '2205']) expect(soldeDe(d, n), n).toBe(0);
+    expect(soldeDe(d, '1020')).toBe(chf(69374.8));
+    // Le décompte lui-même n'entre pas dans le formulaire.
+    attendu(formulaireTva(d));
+    expect(ex.operations[1]!.piece!.totaux[0]!.montant).toBe(chf(721.2));
+    // Corrigé entièrement juste ; les écritures R1 à R8, déjà passées, ne sont pas signalées hors énoncé.
+    const corr = corrigerCopie(ex, d);
+    expect(corr.piecesHorsEnonce).toEqual([]);
+    expect(corr.operations.every((o) => o.diagnostic === 'juste')).toBe(true);
+    // Trois écritures simples sous la pièce 1 : justes aussi.
+    let d3 = creerDossier(ex, plan);
+    for (const [i, [db, cr, m]] of ([['2200', '1170', 1584], ['2200', '1171', 874.8], ['2200', '2205', 721.2]] as const).entries()) {
+      const r = ajouterEcriture(d3, { id: `S${i}`, date: '2026-09-30', piece: '1', libelle: 'x', lignes: [{ debit: db, credit: cr, montant: chf(m) }] });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d3 = r.valeur;
+    }
+    expect(corrigerCopie(ex, d3).operations.find((o) => o.piece === '1')!.diagnostic).toBe('juste');
+    // Le formulaire reste le même après les trois écritures simples du décompte.
+    attendu(formulaireTva(d3));
+  });
+
   it('ces exercices sont dans le catalogue (affichés seulement dans « Comme en entreprise »)', () => {
     for (const ex of exercicesEntreprise) expect(exercicesDemo).toContain(ex);
   });

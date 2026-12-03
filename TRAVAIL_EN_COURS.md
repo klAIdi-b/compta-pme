@@ -244,6 +244,25 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Lachat (décisions du 02.12.2026) : facture de janvier 6400/2010 admise en variante ; total « Amortissement 2026 »
   retiré du tableau, l'élève calcule les 10 %.
   À venir : versions « pièces » des exercices.
+  Sixième et septième exercices (03.12.2026, propositions validées par l'enseignant, sur `apercu`) :
+  Comptoir Berthoud, les pièces de marchandises de mars (2ème CFC ; 12 pièces : transport 4270, retour, rabais et
+  escompte obtenus et accordés, retour d'un client, frais de ventes, prélèvement ; contrôle final des factures
+  ouvertes ; rabais obtenu en 4200 et transport en 2010 admis), vérifié par l'expert-comptable, quatre corrections
+  appliquées ; Sport Brunner, les factures à contrôler (vérifié par l'expert-comptable et relu) (2ème CFC ; fiche « Contrôle des factures », genre `factures`
+  de la fiche de tri `src/engine/tri.ts`, sans maquette à la demande de l'enseignant ; six factures comparées à la
+  commande, au bulletin de livraison ou à l'offre : conforme, quantité, prix, calcul, remise oubliée, doublon ;
+  factures comptabilisées telles que reçues, puis quatre notes de crédit, 4209 admis en variante pour les corrections
+  de facture, décision du 03.12.2026 ; dettes fournisseurs 10'405.00). Tests de
+  comptage passés à 30 et 23 (un exercice de plus chacun, accord de l'enseignant du 03.12.2026).
+  Huitième et neuvième exercices (03.12.2026, propositions validées par l'enseignant, option Finances) :
+  Salon Ferreira, les salaires de novembre (version A, le mois : un coiffeur au mois avec avance, une coiffeuse à
+  l'heure d'après le relevé des heures, retenues à calculer, charges de l'employeur avec allocations familiales 2172,
+  paiement des trois caisses ; dettes sociales égales aux factures, puis soldées) ; Fromagerie Vuagnat, le décompte TVA
+  du 3e trimestre (écritures récapitulatives R1 à R8 aux taux de 2,6 % et 8,1 %, formulaire de l'AFC, décompte
+  2200/1170, 2200/1171, 2200/2205, paiement ; comptes de TVA soldés). Test de comptage de l'option Finances : 9 → 11
+  (accord de l'enseignant du 03.12.2026).
+  Question ouverte : l'écran TVA montre « Décompte de TVA d'après les soldes actuels » (les montants du décompte)
+  dans tous les exercices ; le masquer quand le formulaire de l'AFC est demandé ?
   Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
 - Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
   (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).
@@ -332,7 +351,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## Énoncé en Word et guide de l'évaluation (02.12.2026)
 
-- Commité (b9bf42b) et publié sur la prévisualisation le 02.12.2026 ; fusion dans `main` à décider par l'enseignant.
+- Commité (b9bf42b), publié sur la prévisualisation le 02.12.2026, fusionné dans `main` le 03.12.2026 sur l'accord de
+  l'enseignant (PR 47), site des élèves vérifié.
 
 - Demande de l'enseignant du 02.12.2026 : énoncés téléchargeables en Word (mise en page du PDF parfois fautive, PDF
   non modifiable) et guide pour faire passer une évaluation et suivre les élèves.

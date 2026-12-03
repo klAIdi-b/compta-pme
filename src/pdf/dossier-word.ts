@@ -13,6 +13,7 @@ import { codeExercice, type VarianteCode } from '../engine/papier';
 import { prixTtcDuModule, tableArticles, tableClients, tableConditions } from '../engine/donnees-base';
 import { consignesEnonce, estDossier, lignesParMasse, texteBilanOuverture } from './dossier';
 import { documentWord, type BlocWord } from './word';
+import { piecesImprimees } from '../engine/tri';
 
 /** Colonnes de nombres d'un tableau d'inventaire : alignées à droite, comme dans le PDF. */
 function colonnesNombres(entetes: string[], lignes: string[][]): number[] {
@@ -152,9 +153,9 @@ export function genererWordDossier(ex: Exercice, planCours: Compte[], nomDocumen
   }
 
   const tri = ex.parametres.tri ?? [];
-  const pages = tri.length ? tri.map((p) => ({ numero: p.numero, date: p.date, texte: `${p.piece.titre} · ${p.piece.emetteur.nom}`, piece: p.piece })) : ex.operations;
+  const pages = tri.length ? piecesImprimees(tri, ex.operations) : ex.operations;
   const dossierPieces = tri.length > 0 || estDossier(ex);
-  b.push({ type: 'titre', texte: tri.length ? 'Pièces de la boîte' : dossierPieces ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)' });
+  b.push({ type: 'titre', texte: tri.length ? (ex.parametres.genreTri === 'factures' ? 'Factures et documents' : 'Pièces de la boîte') : dossierPieces ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)' });
   b.push({
     type: 'tableau',
     entetes: [dossierPieces ? 'Pièce' : 'N°', 'Date', dossierPieces ? 'Document' : 'Opération'],

@@ -18,7 +18,7 @@ import { formatMontant as m } from '../engine/money';
 import { formatDate as dt } from '../engine/dates';
 import { cote, lignesEtat } from './copie';
 import { codeExercice, type VarianteCode } from '../engine/papier';
-import { LIBELLES_TRI } from '../engine/tri';
+import { libelleTri, piecesImprimees } from '../engine/tri';
 import { prixTtcDuModule, tableArticles, tableClients, tableConditions } from '../engine/donnees-base';
 
 /** Exercice accompagné de pièces comptables (même règle que `estDossier` du catalogue, sans charger le catalogue). */
@@ -271,7 +271,11 @@ export function consignesEnonce(ex: Exercice, papier: VarianteCode | undefined, 
         ]
       : [
           `Ouvrez l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices).`,
-          ex.parametres.tri?.length
+          ex.parametres.tri?.length && ex.parametres.genreTri === 'factures'
+            ? "Contrôlez d'abord chaque facture d'achat avec ses documents joints (fiche « Contrôle des factures ») : " +
+              "conforme, ou l'écart constaté. Comptabilisez ensuite les factures telles que reçues, sauf le doublon, puis les " +
+              'notes de crédit obtenues après vos réclamations, en indiquant comme numéro de pièce le numéro du document.'
+            : ex.parametres.tri?.length
             ? 'Triez d\'abord les pièces de la boîte : pour chacune, décidez si elle se comptabilise ou pourquoi elle ' +
               's\'écarte (fiche « Tri des pièces »). Comptabilisez ensuite les pièces retenues dans le journal, en ' +
               'indiquant comme numéro de pièce leur numéro de la boîte.'
@@ -397,9 +401,9 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
 
   // Boîte de pièces à trier : toutes les pièces de la boîte, pas seulement celles qui se comptabilisent.
   const tri = ex.parametres.tri ?? [];
-  const pages = tri.length ? tri.map((p) => ({ numero: p.numero, date: p.date, texte: `${p.piece.titre} · ${p.piece.emetteur.nom}`, piece: p.piece })) : ex.operations;
+  const pages = tri.length ? piecesImprimees(tri, ex.operations) : ex.operations;
   const dossierPieces = tri.length > 0 || estDossier(ex);
-  if (!bilanSeul) y = titreSection(doc, tri.length ? 'Pièces de la boîte' : dossierPieces ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
+  if (!bilanSeul) y = titreSection(doc, tri.length ? (ex.parametres.genreTri === 'factures' ? 'Factures et documents' : 'Pièces de la boîte') : dossierPieces ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
   if (!bilanSeul) autoTable(doc, {
     startY: y,
     margin: { left: MARGE, right: MARGE },
@@ -457,12 +461,12 @@ export async function genererPdfCorrige(
   y += 18;
 
   if (ex.parametres.tri?.length) {
-    y = titreSection(doc, 'Tri des pièces', y);
+    y = titreSection(doc, ex.parametres.genreTri === 'factures' ? 'Contrôle des factures' : 'Tri des pièces', y);
     autoTable(doc, {
       startY: y,
       margin: { left: MARGE, right: MARGE },
       head: [['Pièce', 'Document', 'Décision', 'Raison']],
-      body: ex.parametres.tri.map((p) => [p.numero, `${p.piece.titre} · ${p.piece.emetteur.nom}`, LIBELLES_TRI[p.attendu], p.explication]),
+      body: ex.parametres.tri.map((p) => [p.numero, `${p.piece.titre} · ${p.piece.emetteur.nom}`, libelleTri(ex.parametres.genreTri ?? 'boite', p.attendu), p.explication]),
       styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
       headStyles: { fillColor: BLEU, textColor: 255 },
       columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 46 }, 2: { cellWidth: 40 } },

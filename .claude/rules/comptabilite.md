@@ -29,7 +29,7 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 ## Écritures courantes et conventions du cours
 
 - Facture d'un fournisseur hors marchandises : 2010. Frais de transport sur la facture du fournisseur de marchandises :
-  4270 / 2000, 2010 admis en variante (décision de l'enseignant du 01.12.2026, Torréfaction Ducret). Escompte au paiement en écriture composée : 2000/1020 + 4209,
+  4270 / 2000, 2010 admis en variante (décision de l'enseignant du 01.12.2026, Torréfaction Ducret). Transport facturé à part par un transporteur : 4270 / 2010, 2000 admis en variante (décision du 03.12.2026). Escompte au paiement en écriture composée : 2000/1020 + 4209,
   ou 1020 + 3209/1100. Déductions : 3209 accordées, 4209 obtenues ; frais : 3210 de ventes, 4270 d'achats.
 - TVA : 1170 IP s/marchandises et services, 1171 IP s/investissements et autres charges d'exploitation ; escompte
   avec correction de la TVA (maturité) : accordé 3209 + 2200 au débit, obtenu 4209 + 1170 au crédit.
@@ -132,6 +132,11 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   à sa facture) ; une dépense privée payée par l'entreprise se comptabilise (2850) ; journal ouvert seulement après un
   tri juste ; indice puis « Voir la solution » sur un choix faux ; entraînement seulement (pas d'évaluation, pas de
   variante), tri non noté.
+- Contrôle des factures (genre `factures` de la même fiche, Sport Brunner, accord du 03.12.2026 sans maquette) :
+  conforme, quantité facturée différente de la quantité livrée, prix différent de la commande ou de l'offre, erreur de
+  calcul, remise ou escompte convenu oublié, doublon ; chaque facture se comptabilise telle que reçue (sauf le doublon),
+  puis la note de crédit obtenue après réclamation ; mêmes indice, solution et fermeture du journal que le tri. Note de
+  crédit qui corrige la facture (quantité, prix, calcul) : 2000/4200, 4209 admis en variante (décision du 03.12.2026).
 - Fiches CFC (`fiches-cfc.ts`) : bilan d'ouverture (capital non donné ; seule, sans opération, depuis le 01.12.2026 ; pas de variante d'évaluation ;
   avec `inventaires`, montants tirés de documents d'inventaire et totaux contrôlés d'après les montants de l'élève), marge brute (CAB, CAN, PRAMA, PRAMV),
   échelle des prix (PAB → PVB, chaque étape au centime).

@@ -157,6 +157,7 @@
     !!etat.session && vueEleve(etat.genre) && !!etat.exercice.parametres.tri?.length &&
       !triTermine(etat.exercice.parametres.tri, etat.session.fiches.tri, avecCorrection(etat.session) && !etat.verrouille),
   );
+  const libelleFicheTri = $derived(etat.session && etat.exercice.parametres.genreTri === 'factures' ? 'Contrôle des factures' : 'Tri des pièces');
   $effect(() => {
     if ((sansJournal || triAFaire) && !rubriques.some((r) => r.entrees.some((e) => e.vue === etat.vue))) etat.aller('tableau');
   });
@@ -191,7 +192,7 @@
     }
     // Pièces à trier d'abord : la mission, la fiche de tri et les outils seulement.
     if (triAFaire) {
-      return [{ titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission' }] }, { titre: 'Fiches', entrees: [{ vue: 'tri', libelle: 'Tri des pièces' }] }, { titre: 'Outils', entrees: outils }];
+      return [{ titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission' }] }, { titre: 'Fiches', entrees: [{ vue: 'tri', libelle: libelleFicheTri }] }, { titre: 'Outils', entrees: outils }];
     }
     // Exercice sans journal (fiche seule : budget, facturation, bilan d'ouverture) : la mission, puis les fiches.
     if (etat.session && etat.exercice.operations.length === 0) {
@@ -207,7 +208,7 @@
       { titre: 'États financiers', entrees: [entree('resultat', 'Compte de résultat'), entree('bilan', 'Bilan')] },
       { titre: 'Clôture', entrees: [entree('bouclement', 'Bouclement'), { vue: 'cloture', libelle: "Clôture de l'exercice" }] },
       ...(fichesParcours.length || f.has('bilanOuverture') || f.has('tri')
-        ? [{ titre: 'Fiches', entrees: [...(f.has('tri') ? [{ vue: 'tri' as Vue, libelle: 'Tri des pièces', fait: true }] : []), ...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture" }] : []), ...fichesParcours] }]
+        ? [{ titre: 'Fiches', entrees: [...(f.has('tri') ? [{ vue: 'tri' as Vue, libelle: libelleFicheTri, fait: true }] : []), ...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture" }] : []), ...fichesParcours] }]
         : []),
       { titre: 'Outils', entrees: outils },
     ];

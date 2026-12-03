@@ -3,7 +3,7 @@
 // que dans la rubrique « Comme en entreprise » (`entreprise: true`) ; les exercices existants ne changent pas.
 import type { Exercice } from '../engine/exercice';
 import type { LigneEcriture } from '../engine/dossier';
-import { avisBancaire, facture, noteInterne, ticket, type PieceComptable } from '../engine/pieces';
+import { avisBancaire, facture, noteCredit, noteInterne, quittance, ticket, type PieceComptable } from '../engine/pieces';
 import type { MotifTri } from '../engine/tri';
 import { BANQUE, texteDePiece } from './dossiers/outils';
 
@@ -564,5 +564,505 @@ export const clotureEpicerieLachat: Exercice = {
   corrige: travaux.map((c, i) => ({ piece: String(i + 1), lignes: c.lignes, ...(c.variantes ? { variantes: c.variantes } : {}) })),
 };
 
+// ───────────────────────── Les pièces de marchandises du mois (2ème CFC) ─────────────────────────
+
+const D = (compte: string, francs: number) => ({ debit: compte, credit: null, montant: f(francs) });
+const C = (compte: string, francs: number) => ({ debit: null, credit: compte, montant: f(francs) });
+const comptoir = { nom: 'Comptoir Berthoud', adresse: ['Rue Saint-Joseph 14', '1227 Carouge'] };
+const compteComptoir = 'CH62 0000 4812 3307 5519 2';
+const cuisinox = { nom: 'Cuisinox SA', adresse: ['Chemin du Pont-du-Centenaire 110', '1228 Plan-les-Ouates'] };
+const porcelaine = { nom: 'Porcelaine Romande SA', adresse: ['Rue de Lausanne 64', '1202 Genève'] };
+const vieuxCarouge = { nom: 'Restaurant Le Vieux-Carouge', adresse: ['Place du Marché 3', '1227 Carouge'] };
+const coursiers = { nom: 'Coursiers Genevois Sàrl', adresse: ['Rue des Noirettes 32', '1227 Carouge'] };
+
+const m1 = facture({
+  emetteur: cuisinox, destinataire: comptoir, numero: 'C-4512', date: '2026-03-03',
+  articles: [
+    { designation: 'Casseroles inox 20 cm', quantite: 40, prixUnitaire: f(85) },
+    { designation: 'Poêles antiadhésives 28 cm', quantite: 30, prixUnitaire: f(60) },
+    { designation: 'Frais de transport', prixUnitaire: f(180) },
+  ],
+  mentions: ["Conditions : 30 jours net, ou 2 % d'escompte en cas de paiement dans les 10 jours."],
+});
+const m2 = noteCredit({
+  emetteur: cuisinox, destinataire: comptoir, numero: 'NC-C-4512', date: '2026-03-05',
+  reference: 'facture C-4512 du 03.03.2026', motif: 'Retour de 4 poêles au revêtement défectueux.',
+  articles: [{ designation: 'Poêles antiadhésives 28 cm, retournées', quantite: 4, prixUnitaire: f(60) }],
+});
+const m3 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: comptoir, compte: compteComptoir, date: '2026-03-06',
+  operations: [{ designation: 'Ordre e-banking à Cuisinox SA, facture C-4471 du 04.02.2026', montant: f(8600) }] });
+const m4 = facture({
+  emetteur: porcelaine, destinataire: comptoir, numero: 'PR-2207', date: '2026-03-09',
+  articles: [{ designation: 'Assiettes plates en porcelaine, carton de 24', quantite: 25, prixUnitaire: f(120) }],
+  mentions: ["Conditions : 30 jours net, ou 2 % d'escompte en cas de paiement dans les 10 jours."],
+});
+const m5 = facture({
+  emetteur: comptoir, destinataire: vieuxCarouge, numero: 'F-2026-041', date: '2026-03-10',
+  articles: [
+    { designation: 'Casseroles inox 20 cm', quantite: 12, prixUnitaire: f(140) },
+    { designation: 'Plats à gratin', quantite: 16, prixUnitaire: f(70) },
+  ],
+  mentions: ["Conditions : 30 jours net, ou 2 % d'escompte en cas de paiement dans les 10 jours."],
+});
+const m6 = noteCredit({
+  emetteur: porcelaine, destinataire: comptoir, numero: 'NC-PR-2207', date: '2026-03-12',
+  reference: 'facture PR-2207 du 09.03.2026',
+  motif: 'Suite à votre réclamation (assiettes ébréchées, gardées en magasin), nous vous accordons un rabais de 10 %.',
+  articles: [{ designation: "Rabais de 10 % sur 3'000.00", prixUnitaire: f(300) }],
+});
+const m7 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: comptoir, compte: compteComptoir, date: '2026-03-16',
+  operations: [{ designation: "Ordre e-banking à Porcelaine Romande SA, facture PR-2207, moins la note de crédit et 2 % d'escompte", montant: f(2646) }] });
+const m8 = noteCredit({
+  emetteur: comptoir, destinataire: vieuxCarouge, numero: 'NC-2026-007', date: '2026-03-17',
+  reference: 'facture F-2026-041 du 10.03.2026',
+  motif: 'Livraison arrivée avec trois jours de retard : nous vous accordons un rabais de 5 %.',
+  articles: [{ designation: "Rabais de 5 % sur 2'800.00", prixUnitaire: f(140) }],
+});
+const m9 = avisBancaire({ sens: 'credit', banque: BANQUE, titulaire: comptoir, compte: compteComptoir, date: '2026-03-19',
+  operations: [{ designation: "Virement du Restaurant Le Vieux-Carouge, facture F-2026-041, moins la note de crédit et 2 % d'escompte", montant: f(2606.8) }] });
+const m10 = noteCredit({
+  emetteur: comptoir, destinataire: vieuxCarouge, numero: 'NC-2026-008', date: '2026-03-23',
+  reference: 'facture F-2026-031 du 18.02.2026', motif: 'Reprise de verres à vin livrés en trop, retournés en bon état.',
+  articles: [{ designation: 'Verres à vin, carton de 6', quantite: 10, prixUnitaire: f(35) }],
+});
+const m11 = facture({
+  emetteur: coursiers, destinataire: comptoir, numero: 'CG-26-0318', date: '2026-03-25',
+  articles: [{ designation: 'Livraisons aux clients du Comptoir Berthoud, mars 2026', quantite: 5, prixUnitaire: f(38) }],
+  mentions: ['Payable à 30 jours net.'],
+});
+const m12 = noteInterne({
+  emetteur: comptoir, date: '2026-03-31', numero: 'P-03', titre: 'BON DE PRÉLÈVEMENT',
+  texte: ['Marchandises prises dans le magasin par Sophie Berthoud pour son usage privé, au prix coûtant.'],
+  lignes: [{ designation: 'Service de vaisselle, 6 couverts', montant: f(260) }],
+  totaux: [{ libelle: 'Total au prix coûtant', montant: f(260), fort: true }],
+});
+
+const piecesBerthoud: Controle[] = [
+  // Marchandises et transport sur la même facture : 4200 et 4270 ; 2010 admis pour le transport (règle de Ducret).
+  { piece: m1.piece, texte: 'Facture Cuisinox C-4512', lignes: [D('4200', 5200), D('4270', 180), C('2000', 5380)],
+    variantes: [[D('4200', 5200), C('2000', 5200), D('4270', 180), C('2010', 180)]] },
+  { piece: m2.piece, texte: 'Note de crédit Cuisinox', lignes: s('2000', '4200', 240) },
+  { piece: m3.piece, texte: 'Paiement de la facture C-4471', lignes: s('2000', '1020', 8600) },
+  { piece: m4.piece, texte: 'Facture Porcelaine Romande PR-2207', lignes: s('4200', '2000', 3000) },
+  { piece: m5.piece, texte: 'Facture F-2026-041 au Restaurant Le Vieux-Carouge', lignes: s('1100', '3200', 2800) },
+  // 4200 admis en variante pour un rabais obtenu (décision de l'enseignant du 29.11.2026).
+  { piece: m6.piece, texte: 'Rabais de Porcelaine Romande', lignes: s('2000', '4209', 300), variantes: [s('2000', '4200', 300)] },
+  // 3'000.00 − 300.00 = 2'700.00 ; escompte 2 % = 54.00 ; payé 2'646.00.
+  { piece: m7.piece, texte: 'Paiement de la facture PR-2207', lignes: [D('2000', 2700), C('1020', 2646), C('4209', 54)] },
+  { piece: m8.piece, texte: 'Rabais accordé au Restaurant Le Vieux-Carouge', lignes: s('3209', '1100', 140) },
+  // 2'800.00 − 140.00 = 2'660.00 ; escompte 2 % = 53.20 ; reçu 2'606.80.
+  { piece: m9.piece, texte: 'Paiement de la facture F-2026-041', lignes: [D('1020', 2606.8), D('3209', 53.2), C('1100', 2660)] },
+  { piece: m10.piece, texte: 'Retour de verres du Restaurant Le Vieux-Carouge', lignes: s('3200', '1100', 350) },
+  { piece: m11.piece, texte: 'Facture Coursiers Genevois', lignes: s('3210', '2010', 190) },
+  { piece: m12.piece, texte: 'Prélèvement de marchandises', lignes: s('2850', '3720', 260) },
+];
+
+/**
+ * Pièces de marchandises de mars (2ème CFC, CREME vol. 3, ch. 22) : achats avec transport, retour, rabais et escompte
+ * obtenus ; vente, rabais et escompte accordés, retour d'un client ; frais de ventes ; prélèvement. Contrôle final :
+ * créances 5'050.00 (Vieux-Carouge 2'850.00, Glycines 2'200.00), dettes fournisseurs 5'140.00 (Cuisinox C-4512),
+ * autres dettes 190.00, banque 17'860.80.
+ */
+export const marchandisesComptoirBerthoud: Exercice = {
+  id: 'entreprise-cfc2-comptoir-berthoud-marchandises',
+  titre: 'Comptoir Berthoud — les pièces de marchandises de mars',
+  entreprise: true,
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 1,
+  sujets: ["Frais d'achats", 'Retours', 'Rabais', 'Escomptes', 'Frais de ventes', 'Prélèvement de marchandises', 'Factures ouvertes'],
+  raisonSociale: 'Comptoir Berthoud',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Comptabilisez les douze pièces de mars, dans l'ordre, en indiquant le numéro de la pièce dans la liste (1 à 12) " +
+    "comme numéro de pièce, et non le numéro imprimé sur le document. Lisez chaque document en entier : conditions de " +
+    "paiement, référence de la facture corrigée, motif. À la fin, contrôlez dans la balance que les créances clients, " +
+    "les dettes fournisseurs et les autres dettes correspondent aux factures encore ouvertes au 31.03, et que le compte " +
+    "Banque montre 17'860.80. Si vous avez inscrit le transport de Cuisinox en Autres dettes, les dettes fournisseurs " +
+    "montrent 4'960.00 et les autres dettes 370.00 : c'est juste aussi. La TVA est laissée de côté ; le bouclement " +
+    "n'est pas demandé.",
+  situation:
+    "Sophie Berthoud tient le Comptoir Berthoud, un magasin d'articles de cuisine à Carouge. Elle vend au magasin et " +
+    "livre des restaurants et des pensions, sur facture. Ses fournisseurs lui accordent un escompte si elle paie dans " +
+    "les dix jours ; elle fait de même avec ses clients.\n\n" +
+    "Le bilan d'ouverture présente les soldes au 28 février. À cette date, deux factures de clients étaient ouvertes : " +
+    "Restaurant Le Vieux-Carouge, facture F-2026-031, 3'200.00 ; Pension Les Glycines, facture F-2026-028, 2'200.00. " +
+    "Une facture de fournisseur était à payer : Cuisinox SA, facture C-4471, 8'600.00.\n\n" +
+    "Au début d'avril, Mme Berthoud vous remet les pièces de mars. Elle veut savoir, à la fin, qui lui doit encore " +
+    'de l\'argent et ce qu\'elle doit encore payer.',
+  operations: piecesBerthoud.map((c, i) => ({ numero: String(i + 1), date: c.piece.date, texte: texteDePiece(c.piece), piece: c.piece })),
+  ouvertureActif: montants({ '1000': 1800, '1020': 26500, '1100': 5400, '1200': 32000, '1510': 15000 }),
+  ouverturePassif: montants({ '2000': 8600, '2800': 72100 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase },
+  corrige: piecesBerthoud.map((c, i) => ({ piece: String(i + 1), lignes: c.lignes, ...(c.variantes ? { variantes: c.variantes } : {}) })),
+};
+
+// ───────────────────────── Les factures à contrôler (2ème CFC) ─────────────────────────
+
+const brunner = { nom: 'Sport Brunner', adresse: ['Route du Grand-Lancy 41', '1212 Grand-Lancy'] };
+const alpina = { nom: 'Alpina Sport SA', adresse: ['Rue des Moulins 7', '1950 Sion'] };
+const textiles = { nom: 'Textiles du Jura Sàrl', adresse: ['Rue de la Gare 22', '2800 Delémont'] };
+const montagne = { nom: 'Montagne Équipement SA', adresse: ['Avenue de la Gare 15', '1003 Lausanne'] };
+const conditions30 = ['Payable à 30 jours net.'];
+
+// Facture 1 : conforme (commande et bulletin de livraison concordent).
+const k1 = facture({
+  emetteur: alpina, destinataire: brunner, numero: 'A-771', date: '2026-10-05',
+  articles: [{ designation: 'Skis de fond classiques, avec fixations', quantite: 20, prixUnitaire: f(180) }],
+  mentions: conditions30,
+});
+const k1c = noteInterne({
+  emetteur: brunner, destinataire: alpina, date: '2026-09-21', numero: 'CMD-26-041', titre: 'BON DE COMMANDE',
+  texte: ['Commande selon votre liste de prix 2026-2027.'],
+  lignes: [{ designation: 'Skis de fond classiques, avec fixations', quantite: '20', prixUnitaire: f(180), montant: f(3600) }],
+  totaux: [{ libelle: 'Total de la commande', montant: f(3600), fort: true }],
+});
+const k1b = noteInterne({
+  emetteur: alpina, destinataire: brunner, date: '2026-10-05', numero: 'BL-A-771', titre: 'BULLETIN DE LIVRAISON',
+  texte: ['Livré : 20 paires de skis de fond classiques, avec fixations.', 'Marchandise reçue et contrôlée : M. Brunner.'],
+});
+
+// Facture 2 : 30 vestes facturées, 25 livrées.
+const k2 = facture({
+  emetteur: textiles, destinataire: brunner, numero: 'TJ-0912', date: '2026-10-08',
+  articles: [{ designation: 'Vestes de ski, modèle Chasseral', quantite: 30, prixUnitaire: f(95) }],
+  mentions: conditions30,
+});
+const k2b = noteInterne({
+  emetteur: textiles, destinataire: brunner, date: '2026-10-08', numero: 'BL-TJ-0912', titre: 'BULLETIN DE LIVRAISON',
+  texte: [
+    'Commandé : 30 vestes de ski, modèle Chasseral.',
+    'Livré : 25 vestes. Les 5 vestes manquantes sont en rupture de stock ; elles ne seront pas livrées cette saison.',
+    'Marchandise reçue et contrôlée : M. Brunner.',
+  ],
+});
+
+// Facture 3 : prix de 32.00 au lieu des 28.00 de l'offre.
+const k3 = facture({
+  emetteur: alpina, destinataire: brunner, numero: 'A-779', date: '2026-10-12',
+  articles: [{ designation: 'Bâtons de ski de fond, carbone', quantite: 40, prixUnitaire: f(32) }],
+  mentions: conditions30,
+});
+const k3o = noteInterne({
+  emetteur: alpina, destinataire: brunner, date: '2026-09-15', numero: 'OF-26-118', titre: 'OFFRE',
+  texte: ['Bâtons de ski de fond, carbone : 28.00 la paire dès 30 paires.', 'Offre valable jusqu\'au 31.10.2026, acceptée par votre commande CMD-26-044 du 22.09.2026.'],
+});
+
+// Facture 4 : erreur d'addition (2'600.00 au lieu de 2'500.00).
+const k4f = facture({
+  emetteur: montagne, destinataire: brunner, numero: 'ME-310', date: '2026-10-15',
+  articles: [
+    { designation: 'Gants de ski', quantite: 50, prixUnitaire: f(24) },
+    { designation: 'Casques de ski', quantite: 20, prixUnitaire: f(65) },
+  ],
+  mentions: conditions30,
+});
+const k4 = { piece: { ...k4f.piece, totaux: [{ libelle: 'Total à payer', montant: f(2600), fort: true }] } };
+const k4b = noteInterne({
+  emetteur: montagne, destinataire: brunner, date: '2026-10-15', numero: 'BL-ME-310', titre: 'BULLETIN DE LIVRAISON',
+  texte: ['Livré : 50 paires de gants de ski ; 20 casques de ski.', 'Marchandise reçue et contrôlée : M. Brunner.'],
+});
+
+// Facture 5 : remise de 10 % convenue, oubliée.
+const k5 = facture({
+  emetteur: textiles, destinataire: brunner, numero: 'TJ-0930', date: '2026-10-20',
+  articles: [{ designation: 'Bonnets en laine', quantite: 60, prixUnitaire: f(15) }],
+  mentions: conditions30,
+});
+const k5c = noteInterne({
+  emetteur: brunner, destinataire: textiles, date: '2026-10-06', numero: 'CMD-26-047', titre: 'BON DE COMMANDE',
+  texte: ['Conditions convenues par téléphone le 05.10.2026 avec M. Schaller : remise de 10 % pour toute commande de plus de 50 pièces.'],
+  lignes: [{ designation: 'Bonnets en laine', quantite: '60', prixUnitaire: f(15), montant: f(900) }],
+  totaux: [{ libelle: 'Total avant remise', montant: f(900), fort: true }],
+});
+
+// Facture 6 : la facture A-771 envoyée une seconde fois.
+const k6 = facture({
+  emetteur: alpina, destinataire: brunner, numero: 'A-771', date: '2026-10-05',
+  articles: [{ designation: 'Skis de fond classiques, avec fixations', quantite: 20, prixUnitaire: f(180) }],
+  mentions: conditions30,
+});
+
+// Notes de crédit reçues après les réclamations.
+const k7 = noteCredit({
+  emetteur: textiles, destinataire: brunner, numero: 'NC-TJ-0912', date: '2026-10-26',
+  reference: 'facture TJ-0912 du 08.10.2026', motif: 'Suite à votre réclamation : 5 vestes facturées mais non livrées.',
+  articles: [{ designation: 'Vestes de ski, modèle Chasseral, non livrées', quantite: 5, prixUnitaire: f(95) }],
+});
+const k8 = noteCredit({
+  emetteur: alpina, destinataire: brunner, numero: 'NC-A-779', date: '2026-10-27',
+  reference: 'facture A-779 du 12.10.2026', motif: "Suite à votre réclamation : prix de l'offre OF-26-118 (28.00 au lieu de 32.00).",
+  articles: [{ designation: 'Différence de prix sur les bâtons de ski de fond', quantite: 40, prixUnitaire: f(4) }],
+});
+const k9 = noteCredit({
+  emetteur: montagne, destinataire: brunner, numero: 'NC-ME-310', date: '2026-10-28',
+  reference: 'facture ME-310 du 15.10.2026', motif: "Suite à votre réclamation : erreur d'addition du total de la facture.",
+  articles: [{ designation: "Correction du total (2'500.00 au lieu de 2'600.00)", prixUnitaire: f(100) }],
+});
+const k10 = noteCredit({
+  emetteur: textiles, destinataire: brunner, numero: 'NC-TJ-0930', date: '2026-10-29',
+  reference: 'facture TJ-0930 du 20.10.2026', motif: 'Suite à votre réclamation : remise de 10 % convenue pour plus de 50 pièces.',
+  articles: [{ designation: "Remise de 10 % sur 900.00", prixUnitaire: f(90) }],
+});
+
+const facturesBrunner = [
+  { numero: '1', piece: k1.piece, documents: [k1c.piece, k1b.piece], attendu: 'conforme' as MotifTri, lignes: s('4200', '2000', 3600),
+    explication: 'Quantité, prix et total correspondent à la commande et au bulletin de livraison : la facture est visée et comptabilisée.' },
+  { numero: '2', piece: k2.piece, documents: [k2b.piece], attendu: 'quantite' as MotifTri, lignes: s('4200', '2000', 2850),
+    explication: '30 vestes facturées, 25 livrées : on réclame les 5 vestes au fournisseur, qui envoie une note de crédit de 475.00.' },
+  { numero: '3', piece: k3.piece, documents: [k3o.piece], attendu: 'prix' as MotifTri, lignes: s('4200', '2000', 1280),
+    explication: "L'offre acceptée fixe 28.00 la paire, la facture compte 32.00 : on réclame 40 × 4.00 = 160.00." },
+  { numero: '4', piece: k4.piece, documents: [k4b.piece], attendu: 'calcul' as MotifTri, lignes: s('4200', '2000', 2600),
+    explication: "50 × 24.00 = 1'200.00 et 20 × 65.00 = 1'300.00 : le total est 2'500.00, pas 2'600.00. On réclame 100.00." },
+  { numero: '5', piece: k5.piece, documents: [k5c.piece], attendu: 'deduction' as MotifTri, lignes: s('4200', '2000', 900),
+    explication: 'La commande dit 10 % de remise au-delà de 50 pièces ; la facture ne la déduit pas. On réclame 90.00.' },
+  { numero: '6', piece: k6.piece, documents: [], attendu: 'doublon' as MotifTri,
+    explication: 'Même numéro A-771 que la facture 1 : on écarte ce second envoi, sinon la dette serait comptée deux fois.' },
+];
+const notesBrunner = [
+  // Correction de la facture : diminution des achats, 4200 ; 4209 admis en variante (décision de l'enseignant du 03.12.2026).
+  { numero: '7', piece: k7.piece, lignes: s('2000', '4200', 475), variantes: [s('2000', '4209', 475)] },
+  { numero: '8', piece: k8.piece, lignes: s('2000', '4200', 160), variantes: [s('2000', '4209', 160)] },
+  { numero: '9', piece: k9.piece, lignes: s('2000', '4200', 100), variantes: [s('2000', '4209', 100)] },
+  // Remise obtenue : 4209 (4200 admis en variante, décision du 29.11.2026).
+  { numero: '10', piece: k10.piece, lignes: s('2000', '4209', 90), variantes: [s('2000', '4200', 90)] },
+];
+
+/**
+ * Factures d'achat à contrôler (2ème CFC, facturation et paiements) : six factures comparées à la commande, au
+ * bulletin de livraison ou à l'offre (une conforme, quatre écarts, un doublon), puis comptabilisées telles que reçues,
+ * avec les notes de crédit obtenues après réclamation. Dettes fournisseurs au 31.10 : 10'405.00 (Alpina 4'720.00,
+ * Textiles du Jura 3'185.00, Montagne Équipement 2'500.00).
+ */
+export const facturesSportBrunner: Exercice = {
+  id: 'entreprise-cfc2-sport-brunner-factures-a-controler',
+  titre: 'Sport Brunner — les factures à contrôler',
+  entreprise: true,
+  parcours: 'cfc2',
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 1,
+  sujets: ['Contrôle des factures', 'Bulletin de livraison', 'Réclamation', 'Note de crédit', 'Doublon'],
+  raisonSociale: 'Sport Brunner',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Ouvrez d'abord la fiche « Contrôle des factures » : comparez chaque facture avec ses documents joints et dites ce " +
+    "que vous constatez. Le journal s'ouvre quand le contrôle est juste. Comptabilisez alors les factures telles " +
+    "qu'elles ont été reçues (sauf le doublon), puis les notes de crédit 7 à 10 envoyées par les fournisseurs après vos " +
+    "réclamations, en indiquant le numéro du document dans la liste comme numéro de pièce. À la fin, contrôlez dans la " +
+    "balance que les dettes fournisseurs montrent 10'405.00. La TVA est laissée de côté ; le bouclement n'est pas demandé.",
+  situation:
+    "Marco Brunner tient Sport Brunner, un magasin d'articles de sport au Grand-Lancy. En octobre, il prépare la saison " +
+    "d'hiver : skis de fond, bâtons, vestes, gants, casques et bonnets arrivent de trois fournisseurs.\n\n" +
+    "Dans son entreprise, aucune facture n'est comptabilisée sans avoir été contrôlée : on la compare avec la commande, " +
+    "le bulletin de livraison signé à la réception ou l'offre acceptée, et on refait les calculs. Une facture juste " +
+    "reçoit le visa « bon à payer » ; une erreur fait l'objet d'une réclamation, et le fournisseur envoie une note de " +
+    "crédit. M. Brunner vous confie les six factures d'octobre, puis les notes de crédit reçues à la fin du mois.",
+  operations: [
+    ...facturesBrunner.filter((x) => x.lignes).map((x) => ({ numero: x.numero, date: x.piece.date, texte: texteDePiece(x.piece), piece: x.piece })),
+    ...notesBrunner.map((x) => ({ numero: x.numero, date: x.piece.date, texte: texteDePiece(x.piece), piece: x.piece })),
+  ],
+  ouvertureActif: montants({ '1000': 1500, '1020': 30000, '1200': 40000, '1510': 20000 }),
+  ouverturePassif: montants({ '2800': 91500 }),
+  mode: 'entrainement',
+  parametres: {
+    ...parametresBase,
+    genreTri: 'factures',
+    tri: facturesBrunner.map((x) => ({ numero: x.numero, date: x.piece.date, piece: x.piece, documents: x.documents, attendu: x.attendu, explication: x.explication })),
+  },
+  corrige: [
+    ...facturesBrunner.filter((x) => x.lignes).map((x) => ({ piece: x.numero, lignes: x.lignes! })),
+    ...notesBrunner.map((x) => ({ piece: x.numero, lignes: x.lignes, ...(x.variantes ? { variantes: x.variantes } : {}) })),
+  ],
+};
+
+// ───────────────────────── Les salaires du mois (option Finances) ─────────────────────────
+
+const salon = { nom: 'Salon Ferreira', adresse: ['Rue de la Terrassière 27', '1207 Genève'] };
+const compteSalon = 'CH71 0000 4471 6618 2093 4';
+const lucas = { nom: 'M. Lucas Bersier', adresse: ['Rue du Clos 5', '1207 Genève'] };
+const chloe = { nom: 'Mme Chloé Dubuis', adresse: ['Avenue de Frontenex 30', '1207 Genève'] };
+
+const p1 = quittance({
+  emetteur: salon, date: '2026-11-12', numero: 'Q-11', titre: 'QUITTANCE — AVANCE SUR SALAIRE',
+  texte: ['Je soussigné, Lucas Bersier, reconnais avoir reçu en espèces une avance sur mon salaire de novembre.'],
+  montant: f(400), mentions: ['Signé : L. Bersier'],
+});
+const p2 = noteInterne({
+  emetteur: salon, destinataire: lucas, date: '2026-11-30', numero: 'S-11-1', titre: 'SALAIRE DE NOVEMBRE 2026 — LUCAS BERSIER',
+  texte: [
+    'Coiffeur, engagé au mois. Calculez les retenues AVS/AI/APG et AC aux taux de la fiche du personnel, puis le ' +
+      'salaire net. Le salaire net est viré par la banque le 30.11.2026.',
+  ],
+  lignes: [
+    { designation: 'Salaire mensuel brut', montant: f(4800) },
+    { designation: './. Retenue LPP selon le certificat de la caisse de pension', montant: f(210) },
+    { designation: './. Avance en espèces du 12.11.2026', montant: f(400) },
+  ],
+});
+const p3 = noteInterne({
+  emetteur: salon, destinataire: chloe, date: '2026-11-30', numero: 'H-11', titre: 'RELEVÉ DES HEURES — NOVEMBRE 2026 — CHLOÉ DUBUIS',
+  texte: [
+    'Coiffeuse, payée à l\'heure : 28.50 de l\'heure. Heures visées par Mme Ferreira. Calculez le salaire brut, les ' +
+      'retenues et le salaire net, viré par la banque le 30.11.2026.',
+    // Heures seulement, sans montant : le salaire brut reste à calculer.
+    'Semaine du 02.11 au 07.11 : 22 heures.',
+    'Semaine du 09.11 au 14.11 : 24 heures.',
+    'Semaine du 16.11 au 21.11 : 22 heures.',
+    'Semaine du 23.11 au 28.11 : 24 heures.',
+    'Total du mois : 92 heures.',
+  ],
+  mentions: ['Retenue LPP selon le certificat de la caisse de pension : 85.00.'],
+});
+const p4 = noteInterne({
+  emetteur: salon, date: '2026-11-30', numero: 'NI-11', titre: "CHARGES SOCIALES DE L'EMPLOYEUR — NOVEMBRE 2026",
+  texte: [
+    "Calculez la part de l'employeur sur les salaires bruts de novembre et comptabilisez-la : AVS/AI/APG et AC au même " +
+      'taux que les employés ; LPP du même montant que la part des employés ; allocations familiales 2,4 % des salaires ' +
+      "bruts, à la charge de l'employeur seul.",
+  ],
+  mentions: ['Signé : A. Ferreira'],
+});
+const p5 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: salon, compte: compteSalon, date: '2026-12-10',
+  operations: [{ designation: 'Caisse de compensation AVS, facture des cotisations AVS/AI/APG et AC de novembre (parts employés et employeur)', montant: f(950) }] });
+const p6 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: salon, compte: compteSalon, date: '2026-12-10',
+  operations: [{ designation: 'Caisse de pension des métiers de la coiffure, facture des cotisations LPP de novembre (parts employés et employeur)', montant: f(590) }] });
+const p7 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: salon, compte: compteSalon, date: '2026-12-10',
+  operations: [{ designation: "Caisse d'allocations familiales, facture des cotisations de novembre", montant: f(178.15) }] });
+
+// Retenues arrondies aux 5 centimes, employé par employé. Lucas : AVS 254.40, AC 52.80. Chloé : 92 × 28.50 = 2'622.00,
+// AVS 138.95, AC 28.85. Employeur : AVS et AC 475.00, LPP 295.00, ALFA 2,4 % de 7'422.00 = 178.15.
+const piecesFerreira: Controle[] = [
+  { piece: p1.piece, texte: 'Avance en espèces à Lucas Bersier', lignes: s('1140', '1000', 400) },
+  { piece: p2.piece, texte: 'Salaire de novembre de Lucas Bersier', lignes: [D('5200', 4800), C('2170', 307.2), C('2171', 210), C('1140', 400), C('1020', 3882.8)] },
+  { piece: p3.piece, texte: 'Salaire de novembre de Chloé Dubuis', lignes: [D('5200', 2622), C('2170', 167.8), C('2171', 85), C('1020', 2369.2)] },
+  { piece: p4.piece, texte: "Charges sociales de l'employeur", lignes: [D('5270', 948.15), C('2170', 475), C('2171', 295), C('2172', 178.15)] },
+  { piece: p5.piece, texte: 'Paiement à la caisse de compensation', lignes: s('2170', '1020', 950) },
+  { piece: p6.piece, texte: 'Paiement à la caisse de pension', lignes: s('2171', '1020', 590) },
+  { piece: p7.piece, texte: "Paiement à la caisse d'allocations familiales", lignes: s('2172', '1020', 178.15) },
+];
+
+/**
+ * Salaires de novembre d'un salon de coiffure (option Finances) : un employé au mois avec avance, une employée à
+ * l'heure, charges de l'employeur, paiement des trois caisses. Contrôle : 2170 950.00, 2171 590.00 et 2172 178.15
+ * avant les paiements, soldés ensuite ; banque 27'029.85.
+ */
+export const salairesSalonFerreira: Exercice = {
+  id: 'entreprise-cfc2-salon-ferreira-salaires',
+  titre: 'Salon Ferreira — les salaires de novembre',
+  entreprise: true,
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 2,
+  sujets: ['Salaires', 'Salaire horaire', 'Avance sur salaire', "Charges sociales de l'employeur", 'Assurances sociales'],
+  raisonSociale: 'Salon Ferreira',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Comptabilisez les sept pièces dans l'ordre, en indiquant le numéro de la pièce dans la liste (1 à 7) comme numéro " +
+    "de pièce. Les montants des retenues ne sont pas donnés : calculez-les avec la fiche du personnel, en vous aidant " +
+    "de la fiche « Décompte de salaire », et arrondissez chaque retenue aux 5 centimes. Avant de comptabiliser les " +
+    "paiements 5 à 7, contrôlez dans la balance que les comptes Dette AVS, Dette LPP et Dette ALFA montrent les montants " +
+    "facturés par les caisses ; après les paiements, ils doivent être soldés. La TVA est laissée de côté ; le " +
+    "bouclement n'est pas demandé.",
+  situation:
+    "Ana Ferreira tient le Salon Ferreira, un salon de coiffure aux Eaux-Vives. Elle emploie deux personnes. Jusqu'ici, " +
+    "sa fiduciaire préparait les salaires ; depuis novembre, c'est vous qui les calculez et les comptabilisez.\n\n" +
+    "Fiche du personnel :\n" +
+    "• Lucas Bersier, coiffeur, engagé au mois : salaire brut 4'800.00 ; retenue LPP 210.00 selon le certificat de la " +
+    "caisse de pension.\n" +
+    "• Chloé Dubuis, coiffeuse, payée à l'heure : 28.50 de l'heure, selon le relevé des heures du mois ; retenue LPP " +
+    "85.00.\n" +
+    "• Taux de l'année : AVS/AI/APG 5,3 % et AC 1,1 %, retenus sur le salaire brut et payés aussi par l'employeur au " +
+    "même taux ; LPP payée par l'employeur pour le même montant que l'employé ; allocations familiales 2,4 % des " +
+    "salaires bruts, à la charge de l'employeur seul.\n\n" +
+    "Chaque caisse envoie sa facture au début du mois suivant ; Mme Ferreira la paie par e-banking après l'avoir " +
+    "comparée avec la comptabilité.",
+  operations: piecesFerreira.map((c, i) => ({ numero: String(i + 1), date: c.piece.date, texte: c.texte, piece: c.piece })),
+  ouvertureActif: montants({ '1000': 2000, '1020': 35000, '1510': 28000 }),
+  ouverturePassif: montants({ '2000': 1500, '2800': 63500 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, ficheSalaire: true },
+  corrige: piecesFerreira.map((c, i) => ({ piece: String(i + 1), lignes: c.lignes })),
+};
+
+// ───────────────────────── Le décompte TVA du trimestre (option Finances) ─────────────────────────
+
+const fromagerie = { nom: 'Fromagerie Vuagnat', adresse: ['Halles de Rive, Boulevard Helvétique 29', '1207 Genève'] };
+const compteFromagerie = 'CH38 0000 4471 3350 8127 6';
+const v1 = noteInterne({
+  emetteur: fromagerie, date: '2026-09-30', numero: 'TVA-3', titre: 'DÉCOMPTE TVA — 3e TRIMESTRE 2026',
+  texte: [
+    'Période du 01.07.2026 au 30.09.2026, méthode effective. Remplissez le formulaire de décompte de l\'AFC d\'après ' +
+      "les comptes, puis virez l'impôt préalable sur la TVA due et portez le solde en dette envers l'AFC.",
+  ],
+  mentions: ['Délai de remise et de paiement : 30.11.2026.'],
+});
+const v2 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: fromagerie, compte: compteFromagerie, date: '2026-11-25',
+  operations: [{ designation: 'Administration fédérale des contributions, TVA, décompte du 3e trimestre 2026', montant: f(721.2) }] });
+
+/**
+ * Décompte TVA d'un trimestre (option Finances) : écritures récapitulatives déjà passées (ventes à 2,6 % et 8,1 %,
+ * achats, investissement, électricité, loyer sans TVA) ; l'élève remplit le formulaire de l'AFC, vire l'impôt préalable
+ * (1170 1'584.00, 1171 874.80) et le solde (2205 721.20), puis le paie. Comptes 1170, 1171, 2200 et 2205 soldés.
+ */
+export const tvaFromagerieVuagnat: Exercice = {
+  id: 'entreprise-cfc2-fromagerie-vuagnat-decompte-tva',
+  titre: 'Fromagerie Vuagnat — le décompte TVA du 3e trimestre',
+  entreprise: true,
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 2,
+  sujets: ['TVA', 'Décompte TVA', 'Formulaire AFC', 'Impôt préalable', 'Taux réduit'],
+  raisonSociale: 'Fromagerie Vuagnat',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Les pièces R1 à R8, en tête du journal, résument le 3e trimestre. Ouvrez d'abord la balance et l'écran TVA : " +
+    "remplissez le formulaire de décompte de l'AFC d'après les comptes. Comptabilisez ensuite le décompte au 30.09 " +
+    "(pièce 1 : virement de l'impôt préalable sur la TVA due, solde en dette envers l'AFC), puis le paiement (pièce 2). " +
+    "À la fin, contrôlez dans la balance que les comptes d'impôt préalable, TVA due et Dettes AFC sont soldés. Les " +
+    "montants sont comptabilisés au net (hors TVA) ; le bouclement n'est pas demandé.",
+  situation:
+    "Jeanne Vuagnat tient la Fromagerie Vuagnat, aux Halles de Rive. Elle vend des fromages au comptoir, et propose " +
+    "aussi un service traiteur et une petite cave à vins. Elle est assujettie à la TVA selon la méthode effective et " +
+    "établit son décompte chaque trimestre.\n\n" +
+    "Les fromages sont des denrées alimentaires, au taux réduit de 2,6 % ; le service traiteur (buffets préparés et " +
+    "servis chez le client) et les vins sont au taux normal de 8,1 %. Le loyer du magasin n'est pas soumis à la TVA.\n\n" +
+    "Le trimestre est comptabilisé : chaque vente et chaque achat a été enregistré avec sa TVA, au net. Mme Vuagnat " +
+    "vous demande de préparer le décompte à remettre à l'AFC et de comptabiliser son paiement.",
+  operations: [
+    { numero: '1', date: '2026-09-30', texte: 'Décompte TVA du 3e trimestre 2026', piece: v1.piece },
+    { numero: '2', date: '2026-11-25', texte: 'Paiement de la TVA du 3e trimestre', piece: v2.piece },
+  ],
+  ecrituresAutomatiques: [
+    { date: '2026-09-30', piece: 'R1', libelle: 'Ventes de fromages au comptoir, TVA 2,6 %', lignes: [D('1020', 61560), C('3200', 60000), C('2200', 1560)] },
+    { date: '2026-09-30', piece: 'R2', libelle: 'Ventes du traiteur et de vins, TVA 8,1 %', lignes: [D('1020', 21620), C('3200', 20000), C('2200', 1620)] },
+    { date: '2026-09-30', piece: 'R3', libelle: 'Achats de fromages, TVA 2,6 %', lignes: [D('4200', 36000), D('1170', 936), C('2000', 36936)] },
+    { date: '2026-09-30', piece: 'R4', libelle: 'Achats de vins, TVA 8,1 %', lignes: [D('4200', 8000), D('1170', 648), C('2000', 8648)] },
+    { date: '2026-09-30', piece: 'R5', libelle: 'Achat d\'une vitrine réfrigérée, TVA 8,1 %', lignes: [D('1510', 9000), D('1171', 729), C('2010', 9729)] },
+    { date: '2026-09-30', piece: 'R6', libelle: "Factures d'électricité du trimestre, TVA 8,1 %", lignes: [D('6400', 1800), D('1171', 145.8), C('2010', 1945.8)] },
+    { date: '2026-09-30', piece: 'R7', libelle: 'Loyers du magasin, juillet à septembre, sans TVA', lignes: s('6000', '1020', 7500) },
+    { date: '2026-09-30', piece: 'R8', libelle: 'Paiements des fournisseurs de marchandises', lignes: s('2000', '1020', 45584) },
+  ],
+  ouvertureActif: montants({ '1000': 3000, '1020': 40000, '1200': 25000, '1510': 20000 }),
+  ouverturePassif: montants({ '2000': 15000, '2800': 73000 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, tvaMethode: 'net', formulaireTva: true },
+  corrige: [
+    // Écriture composée ; les trois écritures simples 2200/1170, 2200/1171 et 2200/2205 sous la pièce 1 sont équivalentes.
+    { piece: '1', lignes: [D('2200', 3180), C('1170', 1584), C('1171', 874.8), C('2205', 721.2)] },
+    { piece: '2', lignes: s('2205', '1020', 721.2) },
+  ],
+};
+
 /** Exercices « Comme en entreprise », dans l'ordre des années. */
-export const exercicesEntreprise: Exercice[] = [releveVeloGillieron, inventairesPapeterieBonnet, boiteLibrairieMendes, clotureFleursRochat, clotureEpicerieLachat];
+export const exercicesEntreprise: Exercice[] = [releveVeloGillieron, inventairesPapeterieBonnet, boiteLibrairieMendes, clotureFleursRochat, clotureEpicerieLachat, marchandisesComptoirBerthoud, facturesSportBrunner, salairesSalonFerreira, tvaFromagerieVuagnat];
