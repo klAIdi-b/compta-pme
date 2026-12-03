@@ -244,6 +244,16 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Lachat (décisions du 02.12.2026) : facture de janvier 6400/2010 admise en variante ; total « Amortissement 2026 »
   retiré du tableau, l'élève calcule les 10 %.
   À venir : versions « pièces » des exercices.
+  Sixième et septième exercices (03.12.2026, propositions validées par l'enseignant, sur `apercu`) :
+  Comptoir Berthoud, les pièces de marchandises de mars (2ème CFC ; 12 pièces : transport 4270, retour, rabais et
+  escompte obtenus et accordés, retour d'un client, frais de ventes, prélèvement ; contrôle final des factures
+  ouvertes ; rabais obtenu en 4200 et transport en 2010 admis), vérifié par l'expert-comptable, quatre corrections
+  appliquées ; Sport Brunner, les factures à contrôler (vérifié par l'expert-comptable et relu) (2ème CFC ; fiche « Contrôle des factures », genre `factures`
+  de la fiche de tri `src/engine/tri.ts`, sans maquette à la demande de l'enseignant ; six factures comparées à la
+  commande, au bulletin de livraison ou à l'offre : conforme, quantité, prix, calcul, remise oubliée, doublon ;
+  factures comptabilisées telles que reçues, puis quatre notes de crédit, 4209 admis en variante pour les corrections
+  de facture, décision du 03.12.2026 ; dettes fournisseurs 10'405.00). Tests de
+  comptage passés à 30 et 23 (un exercice de plus chacun, accord de l'enseignant du 03.12.2026).
   Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
 - Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
   (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).

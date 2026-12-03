@@ -46,7 +46,10 @@ export const GUIDE: PartieGuide[] = [
                 "de la banque, factures, inventaires), on les comptabilise, puis on contrôle que tout concorde (par exemple le compte " +
                 "Banque avec le solde du relevé). Dans « la boîte de pièces », une fiche « Tri des pièces » vient d'abord : pour " +
                 "chaque pièce, décidez si elle se comptabilise ou pourquoi elle s'écarte (doublon, dépense privée, déjà " +
-                "comptabilisée, offre) ; le journal s'ouvre quand le tri est juste. Dans « contrôler les comptes avant de boucler », " +
+                "comptabilisée, offre) ; le journal s'ouvre quand le tri est juste. Dans « les factures à contrôler », la fiche " +
+                "« Contrôle des factures » vient d'abord : comparez chaque facture avec la commande, le bulletin de livraison ou " +
+                "l'offre joints, et dites si elle est conforme ou quel écart vous trouvez ; vous comptabilisez ensuite les " +
+                "factures telles que reçues, puis les notes de crédit obtenues après les réclamations. Dans « contrôler les comptes avant de boucler », " +
                 "l'année est déjà comptabilisée : comparez chaque document de contrôle au 31.12 (comptage de caisse, relevé, listes) " +
                 "avec le solde du compte, comptabilisez ce qui manque sous le numéro du contrôle, puis bouclez. En 2ème CFC, " +
                 "« les travaux de clôture » partent de documents (inventaire du stock, acte de défaut de biens, liste des clients, " +
