@@ -244,7 +244,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Lachat (décisions du 02.12.2026) : facture de janvier 6400/2010 admise en variante ; total « Amortissement 2026 »
   retiré du tableau, l'élève calcule les 10 %.
   À venir : versions « pièces » des exercices.
-  Sixième et septième exercices (03.12.2026, propositions validées par l'enseignant, sur `apercu`) :
+  Sixième à neuvième exercices et règle du transport facturé à part (4270/2010, 2000 admis) : publiés sur la
+  prévisualisation et fusionnés dans `main` le 03.12.2026 à la demande de l'enseignant (PR 48), site des élèves vérifié.
+  Évaluations notées (03.12.2026, hors dépôt, dossier réservé à l'école) : huit évaluations en versions A et B, dont
+  deux de l'option Finances (salaires d'après le corrigé c136, TVA d'un trimestre d'après le c112) ; les quatre
+  évaluations CFC rapprochées des fiches du cours ; vérifiées par l'expert-comptable. À reporter dans
+  `.claude/rules/comptabilite.md` (ligne des salaires) : conventions du c136 validées le 03.12.2026 pour l'option
+  Finances (allocation familiale versée avec le salaire au débit de 2172 ; retenue LAA AANP au crédit de 5270, prime
+  5270/1020 ; frais d'administration AVS ; LPP sur le salaire coordonné ; frais non soumis dans 5200).
+  Sixième et septième exercices (03.12.2026, propositions validées par l'enseignant) :
   Comptoir Berthoud, les pièces de marchandises de mars (2ème CFC ; 12 pièces : transport 4270, retour, rabais et
   escompte obtenus et accordés, retour d'un client, frais de ventes, prélèvement ; contrôle final des factures
   ouvertes ; rabais obtenu en 4200 et transport en 2010 admis), vérifié par l'expert-comptable, quatre corrections
