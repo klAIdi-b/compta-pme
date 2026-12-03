@@ -24,9 +24,9 @@ describe('parcours des exercices', () => {
     expect(cfc2.filter((e) => !e.plusLoin)).toHaveLength(23); // + Berthoud et Brunner (« Comme en entreprise ») : 03.12.2026 ; + Mabillard, Bonvin, Chevalley, Favez, Animalerie (5) ; Délices et Mandement (prorata) : 30.11.2026 ; Bovard et Ducret : 01.12.2026 ; Lachat (« Comme en entreprise ») : 02.12.2026
     expect(cfc2.filter((e) => e.plusLoin)).toHaveLength(6); // + Dunand (30.11.2026)
   });
-  it('1ère CFC : 26 exercices ; option Finances : TVA, salaires et synthèses (8)', () => {
+  it('1ère CFC : 26 exercices ; option Finances : TVA, salaires et synthèses (11)', () => {
     expect(exercicesDemo.filter((e) => parcoursDe(e) === 'cfc1')).toHaveLength(26); // + lots A (5), B (4), C (5) et D (1, pour aller plus loin) des cours de 1ère CFC, et « Comme en entreprise » (4), 01.12.2026
-    expect(exercicesDemo.filter((e) => parcoursDe(e) === 'finances')).toHaveLength(9); // + Imprimerie Rossetti (01.12.2026)
+    expect(exercicesDemo.filter((e) => parcoursDe(e) === 'finances')).toHaveLength(11); // + Imprimerie Rossetti (01.12.2026) ; + Salon Ferreira et Fromagerie Vuagnat (« Comme en entreprise », accord de l'enseignant du 03.12.2026)
   });
 });
 

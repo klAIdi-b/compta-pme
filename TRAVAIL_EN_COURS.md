@@ -254,6 +254,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   factures comptabilisées telles que reçues, puis quatre notes de crédit, 4209 admis en variante pour les corrections
   de facture, décision du 03.12.2026 ; dettes fournisseurs 10'405.00). Tests de
   comptage passés à 30 et 23 (un exercice de plus chacun, accord de l'enseignant du 03.12.2026).
+  Huitième et neuvième exercices (03.12.2026, propositions validées par l'enseignant, option Finances) :
+  Salon Ferreira, les salaires de novembre (version A, le mois : un coiffeur au mois avec avance, une coiffeuse à
+  l'heure d'après le relevé des heures, retenues à calculer, charges de l'employeur avec allocations familiales 2172,
+  paiement des trois caisses ; dettes sociales égales aux factures, puis soldées) ; Fromagerie Vuagnat, le décompte TVA
+  du 3e trimestre (écritures récapitulatives R1 à R8 aux taux de 2,6 % et 8,1 %, formulaire de l'AFC, décompte
+  2200/1170, 2200/1171, 2200/2205, paiement ; comptes de TVA soldés). Test de comptage de l'option Finances : 9 → 11
+  (accord de l'enseignant du 03.12.2026).
+  Question ouverte : l'écran TVA montre « Décompte de TVA d'après les soldes actuels » (les montants du décompte)
+  dans tous les exercices ; le masquer quand le formulaire de l'AFC est demandé ?
   Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
 - Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
   (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).

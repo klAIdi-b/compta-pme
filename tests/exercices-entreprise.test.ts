@@ -340,6 +340,103 @@ describe('exercices « Comme en entreprise »', () => {
     expect(await (await genererPdfCorrige(ex, plan, 'corrige.pdf')).text()).toContain('Contr');
   });
 
+  it('Salon Ferreira : retenues aux 5 centimes, dettes sociales égales aux factures des caisses, puis soldées', async () => {
+    const { salairesSalonFerreira: ex } = await import('../src/data/exercices-entreprise');
+    const { montantRetenue } = await import('../src/engine/salaire');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    const { parcoursDe } = await import('../src/engine/exercice');
+    expect(parcoursDe(ex)).toBe('finances');
+    expect(ex.parametres.ficheSalaire).toBe(true);
+    // Retenues calculées comme la fiche « Décompte de salaire » (taux en centièmes de pour cent).
+    const brutChloe = chf(92 * 28.5);
+    expect(brutChloe).toBe(chf(2622));
+    expect(montantRetenue(chf(4800), 530) + montantRetenue(chf(4800), 110)).toBe(chf(307.2));
+    expect(montantRetenue(brutChloe, 530)).toBe(chf(138.95));
+    expect(montantRetenue(brutChloe, 110)).toBe(chf(28.85));
+    expect(montantRetenue(chf(4800) + brutChloe, 240)).toBe(chf(178.15));
+    // Les heures du relevé font 92 heures.
+    const releve = ex.operations[2]!.piece!;
+    const heures = releve.texte!.filter((x) => x.startsWith('Semaine')).map((x) => parseInt(x.split(' : ')[1]!, 10));
+    expect(heures.reduce((s, h) => s + h, 0)).toBe(92);
+    // Aucun montant de salaire sur les pièces 2 à 4 : brut de Chloé, retenues AVS/AC et charges patronales à calculer.
+    const textes = JSON.stringify(ex.operations.slice(1, 4).map((o) => o.piece));
+    for (const m of [2622, 307.2, 167.8, 3882.8, 2369.2, 948.15, 475, 178.15]) expect(textes).not.toContain(`"montant":${chf(m)}`);
+    let d = creerDossier(ex, plan);
+    ex.corrige!.forEach((c, i) => {
+      const op = ex.operations.find((o) => o.numero === c.piece)!;
+      const r = ajouterEcriture(d, { id: `E${i}`, date: op.date, piece: c.piece, libelle: 'x', lignes: c.lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+      // Avant les paiements : chaque dette sociale égale la facture de sa caisse.
+      if (c.piece === '4') {
+        expect(soldeDe(d, '2170')).toBe(-chf(950));
+        expect(soldeDe(d, '2171')).toBe(-chf(590));
+        expect(soldeDe(d, '2172')).toBe(-chf(178.15));
+        for (const [n, compte] of [[4, '2170'], [5, '2171'], [6, '2172']] as const)
+          expect(ex.operations[n]!.piece!.totaux[0]!.montant).toBe(-soldeDe(d, compte));
+      }
+    });
+    expect(balance(d).equilibree).toBe(true);
+    for (const n of ['2170', '2171', '2172', '1140']) expect(soldeDe(d, n), n).toBe(0);
+    expect(soldeDe(d, '1020')).toBe(chf(27029.85));
+    expect(soldeDe(d, '1000')).toBe(chf(1600));
+    expect(soldeDe(d, '5200')).toBe(chf(7422));
+    expect(soldeDe(d, '5270')).toBe(chf(948.15));
+    const corr = corrigerCopie(ex, d);
+    expect(corr.piecesHorsEnonce).toEqual([]);
+    expect(corr.operations.every((o) => o.diagnostic === 'juste')).toBe(true);
+  });
+
+  it('Fromagerie Vuagnat : formulaire de l\'AFC d\'après les comptes, décompte et paiement soldent la TVA', async () => {
+    const { tvaFromagerieVuagnat: ex } = await import('../src/data/exercices-entreprise');
+    const { formulaireTva } = await import('../src/engine/formulaire-tva');
+    const { corrigerCopie } = await import('../src/engine/notation');
+    const { parcoursDe } = await import('../src/engine/exercice');
+    expect(parcoursDe(ex)).toBe('finances');
+    expect(ex.parametres.formulaireTva).toBe(true);
+    const d0 = creerDossier(ex, plan);
+    const attendu = (fo: ReturnType<typeof formulaireTva>) => {
+      expect(fo.c200).toBe(chf(80000));
+      expect(fo.parTaux.find((t) => t.chiffre === '303')).toMatchObject({ base: chf(20000), impot: chf(1620) });
+      expect(fo.parTaux.find((t) => t.chiffre === '313')).toMatchObject({ base: chf(60000), impot: chf(1560) });
+      expect(fo.c399).toBe(chf(3180));
+      expect(fo.c400).toBe(chf(1584));
+      expect(fo.c405).toBe(chf(874.8));
+      expect(fo.c479).toBe(chf(2458.8));
+      expect(fo.c500).toBe(chf(721.2));
+      expect(fo.c510).toBe(0);
+    };
+    attendu(formulaireTva(d0));
+    expect(soldeDe(d0, '2200')).toBe(-chf(3180));
+    let d = d0;
+    ex.corrige!.forEach((c, i) => {
+      const op = ex.operations.find((o) => o.numero === c.piece)!;
+      const r = ajouterEcriture(d, { id: `E${i}`, date: op.date, piece: c.piece, libelle: 'x', lignes: c.lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+    });
+    expect(balance(d).equilibree).toBe(true);
+    for (const n of ['1170', '1171', '2200', '2205']) expect(soldeDe(d, n), n).toBe(0);
+    expect(soldeDe(d, '1020')).toBe(chf(69374.8));
+    // Le décompte lui-même n'entre pas dans le formulaire.
+    attendu(formulaireTva(d));
+    expect(ex.operations[1]!.piece!.totaux[0]!.montant).toBe(chf(721.2));
+    // Corrigé entièrement juste ; les écritures R1 à R8, déjà passées, ne sont pas signalées hors énoncé.
+    const corr = corrigerCopie(ex, d);
+    expect(corr.piecesHorsEnonce).toEqual([]);
+    expect(corr.operations.every((o) => o.diagnostic === 'juste')).toBe(true);
+    // Trois écritures simples sous la pièce 1 : justes aussi.
+    let d3 = creerDossier(ex, plan);
+    for (const [i, [db, cr, m]] of ([['2200', '1170', 1584], ['2200', '1171', 874.8], ['2200', '2205', 721.2]] as const).entries()) {
+      const r = ajouterEcriture(d3, { id: `S${i}`, date: '2026-09-30', piece: '1', libelle: 'x', lignes: [{ debit: db, credit: cr, montant: chf(m) }] });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d3 = r.valeur;
+    }
+    expect(corrigerCopie(ex, d3).operations.find((o) => o.piece === '1')!.diagnostic).toBe('juste');
+    // Le formulaire reste le même après les trois écritures simples du décompte.
+    attendu(formulaireTva(d3));
+  });
+
   it('ces exercices sont dans le catalogue (affichés seulement dans « Comme en entreprise »)', () => {
     for (const ex of exercicesEntreprise) expect(exercicesDemo).toContain(ex);
   });

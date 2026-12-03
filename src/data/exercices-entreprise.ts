@@ -3,7 +3,7 @@
 // que dans la rubrique « Comme en entreprise » (`entreprise: true`) ; les exercices existants ne changent pas.
 import type { Exercice } from '../engine/exercice';
 import type { LigneEcriture } from '../engine/dossier';
-import { avisBancaire, facture, noteCredit, noteInterne, ticket, type PieceComptable } from '../engine/pieces';
+import { avisBancaire, facture, noteCredit, noteInterne, quittance, ticket, type PieceComptable } from '../engine/pieces';
 import type { MotifTri } from '../engine/tri';
 import { BANQUE, texteDePiece } from './dossiers/outils';
 
@@ -882,5 +882,187 @@ export const facturesSportBrunner: Exercice = {
   ],
 };
 
+// ───────────────────────── Les salaires du mois (option Finances) ─────────────────────────
+
+const salon = { nom: 'Salon Ferreira', adresse: ['Rue de la Terrassière 27', '1207 Genève'] };
+const compteSalon = 'CH71 0000 4471 6618 2093 4';
+const lucas = { nom: 'M. Lucas Bersier', adresse: ['Rue du Clos 5', '1207 Genève'] };
+const chloe = { nom: 'Mme Chloé Dubuis', adresse: ['Avenue de Frontenex 30', '1207 Genève'] };
+
+const p1 = quittance({
+  emetteur: salon, date: '2026-11-12', numero: 'Q-11', titre: 'QUITTANCE — AVANCE SUR SALAIRE',
+  texte: ['Je soussigné, Lucas Bersier, reconnais avoir reçu en espèces une avance sur mon salaire de novembre.'],
+  montant: f(400), mentions: ['Signé : L. Bersier'],
+});
+const p2 = noteInterne({
+  emetteur: salon, destinataire: lucas, date: '2026-11-30', numero: 'S-11-1', titre: 'SALAIRE DE NOVEMBRE 2026 — LUCAS BERSIER',
+  texte: [
+    'Coiffeur, engagé au mois. Calculez les retenues AVS/AI/APG et AC aux taux de la fiche du personnel, puis le ' +
+      'salaire net. Le salaire net est viré par la banque le 30.11.2026.',
+  ],
+  lignes: [
+    { designation: 'Salaire mensuel brut', montant: f(4800) },
+    { designation: './. Retenue LPP selon le certificat de la caisse de pension', montant: f(210) },
+    { designation: './. Avance en espèces du 12.11.2026', montant: f(400) },
+  ],
+});
+const p3 = noteInterne({
+  emetteur: salon, destinataire: chloe, date: '2026-11-30', numero: 'H-11', titre: 'RELEVÉ DES HEURES — NOVEMBRE 2026 — CHLOÉ DUBUIS',
+  texte: [
+    'Coiffeuse, payée à l\'heure : 28.50 de l\'heure. Heures visées par Mme Ferreira. Calculez le salaire brut, les ' +
+      'retenues et le salaire net, viré par la banque le 30.11.2026.',
+    // Heures seulement, sans montant : le salaire brut reste à calculer.
+    'Semaine du 02.11 au 07.11 : 22 heures.',
+    'Semaine du 09.11 au 14.11 : 24 heures.',
+    'Semaine du 16.11 au 21.11 : 22 heures.',
+    'Semaine du 23.11 au 28.11 : 24 heures.',
+    'Total du mois : 92 heures.',
+  ],
+  mentions: ['Retenue LPP selon le certificat de la caisse de pension : 85.00.'],
+});
+const p4 = noteInterne({
+  emetteur: salon, date: '2026-11-30', numero: 'NI-11', titre: "CHARGES SOCIALES DE L'EMPLOYEUR — NOVEMBRE 2026",
+  texte: [
+    "Calculez la part de l'employeur sur les salaires bruts de novembre et comptabilisez-la : AVS/AI/APG et AC au même " +
+      'taux que les employés ; LPP du même montant que la part des employés ; allocations familiales 2,4 % des salaires ' +
+      "bruts, à la charge de l'employeur seul.",
+  ],
+  mentions: ['Signé : A. Ferreira'],
+});
+const p5 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: salon, compte: compteSalon, date: '2026-12-10',
+  operations: [{ designation: 'Caisse de compensation AVS, facture des cotisations AVS/AI/APG et AC de novembre (parts employés et employeur)', montant: f(950) }] });
+const p6 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: salon, compte: compteSalon, date: '2026-12-10',
+  operations: [{ designation: 'Caisse de pension des métiers de la coiffure, facture des cotisations LPP de novembre (parts employés et employeur)', montant: f(590) }] });
+const p7 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: salon, compte: compteSalon, date: '2026-12-10',
+  operations: [{ designation: "Caisse d'allocations familiales, facture des cotisations de novembre", montant: f(178.15) }] });
+
+// Retenues arrondies aux 5 centimes, employé par employé. Lucas : AVS 254.40, AC 52.80. Chloé : 92 × 28.50 = 2'622.00,
+// AVS 138.95, AC 28.85. Employeur : AVS et AC 475.00, LPP 295.00, ALFA 2,4 % de 7'422.00 = 178.15.
+const piecesFerreira: Controle[] = [
+  { piece: p1.piece, texte: 'Avance en espèces à Lucas Bersier', lignes: s('1140', '1000', 400) },
+  { piece: p2.piece, texte: 'Salaire de novembre de Lucas Bersier', lignes: [D('5200', 4800), C('2170', 307.2), C('2171', 210), C('1140', 400), C('1020', 3882.8)] },
+  { piece: p3.piece, texte: 'Salaire de novembre de Chloé Dubuis', lignes: [D('5200', 2622), C('2170', 167.8), C('2171', 85), C('1020', 2369.2)] },
+  { piece: p4.piece, texte: "Charges sociales de l'employeur", lignes: [D('5270', 948.15), C('2170', 475), C('2171', 295), C('2172', 178.15)] },
+  { piece: p5.piece, texte: 'Paiement à la caisse de compensation', lignes: s('2170', '1020', 950) },
+  { piece: p6.piece, texte: 'Paiement à la caisse de pension', lignes: s('2171', '1020', 590) },
+  { piece: p7.piece, texte: "Paiement à la caisse d'allocations familiales", lignes: s('2172', '1020', 178.15) },
+];
+
+/**
+ * Salaires de novembre d'un salon de coiffure (option Finances) : un employé au mois avec avance, une employée à
+ * l'heure, charges de l'employeur, paiement des trois caisses. Contrôle : 2170 950.00, 2171 590.00 et 2172 178.15
+ * avant les paiements, soldés ensuite ; banque 27'029.85.
+ */
+export const salairesSalonFerreira: Exercice = {
+  id: 'entreprise-cfc2-salon-ferreira-salaires',
+  titre: 'Salon Ferreira — les salaires de novembre',
+  entreprise: true,
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 2,
+  sujets: ['Salaires', 'Salaire horaire', 'Avance sur salaire', "Charges sociales de l'employeur", 'Assurances sociales'],
+  raisonSociale: 'Salon Ferreira',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Comptabilisez les sept pièces dans l'ordre, en indiquant le numéro de la pièce dans la liste (1 à 7) comme numéro " +
+    "de pièce. Les montants des retenues ne sont pas donnés : calculez-les avec la fiche du personnel, en vous aidant " +
+    "de la fiche « Décompte de salaire », et arrondissez chaque retenue aux 5 centimes. Avant de comptabiliser les " +
+    "paiements 5 à 7, contrôlez dans la balance que les comptes Dette AVS, Dette LPP et Dette ALFA montrent les montants " +
+    "facturés par les caisses ; après les paiements, ils doivent être soldés. La TVA est laissée de côté ; le " +
+    "bouclement n'est pas demandé.",
+  situation:
+    "Ana Ferreira tient le Salon Ferreira, un salon de coiffure aux Eaux-Vives. Elle emploie deux personnes. Jusqu'ici, " +
+    "sa fiduciaire préparait les salaires ; depuis novembre, c'est vous qui les calculez et les comptabilisez.\n\n" +
+    "Fiche du personnel :\n" +
+    "• Lucas Bersier, coiffeur, engagé au mois : salaire brut 4'800.00 ; retenue LPP 210.00 selon le certificat de la " +
+    "caisse de pension.\n" +
+    "• Chloé Dubuis, coiffeuse, payée à l'heure : 28.50 de l'heure, selon le relevé des heures du mois ; retenue LPP " +
+    "85.00.\n" +
+    "• Taux de l'année : AVS/AI/APG 5,3 % et AC 1,1 %, retenus sur le salaire brut et payés aussi par l'employeur au " +
+    "même taux ; LPP payée par l'employeur pour le même montant que l'employé ; allocations familiales 2,4 % des " +
+    "salaires bruts, à la charge de l'employeur seul.\n\n" +
+    "Chaque caisse envoie sa facture au début du mois suivant ; Mme Ferreira la paie par e-banking après l'avoir " +
+    "comparée avec la comptabilité.",
+  operations: piecesFerreira.map((c, i) => ({ numero: String(i + 1), date: c.piece.date, texte: c.texte, piece: c.piece })),
+  ouvertureActif: montants({ '1000': 2000, '1020': 35000, '1510': 28000 }),
+  ouverturePassif: montants({ '2000': 1500, '2800': 63500 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, ficheSalaire: true },
+  corrige: piecesFerreira.map((c, i) => ({ piece: String(i + 1), lignes: c.lignes })),
+};
+
+// ───────────────────────── Le décompte TVA du trimestre (option Finances) ─────────────────────────
+
+const fromagerie = { nom: 'Fromagerie Vuagnat', adresse: ['Halles de Rive, Boulevard Helvétique 29', '1207 Genève'] };
+const compteFromagerie = 'CH38 0000 4471 3350 8127 6';
+const v1 = noteInterne({
+  emetteur: fromagerie, date: '2026-09-30', numero: 'TVA-3', titre: 'DÉCOMPTE TVA — 3e TRIMESTRE 2026',
+  texte: [
+    'Période du 01.07.2026 au 30.09.2026, méthode effective. Remplissez le formulaire de décompte de l\'AFC d\'après ' +
+      "les comptes, puis virez l'impôt préalable sur la TVA due et portez le solde en dette envers l'AFC.",
+  ],
+  mentions: ['Délai de remise et de paiement : 30.11.2026.'],
+});
+const v2 = avisBancaire({ sens: 'debit', banque: BANQUE, titulaire: fromagerie, compte: compteFromagerie, date: '2026-11-25',
+  operations: [{ designation: 'Administration fédérale des contributions, TVA, décompte du 3e trimestre 2026', montant: f(721.2) }] });
+
+/**
+ * Décompte TVA d'un trimestre (option Finances) : écritures récapitulatives déjà passées (ventes à 2,6 % et 8,1 %,
+ * achats, investissement, électricité, loyer sans TVA) ; l'élève remplit le formulaire de l'AFC, vire l'impôt préalable
+ * (1170 1'584.00, 1171 874.80) et le solde (2205 721.20), puis le paie. Comptes 1170, 1171, 2200 et 2205 soldés.
+ */
+export const tvaFromagerieVuagnat: Exercice = {
+  id: 'entreprise-cfc2-fromagerie-vuagnat-decompte-tva',
+  titre: 'Fromagerie Vuagnat — le décompte TVA du 3e trimestre',
+  entreprise: true,
+  niveau: 'CFC2',
+  filiere: 'CFC',
+  difficulte: 2,
+  sujets: ['TVA', 'Décompte TVA', 'Formulaire AFC', 'Impôt préalable', 'Taux réduit'],
+  raisonSociale: 'Fromagerie Vuagnat',
+  formeJuridique: 'raison individuelle',
+  debut: '2026-01-01',
+  fin: '2026-12-31',
+  introduction:
+    "Les pièces R1 à R8, en tête du journal, résument le 3e trimestre. Ouvrez d'abord la balance et l'écran TVA : " +
+    "remplissez le formulaire de décompte de l'AFC d'après les comptes. Comptabilisez ensuite le décompte au 30.09 " +
+    "(pièce 1 : virement de l'impôt préalable sur la TVA due, solde en dette envers l'AFC), puis le paiement (pièce 2). " +
+    "À la fin, contrôlez dans la balance que les comptes d'impôt préalable, TVA due et Dettes AFC sont soldés. Les " +
+    "montants sont comptabilisés au net (hors TVA) ; le bouclement n'est pas demandé.",
+  situation:
+    "Jeanne Vuagnat tient la Fromagerie Vuagnat, aux Halles de Rive. Elle vend des fromages au comptoir, et propose " +
+    "aussi un service traiteur et une petite cave à vins. Elle est assujettie à la TVA selon la méthode effective et " +
+    "établit son décompte chaque trimestre.\n\n" +
+    "Les fromages sont des denrées alimentaires, au taux réduit de 2,6 % ; le service traiteur (buffets préparés et " +
+    "servis chez le client) et les vins sont au taux normal de 8,1 %. Le loyer du magasin n'est pas soumis à la TVA.\n\n" +
+    "Le trimestre est comptabilisé : chaque vente et chaque achat a été enregistré avec sa TVA, au net. Mme Vuagnat " +
+    "vous demande de préparer le décompte à remettre à l'AFC et de comptabiliser son paiement.",
+  operations: [
+    { numero: '1', date: '2026-09-30', texte: 'Décompte TVA du 3e trimestre 2026', piece: v1.piece },
+    { numero: '2', date: '2026-11-25', texte: 'Paiement de la TVA du 3e trimestre', piece: v2.piece },
+  ],
+  ecrituresAutomatiques: [
+    { date: '2026-09-30', piece: 'R1', libelle: 'Ventes de fromages au comptoir, TVA 2,6 %', lignes: [D('1020', 61560), C('3200', 60000), C('2200', 1560)] },
+    { date: '2026-09-30', piece: 'R2', libelle: 'Ventes du traiteur et de vins, TVA 8,1 %', lignes: [D('1020', 21620), C('3200', 20000), C('2200', 1620)] },
+    { date: '2026-09-30', piece: 'R3', libelle: 'Achats de fromages, TVA 2,6 %', lignes: [D('4200', 36000), D('1170', 936), C('2000', 36936)] },
+    { date: '2026-09-30', piece: 'R4', libelle: 'Achats de vins, TVA 8,1 %', lignes: [D('4200', 8000), D('1170', 648), C('2000', 8648)] },
+    { date: '2026-09-30', piece: 'R5', libelle: 'Achat d\'une vitrine réfrigérée, TVA 8,1 %', lignes: [D('1510', 9000), D('1171', 729), C('2010', 9729)] },
+    { date: '2026-09-30', piece: 'R6', libelle: "Factures d'électricité du trimestre, TVA 8,1 %", lignes: [D('6400', 1800), D('1171', 145.8), C('2010', 1945.8)] },
+    { date: '2026-09-30', piece: 'R7', libelle: 'Loyers du magasin, juillet à septembre, sans TVA', lignes: s('6000', '1020', 7500) },
+    { date: '2026-09-30', piece: 'R8', libelle: 'Paiements des fournisseurs de marchandises', lignes: s('2000', '1020', 45584) },
+  ],
+  ouvertureActif: montants({ '1000': 3000, '1020': 40000, '1200': 25000, '1510': 20000 }),
+  ouverturePassif: montants({ '2000': 15000, '2800': 73000 }),
+  mode: 'entrainement',
+  parametres: { ...parametresBase, tvaMethode: 'net', formulaireTva: true },
+  corrige: [
+    // Écriture composée ; les trois écritures simples 2200/1170, 2200/1171 et 2200/2205 sous la pièce 1 sont équivalentes.
+    { piece: '1', lignes: [D('2200', 3180), C('1170', 1584), C('1171', 874.8), C('2205', 721.2)] },
+    { piece: '2', lignes: s('2205', '1020', 721.2) },
+  ],
+};
+
 /** Exercices « Comme en entreprise », dans l'ordre des années. */
-export const exercicesEntreprise: Exercice[] = [releveVeloGillieron, inventairesPapeterieBonnet, boiteLibrairieMendes, clotureFleursRochat, clotureEpicerieLachat, marchandisesComptoirBerthoud, facturesSportBrunner];
+export const exercicesEntreprise: Exercice[] = [releveVeloGillieron, inventairesPapeterieBonnet, boiteLibrairieMendes, clotureFleursRochat, clotureEpicerieLachat, marchandisesComptoirBerthoud, facturesSportBrunner, salairesSalonFerreira, tvaFromagerieVuagnat];
