@@ -99,7 +99,7 @@ export const dossierOptique = construireDossier(
     { date: '2026-05-25', piece: d9p3.piece, lignes: S('2205', '1020', f(10500)) },
     { date: '2026-06-03', piece: d9p4.piece, lignes: [D('1100', d9p4.ttc), C('3200', d9p4.ht), C('2200', d9p4.tva)] },
     { date: '2026-06-11', piece: d9p5.piece, lignes: [D('1020', d9p5.total), D('3209', escVente - escVenteTva), D('2200', escVenteTva), C('1100', d9p4.ttc)] },
-    { date: '2026-06-30', piece: d9p6.piece, lignes: S('6900', '1020', d9p6.total) },
+    { date: '2026-06-30', piece: d9p6.piece, lignes: S('6900', '1020', d9p6.total), variantes: [S('6500', '1020', d9p6.total)] },
     { date: '2026-06-30', piece: d9p7.piece, lignes: S('1020', '6950', d9p7.total) },
     { date: '2026-07-06', piece: d9p8.piece, lignes: [D('4200', d9p8.ht), D('1170', d9p8.tva), C('2000', d9p8.ttc)] },
     { date: '2026-07-14', piece: d9p9.piece, lignes: [D('2000', d9p8.ttc), C('1020', d9p9.total), C('4209', escAchat - escAchatTva), C('1170', escAchatTva)] },

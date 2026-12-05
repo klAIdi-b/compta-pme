@@ -79,7 +79,7 @@ export const releveVeloGillieron: Exercice = {
     { piece: '7', lignes: s('2010', '1020', 640) },
     { piece: '8', lignes: s('5200', '1020', 4200) },
     { piece: '9', lignes: s('1020', '3200', 5860) },
-    { piece: '10', lignes: s('6900', '1020', 15) },
+    { piece: '10', lignes: s('6900', '1020', 15), variantes: [s('6500', '1020', 15)] },
   ],
 };
 
@@ -377,7 +377,8 @@ const c5 = noteInterne({
 type Controle = { piece: PieceComptable; texte: string; lignes: LigneEcriture[]; variantes?: LigneEcriture[][] };
 const controles: Controle[] = [
   { piece: c1.piece, texte: 'Contrôle de la caisse : comptage du 31.12', lignes: s('6500', '1000', 48.6) },
-  { piece: c2.piece, texte: 'Contrôle de la banque : relevé au 31.12', lignes: [...s('1020', '1100', 1350), ...s('6900', '1020', 36)] },
+  { piece: c2.piece, texte: 'Contrôle de la banque : relevé au 31.12', lignes: [...s('1020', '1100', 1350), ...s('6900', '1020', 36)],
+    variantes: [[...s('1020', '1100', 1350), ...s('6500', '1020', 36)]] },
   { piece: c3.piece, texte: 'Contrôle des clients : factures non payées au 31.12', lignes: s('1100', '3200', 780) },
   { piece: c4.piece, texte: 'Contrôle des dettes : factures à payer au 31.12', lignes: s('6400', '2010', 460) },
   { piece: c5.piece, texte: 'Contrôle des biens durables : liste au 31.12', lignes: s('6800', '1510', 3000) },
@@ -435,7 +436,7 @@ export const clotureFleursRochat: Exercice = {
   mode: 'entrainement',
   // 6800 (montant donné) et 6900 (frais bancaires) ouverts en 1ère CFC, comme Cabinet Keller et Atelier Vélo Gilliéron.
   parametres: { ...parametresBase, comptesAjoutes: ['6800', '6900'], corrigerBouclement: true },
-  corrige: controles.map((c, i) => ({ piece: String(i + 1), lignes: c.lignes })),
+  corrige: controles.map((c, i) => ({ piece: String(i + 1), lignes: c.lignes, ...(c.variantes ? { variantes: c.variantes } : {}) })),
 };
 
 // ───────────────────────── Les travaux de clôture (2ème CFC) ─────────────────────────

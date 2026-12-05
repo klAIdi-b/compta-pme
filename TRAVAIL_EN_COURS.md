@@ -68,8 +68,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   achat avec variante retour, exemple vente avec variante retour, 1171 et 2010 pour un investissement, contraste avec
   l'escompte, à retenir), une erreur fréquente, un objectif ; question 648.60 remplacée par une question sur un retour
   d'un client (cinq questions au plus). Vérifié par l'expert-comptable et le pédagogue.
-  Question ouverte : escomptes à accorder du palier 3, ventes
-  de décembre TVA comprise ou hors taxe.
+  Escomptes à accorder du palier 3 : ventes de décembre TVA comprise (décision du 04.12.2026, énoncé précisé).
 - Reprise des cours de 2ème CFC de l'enseignant (demande du 30.11.2026) : inventaire des ch. 22 à 25 et de la révision
   dans le dossier réservé à l'école (`inventaire-cours-2cfc`). Première reprise (commitée et publiée sur la prévisualisation le 30.11.2026) : exercice du 19 octobre,
   ops 1 à 10, transformé en « Droguerie Mabillard — les quatre cas de transitoires » (2ème CFC, 16 opérations dont l'extourne et le paiement de l'intérêt hypothécaire ; prêts
@@ -217,7 +216,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   `src/data/exercices-finances.ts`), module Apprendre « Intérêts et impôt anticipé » (générateur `impot-anticipe`,
   leçon). Vérifié par l'expert-comptable et le relecteur (corrections appliquées). Reste : lots B (TVA, escomptes avec
   TVA), C (salaires), D (amortissements et vente), E (SA et titres) ; étapes après validation de la maquette.
-  Question ouverte : impôt anticipé d'une raison individuelle au débit de 2850 Privé en variante ?
+  Impôt anticipé d'une raison individuelle : 1176 seul, 2850 non admis (décision du 04.12.2026).
 - Facturation plus proche de la pratique (demande de l'enseignant du 01.12.2026, construit sans maquette à sa demande) :
   onglet « Données de base » du module (liste de prix, clients, conditions ; PDF et CSV pour Excel,
   `src/engine/donnees-base.ts`, `DonneesBase.svelte`) ; bons de commande, bulletins de livraison et de retour en PDF
@@ -269,9 +268,10 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   du 3e trimestre (écritures récapitulatives R1 à R8 aux taux de 2,6 % et 8,1 %, formulaire de l'AFC, décompte
   2200/1170, 2200/1171, 2200/2205, paiement ; comptes de TVA soldés). Test de comptage de l'option Finances : 9 → 11
   (accord de l'enseignant du 03.12.2026).
-  Question ouverte : l'écran TVA montre « Décompte de TVA d'après les soldes actuels » (les montants du décompte)
-  dans tous les exercices ; le masquer quand le formulaire de l'AFC est demandé ?
-  Question ouverte : frais bancaires en 6500 en variante (aujourd'hui 6900 seul, intitulé du plan) ?
+  Écran TVA : « Décompte de TVA d'après les soldes actuels » masqué quand le formulaire de l'AFC est demandé
+  (décision du 04.12.2026, `Tva.svelte`).
+  Frais bancaires : 6500 admis en variante de 6900 (décision du 04.12.2026) dans les six opérations de frais
+  (Vélo Gilliéron, Fleurs Rochat, Lémantec, Terroirs du Monde avec intérêts en 6900, Zufferey, Optique Rhône).
 - Liste des exercices : blocs repliés par défaut dans tous les onglets et espaces, ouverts pendant une recherche
   (demande de l'enseignant du 01.12.2026, `Accueil.svelte`) ; test d'écran `eleve.spec.ts` adapté (ouvre l'étape).
 

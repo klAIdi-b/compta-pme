@@ -49,6 +49,11 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   au crédit de 5270, prime payée 5270/1020 ; frais d'administration AVS dans la part de l'employeur ; LPP sur le
   salaire coordonné ; frais non soumis compris dans le débit de 5200.
 - Abonnements : 6500 et 6700 admis tous les deux (`EcritureCorrigee.variantes`).
+- Frais bancaires (tenue de compte, virements, cartes) : 6900 au corrigé, 6500 admis en variante (décision du
+  04.12.2026) ; les intérêts restent en 6900 seul. Impôt anticipé d'une raison individuelle : 1176 seul, 2850 non
+  admis (décision du 04.12.2026).
+- Escomptes à accorder au bouclement (Apprendre, palier 3) : calculés sur les ventes TVA comprise (décision du
+  04.12.2026).
 - Comptes ouverts en 1ère CFC à montant donné par `comptesAjoutes` : 6800 Amortissements et 6900 Charges financières
   (frais bancaires), confirmé par l'enseignant le 02.12.2026 (Cabinet Keller, Atelier Vélo Gilliéron, Fleurs Rochat).
 - Écritures composées : toujours admises quand elles sont justes. Mouvements d'un même compte regroupés en un seul
