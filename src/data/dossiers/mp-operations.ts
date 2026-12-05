@@ -131,7 +131,8 @@ export const dossierTerroirs = construireDossier(
     { date: '2026-06-02', piece: m1p9.piece, lignes: S('1100', '3200', m1p9.ttc) },
     { date: '2026-06-10', piece: m1p10.piece, lignes: [D('1020', m1p10.total), D('3209', m1escAcc), C('1100', m1p9.ttc)] },
     { date: '2026-06-30', piece: m1p11.piece, lignes: [D('1020', m1p11.total), D('1176', m1ia), C('6950', m1intBrut)] },
-    { date: '2026-06-30', piece: m1p12.piece, lignes: S('6900', '1020', m1p12.total) },
+    { date: '2026-06-30', piece: m1p12.piece, lignes: S('6900', '1020', m1p12.total),
+      variantes: [[D('6900', f(450)), D('6500', f(30)), C('1020', m1p12.total)]] },
   ],
 );
 
@@ -217,7 +218,7 @@ export const dossierZufferey = construireDossier(
     { date: '2026-12-20', piece: m2p3.piece, lignes: S('1020', '1100', m2p3.total) },
     { date: '2026-12-20', piece: m2p4.piece, lignes: S('6000', '1020', m2p4.total) },
     { date: '2026-12-20', piece: m2p5.piece, lignes: S('2850', '1020', m2p5.total) },
-    { date: '2026-12-31', piece: m2p8.piece, lignes: S('6900', '1020', m2p8.total) },
+    { date: '2026-12-31', piece: m2p8.piece, lignes: S('6900', '1020', m2p8.total), variantes: [S('6500', '1020', m2p8.total)] },
     { date: '2026-12-31', piece: m2p9.piece, lignes: [D('6800', amortMachines), C('1520', amortBureau), C('1521', amortInformatique)] },
     { date: '2026-12-31', piece: m2p10.piece, lignes: S('1300', '3400', f(5000)) },
     { date: '2026-12-31', piece: m2p11.piece, lignes: S('5200', '2850', salaireProprietaire) },

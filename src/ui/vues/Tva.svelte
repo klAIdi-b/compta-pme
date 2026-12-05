@@ -43,6 +43,8 @@
   <span class="sous">Méthode effective · comptabilisation {methode}</span>
 </div>
 
+<!-- Masqué quand le formulaire de l'AFC est demandé : il en donnerait les montants (décision du 04.12.2026). -->
+{#if !avecFormulaire}
 <section class="carte">
   <h2>Décompte de TVA d'après les soldes actuels</h2>
   <table class="decompte">
@@ -61,6 +63,7 @@
     Solde actuel du compte 2205 {intitules.get('2205')} : <b class="num">{m(dec.detteAfc)}</b>.
   </p>
 </section>
+{/if}
 
 {#if avecFormulaire}
   <section class="carte formulaire-tva">
