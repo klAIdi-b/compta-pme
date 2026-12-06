@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { demoCfc2 } from '../src/data/demo-cfc2';
 import { dossierElectromenager } from '../src/data/dossiers/cfc-manuel-tva';
+import { tvaFromagerieVuagnat } from '../src/data/exercices-entreprise';
+import { controlerChamp } from '../src/engine/champs';
+import { diagnostiquer } from '../src/engine/correction';
 import { plan } from '../src/data/plan';
 import type { Dossier } from '../src/engine/dossier';
 import type { Exercice } from '../src/engine/exercice';
@@ -26,7 +29,7 @@ const montant = (lignes: ReturnType<typeof decompteDuCorrige>, cote: 'debit' | '
   lignes.find((l) => l[cote] === compte)?.montant ?? 0;
 
 describe('formulaire officiel de décompte TVA', () => {
-  for (const ex of [demoCfc2, dossierElectromenager]) {
+  for (const ex of [demoCfc2, dossierElectromenager, tvaFromagerieVuagnat]) {
     it(`${ex.titre} : concorde avec l'écriture du décompte du corrigé`, () => {
       const f = formulaireTva(dossierCorrige(ex));
       const dec = decompteDuCorrige(ex);
@@ -87,5 +90,71 @@ describe('formulaire officiel de décompte TVA', () => {
     const f = formulaireTva(d);
     expect([f.c399, f.c479, f.c500, f.c510]).toEqual([0, chf(81), 0, chf(81)]);
     expect(champsFormulaireTva(f).at(-1)!.cle).toBe('510');
+  });
+
+  // Relecture du lot 4 (06.12.2026).
+  type L = { debit: string | null; credit: string | null; montant: number };
+  const S = (debit: string, credit: string, francs: number): L => ({ debit, credit, montant: chf(francs) });
+  function avec(ex: Exercice, ecritures: { piece: string; date?: string; lignes: L[] }[]): Dossier {
+    let d = creerDossier(ex, plan);
+    ecritures.forEach((e, i) => {
+      const r = ajouterEcriture(d, { id: `T${i}`, date: e.date ?? '2026-02-10', piece: e.piece, libelle: 'x', lignes: e.lignes });
+      if (!r.ok) throw new Error(r.erreurs.join());
+      d = r.valeur;
+    });
+    return d;
+  }
+
+  it('Électroménager des Acacias : une vente et un escompte décomposés en écritures simples donnent le même formulaire', () => {
+    const ex = dossierElectromenager;
+    const decomposees = ex.corrige!.flatMap((c) => {
+      const date = ex.operations.find((o) => o.numero === c.piece)!.date;
+      if (c.piece !== '6' && c.piece !== '7') return [{ piece: c.piece, date, lignes: c.lignes }];
+      // Contrepartie unique (1100) : chaque autre ligne devient une écriture simple.
+      const contre = c.lignes.find((l) => l.debit === '1100' || l.credit === '1100')!;
+      return c.lignes.filter((l) => l !== contre).map((l) => ({ piece: c.piece, date, lignes: [l.debit ? S(l.debit, '1100', l.montant / 100) : S('1100', l.credit!, l.montant / 100)] }));
+    });
+    const d = avec(ex, decomposees);
+    for (const p of ['6', '7']) expect(diagnostiquer(d.ecritures.filter((e) => e.piece === p), ex.corrige!.find((c) => c.piece === p)!)).toBe('juste');
+    expect(formulaireTva(d)).toEqual(formulaireTva(dossierCorrige(ex)));
+  });
+
+  it('une vente à deux taux dans une même pièce est répartie entre 303 et 313', () => {
+    const f = formulaireTva(avec(demoCfc2, [{ piece: 'V', lignes: [
+      { debit: '1100', credit: null, montant: chf(83180) },
+      { debit: null, credit: '3200', montant: chf(60000) },
+      { debit: null, credit: '3200', montant: chf(20000) },
+      { debit: null, credit: '2200', montant: chf(3180) },
+    ] }]));
+    expect(f.c220).toBe(0);
+    expect(f.parTaux.map((t) => [t.chiffre, t.base, t.impot])).toEqual([['303', chf(20000), chf(1620)], ['313', chf(60000), chf(1560)]]);
+    expect(f.c399).toBe(chf(3180));
+  });
+
+  it('une vente à un taux faux garde sa TVA au taux le plus proche : 399 égale le mouvement du 2200', () => {
+    const f = formulaireTva(avec(demoCfc2, [{ piece: 'V', lignes: [S('1100', '3200', 1000), S('1100', '2200', 77)] }]));
+    expect(f.c220).toBe(0);
+    expect(f.parTaux.map((t) => t.chiffre)).toEqual(['303']);
+    expect(f.c399).toBe(chf(77));
+  });
+
+  it('seules les écritures de la période du décompte comptent', () => {
+    const f = formulaireTva(avec(demoCfc2, [
+      { piece: '1', date: '2026-02-10', lignes: [S('1100', '3200', 1000), S('1100', '2200', 81)] },
+      { piece: '2', date: '2026-03-31', lignes: [S('2200', '2205', 81)] },
+      { piece: '3', date: '2026-04-10', lignes: [S('1100', '3200', 500), S('1100', '2200', 40.5)] },
+    ]));
+    expect(f.c200).toBe(chf(1000));
+    expect(f.c399).toBe(chf(81));
+  });
+
+  it("l'impôt calculé comme l'AFC (prestations × taux) est admis en 303, 399 et 500, comme celui des comptes", () => {
+    const champs = champsFormulaireTva(formulaireTva(dossierCorrige(dossierElectromenager)));
+    const ch = (cle: string) => champs.find((c) => c.cle === cle)!;
+    for (const [cle, comptes, officiel] of [['303i', "2'455.40", "2'455.37"], ['399', "2'455.40", "2'455.37"], ['500', "1'247.50", "1'247.47"]] as const) {
+      expect(controlerChamp(ch(cle), comptes), cle).toBe(true);
+      expect(controlerChamp(ch(cle), officiel), cle).toBe(true);
+      expect(controlerChamp(ch(cle), "2'000.00"), cle).toBe(false);
+    }
   });
 });

@@ -69,8 +69,10 @@
   <section class="carte formulaire-tva">
     <h2>Formulaire officiel de décompte (méthode effective)</h2>
     <p class="discret consigne-f">
-      Remplissez le formulaire de l'AFC d'après vos écritures de la période, avant de passer le décompte au journal.
-      Montants en CHF ; l'impôt est celui de vos comptes (arrondi aux 5 centimes).
+      Remplissez le décompte TVA de l'AFC d'après vos écritures de la période, avant de passer le décompte au journal.
+      Montants en CHF, chiffres d'affaires hors TVA. L'impôt peut être celui de vos comptes ou celui calculé sur les
+      prestations (prestations × taux). Comme au cours, les prélèvements privés, les intérêts, les dividendes et les
+      pertes sur créances restent hors du formulaire.
     </p>
     <table>
       <thead><tr><th style="width:70px">Chiffre</th><th>Libellé</th><th class="montant" style="width:170px">Montant</th>{#if entrainement}<th style="width:90px">Contrôle</th>{/if}</tr></thead>
