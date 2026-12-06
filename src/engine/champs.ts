@@ -15,6 +15,8 @@ export interface ChampAttendu {
   attendu: string | Centimes | number;
   /** Montant : écart admis en centimes (0 par défaut, au centime). */
   tolerance?: Centimes;
+  /** Montant : autres valeurs admises, avec la même tolérance (impôt du formulaire TVA calculé comme l'AFC). */
+  autres?: Centimes[];
 }
 
 /**
@@ -68,7 +70,7 @@ export function controlerChamp(ch: ChampAttendu, saisie: string | undefined, ann
   switch (ch.type) {
     case 'chf': {
       const v = lireMontant(moins(brut).replace(/chf/gi, ''));
-      return v !== null && Math.abs(v - (ch.attendu as number)) <= (ch.tolerance ?? 0);
+      return v !== null && [ch.attendu as number, ...(ch.autres ?? [])].some((x) => Math.abs(v - x) <= (ch.tolerance ?? 0));
     }
     case 'pc': {
       const n = lireNombre(brut);

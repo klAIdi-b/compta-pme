@@ -310,6 +310,14 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   « 0 % ») et écrire « signe − si négatif » (free cash-flow, fonds propres) ; formulation de la question 1 des normes
   (« groupes non cotés à l'étranger »). La théorie (chapitre Seuil) et la leçon de maturité gardent « rotation du
   stock » et « durée de stockage » (leçon à revoir au lot 7).
+  Lot 4 (formulaire TVA) fait le 06.12.2026 : l'expert-comptable a comparé le formulaire au décompte en ligne de l'AFC
+  (méthode effective) ; les trois corrigés concordent (chiffre 500 = solde du décompte au journal). Corrigé : calcul
+  par pièce (une vente ou un escompte décomposé faussait tout le formulaire), ventes à plusieurs taux et taux faux
+  (399 égale toujours le 2200), période du décompte, libellés officiels mot pour mot, référence au décompte en ligne
+  (le 0550 est la concordance annuelle), consigne « chiffres d'affaires hors TVA ». Décisions de l'enseignant du
+  06.12.2026 : impôt des comptes et impôt de l'AFC admis tous les deux (303/313/343, 399, 500, 510) ; formulaire
+  corrigé en formative après « Terminer » (déjà le cas, jamais noté) ; simplifications du cours gardées et écrites
+  dans la consigne. Tests ajoutés (Fromagerie Vuagnat, pièce décomposée, deux taux, période, impôt de l'AFC).
 - Propositions jamais validées : valeurs `niveau_min` du plan comptable ; classement des exercices.
 - Théorie de maturité, à confirmer : impôt anticipé sur l'intérêt d'un compte courant (1176 / 6950) ; droit de
   timbre 0,075 % ; art. 725a et 725b CO.

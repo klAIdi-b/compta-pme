@@ -91,10 +91,14 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 ## TVA et formulaire officiel
 
 - Décompte simplifié : TVA due − impôt préalable. Méthode au brut : option d'exercice seulement.
-- Formulaire 0550 de l'AFC (`formulaire-tva.ts`, option `formulaireTva`) : chiffres 200, 220, 235, 289, 299,
-  303/313/343, 399, 400, 405, 479, 500 ou 510, d'après les écritures hors décompte ; vente sans TVA = 220 ; escompte
-  ou rabais avec correction = 235 ; vente avec TVA hors classe 3 comptée (contre-prestation = montant TVA comprise
-  en 10xx ou 11xx − TVA) ; impôt admis à 5 centimes.
+- Décompte TVA en ligne de l'AFC, méthode effective (mêmes chiffres que le formulaire 0550 ; `formulaire-tva.ts`,
+  option `formulaireTva`) : chiffres 200, 220, 235, 289, 299, 303/313/343, 399, 400, 405, 479, 500 ou 510, libellés
+  officiels mot pour mot ; d'après les écritures de la période, hors décompte, regroupées par pièce ; vente sans TVA
+  = 220 ; escompte ou rabais avec correction = 235 ; vente à plusieurs taux répartie ligne par ligne ; vente avec TVA
+  hors classe 3 comptée (contre-prestation = montant TVA comprise en 10xx ou 11xx − TVA). Impôt des comptes et impôt
+  de l'AFC (prestations × taux) admis tous les deux à 5 centimes en 303/313/343, 399, 500 et 510 (décision du
+  06.12.2026). Hors formulaire, comme au cours : ch. 230, 415, 910, pertes sur créances (décision du 06.12.2026).
+  Contrôlé en entraînement et, après « Terminer et voir la correction », en évaluation formative ; jamais noté.
 - Montants hors taxe des manuels conservés, TVA recalculée aux taux actuels.
 
 ## Maturité (F&C profil M, validé)
