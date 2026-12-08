@@ -178,6 +178,10 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   (compile, Playwright, captures, axe ; n'écrit que des tests temporaires `e2e/zz-*`), `pedagogue` (lecture seule ;
   avis de didactique sur la théorie, les leçons et les exercices, d'après les pratiques établies, sans neuromythe).
   Les appeler comme `/fin-de-phase` l'indique, ou quand l'enseignant demande « fais relire » ou un avis pédagogique.
+  Équipe produit (08.12.2026, contexte commun `.claude/contexte-equipe-produit.md`) : `eleve-testeur` (lecture seule),
+  `architecte-navigation`, `mobile-dabord`, `redacteur-interface`, `accessibilite-inclusion`,
+  `motivation-apprentissage`, `marketing-digital`, `createur-web`. Ils proposent d'abord (maquette ou rapport dans
+  `rapports/`) et n'implémentent qu'après accord de l'enseignant.
 - Commandes (`.claude/skills/`) : `/publier-apercu` et `/fusionner-main` (lancées seulement par l'enseignant),
   `/guide`, `/fin-de-phase`.
 - Garde-fous (`.claude/settings.json`, scripts dans `.claude/hooks/`) : avant un commit, refus sur `main`, refus
