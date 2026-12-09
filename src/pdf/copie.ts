@@ -10,6 +10,7 @@ import { bilan, compteDeResultat, type Groupe } from '../engine/statements';
 import { estExtournee } from '../engine/journal';
 import { formatMontant as m } from '../engine/money';
 import { formatDate as dt } from '../engine/dates';
+import { marqueADroite } from './marque';
 
 interface Eleve {
   prenom: string;
@@ -170,7 +171,9 @@ export async function genererPdfCopie(eleve: Eleve, ex: Exercice, d: Dossier, no
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(90);
     doc.setDrawColor(200).line(marge, 284, 210 - marge, 284);
     doc.text(nomDocument, marge, 289);
-    doc.text(`Page ${i} / ${total}`, 210 - marge, 289, { align: 'right' });
+    const page = `Page ${i} / ${total}`;
+    doc.text(page, 210 - marge, 289, { align: 'right' });
+    marqueADroite(doc, 210 - marge - doc.getTextWidth(page) - 4, 289);
   }
   return doc.output('blob');
 }

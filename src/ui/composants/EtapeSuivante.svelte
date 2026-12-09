@@ -85,8 +85,8 @@
     align-items: center;
     gap: 16px;
     background: var(--c-fond);
-    border-top: 3px solid var(--c-structure);
-    box-shadow: 0 -4px 12px rgba(17, 48, 77, 0.08);
+    border-top: 3px solid var(--c-trait-fort);
+    box-shadow: var(--ombre-bandeau-bas);
     z-index: 5;
   }
   .attente { border-top-color: var(--c-accent); }

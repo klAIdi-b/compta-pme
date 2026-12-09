@@ -27,7 +27,7 @@ export function migrer(f: Brut, quoi: string, migrations: Record<number, (f: Bru
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 1) throw new ErreurFichier(`${quoi} n'indique pas de version lisible.`);
   if (v > versionCourante) {
     throw new ErreurFichier(
-      `${quoi} a été créé avec une version plus récente de Compta PME. Rechargez la page (Ctrl + F5) pour obtenir ` +
+      `${quoi} a été créé avec une version plus récente de TaCompta. Rechargez la page (Ctrl + F5) pour obtenir ` +
         'la dernière version du logiciel, puis réessayez.',
     );
   }
@@ -235,7 +235,7 @@ export function importerSauvegarde(texte: string): Exercice[] {
     throw new ErreurFichier(
       f.format === 'compta-pme/copie'
         ? "Ce fichier est une copie d'élève, pas une sauvegarde."
-        : "Ce fichier n'est pas une sauvegarde Compta PME.",
+        : "Ce fichier n'est pas une sauvegarde TaCompta.",
     );
   }
   f = migrer(f, 'Cette sauvegarde');
@@ -279,7 +279,7 @@ function lireJson(texte: string): Record<string, unknown> {
   } catch {
     /* traité ci-dessous */
   }
-  throw new ErreurFichier("Ce fichier n'est pas un fichier Compta PME lisible.");
+  throw new ErreurFichier("Ce fichier n'est pas un fichier TaCompta lisible.");
 }
 
 function verifierExercice(ex: unknown): Exercice {
@@ -310,7 +310,7 @@ export function importerExercice(texte: string): Exercice {
     throw new ErreurFichier(
       f.format === 'compta-pme/copie'
         ? "Ce fichier est une copie d'élève, pas un exercice."
-        : "Ce fichier n'est pas un exercice Compta PME.",
+        : "Ce fichier n'est pas un exercice TaCompta.",
     );
   }
   const ex = verifierExercice(f.exercice);
@@ -342,7 +342,7 @@ export function importerCopie(texte: string): Copie {
     throw new ErreurFichier(
       String(f.format).startsWith('compta-pme/exercice')
         ? "Ce fichier est un exercice, pas une copie d'élève."
-        : "Ce fichier n'est pas une copie Compta PME.",
+        : "Ce fichier n'est pas une copie TaCompta.",
     );
   }
   f = migrer(f, 'Cette copie');

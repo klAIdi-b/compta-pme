@@ -17,7 +17,7 @@ export function exporterProgression(f: FichierProgression): string {
 }
 
 export function importerProgression(texte: string): FichierProgression {
-  const refus = () => new ErreurFichier("Ce fichier n'est pas un fichier de progression Compta PME.");
+  const refus = () => new ErreurFichier("Ce fichier n'est pas un fichier de progression TaCompta.");
   let o: unknown;
   try {
     o = JSON.parse(texte);

@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>TaCompta · deux nouvelles propositions de logo et de palette (maquette)</title>
+<style>
+/* Maquette du 08.12.2026, à valider. Rien n'est appliqué au logiciel.
+   Aucune requête extérieure. Polices : Bricolage Grotesque (OFL 1.1, déjà copiée dans polices/ pour « Partie double »)
+   et Inter (fichier déjà présent dans le projet, comme theme.css). Les deux nouvelles propositions n'utilisent qu'Inter.
+   Les couleurs de chaque direction sont écrites une seule fois, dans le script en bas de page : il produit les
+   variables CSS, les nuanciers et le tableau des contrastes (formule WCAG 2.2, calculée dans la page). */
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal; font-display: swap; font-weight: 200 800;
+  src: url('polices/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+2260, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal; font-display: swap; font-weight: 100 900;
+  src: local('Inter Variable'), local('Inter'),
+    url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Habillage neutre de la page (hors propositions) ---------- */
+:root {
+  --p-fond: #f6f6f7; --p-surface: #ffffff; --p-texte: #1a1a1e; --p-texte-2: #55555f; --p-trait: #dedee3; --p-focus: #1a1a1e;
+  --p-ok: #1d6b3a; --p-ko: #b00020;
+  --inter: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --bricolage: 'Bricolage Grotesque Variable', 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  color-scheme: light;
+}
+[data-theme='sombre'] {
+  --p-fond: #1c1c20; --p-surface: #26262b; --p-texte: #dedee3; --p-texte-2: #a9a9b4; --p-trait: #3a3a42; --p-focus: #dedee3;
+  --p-ok: #8cc99d; --p-ko: #ec9ea6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--inter); font-size: 15px; line-height: 1.5; color: var(--p-texte); background: var(--p-fond); -webkit-font-smoothing: antialiased; }
+.page { max-width: 1440px; margin: 0 auto; padding: var(--e-6) var(--e-5) var(--e-7); }
+h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+p { margin: 0; }
+code { font-size: 0.92em; background: color-mix(in srgb, var(--p-texte) 8%, transparent); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.montant { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.petit { font-size: 13px; }
+.discret { color: var(--p-texte-2); }
+:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.tete-page { display: flex; gap: var(--e-5); justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: var(--e-6); }
+.tete-page .intro { max-width: 860px; display: grid; gap: var(--e-3); }
+.surtitre { font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-texte-2); }
+.tete-page h1 { font-size: clamp(26px, 2vw + 16px, 38px); letter-spacing: -0.02em; font-weight: 750; }
+.bascule {
+  font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: var(--e-2); min-height: 44px; padding: 0 var(--e-4);
+  border-radius: 999px; border: 1px solid var(--p-texte-2); background: var(--p-surface); color: var(--p-texte); cursor: pointer;
+}
+.bascule .rond { width: 34px; height: 20px; border-radius: 999px; background: var(--p-trait); position: relative; flex: none; border: 1px solid var(--p-texte-2); }
+.bascule .rond::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--p-texte); transition: transform 0.15s; }
+.bascule[aria-pressed='true'] .rond::after { transform: translateX(14px); }
+
+.titre-section { font-size: 22px; font-weight: 750; letter-spacing: -0.01em; margin: var(--e-7) 0 var(--e-2); }
+.chapeau { max-width: 900px; color: var(--p-texte-2); margin-bottom: var(--e-5); }
+
+/* Trois colonnes côte à côte, une sous l'autre sur téléphone. */
+.trois { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: var(--e-5); align-items: start; }
+
+/* ---------- Une direction : toutes ses couleurs viennent des variables produites par le script ---------- */
+.dir {
+  background: var(--fond); color: var(--texte); border-radius: 18px; padding: var(--e-5); min-width: 0;
+  border: 1px solid var(--trait); font-family: var(--police); display: grid; gap: var(--e-5);
+}
+.dir .tete-dir { display: grid; gap: var(--e-2); }
+.dir .etiq { font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texte2); }
+.dir h2 { font-family: var(--police-titre); font-weight: var(--graisse-titre); font-size: 26px; letter-spacing: var(--approche-titre); }
+.dir .idee { font-size: 14.5px; }
+.dir h3 { font-family: var(--police-titre); font-weight: var(--graisse-titre); font-size: 16px; letter-spacing: var(--approche-titre); margin-bottom: var(--e-3); }
+.dir .bloc { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-carte); padding: var(--e-4); min-width: 0; }
+
+/* Logos */
+.logos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); }
+.plaque { border-radius: var(--r-petit); padding: var(--e-3); display: grid; gap: var(--e-3); min-width: 0; }
+.plaque.claire { background: var(--logo-fond-clair); color: var(--logo-texte-clair); border: 1px solid var(--logo-trait-clair); }
+.plaque.sombre { background: var(--logo-fond-sombre); color: var(--logo-texte-sombre); border: 1px solid var(--logo-trait-sombre); }
+.plaque .tailles { display: flex; align-items: flex-end; gap: var(--e-3); flex-wrap: wrap; }
+.plaque figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.plaque figcaption { font-size: 12px; opacity: 0.85; font-family: var(--inter); font-weight: 500; }
+.plaque svg.loupe { image-rendering: pixelated; }
+.plaque .ligne-marque { display: flex; align-items: center; gap: 10px; }
+.marque-mot { font-family: var(--police-marque); font-weight: var(--graisse-marque); letter-spacing: var(--approche-marque); font-size: 26px; line-height: 1; font-feature-settings: var(--traits-police); }
+.marque-mot.petit-mot { font-size: 19px; }
+.plaque.claire .ta { color: var(--ta-clair); }
+.plaque.sombre .ta { color: var(--ta-sombre); }
+.legende-logo { font-size: 13px; color: var(--texte2); }
+
+/* Palette : rôle, clair, sombre */
+.palette { width: 100%; border-collapse: collapse; font-size: 13px; }
+.palette th { text-align: left; font-weight: 600; color: var(--texte2); font-size: 12px; padding: 0 0 6px; }
+.palette td { padding: 5px 0; border-top: 1px solid var(--trait); vertical-align: middle; }
+.palette td:first-child { padding-right: 8px; }
+.palette .cc { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--inter); }
+.palette .cc i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(127, 127, 127, 0.55); flex: none; }
+.palette .cc + .cc { margin-left: 6px; }
+.palette .cc.avant-s { color: var(--texte2); font-size: 11.5px; }
+.palette .cc.avant-s i { width: 12px; height: 12px; }
+.palette .cc.avant-s s { text-decoration-thickness: 1px; }
+
+/* ---------- Extrait d'écran commun ---------- */
+.extrait { background: var(--fond); border: 1px solid var(--trait); border-radius: var(--r-carte); overflow: hidden; }
+.extrait .bandeau { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bandeau-fond); border-bottom: var(--bandeau-trait); flex-wrap: wrap; }
+.extrait .bandeau .marque-mot { font-size: 19px; color: var(--bandeau-texte); }
+.extrait .bandeau .ta { color: var(--bandeau-ta); }
+.extrait .bandeau .lieu { margin-left: auto; font-size: 12.5px; color: var(--bandeau-texte-2); white-space: nowrap; }
+.extrait .corps { padding: 14px; display: grid; gap: 14px; }
+.msg { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; padding: 9px 12px; border-radius: var(--r-petit); font-size: 13.5px; border: 1px solid; border-left-width: 4px; }
+.msg svg { width: 18px; height: 18px; margin-top: 1px; }
+.msg.juste { color: var(--juste); background: var(--justeFond); border-color: var(--juste); }
+.saisie { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-carte); box-shadow: var(--ombre-saisie); }
+.saisie header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--trait); }
+.saisie header h4 { margin: 0; font-family: var(--police-titre); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); font-size: 16px; }
+.saisie .op { padding: 10px 14px 4px; font-size: 13.5px; }
+.lignes { list-style: none; margin: 0; padding: 6px 14px 4px; display: grid; gap: 8px; }
+.lignes li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.cote-l { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 0; text-align: center; border-radius: var(--r-pastille); }
+.cote-l.d { color: var(--debitTexte); background: var(--debitPale); }
+.cote-l.c { color: var(--creditTexte); background: var(--creditPale); }
+.champ { border: 1px solid var(--bordure); border-radius: var(--r-champ); background: var(--surface); min-height: 42px; padding: 4px 10px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.champ.compte.d { box-shadow: inset 3px 0 0 var(--debit); }
+.champ.compte.c { box-shadow: inset 3px 0 0 var(--credit); }
+.champ .nom { font-weight: 550; font-size: 14px; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+.champ .no { font-size: 12px; color: var(--texte2); }
+.champ.mt { font-variant-numeric: tabular-nums lining-nums; text-align: right; font-size: 14px; min-width: 92px; align-items: flex-end; }
+.ajout { padding: 2px 14px 10px; font-size: 13px; color: var(--texte2); }
+.ajout b { color: var(--texte); font-weight: 600; }
+.equilibre { border-top: 1px solid var(--trait); padding: 12px 14px; display: grid; gap: 10px; }
+.totaux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.totaux div { display: grid; }
+.totaux small { font-size: 12px; color: var(--texte2); }
+.totaux strong { font-size: 18px; font-variant-numeric: tabular-nums lining-nums; font-weight: 650; }
+.totaux .tc { text-align: right; }
+.manque { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; color: var(--attention); }
+.manque svg { width: 18px; height: 18px; flex: none; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 0 14px; border-radius: var(--r-bouton); border: 1px solid var(--bordure); background: var(--surface); color: var(--texte); cursor: pointer; }
+.btn.principal { background: var(--bouton); color: var(--boutonTexte); border-color: var(--bouton); }
+.btn[disabled] { background: var(--zebre); border-color: var(--trait); color: var(--texte2); cursor: not-allowed; }
+.raison { font-size: 12.5px; color: var(--texte2); flex-basis: 100%; }
+.echantillon-btn { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; color: var(--texte2); }
+
+/* Ligne d'équilibre « Partie double » : barre en miroir autour d'un axe. */
+.eq-pd { display: grid; grid-template-columns: 1fr 3px 1fr; height: 14px; align-items: stretch; }
+.eq-pd .g { display: flex; justify-content: flex-end; }
+.eq-pd .g i { background: var(--debitPlein); border-radius: 7px 0 0 7px; }
+.eq-pd .axe { background: var(--texte); }
+.eq-pd .dr { display: flex; }
+.eq-pd .dr i { background: var(--creditPlein); }
+.eq-pd .dr i.trou { background: none; border: 2px dashed var(--creditPlein); border-left: 0; border-radius: 0 7px 7px 0; }
+/* Ligne d'équilibre « Égal » : le signe égal du logo, deux barres alignées à gauche ; ≠ tant qu'elles diffèrent. */
+.eq-a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.eq-a .barres { display: grid; gap: 6px; }
+.eq-a .barre { height: 12px; display: flex; }
+.eq-a .barre i { display: block; height: 100%; }
+.eq-a .barre.d i { background: var(--debitPlein); }
+.eq-a .barre.c i.plein { background: var(--creditPlein); box-shadow: inset 0 0 0 1.5px var(--creditTrait); }
+.eq-a .barre.c i.trou { border: 2px dashed var(--creditTrait); border-left: 0; }
+.eq-a .signe { font-size: 40px; line-height: 1; font-weight: 300; color: var(--texte); font-family: var(--inter); width: 40px; text-align: center; }
+/* Ligne d'équilibre « Pièce » : un anneau qui se ferme quand le crédit rejoint le débit. */
+.eq-b { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.eq-b svg { width: 64px; height: 64px; }
+.eq-b .anneau-txt { font-size: 13px; color: var(--texte2); }
+
+/* Bilan en masses */
+.masses-bloc { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-carte); padding: 12px 14px; display: grid; gap: 10px; }
+.masses-bloc .tete-m { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.masses-bloc h4 { margin: 0; font-family: var(--police-titre); font-weight: var(--graisse-titre); letter-spacing: var(--approche-titre); font-size: 16px; }
+.masses { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cote-m { display: grid; gap: 6px; grid-template-rows: auto 1fr; min-width: 0; }
+.cote-m .tc-m { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 650; padding-bottom: 4px; }
+.cote-m.a .tc-m { color: var(--debitTexteSurface); border-bottom: 2px solid var(--debitPlein); }
+.cote-m.p .tc-m { color: var(--creditTexteSurface); border-bottom: 2px solid var(--creditTrait); }
+.pile { display: flex; flex-direction: column; gap: 3px; min-height: 300px; }
+.pile .m { padding: 5px 8px; border-radius: var(--r-masse); display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; line-height: 1.25; min-width: 0; }
+.pile .m .v { font-variant-numeric: tabular-nums lining-nums; font-weight: 650; text-align: right; font-size: 12.5px; }
+.pile .m.a1 { background: var(--debitMasse); color: var(--surDebit); }
+.pile .m.a2 { background: var(--debitPale); color: var(--debitTexte); }
+.pile .m.p1, .pile .m.p2 { background: var(--creditPale); color: var(--creditTexte); }
+.pile .m.p3 { background: var(--creditMasse); color: var(--surCredit); }
+/* Mode sombre adouci : masses en aplats sombres teintés, cernées d'un filet à la couleur du côté (3 : 1 au moins sur la surface). */
+[data-theme='sombre'] .pile .m.a1, [data-theme='sombre'] .pile .m.a2 { box-shadow: inset 0 0 0 1px var(--debitPlein); }
+[data-theme='sombre'] .pile .m.p1, [data-theme='sombre'] .pile .m.p2, [data-theme='sombre'] .pile .m.p3 { box-shadow: inset 0 0 0 1px var(--creditTrait); }
+/* Élévation par la clarté des surfaces : pas d'ombre en sombre. */
+[data-theme='sombre'] .saisie { box-shadow: none; }
+.pile .m.res { background: transparent; color: var(--creditTexteSurface); border: 2px dashed var(--creditTrait); }
+.masses-bloc .note-m { font-size: 12.5px; color: var(--texte2); }
+
+/* Propre à chaque direction : formes et lettres (les couleurs restent dans les variables). */
+.d-pd { --r-carte: 14px; --r-petit: 12px; --r-champ: 10px; --r-bouton: 10px; --r-pastille: 999px; --r-masse: 10px; --police: var(--inter); --police-titre: var(--bricolage); --graisse-titre: 750; --approche-titre: -0.01em; --police-marque: var(--bricolage); --graisse-marque: 800; --approche-marque: -0.02em; --traits-police: normal; --ombre-saisie: 0 1px 2px rgba(29, 27, 47, 0.06), 0 6px 18px rgba(29, 27, 47, 0.07); }
+.d-a { --r-carte: 6px; --r-petit: 4px; --r-champ: 4px; --r-bouton: 4px; --r-pastille: 2px; --r-masse: 2px; --police: var(--inter); --police-titre: var(--inter); --graisse-titre: 800; --approche-titre: -0.025em; --police-marque: var(--inter); --graisse-marque: 800; --approche-marque: -0.045em; --traits-police: normal; --ombre-saisie: none; }
+.d-a .saisie, .d-a .masses-bloc { border: 2px solid var(--texte); }
+.d-a .saisie header, .d-a .equilibre { border-color: var(--texte); }
+/* « Égal » en sombre : le cadre de 2 px reste, à la couleur des bordures de champ (3,7 : 1) au lieu du texte presque blanc. */
+[data-theme='sombre'] .d-a .saisie, [data-theme='sombre'] .d-a .masses-bloc, [data-theme='sombre'] .d-a .saisie header, [data-theme='sombre'] .d-a .equilibre { border-color: var(--bordure); }
+[data-theme='sombre'] .eq-pd .axe { background: var(--texte2); }
+.d-b { --r-carte: 20px; --r-petit: 14px; --r-champ: 12px; --r-bouton: 999px; --r-pastille: 999px; --r-masse: 12px; --police: var(--inter); --police-titre: var(--inter); --graisse-titre: 700; --approche-titre: -0.015em; --police-marque: var(--inter); --graisse-marque: 750; --approche-marque: -0.03em; --traits-police: 'cv11' 1, 'ss03' 1; --ombre-saisie: 0 2px 4px rgba(40, 20, 90, 0.06), 0 10px 24px rgba(40, 20, 90, 0.08); font-feature-settings: 'cv11' 1, 'ss03' 1; }
+.d-b .num, .d-b .montant, .d-b .v, .d-b strong, .d-b .mt { font-feature-settings: 'cv11' 1, 'tnum' 1; }
+
+/* Contrastes */
+.contrastes-zone { display: grid; gap: var(--e-5); }
+.contrastes-zone > * { min-width: 0; }
+details.contr { background: var(--p-surface); border: 1px solid var(--p-trait); border-radius: 14px; padding: 0 var(--e-4); }
+details.contr summary { cursor: pointer; padding: var(--e-4) 0; font-weight: 650; min-height: 44px; }
+details.contr[open] summary { border-bottom: 1px solid var(--p-trait); margin-bottom: var(--e-3); }
+.defile { overflow-x: auto; max-width: 100%; }
+table.tc { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 620px; }
+table.tc th { text-align: left; font-weight: 600; color: var(--p-texte-2); padding: 6px 8px; border-bottom: 1px solid var(--p-trait); white-space: nowrap; }
+table.tc td { padding: 6px 8px; border-bottom: 1px solid var(--p-trait); vertical-align: top; }
+table.tc tr.groupe td { font-weight: 700; padding-top: 14px; border-bottom: 1px solid var(--p-texte-2); }
+table.tc .pc { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1px solid rgba(127, 127, 127, 0.6); }
+.ok { color: var(--p-ok); font-weight: 650; }
+.ko { color: var(--p-ko); font-weight: 650; }
+.corrections { margin: var(--e-3) 0 var(--e-4); padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+
+/* Règles */
+.regles { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.regles section { background: var(--p-surface); border: 1px solid var(--p-trait); border-radius: 14px; padding: var(--e-4) var(--e-5); }
+.regles h3 { font-size: 17px; margin-bottom: var(--e-2); }
+.regles ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.trancher { background: var(--p-surface); border: 1px solid var(--p-trait); border-radius: 14px; padding: var(--e-4) var(--e-5); }
+.trancher ol { margin: var(--e-2) 0 0; padding-left: 20px; display: grid; gap: 6px; }
+
+@media (max-width: 520px) {
+  .page { padding: var(--e-5) var(--e-3) var(--e-6); }
+  .dir { padding: var(--e-4); border-radius: 14px; }
+  .logos { grid-template-columns: 1fr; }
+  .lignes li { grid-template-columns: 50px minmax(0, 1fr) auto; gap: 6px; }
+  .cote-l { font-size: 10.5px; letter-spacing: 0.02em; }
+  .champ.mt { min-width: 80px; padding: 4px 8px; }
+  .pile { min-height: 320px; }
+  .extrait .bandeau .lieu { margin-left: 0; flex-basis: 100%; }
+  .palette .cc.avant-s { font-size: 0; gap: 0; } /* téléphone : ancienne couleur en pastille seule, code au survol */
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="tete-page">
+    <div class="intro">
+      <p class="surtitre">Maquette · 08.12.2026 · à valider · rien n'est appliqué au logiciel</p>
+      <h1>TaCompta : deux nouvelles propositions de logo et de palette</h1>
+      <p>
+        Deux directions nouvelles, « Égal » et « Pièce », à comparer avec « Partie double » (maquette <code>partie-double.html</code>,
+        rappelée ici en version courte). Chaque colonne montre le logo à 64, 32 et 16 px sur fond clair et sur fond sombre, la
+        palette complète en clair et en sombre, puis le même extrait d'écran : en-tête, écriture composée de la pièce 14 en saisie
+        avec sa ligne d'équilibre, et bilan en masses. Les données sont celles de « Partie double » (Cycles du Léman), sans aucun
+        changement. Le bouton à droite passe toute la page en mode sombre.
+      </p>
+      <p class="petit discret">
+        Mode sombre adouci après votre remarque (« un peu violent ») : fond anthracite teinté au lieu de presque noir, texte blanc
+        cassé (12,4 à 12,7 : 1 sur le fond au lieu de 15,5 à 16,9), accents désaturés, masses du bilan en aplats sombres teintés à
+        texte coloré, bouton principal moins clair, élévation par la clarté des surfaces et non par des ombres, cadres de 2 px
+        d'« Égal » à la couleur des bordures. D'après les recommandations publiques de Material Design (thème sombre) et des Apple
+        Human Interface Guidelines (Dark Mode). L'ancienne valeur reste affichée en petit, colonne « Avant » de chaque palette, et dans le tableau des contrastes.
+      </p>
+    </div>
+    <button class="bascule" type="button" aria-pressed="false" id="bascule-theme"><span class="rond" aria-hidden="true"></span>Mode sombre</button>
+  </header>
+
+  <h2 class="titre-section">Les trois directions côte à côte</h2>
+  <p class="chapeau">Mêmes données, même structure d'écran, mêmes règles : seuls le logo, la palette, les formes et les lettres changent.
+    Débit, crédit, actif et passif sont toujours écrits en toutes lettres : la couleur ne porte jamais seule le sens.</p>
+  <div class="trois" id="trois"></div>
+
+  <h2 class="titre-section">Contrastes calculés (WCAG 2.2, AA)</h2>
+  <p class="chapeau">Rapports calculés dans la page à partir des codes ci-dessus. Seuils : 4,5 : 1 pour le texte courant,
+    3 : 1 pour les éléments d'interface et les graphiques qui portent une information (bordure de champ, focus, barre de la
+    ligne d'équilibre, forme du logo). Une ligne « échoue » est suivie de sa correction, déjà appliquée dans la maquette.</p>
+  <div class="contrastes-zone" id="contrastes"></div>
+
+  <h2 class="titre-section">Ce qui changerait dans les règles d'interface</h2>
+  <p class="chapeau">Liste courte : la liste complète des règles touchées par une nouvelle identité est dans <code>partie-double.html</code>
+    (nom TaCompta, mode sombre, code couleur des côtés, ligne d'équilibre). Ne sont notés ici que les écarts propres à chaque proposition.</p>
+  <div class="regles">
+    <section>
+      <h3>« Égal »</h3>
+      <ul>
+        <li><b>Police</b> : Inter seule, comme aujourd'hui. Aucune dépendance nouvelle (Bricolage Grotesque n'est pas nécessaire, 41 Ko de moins que « Partie double »).</li>
+        <li><b>Rayons</b> : 2 à 6 px, plus serrés que les 4, 6 et 8 px actuels ; cadres de saisie et du bilan soulignés d'un trait de 2 px à la couleur du texte.</li>
+        <li><b>Couleurs</b> : le bleu et l'orange restent, mais changent de rôle. Bleu #1F4BD8 pour le débit, l'actif, le focus et « Ta » ; orange pour le crédit et le passif (#B34700 en texte, #FF8A3D en aplat). Le bouton principal passe de l'orange #C4501A au graphite #16171B. Barre latérale graphite au lieu du bleu nuit #11304D.</li>
+        <li><b>Attention</b> passe de l'ambre au moutarde #8A6100, pour ne pas se confondre avec l'orange du crédit.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>« Pièce »</h3>
+      <ul>
+        <li><b>Police</b> : Inter seule, avec deux variantes de dessin incluses dans le fichier actuel (« a » à un seul étage, cv11, et ss03) pour un texte plus rond. Aucune dépendance nouvelle. Les montants gardent les chiffres tabulaires.</li>
+        <li><b>Rayons</b> : 12 à 20 px, boutons en pilule (999 px). Remplace les rayons de 4 à 8 px.</li>
+        <li><b>Couleurs</b> : la palette bleu et orange est abandonnée. Violet #5B34D6 pour le débit, l'actif, le focus et « Ta » ; or pour le crédit et le passif (#8A5800 en texte, #F4B73F en aplat) ; bouton principal violet foncé #4F2BC2 ; fond lavande très pâle #F5F3F8.</li>
+        <li><b>Attention</b> en orange #B54708, « À corriger » en #C21F3A ; les deux portent toujours leur pictogramme et leur mot.</li>
+      </ul>
+    </section>
+  </div>
+
+  <h2 class="titre-section">Points à trancher</h2>
+  <div class="trancher">
+    <ol>
+      <li>Quelle direction poursuivre : « Partie double », « Égal », « Pièce », ou un mélange (par exemple le logo de l'une et la palette d'une autre) ?</li>
+      <li>« Égal » et « Pièce » se passent de Bricolage Grotesque : souhaitez-vous garder une police de titres à part (dépendance à accepter) ou rester avec Inter seule ?</li>
+      <li>Le bouton principal prend-il la couleur de la marque (« Pièce », violet) ou une couleur neutre distincte des côtés (« Égal », graphite ; « Partie double », encre) ?</li>
+      <li>Favicon : la tuile du logo à 16 px, identique en clair et en sombre (un onglet ne connaît pas le thème de la page).</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Une seule source pour les couleurs de chaque direction.
+   ============================================================ */
+const ROLES = [
+  ['texte', 'Texte'], ['texte2', 'Texte secondaire'], ['fond', 'Fond'], ['surface', 'Surface (cartes)'], ['trait', 'Traits'],
+  ['zebre', 'Lignes alternées'], ['bouton', 'Bouton principal'], ['boutonTexte', 'Texte du bouton principal'], ['marque', 'Accent de marque (« Ta »)'],
+  ['debit', 'Débit et actif'], ['debitPale', 'Débit et actif, fond pâle'], ['debitTexte', 'Débit et actif, texte sur pâle'], ['debitPlein', 'Débit et actif, aplat'],
+  ['credit', 'Crédit et passif'], ['creditPale', 'Crédit et passif, fond pâle'], ['creditTexte', 'Crédit et passif, texte sur pâle'], ['creditPlein', 'Crédit et passif, aplat'],
+  ['creditTrait', 'Crédit et passif, trait des graphiques'],
+  ['debitMasse', 'Masse de l’actif (bilan)'], ['surDebit', 'Texte sur la masse de l’actif'], ['creditMasse', 'Masse des capitaux propres (bilan)'], ['surCredit', 'Texte sur la masse des capitaux propres'],
+  ['juste', 'Juste'], ['justeFond', 'Juste, fond'], ['corriger', 'À corriger (et soldes négatifs)'], ['corrigerFond', 'À corriger, fond'],
+  ['attention', 'Attention'], ['attentionFond', 'Attention, fond'], ['focus', 'Focus clavier'], ['bordure', 'Bordure des champs'],
+];
+
+const DIRECTIONS = [
+  {
+    id: 'pd', nom: 'Partie double', rappel: true,
+    idee: "Rappel de la première proposition, non validée. Deux côtés qui s'équilibrent : sarcelle pour le débit et l'actif, prune pour le crédit et le passif, sur un fond papier, avec un logo en compte en T et des titres en Bricolage Grotesque.",
+    logoTexte: "Compte en T équilibré : barre et pied clairs sur une tuile encre, côté gauche sarcelle, côté droit prune.",
+    marqueTexte: "Bricolage Grotesque 800, « Ta » en prune.",
+    clair: { texte: '#1D1B2F', texte2: '#5E596B', fond: '#FAF8F4', surface: '#FFFFFF', trait: '#E6E1D8', zebre: '#F6F3EE', bouton: '#1D1B2F', boutonTexte: '#FAF8F4', marque: '#8A3A6E',
+      debit: '#0B7A75', debitPale: '#DDF0EE', debitTexte: '#08625E', debitPlein: '#0B7A75', debitMasse: '#0B7A75', surDebit: '#FFFFFF',
+      credit: '#8A3A6E', creditPale: '#F5E4EF', creditTexte: '#8A3A6E', creditPlein: '#8A3A6E', creditMasse: '#8A3A6E', creditTrait: '#8A3A6E', surCredit: '#FFFFFF',
+      juste: '#237A3B', justeFond: '#E3F1E6', corriger: '#C0283A', corrigerFond: '#FBE7EA', attention: '#9A5800', attentionFond: '#FBF0DC', focus: '#0B7A75', bordure: '#8A8478' },
+    sombre: { texte: '#E2DEE9', texte2: '#ABA6B8', fond: '#1F1E29', surface: '#292735', trait: '#3B3848', zebre: '#2E2C3A', bouton: '#BEB9CC', boutonTexte: '#1F1E29', marque: '#D3A3C2',
+      debit: '#80BFB7', debitPale: '#253B3B', debitTexte: '#94CCC5', debitPlein: '#6FAFA8', debitMasse: '#2C4A49', surDebit: '#A6D8D1',
+      credit: '#D3A3C2', creditPale: '#3B2B39', creditTexte: '#DDB3CE', creditPlein: '#C090B0', creditMasse: '#4E3348', creditTrait: '#C090B0', surCredit: '#E6C3DA',
+      juste: '#8CC99D', justeFond: '#263829', corriger: '#EC9EA6', corrigerFond: '#402A2F', attention: '#DDB277', attentionFond: '#3D3223', focus: '#80BFB7', bordure: '#827D92' },
+    sombreAvant: { texte: '#EDEAF4', texte2: '#B4AFC4', fond: '#14131F', surface: '#1E1C2C', trait: '#34314A', zebre: '#23212F', bouton: '#EDEAF4', boutonTexte: '#14131F', marque: '#E393C6',
+      debit: '#5CC8BE', debitPale: '#123734', debitTexte: '#5CC8BE', debitPlein: '#5CC8BE', debitMasse: '#5CC8BE', surDebit: '#14131F',
+      credit: '#E393C6', creditPale: '#3A1F33', creditTexte: '#E393C6', creditPlein: '#E393C6', creditMasse: '#E393C6', creditTrait: '#E393C6', surCredit: '#14131F',
+      juste: '#6FCF87', justeFond: '#1B3324', corriger: '#FF8A96', corrigerFond: '#3A1C22', attention: '#F0B45A', attentionFond: '#3A2D14', focus: '#5CC8BE', bordure: '#7A7590' },
+    logoFonds: { clair: '#FAF8F4', sombre: '#1F1E29' },
+    bandeau: { clair: ['#FFFFFF', '1px solid #E6E1D8', '#1D1B2F', '#5E596B', '#8A3A6E'], sombre: ['#292735', '1px solid #3B3848', '#E2DEE9', '#ABA6B8', '#D3A3C2'] },
+  },
+  {
+    id: 'a', nom: 'Égal',
+    idee: "Toute la comptabilité tient dans un signe : débit = crédit, actif = passif. Le logo est ce signe égal, et la même figure sert de ligne d'équilibre dans la saisie : deux barres qui doivent avoir la même longueur, avec ≠ tant qu'elles diffèrent.",
+    ideeSuite: "Style suisse net, blanc et graphite, coins presque droits, traits francs. La chaleur vient de deux couleurs vives et complémentaires, bleu pour le débit, orange pour le crédit : la paire que les daltonismes les plus courants distinguent le mieux.",
+    logoTexte: "Un signe égal : deux barres de même longueur sur une tuile graphite, la barre du haut bleue (débit), celle du bas orange (crédit). Sur fond sombre, la tuile disparaît et les deux barres restent seules. À 16 px : deux barres de 3 px séparées de 2 px.",
+    marqueTexte: "Inter 800, approche serrée, « Ta » en bleu.",
+    clair: { texte: '#16171B', texte2: '#565B66', fond: '#F4F5F7', surface: '#FFFFFF', trait: '#E2E5EA', zebre: '#F6F7F9', bouton: '#16171B', boutonTexte: '#FFFFFF', marque: '#1F4BD8',
+      debit: '#1F4BD8', debitPale: '#E6ECFD', debitTexte: '#1A3FB8', debitPlein: '#1F4BD8', debitMasse: '#1F4BD8', surDebit: '#FFFFFF',
+      credit: '#B34700', creditPale: '#FFEEDD', creditTexte: '#9A3D00', creditPlein: '#FF8A3D', creditMasse: '#FF8A3D', creditTrait: '#C25000', surCredit: '#16171B',
+      juste: '#1E7A3C', justeFond: '#E4F3E9', corriger: '#C8102E', corrigerFond: '#FDE8EB', attention: '#8A6100', attentionFond: '#FFF4D6', focus: '#1F4BD8', bordure: '#7C8391' },
+    sombre: { texte: '#DFE1E6', texte2: '#A6ABB6', fond: '#1C1E24', surface: '#262930', trait: '#373B44', zebre: '#2B2E36', bouton: '#BDC1CA', boutonTexte: '#1C1E24', marque: '#9AABDF',
+      debit: '#9AABDF', debitPale: '#283149', debitTexte: '#B3C0E8', debitPlein: '#8396D4', debitMasse: '#2F3C61', surDebit: '#C3CDEE',
+      credit: '#E0A47C', creditPale: '#3D2E24', creditTexte: '#EBBB9B', creditPlein: '#D08F63', creditMasse: '#553A27', creditTrait: '#D08F63', surCredit: '#F0CDB5',
+      juste: '#88C99E', justeFond: '#22362A', corriger: '#EA9AA4', corrigerFond: '#40292E', attention: '#D8BD72', attentionFond: '#3A331F', focus: '#9AABDF', bordure: '#7B808E' },
+    sombreAvant: { texte: '#F1F2F5', texte2: '#A9AFBB', fond: '#0F1115', surface: '#181B21', trait: '#2B2F38', zebre: '#1D2027', bouton: '#F1F2F5', boutonTexte: '#0F1115', marque: '#7C9BFF',
+      debit: '#7C9BFF', debitPale: '#1B2547', debitTexte: '#A9BCFF', debitPlein: '#7C9BFF', debitMasse: '#7C9BFF', surDebit: '#0F1115',
+      credit: '#FF9A52', creditPale: '#3B2312', creditTexte: '#FFB07A', creditPlein: '#FF9A52', creditMasse: '#FF9A52', creditTrait: '#FF9A52', surCredit: '#0F1115',
+      juste: '#5BD38A', justeFond: '#14301F', corriger: '#FF7D8C', corrigerFond: '#3A1A20', attention: '#E9C15A', attentionFond: '#33290F', focus: '#7C9BFF', bordure: '#6F7685' },
+    logoFonds: { clair: '#FFFFFF', sombre: '#1C1E24' },
+    bandeau: { clair: ['#FFFFFF', '2px solid #16171B', '#16171B', '#565B66', '#1F4BD8'], sombre: ['#262930', '2px solid #7B808E', '#DFE1E6', '#A6ABB6', '#9AABDF'] },
+  },
+  {
+    id: 'b', nom: 'Pièce',
+    idee: "Toute écriture commence par une pièce justificative : le ticket, la facture, le relevé. Le logo est un ticket à bord dentelé, dont le total est souligné deux fois, comme en comptabilité.",
+    ideeSuite: "Direction plus ronde et plus jeune, violet et or, proche des applications que les 15 à 25 ans utilisent, sans rien perdre de la densité. Violet pour le débit, or pour le crédit : les deux côtés se distinguent aussi par la clarté, donc même en noir et blanc.",
+    logoTexte: "Un ticket de caisse or, bord du bas dentelé, sur une tuile violette ; dedans, deux lignes et un total souligné deux fois. Sur fond sombre, le ticket or se suffit à lui-même, sans tuile. À 16 px : ticket à deux dents et deux traits.",
+    marqueTexte: "Inter 750 avec le « a » à un seul étage, « Ta » en violet.",
+    clair: { texte: '#19171F', texte2: '#5D5868', fond: '#F5F3F8', surface: '#FFFFFF', trait: '#E4E0EB', zebre: '#F8F6FB', bouton: '#4F2BC2', boutonTexte: '#FFFFFF', marque: '#5B34D6',
+      debit: '#5B34D6', debitPale: '#EEE9FC', debitTexte: '#4F2BC2', debitPlein: '#5B34D6', debitMasse: '#5B34D6', surDebit: '#FFFFFF',
+      credit: '#8A5800', creditPale: '#FDF2D8', creditTexte: '#7A4E00', creditPlein: '#F4B73F', creditMasse: '#F4B73F', creditTrait: '#A36A00', surCredit: '#19171F',
+      juste: '#1D7A45', justeFond: '#E3F3EA', corriger: '#C21F3A', corrigerFond: '#FDE8EC', attention: '#B54708', attentionFond: '#FFEEE2', focus: '#5B34D6', bordure: '#857E92' },
+    sombre: { texte: '#E0DCE8', texte2: '#AAA4B8', fond: '#1E1B25', surface: '#282430', trait: '#3A3546', zebre: '#2D2936', bouton: '#B3A7DD', boutonTexte: '#1E1B25', marque: '#B3A5E6',
+      debit: '#B3A5E6', debitPale: '#302A48', debitTexte: '#C7BCF0', debitPlein: '#9E8FDB', debitMasse: '#3B3163', surDebit: '#D3CBF4',
+      credit: '#DDBB7C', creditPale: '#3A3120', creditTexte: '#E6C891', creditPlein: '#CDA862', creditMasse: '#4F4024', creditTrait: '#CDA862', surCredit: '#EED7AA',
+      juste: '#88C9A0', justeFond: '#22362A', corriger: '#EA9AA6', corrigerFond: '#41292F', attention: '#E3A982', attentionFond: '#3E2E25', focus: '#B3A5E6', bordure: '#827C91' },
+    sombreAvant: { texte: '#EFECF5', texte2: '#B0AABD', fond: '#121018', surface: '#1C1924', trait: '#302B3B', zebre: '#221E2B', bouton: '#B9A6FF', boutonTexte: '#121018', marque: '#A78BFA',
+      debit: '#A78BFA', debitPale: '#2A2045', debitTexte: '#C4B2FF', debitPlein: '#A78BFA', debitMasse: '#A78BFA', surDebit: '#121018',
+      credit: '#F7C15A', creditPale: '#3A2C10', creditTexte: '#F7C15A', creditPlein: '#F7C15A', creditMasse: '#F7C15A', creditTrait: '#F7C15A', surCredit: '#121018',
+      juste: '#5FD08F', justeFond: '#15301F', corriger: '#FF8396', corrigerFond: '#3B1A22', attention: '#FF9F5A', attentionFond: '#3A2414', focus: '#A78BFA', bordure: '#77708A' },
+    logoFonds: { clair: '#FFFFFF', sombre: '#1E1B25' },
+    bandeau: { clair: ['#FFFFFF', '1px solid #E4E0EB', '#19171F', '#5D5868', '#5B34D6'], sombre: ['#282430', '1px solid #3A3546', '#E0DCE8', '#AAA4B8', '#B3A5E6'] },
+  },
+];
+
+/* ---------- Logos (SVG). sombre = version pour fond sombre. ---------- */
+const LOGOS = {
+  pd(s, sombre) {
+    // Sur fond sombre : tuile #34313F, barre et pied blanc cassé, côtés sarcelle et prune adoucis.
+    const [tuile, clair, sar, pru] = sombre ? ['#34313F', '#E2DEE9', '#80BFB7', '#D3A3C2'] : ['#1D1B2F', '#FAF8F4', '#5CC8BE', '#E393C6'];
+    if (s === 64) return `<rect width="64" height="64" rx="15" fill="${tuile}"/><rect x="12" y="15" width="40" height="7" rx="3.5" fill="${clair}"/><rect x="28.5" y="15" width="7" height="34" rx="3.5" fill="${clair}"/><rect x="12" y="27" width="13" height="18" rx="3.5" fill="${sar}"/><rect x="39" y="27" width="13" height="18" rx="3.5" fill="${pru}"/>`;
+    if (s === 32) return `<rect width="32" height="32" rx="8" fill="${tuile}"/><rect x="5.5" y="6.5" width="21" height="5" rx="2.5" fill="${clair}"/><rect x="13.5" y="6.5" width="5" height="19" rx="2.5" fill="${clair}"/><rect x="5.5" y="14" width="6" height="9.5" rx="2" fill="${sar}"/><rect x="20.5" y="14" width="6" height="9.5" rx="2" fill="${pru}"/>`;
+    return `<rect width="16" height="16" rx="4" fill="${tuile}"/><rect x="2.5" y="3" width="11" height="3" rx="1.2" fill="${clair}"/><rect x="6.5" y="3" width="3" height="10.5" rx="1.2" fill="${clair}"/><rect x="2.5" y="7.5" width="3" height="5" rx="1" fill="${sar}"/><rect x="10.5" y="7.5" width="3" height="5" rx="1" fill="${pru}"/>`;
+  },
+  a(s, sombre) {
+    // Sur fond sombre (sans tuile) : bleu et orange adoucis, ceux des aplats du thème sombre.
+    const bleu = '#4D7BFF', orange = sombre ? '#D08F63' : '#FF8A3D';
+    if (s === 64) return `${sombre ? '' : '<rect width="64" height="64" rx="14" fill="#16171B"/>'}<rect x="14" y="20" width="36" height="9" rx="2" fill="${sombre ? '#8396D4' : bleu}"/><rect x="14" y="35" width="36" height="9" rx="2" fill="${orange}"/>`;
+    if (s === 32) return `${sombre ? '' : '<rect width="32" height="32" rx="7" fill="#16171B"/>'}<rect x="7" y="9.5" width="18" height="5" rx="1" fill="${sombre ? '#8396D4' : bleu}"/><rect x="7" y="17.5" width="18" height="5" rx="1" fill="${orange}"/>`;
+    return `${sombre ? '' : '<rect width="16" height="16" rx="3.5" fill="#16171B"/>'}<rect x="3" y="4" width="10" height="3" rx="0.6" fill="${sombre ? '#8396D4' : bleu}"/><rect x="3" y="9" width="10" height="3" rx="0.6" fill="${orange}"/>`;
+  },
+  b(s, sombre) {
+    const or = sombre ? '#CDA862' : '#F4B73F', violet = '#5B34D6';
+    const encre = sombre ? '#1E1B25' : violet; // traits du ticket : couleur de la tuile, ou du fond sombre
+    if (s === 64) return `${sombre ? '' : `<rect width="64" height="64" rx="18" fill="${violet}"/>`}<path d="M18 12H46V48L42.5 52L39 48L35.5 52L32 48L28.5 52L25 48L21.5 52L18 48Z" fill="${or}"/><rect x="23" y="18.5" width="18" height="3.5" rx="1.75" fill="${encre}"/><rect x="23" y="25.5" width="11" height="3.5" rx="1.75" fill="${encre}"/><rect x="23" y="35" width="18" height="2.5" rx="1" fill="${encre}"/><rect x="23" y="39.5" width="18" height="2.5" rx="1" fill="${encre}"/>`;
+    if (s === 32) return `${sombre ? '' : `<rect width="32" height="32" rx="9" fill="${violet}"/>`}<path d="M9 6H23V24L20.67 26.5L18.33 24L16 26.5L13.67 24L11.33 26.5L9 24Z" fill="${or}"/><rect x="11.5" y="9" width="9" height="2.5" rx="1.25" fill="${encre}"/><rect x="11.5" y="13.5" width="5.5" height="2.5" rx="1.25" fill="${encre}"/><rect x="11.5" y="18" width="9" height="1.5" rx="0.5" fill="${encre}"/><rect x="11.5" y="20.5" width="9" height="1.5" rx="0.5" fill="${encre}"/>`;
+    return `${sombre ? '' : `<rect width="16" height="16" rx="4.5" fill="${violet}"/>`}<path d="M3.5 2.5H12.5V12.5L10.25 14.5L8 12.5L5.75 14.5L3.5 12.5Z" fill="${or}"/><rect x="5.25" y="4.75" width="5.5" height="2" rx="0.6" fill="${encre}"/><rect x="5.25" y="8.75" width="5.5" height="2" rx="0.6" fill="${encre}"/>`;
+  },
+};
+const svg = (id, s, sombre, taille, classe = '', etiquette = '') =>
+  `<svg width="${taille || s}" height="${taille || s}" viewBox="0 0 ${s} ${s}" ${etiquette ? `role="img" aria-label="${etiquette}"` : 'aria-hidden="true"'} ${classe ? `class="${classe}"` : ''}>${LOGOS[id](s, sombre)}</svg>`;
+const mot = (classe = '') => `<span class="marque-mot ${classe}"><span class="ta">Ta</span>Compta</span>`;
+
+/* ---------- Contraste WCAG 2.2 ---------- */
+const lum = (h) => {
+  const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const rapport = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const fr = (n) => n.toFixed(2).replace('.', ',');
+
+/* Couples contrôlés pour chaque direction et chaque thème : [usage, premier plan, fond, nature].
+   nature : 't' texte courant (4,5), 'i' interface ou graphique porteur de sens (3), 'x' couple écarté (montré pour mémoire). */
+const COUPLES = [
+  ['Texte sur fond', 'texte', 'fond', 't'], ['Texte sur surface', 'texte', 'surface', 't'], ['Texte sur ligne alternée', 'texte', 'zebre', 't'],
+  ['Texte secondaire sur surface', 'texte2', 'surface', 't'], ['Texte secondaire sur fond', 'texte2', 'fond', 't'], ['Texte secondaire sur ligne alternée', 'texte2', 'zebre', 't'],
+  ['Bouton principal', 'boutonTexte', 'bouton', 't'], ['Bouton principal contre la surface', 'bouton', 'surface', 'i'], ['« Ta » sur surface', 'marque', 'surface', 't'], ['« Ta » sur fond', 'marque', 'fond', 't'],
+  ['Débit : libellé sur surface', 'debit', 'surface', 't'], ['Débit : texte sur fond pâle', 'debitTexte', 'debitPale', 't'], ['Débit : texte sur la masse du bilan', 'surDebit', 'debitMasse', 't'], ['Débit : aplat contre la surface', 'debitPlein', 'surface', 'i'],
+  ['Crédit : libellé sur surface', 'credit', 'surface', 't'], ['Crédit : texte sur fond pâle', 'creditTexte', 'creditPale', 't'], ['Crédit : texte sur la masse du bilan', 'surCredit', 'creditMasse', 't'], ['Crédit : trait des graphiques contre la surface', 'creditTrait', 'surface', 'i'],
+  ['Juste sur surface', 'juste', 'surface', 't'], ['Juste sur son fond', 'juste', 'justeFond', 't'], ['À corriger sur surface', 'corriger', 'surface', 't'], ['À corriger sur ligne alternée (solde négatif)', 'corriger', 'zebre', 't'], ['À corriger sur son fond', 'corriger', 'corrigerFond', 't'],
+  ['Attention sur surface', 'attention', 'surface', 't'], ['Attention sur son fond', 'attention', 'attentionFond', 't'],
+  ['Focus clavier sur fond', 'focus', 'fond', 'i'], ['Focus clavier sur surface', 'focus', 'surface', 'i'], ['Bordure des champs sur surface', 'bordure', 'surface', 'i'], ['Bordure des champs sur fond', 'bordure', 'fond', 'i'],
+];
+/* Couples propres à chaque direction (logos, aplats, côtés entre eux), avec les codes en clair. */
+const COUPLES_PROPRES = {
+  pd: [
+    ['Logo clair : sarcelle claire sur tuile encre', '#5CC8BE', '#1D1B2F', 'i'], ['Logo clair : prune claire sur tuile encre', '#E393C6', '#1D1B2F', 'i'],
+    ['Logo sombre : sarcelle #80BFB7 sur tuile #34313F', '#80BFB7', '#34313F', 'i'], ['Logo sombre : prune #D3A3C2 sur tuile #34313F', '#D3A3C2', '#34313F', 'i'], ['Logo sombre : barre #E2DEE9 sur tuile #34313F', '#E2DEE9', '#34313F', 'i'],
+    ['Aplats sombres : sarcelle contre prune', '#6FAFA8', '#C090B0', 'x', 'Comme en clair : libellés « Débit », « Crédit » toujours écrits, axe central.'],
+    ['Prune #8A3A6E sur encre (écartée)', '#8A3A6E', '#1D1B2F', 'x', 'Sur l’encre, prune claire #E393C6 (7,40 : 1).'],
+    ['Sarcelle contre prune, aplats voisins (clair)', '#0B7A75', '#8A3A6E', 'x', 'Distinguées par la teinte seulement : libellés « Débit », « Crédit » toujours écrits, axe central.'],
+  ],
+  a: [
+    ['Logo : barre bleue #4D7BFF sur tuile graphite', '#4D7BFF', '#16171B', 'i'], ['Logo : barre orange sur tuile graphite', '#FF8A3D', '#16171B', 'i'],
+    ['Logo sur fond sombre (sans tuile) : barre bleue #8396D4', '#8396D4', '#1C1E24', 'i'], ['Logo sur fond sombre : barre orange #D08F63', '#D08F63', '#1C1E24', 'i'],
+    ['Orange vif #FF8A3D en texte sur blanc (écarté)', '#FF8A3D', '#FFFFFF', 'x', 'En texte : orange foncé #B34700 (5,50 : 1) ; sur fond pâle : #9A3D00.'],
+    ['Aplat orange vif #FF8A3D contre la surface (barre, masse)', '#FF8A3D', '#FFFFFF', 'x', 'Chaque aplat orange est cerné d’un trait #C25000 (4,73 : 1), et la part manquante est dessinée en pointillé #C25000.'],
+    ['Débit contre crédit, aplats (clair)', '#1F4BD8', '#FF8A3D', 'x', 'Les deux aplats ne se touchent jamais (barres séparées de 6 px, colonnes du bilan séparées) ; l’orange est cerné de #C25000 ; libellés toujours écrits.'], ['Débit contre crédit, aplats (sombre)', '#8396D4', '#D08F63', 'x', 'En sombre, les deux aplats sont de même clarté : libellés toujours écrits, et ordre fixe (débit en haut, crédit en bas).'],
+  ],
+  b: [
+    ['Logo : ticket or sur tuile violette', '#F4B73F', '#5B34D6', 'i'], ['Logo : traits violets sur ticket or', '#5B34D6', '#F4B73F', 'i'],
+    ['Tuile violette sur fond sombre (écartée)', '#5B34D6', '#1E1B25', 'x', 'Sur fond sombre, le logo perd sa tuile : ticket or adouci #CDA862 directement sur le fond (7,57 : 1), traits à la couleur du fond.'],
+    ['Logo sur fond sombre : ticket or adouci', '#CDA862', '#1E1B25', 'i'], ['Logo sur fond sombre : traits du ticket', '#1E1B25', '#CDA862', 'i'],
+    ['Or #F4B73F en texte sur blanc (écarté)', '#F4B73F', '#FFFFFF', 'x', 'En texte : or foncé #8A5800 (6,04 : 1) ; sur fond pâle : #7A4E00 ; trait des graphiques : #A36A00.'],
+    ['Aplat or #F4B73F contre la surface', '#F4B73F', '#FFFFFF', 'x', 'Chaque aplat or est cerné d’un trait #A36A00, et la part manquante est en pointillé #A36A00.'],
+    ['Violet contre or, aplats (clair)', '#5B34D6', '#F4B73F', 'i'], ['Violet contre or, aplats (sombre)', '#9E8FDB', '#CDA862', 'x', 'En sombre, écart de clarté faible : libellés toujours écrits, la teinte (violet, or) reste très différente.'],
+  ],
+};
+
+/* Couples résumés en tête de chaque tableau : ce que l'adoucissement du mode sombre a changé. */
+const ADOUCI = [
+  ['Texte sur fond', 'texte', 'fond'], ['Texte sur surface', 'texte', 'surface'], ['Écart surface et fond (élévation)', 'surface', 'fond'],
+  ['Bouton principal contre la surface (éclat de l’aplat)', 'bouton', 'surface'], ['Aplat du débit contre la surface', 'debitPlein', 'surface'],
+  ['Aplat du crédit contre la surface', 'creditPlein', 'surface'], ['Masse de l’actif contre la surface (avant : aplat vif ; après : aplat sombre teinté et filet)', 'debitMasse', 'surface'],
+];
+
+/* Corrections déjà appliquées : couples qui échouaient dans la première version de chaque palette. */
+const CORRECTIONS = {
+  pd: ['Sarcelle #0B7A75 sur sarcelle pâle : 4,38 : 1 ; le texte sur pâle passe en #08625E (6,09 : 1).', 'Prune #8A3A6E sur encre : 2,33 : 1 ; sur l’encre, prune claire #E393C6.'],
+  a: [
+    'Orange vif #FF8A3D : 2,35 : 1 sur blanc. Il ne sert qu’en aplat avec texte graphite (7,64 : 1) ; le texte orange passe en #B34700 et le trait des graphiques en #C25000.',
+    'Logo sur fond sombre : la tuile graphite ne se voit plus (1,06 : 1 avec le fond) ; elle disparaît et les deux barres restent seules (bleu #8396D4, l’aplat du débit en sombre, 5,77 : 1 ; orange #D08F63, 6,18 : 1).',
+    'Bordure des champs : #8A93A0 donnait 2,85 : 1 sur le fond #F4F5F7 ; elle passe à #7C8391 (3,49 : 1).',
+  ],
+  b: [
+    'Or #F4B73F : 1,80 : 1 sur blanc. Il ne sert qu’en aplat avec texte presque noir (9,88 : 1) ; texte or en #8A5800, trait des graphiques en #A36A00.',
+    'Tuile violette sur fond sombre : 2,61 : 1 ; le logo pour fond sombre se passe de tuile.',
+    'Aplat or #F4B73F contre la surface blanche : 1,80 : 1, insuffisant pour une barre ou un anneau qui porte une information ; chaque aplat or est cerné d’un trait #A36A00 (4,55 : 1) et la part manquante est en pointillé #A36A00.',
+  ],
+};
+
+/* ---------- Construction ---------- */
+let sombre = false;
+const theme = () => (sombre ? 'sombre' : 'clair');
+
+function feuilleStyle() {
+  let css = '';
+  for (const d of DIRECTIONS) {
+    for (const t of ['clair', 'sombre']) {
+      const p = d[t];
+      const v = Object.entries(p).map(([k, c]) => `--${k}:${c};`).join('');
+      // Couleurs de texte des côtés posées sur la surface (en-têtes du bilan en masses).
+      const extra = `--debitTexteSurface:${p.debit};--creditTexteSurface:${p.credit};`;
+      const sel = t === 'clair' ? `.d-${d.id}` : `[data-theme='sombre'] .d-${d.id}`;
+      css += `${sel}{${v}${extra}}`;
+    }
+    const [bf, bt, btx, btx2, bta] = d.bandeau.clair; const [sf, st, stx, stx2, sta] = d.bandeau.sombre;
+    css += `.d-${d.id}{--bandeau-fond:${bf};--bandeau-trait:${bt};--bandeau-texte:${btx};--bandeau-texte-2:${btx2};--bandeau-ta:${bta};`
+      + `--logo-fond-clair:${d.logoFonds.clair};--logo-fond-sombre:${d.logoFonds.sombre};--logo-texte-clair:${d.clair.texte};--logo-texte-sombre:${d.sombre.texte};`
+      + `--logo-trait-clair:${d.clair.trait};--logo-trait-sombre:${d.sombre.trait};--ta-clair:${d.clair.marque};--ta-sombre:${d.sombre.marque};}`;
+    css += `[data-theme='sombre'] .d-${d.id}{--bandeau-fond:${sf};--bandeau-trait:${st};--bandeau-texte:${stx};--bandeau-texte-2:${stx2};--bandeau-ta:${sta};}`;
+  }
+  const el = document.createElement('style'); el.textContent = css; document.head.appendChild(el);
+}
+
+const ICONE_OK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 10.5l2.7 2.7L14 7.5"/></svg>';
+const ICONE_MANQUE = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14v.5"/></svg>';
+const LIBELLE_EQ = "Ligne d'équilibre : total au débit 3'000.00, total au crédit 1'000.00, il manque 2'000.00 au crédit";
+
+function equilibre(id) {
+  if (id === 'pd') return `<div class="eq-pd" role="img" aria-label="${LIBELLE_EQ}"><div class="g"><i style="width:100%"></i></div><div class="axe"></div><div class="dr"><i style="width:33.3%"></i><i class="trou" style="width:66.7%"></i></div></div>`;
+  if (id === 'a') return `<div class="eq-a" role="img" aria-label="${LIBELLE_EQ}">
+      <div class="barres"><div class="barre d"><i style="width:100%"></i></div><div class="barre c"><i class="plein" style="width:33.3%"></i><i class="trou" style="width:66.7%"></i></div></div>
+      <span class="signe" aria-hidden="true">≠</span></div>`;
+  // Anneau : rayon 26, circonférence 163,36 ; le crédit couvre un tiers du débit.
+  const C = 2 * Math.PI * 26, part = C / 3;
+  return `<div class="eq-b"><svg viewBox="0 0 64 64" role="img" aria-label="${LIBELLE_EQ}">
+      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--creditTrait)" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--creditPlein)" stroke-width="9" stroke-dasharray="${part.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 32 32)"/>
+      <text x="32" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="var(--texte)" font-family="Inter Variable, Inter, sans-serif">1/3</text></svg>
+      <p class="anneau-txt">L'anneau se ferme quand le crédit rejoint le débit. Crédit saisi : un tiers du débit.</p></div>`;
+}
+
+function extrait(d) {
+  const t = theme();
+  return `<div class="extrait">
+    <div class="bandeau">${svg(d.id, 32, sombre, 28)}${mot()}<span class="lieu">Cycles du Léman · Journal</span></div>
+    <div class="corps">
+      <p class="msg juste">${ICONE_OK}<span><b>Juste.</b> Opération 15 : écriture correcte. Passez à l'opération 14.</span></p>
+      <section class="saisie" aria-label="Nouvelle écriture, ${d.nom}">
+        <header><h4>Nouvelle écriture</h4><span class="petit" style="color:var(--texte2)">Pièce 14 · 20.03.2026</span></header>
+        <p class="op"><b>Opération 14.</b> Achat de marchandises pour 3'000.00 : 1'000.00 payés en espèces, le solde à crédit.</p>
+        <ul class="lignes">
+          <li><span class="cote-l d">Débit</span><span class="champ compte d"><span class="nom">Achats de marchandises</span><span class="no">n° 4200</span></span><span class="champ mt">3'000.00</span></li>
+          <li><span class="cote-l c">Crédit</span><span class="champ compte c"><span class="nom">Caisse</span><span class="no">n° 1000</span></span><span class="champ mt">1'000.00</span></li>
+        </ul>
+        <p class="ajout"><b>+ Ajouter une ligne</b> · écriture composée : une ligne par compte.</p>
+        <div class="equilibre">
+          <div class="totaux"><div><small>Total au débit</small><strong>3'000.00</strong></div><div class="tc"><small>Total au crédit</small><strong>1'000.00</strong></div></div>
+          ${equilibre(d.id)}
+          <p class="manque" role="status">${ICONE_MANQUE}<span>Il manque <span class="num">2'000.00</span> au crédit</span></p>
+          <div class="actions"><button class="btn" type="button">Annuler</button><button class="btn principal" type="button" disabled>Valider l'écriture</button>
+            <span class="raison">Écriture non équilibrée : il manque 2'000.00 au crédit.</span></div>
+          <div class="echantillon-btn"><span>Bouton principal actif :</span><button class="btn principal" type="button">Reprendre</button></div>
+        </div>
+      </section>
+      <section class="masses-bloc" aria-label="Bilan en masses, ${d.nom}">
+        <div class="tete-m"><h4>Bilan en direct</h4><span class="petit num" style="color:var(--texte2)">Actif 94'380.00 · Passif 94'380.00</span></div>
+        <div class="masses">
+          <div class="cote-m a"><div class="tc-m"><span>Actif</span><span class="num">94'380.00</span></div>
+            <div class="pile">
+              <div class="m a1" style="flex:55.78 1 0"><span>Actifs circulants</span><span class="v">55'780.00</span></div>
+              <div class="m a2" style="flex:38.6 1 0"><span>Actifs immobilisés</span><span class="v">38'600.00</span></div>
+            </div></div>
+          <div class="cote-m p"><div class="tc-m"><span>Passif</span><span class="num">94'380.00</span></div>
+            <div class="pile">
+              <div class="m p1" style="flex:8.25 1 0"><span>Capitaux étrangers à court terme</span><span class="v">8'250.00</span></div>
+              <div class="m p2" style="flex:25 1 0"><span>Capitaux étrangers à long terme</span><span class="v">25'000.00</span></div>
+              <div class="m p3" style="flex:54.6 1 0"><span>Capitaux propres (sans le résultat)</span><span class="v">54'600.00</span></div>
+              <div class="m res" style="flex:6.53 1 0"><span>Bénéfice provisoire</span><span class="v">6'530.00</span></div>
+            </div></div>
+        </div>
+        <p class="note-m">Le bénéfice provisoire est dessiné en pointillé, à part des masses. Hauteurs proportionnelles aux montants, sauf qu'un bloc garde toujours la place de son libellé et de son montant.</p>
+      </section>
+    </div>
+  </div>`;
+}
+
+function colonne(d) {
+  const lignes = ROLES.map(([k, n]) => {
+    const av = d.sombreAvant[k], change = av !== d.sombre[k];
+    return `<tr><td>${n}</td><td><span class="cc"><i style="background:${d.clair[k]}"></i>${d.clair[k]}</span></td><td><span class="cc"><i style="background:${d.sombre[k]}"></i>${d.sombre[k]}</span></td>`
+      + `<td><span class="cc avant-s" title="avant ${av}"><i style="background:${av}"></i>${change ? `<s>${av}</s>` : av}</span></td></tr>`;
+  }).join('');
+  const tailles = (s) => `<div class="tailles">
+      <figure>${svg(d.id, 64, s, 64, '', `Logo ${d.nom}, 64 px, fond ${s ? 'sombre' : 'clair'}`)}<figcaption>64</figcaption></figure>
+      <figure>${svg(d.id, 32, s, 32, '', `Logo ${d.nom}, 32 px`)}<figcaption>32</figcaption></figure>
+      <figure>${svg(d.id, 16, s, 16, '', `Logo ${d.nom}, 16 px`)}<figcaption>16</figcaption></figure>
+      <figure>${svg(d.id, 16, s, 64, 'loupe', `Logo ${d.nom}, 16 px agrandi quatre fois`)}<figcaption>16 × 4</figcaption></figure>
+    </div>`;
+  return `<article class="dir d-${d.id}" aria-labelledby="titre-${d.id}">
+    <div class="tete-dir">
+      <span class="etiq">${d.rappel ? 'Rappel · première proposition' : 'Nouvelle proposition'}</span>
+      <h2 id="titre-${d.id}">« ${d.nom} »</h2>
+      <p class="idee">${d.idee}</p>
+      ${d.ideeSuite ? `<p class="idee">${d.ideeSuite}</p>` : ''}
+    </div>
+    <div class="bloc">
+      <h3>Logo</h3>
+      <div class="logos">
+        <div class="plaque claire">${tailles(false)}<div class="ligne-marque">${svg(d.id, 32, false, 32)}${mot('petit-mot')}</div><span class="petit">Sur fond clair</span></div>
+        <div class="plaque sombre">${tailles(true)}<div class="ligne-marque">${svg(d.id, 32, true, 32)}${mot('petit-mot')}</div><span class="petit">Sur fond sombre</span></div>
+      </div>
+      <p class="legende-logo" style="margin-top:12px">${d.logoTexte} Nom : ${d.marqueTexte}</p>
+    </div>
+    <div class="bloc">
+      <h3>Palette</h3>
+      <div class="defile"><table class="palette"><thead><tr><th>Rôle</th><th>Clair</th><th>Sombre (adouci)</th><th><abbr title="Sombre avant">Avant</abbr></th></tr></thead><tbody>${lignes}</tbody></table></div>
+    </div>
+    <div>
+      <h3>Extrait d'écran (${sombre ? 'sombre' : 'clair'})</h3>
+      ${extrait(d)}
+    </div>
+  </article>`;
+}
+
+function verdict(r, n) {
+  if (n === 'x') return [r >= 4.5 ? '<span class="ok">AA</span>' : '<span class="ko">échoue</span>', r >= 3 ? '<span class="ok">conforme</span>' : '<span class="ko">échoue</span>'];
+  if (n === 'i') return ['<span class="discret">pas du texte</span>', r >= 3 ? '<span class="ok">conforme</span>' : '<span class="ko">échoue</span>'];
+  return [r >= 4.5 ? '<span class="ok">AA</span>' : '<span class="ko">échoue</span>', r >= 3 ? '<span class="ok">conforme</span>' : '<span class="ko">échoue</span>'];
+}
+const pc = (c) => `<span class="pc" style="background:${c}"></span>${c}`;
+
+function tableContrastes() {
+  const zone = document.getElementById('contrastes');
+  const echecs = [];
+  zone.innerHTML = DIRECTIONS.map((d) => {
+    let rangees = '';
+    const TITRES = { clair: 'Thème clair', sombre: 'Thème sombre adouci (proposé)', sombreAvant: 'Thème sombre avant (pour mémoire, remplacé)' };
+    for (const t of ['clair', 'sombre', 'sombreAvant']) {
+      rangees += `<tr class="groupe"><td colspan="6">${TITRES[t]}</td></tr>`;
+      for (const [u, a, b, n] of COUPLES) {
+        const fa = d[t][a], fb = d[t][b], r = rapport(fa, fb);
+        const [vt, vi] = verdict(r, n);
+        if (t !== 'sombreAvant' && ((n === 't' && r < 4.5) || (n === 'i' && r < 3))) echecs.push(`${d.nom} ${t} : ${u} ${fr(r)}`);
+        rangees += `<tr><td>${u}</td><td>${pc(fa)}</td><td>${pc(fb)}</td><td class="montant">${fr(r)} : 1</td><td>${vt}</td><td>${vi}</td></tr>`;
+      }
+    }
+    rangees += `<tr class="groupe"><td colspan="6">Logo, aplats et côtés entre eux</td></tr>`;
+    for (const [u, fa, fb, n, corr] of COUPLES_PROPRES[d.id]) {
+      const r = rapport(fa, fb); const [vt, vi] = verdict(r, n);
+      if (n === 'i' && r < 3) echecs.push(`${d.nom} : ${u} ${fr(r)}`);
+      rangees += `<tr><td>${u}${corr ? `<br><span class="discret">Correction : ${corr}</span>` : ''}</td><td>${pc(fa)}</td><td>${pc(fb)}</td><td class="montant">${fr(r)} : 1</td><td>${n === 'i' ? '<span class="discret">pas du texte</span>' : vt}</td><td>${n === 'x' ? '<span class="ko">écarté</span>' : vi}</td></tr>`;
+    }
+    return `<details class="contr" ${d.id !== 'pd' ? 'open' : ''}><summary>« ${d.nom} »${d.rappel ? ' (rappel)' : ''} : contrastes et corrections</summary>
+      <p><b>Mode sombre adouci : rapports avant → après</b></p>
+      <ul class="corrections">${ADOUCI.map(([u, a, b]) => `<li>${u} : ${fr(rapport(d.sombreAvant[a], d.sombreAvant[b]))} : 1 → ${fr(rapport(d.sombre[a], d.sombre[b]))} : 1</li>`).join('')}</ul>
+      <p><b>Couples qui échouaient et correction appliquée</b></p>
+      <ul class="corrections">${CORRECTIONS[d.id].map((c) => `<li>${c}</li>`).join('')}</ul>
+      <div class="defile"><table class="tc"><thead><tr><th>Usage</th><th>Premier plan</th><th>Fond</th><th class="montant">Rapport</th><th>Texte (4,5)</th><th>Interface (3)</th></tr></thead><tbody>${rangees}</tbody></table></div>
+    </details>`;
+  }).join('');
+  window.__echecs = echecs; // lu par le contrôle automatique
+}
+
+function rendre() {
+  const ouverts = [...document.querySelectorAll('details.contr')].map((x) => x.open);
+  document.getElementById('trois').innerHTML = DIRECTIONS.map(colonne).join('');
+  tableContrastes();
+  document.querySelectorAll('details.contr').forEach((x, i) => { if (ouverts.length) x.open = ouverts[i]; });
+}
+
+feuilleStyle();
+rendre();
+const bascule = document.getElementById('bascule-theme');
+bascule.addEventListener('click', () => {
+  sombre = !sombre;
+  bascule.setAttribute('aria-pressed', String(sombre));
+  document.documentElement.dataset.theme = sombre ? 'sombre' : '';
+  rendre();
+});
+</script>
+</body>
+</html>

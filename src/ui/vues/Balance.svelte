@@ -2,6 +2,7 @@
   import { etat } from '../etat.svelte';
   import { balance } from '../../engine/ledger';
   import { m } from '../format';
+  import LigneEquilibre from '../composants/LigneEquilibre.svelte';
 
   const b = $derived(balance(etat.dossier));
   const z = (x: number) => (x === 0 ? '' : m(x));
@@ -24,10 +25,10 @@
         <th colspan="2" class="centre">Soldes</th>
       </tr>
       <tr>
-        <th class="montant" style="width:120px">Débit</th>
-        <th class="montant" style="width:120px">Crédit</th>
-        <th class="montant" style="width:120px">Débiteurs</th>
-        <th class="montant" style="width:120px">Créditeurs</th>
+        <th class="montant cote-debit" style="width:120px">Débit</th>
+        <th class="montant cote-credit" style="width:120px">Crédit</th>
+        <th class="montant cote-debit" style="width:120px">Débiteurs</th>
+        <th class="montant cote-credit" style="width:120px">Créditeurs</th>
       </tr>
     </thead>
     <tbody>
@@ -52,16 +53,28 @@
   </table>
 </section>
 
-{#if b.equilibree}
-  <p class="ok">La balance est équilibrée : total débit = total crédit, soldes débiteurs = soldes créditeurs.</p>
-{:else}
-  <p class="alerte">La balance n'est pas équilibrée. Vérifiez le bilan d'ouverture.</p>
-{/if}
+<!-- Lignes d'équilibre (direction « Partie double ») : totaux, puis soldes. -->
+<div class="egalites">
+  <LigneEquilibre gauche="Totaux au débit" droite="Totaux au crédit" montantGauche={b.totalDebit} montantDroite={b.totalCredit} compact>
+    {#snippet verdict()}<span class="verdict-eq" class:ok={b.totalDebit === b.totalCredit}>{b.totalDebit === b.totalCredit ? 'Totaux égaux' : 'Totaux différents'}</span>{/snippet}
+  </LigneEquilibre>
+  <LigneEquilibre gauche="Soldes débiteurs" droite="Soldes créditeurs" montantGauche={b.totalSoldesDebiteurs} montantDroite={b.totalSoldesCrediteurs} compact>
+    {#snippet verdict()}<span class="verdict-eq" class:ok={b.totalSoldesDebiteurs === b.totalSoldesCrediteurs}>{b.totalSoldesDebiteurs === b.totalSoldesCrediteurs ? 'Soldes égaux' : 'Soldes différents'}</span>{/snippet}
+  </LigneEquilibre>
+  {#if b.equilibree}
+    <p class="ok">La balance est équilibrée : total débit = total crédit, soldes débiteurs = soldes créditeurs.</p>
+  {:else}
+    <p class="alerte">La balance n'est pas équilibrée. Vérifiez le bilan d'ouverture.</p>
+  {/if}
+</div>
 
 <style>
   .legende-mobile { display: none; }
-  th.centre { text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
-  p { margin-top: 12px; }
+  th.centre { text-align: center; }
+  .egalites { margin-top: var(--e-4); padding: var(--e-4); display: grid; gap: var(--e-4); background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
+  .egalites p { margin: 0; }
+  .verdict-eq { font-size: var(--t-14); font-weight: 600; color: var(--c-erreur); }
+  .verdict-eq.ok { color: var(--c-succes); }
   @media (max-width: 700px) {
     .balance { --colonnes: 4; }
     .balance td.numero { grid-column: 1; color: var(--c-texte-2); }

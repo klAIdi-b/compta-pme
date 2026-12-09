@@ -3,13 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
-    <title>Compta PME · apprendre la comptabilité en pratiquant</title>
+    <meta name="theme-color" content="#faf8f4" />
+    <title>TaCompta · apprendre la comptabilité en pratiquant</title>
     <meta name="description" content="Apprendre la comptabilité suisse en pratiquant : notions courtes, dossiers d'entreprises fictives, correction immédiate. Pour le CFC employé·e de commerce et la maturité professionnelle." />
-    <meta property="og:title" content="Compta PME" />
+    <meta property="og:title" content="TaCompta" />
     <meta property="og:description" content="Apprendre la comptabilité suisse en pratiquant, avec une correction immédiate." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script>
+      // Apparence choisie par l'élève, posée avant le premier rendu (sinon un éclair clair en mode sombre). Même clé
+      // que src/io/stockage.ts (CLE_ELEVE ; espace écrit par vite.config.ts) ; etat.svelte.ts reprend ensuite la main.
+      // En cas d'erreur (stockage fermé, données abîmées), rien n'est fait : le mode suit l'appareil.
+      try {
+        var cle = '__ESPACE_STOCKAGE__:v1';
+        var t = ((JSON.parse(localStorage.getItem(cle) || 'null') || {}).prefs || {}).theme;
+        if (t === 'clair' || t === 'sombre') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

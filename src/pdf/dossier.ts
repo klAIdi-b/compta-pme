@@ -19,6 +19,7 @@ import { formatDate as dt } from '../engine/dates';
 import { cote, lignesEtat } from './copie';
 import { codeExercice, type VarianteCode } from '../engine/papier';
 import { libelleTri, piecesImprimees } from '../engine/tri';
+import { marqueADroite } from './marque';
 import { prixTtcDuModule, tableArticles, tableClients, tableConditions } from '../engine/donnees-base';
 
 /** Exercice accompagné de pièces comptables (même règle que `estDossier` du catalogue, sans charger le catalogue). */
@@ -49,7 +50,9 @@ function piedDePage(doc: JsPDF, nom: string) {
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(90);
     doc.setDrawColor(200).line(MARGE, 284, 210 - MARGE, 284);
     doc.text(nom, MARGE, 289);
-    doc.text(`Page ${i} / ${total}`, 210 - MARGE, 289, { align: 'right' });
+    const page = `Page ${i} / ${total}`;
+    doc.text(page, 210 - MARGE, 289, { align: 'right' });
+    marqueADroite(doc, 210 - MARGE - doc.getTextWidth(page) - 4, 289);
   }
 }
 
@@ -247,7 +250,7 @@ function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: 
 export function consignesEnonce(ex: Exercice, papier: VarianteCode | undefined, evaluation: boolean, bilanSeul: boolean, sansJournal: boolean): string[] {
   const consignesPapier = papier
     ? [
-        `Dans Compta PME, ouvrez « Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier », et tapez le code ${codeExercice(ex, papier, evaluation)}.`,
+        `Dans TaCompta, ouvrez « Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier », et tapez le code ${codeExercice(ex, papier, evaluation)}.`,
         ...(evaluation
           ? ["C'est une évaluation : restez sur la page jusqu'à la fin, chaque sortie est notée dans votre copie. La théorie, Apprendre et vos autres dossiers sont fermés jusqu'à ce que vous ayez terminé."]
           : []),
@@ -260,17 +263,17 @@ export function consignesEnonce(ex: Exercice, papier: VarianteCode | undefined, 
           : 'À la fin, cliquez sur « Exporter ma copie » et rendez le fichier dans le devoir Google Classroom.',
       ]
     : sansJournal
-      ? [`Faites l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices) : les fiches et les documents s'y trouvent.`]
+      ? [`Faites l'exercice « ${ex.titre} » dans TaCompta (fichier remis par votre enseignant ou liste des exercices) : les fiches et les documents s'y trouvent.`]
     : bilanSeul
       ? [
           ...(ex.parametres.inventaires?.length
             ? ["Les montants ne sont pas donnés : tirez-les des documents d'inventaire ci-dessous (additionnez ce qui doit l'être ; pour un compte bancaire ou postal, prenez le solde du relevé)."]
             : []),
           "Établissez sur cette feuille le bilan d'ouverture en cinq masses et calculez le capital, ou faites l'exercice " +
-            `« ${ex.titre} » dans Compta PME (fiche « Bilan d'ouverture »).`,
+            `« ${ex.titre} » dans TaCompta (fiche « Bilan d'ouverture »).`,
         ]
       : [
-          `Ouvrez l'exercice « ${ex.titre} » dans Compta PME (fichier remis par votre enseignant ou liste des exercices).`,
+          `Ouvrez l'exercice « ${ex.titre} » dans TaCompta (fichier remis par votre enseignant ou liste des exercices).`,
           ex.parametres.tri?.length && ex.parametres.genreTri === 'factures'
             ? "Contrôlez d'abord chaque facture d'achat avec ses documents joints (fiche « Contrôle des factures ») : " +
               "conforme, ou l'écart constaté. Comptabilisez ensuite les factures telles que reçues, sauf le doublon, puis les " +
@@ -294,7 +297,7 @@ export function consignesEnonce(ex: Exercice, papier: VarianteCode | undefined, 
 /**
  * Dossier de l'élève : à imprimer ou à déposer sur la plateforme de l'école. Avec `papier` (phase V2), l'énoncé est fait
  * pour être distribué sur papier : le code de l'exercice est imprimé en haut, et les consignes expliquent comment créer
- * le dossier dans Compta PME (« fourni » : le code remplit le bilan d'ouverture ; « saisi » : l'élève le recopie).
+ * le dossier dans TaCompta (« fourni » : le code remplit le bilan d'ouverture ; « saisi » : l'élève le recopie).
  */
 export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDocument: string, papierDemande?: VarianteCode, evaluation = false): Promise<Blob> {
   const plan = planSelonForme(planCours, ex.formeJuridique);

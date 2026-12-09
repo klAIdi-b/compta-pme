@@ -609,7 +609,7 @@
   .reussite { margin-bottom: 4px; }
   .jauge { display: flex; height: 6px; border-radius: var(--r-1); background: var(--c-bordure-3); overflow: hidden; }
   .jauge i { display: block; height: 100%; background: var(--c-ok); }
-  .jauge i.faible { background: var(--c-accent); }
+  .jauge i.faible { background: var(--c-avert-trait); }
   .erreur summary { cursor: pointer; }
   .erreur + .erreur { margin-top: 3px; }
   .eleves { font-size: var(--t-12); color: var(--c-texte-2); padding: 2px 0 4px 14px; }

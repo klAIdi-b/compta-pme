@@ -377,7 +377,7 @@
   </section>
 
   <section class="apercu" aria-label="Aperçu de la facture">
-    <div class="page">
+    <div class="page theme-clair">
       <div class="haut">
         <div><b class="emetteur">{f.entreprise.nom}</b>{#if f.entreprise.titulaire}<br />{f.entreprise.titulaire}{/if}{#each adresse(f.entreprise) as l}<br />{l}{/each}<br />{f.entreprise.numeroTva}</div>
         <div class="droite">{f.entreprise.localite}, le {dt(docCourant.attendu.date)}</div>
@@ -444,8 +444,9 @@
   .juste :global(.champ), .champ.juste { border-color: var(--c-succes); }
   .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .actions .message { margin: 0; }
-  .apercu { display: grid; gap: 8px; background: #d9dee6; padding: 14px; border-radius: var(--r-3); }
-  .page { background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); padding: 18px 20px 0; font-size: var(--t-12); line-height: 1.45; }
+  .apercu { display: grid; gap: 8px; background: var(--c-fond-2); border: 1px solid var(--c-bordure-2); padding: 14px; border-radius: var(--r-3); }
+  /* La feuille garde l'aspect papier en mode sombre : palette claire (.theme-clair), texte à l'encre. */
+  .page { background: var(--c-fond); color: var(--c-texte); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); padding: 18px 20px 0; font-size: var(--t-12); line-height: 1.45; }
   .page .haut { display: flex; justify-content: space-between; gap: 12px; }
   .page .emetteur { color: var(--c-structure); font-size: var(--t-14); }
   .page .droite { text-align: right; }

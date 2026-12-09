@@ -128,6 +128,8 @@ interface Preferences {
   parcours?: 'cfc1' | 'cfc2' | 'finances' | 'mp';
   /** Journal : saisie rapide choisie par l'élève (phase V4), sinon saisie guidée. */
   saisieRapide?: boolean;
+  /** Apparence (direction « Partie double », 08.12.2026) : absente ou 'auto' = comme l'appareil. */
+  theme?: 'auto' | 'clair' | 'sombre';
 }
 
 interface Sauvegarde {
@@ -621,5 +623,12 @@ export const etat = new Etat();
 $effect.root(() => {
   $effect(() => {
     etat.sauver();
+  });
+  // Apparence choisie par l'élève : attribut lu par theme.css ; sans choix, le mode suit l'appareil.
+  $effect(() => {
+    const t = etat.prefs.theme;
+    if (typeof document === 'undefined') return;
+    if (t === 'clair' || t === 'sombre') document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
   });
 });

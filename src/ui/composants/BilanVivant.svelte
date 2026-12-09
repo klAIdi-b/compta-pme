@@ -60,8 +60,8 @@
   <div class="corps">
     <div class="colonnes" role="img" aria-label={`Actif ${m(blocs.totalActif)}, passif ${m(blocs.totalPassif)} ; hauteur des blocs indicative`}>
       {#each [{ nom: 'Actif', liste: blocs.actif, total: blocs.totalActif }, { nom: 'Passif', liste: blocs.passif, total: blocs.totalPassif }] as col (col.nom)}
-        <div class="colonne">
-          <div class="tete"><b>{col.nom}</b><span class="num">{m(col.total)}</span></div>
+        <div class="colonne" class:actif={col.nom === 'Actif'} class:passif={col.nom === 'Passif'}>
+          <div class="tete"><b class="marqueur">{col.nom}</b><span class="num">{m(col.total)}</span></div>
           <div class="pile" style:height={`${Math.max(60, (col.total / echelle) * 220)}px`}>
             {#each col.liste as k (k.titre)}
               <div class={`bloc ${k.classe}`} class:change={variation(k) !== 0} style:flex-grow={Math.max(k.montant, col.total * 0.08)}>
@@ -87,22 +87,29 @@
   details[open] > summary::after { transform: rotate(90deg); }
   .corps { padding: 4px 20px 18px; border-top: 1px solid var(--c-bordure-3); }
   .colonnes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: end; margin-top: 14px; }
-  .tete { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .tete { display: flex; justify-content: space-between; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 2px solid var(--c-trait-fort); }
+  .marqueur { display: inline-flex; align-items: center; gap: 6px; }
+  .marqueur::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--c-cote); }
+  .actif { --c-cote: var(--c-debit); }
+  .passif { --c-cote: var(--c-credit); }
+  .colonnes .passif { border-left: 2px solid var(--c-trait-fort); padding-left: 8px; }
   .pile { display: flex; flex-direction: column; gap: 3px; transition: height 0.4s ease; }
   .bloc {
-    flex-basis: 0; min-height: 34px; border-radius: var(--r-3); padding: 6px 10px; display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; font-size: var(--t-13); color: #fff; transition: flex-grow 0.4s ease, box-shadow 0.3s; overflow: hidden;
+    flex-basis: 0; min-height: 34px; border-radius: 8px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; font-size: var(--t-13); transition: flex-grow 0.4s ease, box-shadow 0.3s; overflow: hidden;
   }
   .bloc .nom { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bloc .num { white-space: nowrap; }
   .bloc em { font-style: normal; font-weight: 700; }
-  .bloc.change { box-shadow: 0 0 0 3px var(--c-accent); }
-  .ac { background: #2a6aa0; } .ai { background: var(--c-structure); }
-  .ct { background: #b3541e; } .lt { background: #8f3f12; } .cp { background: var(--c-succes); }
-  .perte { background: var(--c-erreur); }
-  .benefice { background: #2f7d4f; }
-  /* Résultat provisoire : bordure en tirets, il change à chaque charge ou produit. */
-  .perte, .benefice { outline: 2px dashed rgba(255, 255, 255, 0.75); outline-offset: -5px; }
+  .bloc.change { box-shadow: 0 0 0 3px var(--c-avert-trait); }
+  /* Masses : actif en sarcelle, passif en prune (direction « Partie double »). */
+  .ac { background: var(--masse-s1); color: var(--sur-masse-s1); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
+  .ai { background: var(--masse-s2); color: var(--sur-masse-s2); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
+  .ct { background: var(--c-credit-pale); color: var(--c-credit-texte); box-shadow: inset 0 0 0 1px var(--c-credit); }
+  .lt { background: var(--masse-p1); color: var(--sur-masse-p1); box-shadow: inset 0 0 0 1px var(--bord-masse-p); }
+  .cp { background: var(--masse-p2); color: var(--sur-masse-p2); box-shadow: inset 0 0 0 1px var(--bord-masse-p); }
+  /* Résultat provisoire : à part, contour en tirets, sans couleur de masse ; il change à chaque charge ou produit. */
+  .perte, .benefice { background: transparent; color: var(--c-texte); border: 2px dashed var(--c-trait-fort); }
   .effet { margin: 14px 0 0; }
   @media (max-width: 600px) {
     .bloc { flex-direction: column; align-items: flex-start; gap: 0; }

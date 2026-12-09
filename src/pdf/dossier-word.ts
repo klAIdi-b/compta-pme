@@ -93,7 +93,7 @@ export function genererWordDossier(ex: Exercice, planCours: Compte[], nomDocumen
         });
       }
     }
-    return documentWord(b, nomDocument);
+    return documentWord(b, `${nomDocument} · TaCompta`);
   }
 
   if (bilanSeul) {
@@ -122,7 +122,7 @@ export function genererWordDossier(ex: Exercice, planCours: Compte[], nomDocumen
     ];
     b.push({ type: 'titre', texte: `Bilan d'ouverture au ${dt(ex.debut)} (à compléter)` });
     b.push({ type: 'tableau', entetes: ['Actif', 'CHF', 'Passif', 'CHF'], lignes: corps, pied: ['Total', '', 'Total', ''], droite: [1, 3], largeurs: [3, 1.3, 3, 1.3] });
-    return documentWord(b, nomDocument);
+    return documentWord(b, `${nomDocument} · TaCompta`);
   }
 
   const o = texteBilanOuverture(ex, plan);
@@ -168,5 +168,5 @@ export function genererWordDossier(ex: Exercice, planCours: Compte[], nomDocumen
     b.push({ type: 'p', texte: `Pièce ${op.numero}`, style: { gras: true, couleur: '1F4E78', taille: 13 } });
     b.push({ type: 'cadre', blocs: piece(op.piece) });
   }
-  return documentWord(b, nomDocument);
+  return documentWord(b, `${nomDocument} · TaCompta`);
 }

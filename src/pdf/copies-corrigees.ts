@@ -10,6 +10,7 @@ import { PIECE_BOUCLEMENT } from '../engine/correction-bouclement';
 import { comparaisonOperation, type CorrectionCopie } from '../engine/notation';
 import { formatMontant as m } from '../engine/money';
 import type { Copie } from '../io/fichiers';
+import { marqueADroite } from './marque';
 
 const BLEU: [number, number, number] = [31, 78, 120];
 const GRIS: [number, number, number] = [238, 242, 246];
@@ -117,7 +118,10 @@ export async function genererPdfCopiesCorrigees(
     doc.setPage(i);
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(110);
     doc.text(nomDocument, marge, 290);
-    doc.text(`Page ${i} / ${n}`, 195, 290, { align: 'right' });
+    const page = `Page ${i} / ${n}`;
+    doc.text(page, 195, 290, { align: 'right' });
+    marqueADroite(doc, 195 - doc.getTextWidth(page) - 4, 290);
+    doc.setTextColor(110);
   }
   return doc.output('blob');
 }

@@ -41,8 +41,8 @@
           <th style="width:56px">Pièce</th>
           <th>Libellé</th>
           <th style="width:110px">Contrepartie</th>
-          <th class="montant" style="width:110px">Débit</th>
-          <th class="montant" style="width:110px">Crédit</th>
+          <th class="montant cote-debit" style="width:110px">Débit</th>
+          <th class="montant cote-credit" style="width:110px">Crédit</th>
           <th class="montant" style="width:130px">Solde</th>
         </tr>
       </thead>

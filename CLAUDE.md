@@ -1,4 +1,7 @@
-# Compta PME : règles du projet
+# TaCompta : règles du projet
+
+TaCompta (anciennement Compta PME, nom affiché depuis le 08.12.2026 ; dépôt, adresse du site, clés de stockage et
+formats `compta-pme/...` inchangés).
 
 Application pédagogique de comptabilité en partie double (plan comptable suisse) pour une école de commerce
 genevoise. Le nom de l'école et les emplacements des supports sont dans `CLAUDE.local.md` (non versionné).
@@ -57,7 +60,7 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 - Svelte 5, Vite, TypeScript strict, Vitest. Pas de bibliothèque d'interface, pas de routeur.
 - Dépendances admises : `jspdf`, `jspdf-autotable`, `qrcode-generator`, `pdfjs-dist` (version « legacy », import
   d'un énoncé PDF, accord du 29.11.2026, exclue du cache hors ligne) (chargées à la demande),
-  `@fontsource-variable/inter`. Toute autre dépendance doit être justifiée et acceptée.
+  `@fontsource-variable/inter`, `@fontsource-variable/bricolage-grotesque` (titres, accord du 08.12.2026). Toute autre dépendance doit être justifiée et acceptée.
 - `src/engine/` : moteur pur (aucun import d'interface ni du DOM), entièrement testé dans `tests/`.
   `src/ui/` : composants Svelte. `src/io/` : fichiers, localStorage. `src/data/` : plan, exercices, contenus.
 - Montants en centimes entiers, jamais de flottants. Affichage `1'234.50`, dates `JJ.MM.AAAA`, monnaie CHF.
@@ -148,7 +151,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   logiciel (paliers par notion, carte de progression, écritures trouvées sans la solution, défi de classe projeté).
   Interdits : points, badges à collectionner, classement individuel, mascotte, récompense du temps ou des clics.
   Rien en ligne, aucun effet sur la note. Seul classement : entre groupes, dans le simulateur.
-- Inspiration : logiciels suisses (Banana, Abacus, bexio). Charte, couleurs, police Inter, tailles et rayons par
+- Inspiration : logiciels suisses (Banana, Abacus, bexio). Charte « Partie double » (validée le 08.12.2026 : encre,
+  débit et actif en sarcelle, crédit et passif en prune, mode sombre adouci), polices Inter et Bricolage Grotesque, tailles et rayons par
   variables, exceptions de l'accueil : `.claude/rules/interface.md`. WCAG AA ; ordinateur, tablette, téléphone,
   projecteur. Aucun émoji.
 - Espaces : Comptabilité (Mes dossiers, Exercices, Comme en entreprise, Évaluation ; « Comme en entreprise » : exercices
@@ -178,6 +182,10 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   (compile, Playwright, captures, axe ; n'écrit que des tests temporaires `e2e/zz-*`), `pedagogue` (lecture seule ;
   avis de didactique sur la théorie, les leçons et les exercices, d'après les pratiques établies, sans neuromythe).
   Les appeler comme `/fin-de-phase` l'indique, ou quand l'enseignant demande « fais relire » ou un avis pédagogique.
+  Équipe produit (08.12.2026, contexte commun `.claude/contexte-equipe-produit.md`) : `eleve-testeur` (lecture seule),
+  `architecte-navigation`, `mobile-dabord`, `redacteur-interface`, `accessibilite-inclusion`,
+  `motivation-apprentissage`, `marketing-digital`, `createur-web`. Ils proposent d'abord (maquette ou rapport dans
+  `rapports/`) et n'implémentent qu'après accord de l'enseignant.
 - Commandes (`.claude/skills/`) : `/publier-apercu` et `/fusionner-main` (lancées seulement par l'enseignant),
   `/guide`, `/fin-de-phase`.
 - Garde-fous (`.claude/settings.json`, scripts dans `.claude/hooks/`) : avant un commit, refus sur `main`, refus

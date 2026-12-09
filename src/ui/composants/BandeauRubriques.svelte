@@ -8,6 +8,7 @@
 <script lang="ts">
   import { espaceDe, etat, type Espace, type Rubrique } from '../etat.svelte';
   import { enseignant } from '../enseignant.svelte';
+  import Marque from './Marque.svelte';
 
   let { actif, fermer }: { actif: Rubrique; fermer?: () => void } = $props();
 
@@ -45,7 +46,9 @@
 
 <header class="bandeau">
   <div class="ligne">
-    <button class="logo" title="Retour à la page d'accueil" onclick={() => etat.ouvrirRubrique('accueil')}>Compta PME</button>
+    <button class="logo" title="Retour à la page d'accueil" onclick={() => etat.ouvrirRubrique('accueil')}>
+      <Marque taille={32} />
+    </button>
     <nav class="espaces" aria-label="Espaces">
       {#each ESPACES as e (e.id)}
         <button class:actif={espace === e.id} class:vers-accueil={e.id === 'accueil'} aria-current={espace === e.id ? 'page' : undefined} onclick={() => etat.ouvrirRubrique(e.rubrique)}>{e.libelle}</button>
@@ -70,27 +73,26 @@
   .bandeau { position: sticky; top: 0; z-index: 10; background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); }
   .ligne { padding: 0 var(--e-5); min-height: 64px; display: flex; align-items: stretch; gap: var(--e-5); }
   .logo {
-    font: inherit; border: 0; background: none; padding: 0; cursor: pointer; color: var(--c-encre); font-weight: 700; font-size: var(--t-17);
-    display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; flex: none;
+    font: inherit; border: 0; background: none; padding: 0; cursor: pointer; color: var(--c-encre); font-size: var(--t-17);
+    display: flex; align-items: center; flex: none;
   }
-  .logo::before { content: 'CP'; width: 32px; height: 32px; border-radius: var(--r-3); background: var(--c-action); color: #fff; display: grid; place-items: center; font-size: var(--t-13); }
   .espaces { display: flex; align-items: stretch; gap: var(--e-1); min-width: 0; }
   .espaces button, .rubriques button {
     font: inherit; font-weight: var(--graisse-moyen); border: 0; background: none; color: var(--c-texte-2); cursor: pointer;
     padding: 0 var(--e-4); border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color 0.12s, background-color 0.12s;
   }
-  .espaces button:hover, .rubriques button:hover { color: var(--c-structure); background: var(--c-fond-tete); }
+  .espaces button:hover, .rubriques button:hover { color: var(--c-encre); background: var(--c-zebra); }
   .espaces button.actif { color: var(--c-encre); border-bottom-color: var(--c-accent); font-weight: var(--graisse-fort); }
   /* Rubriques de l'espace : une ligne plus discrète sous les espaces. */
   .rubriques { display: flex; gap: var(--e-1); padding: 0 var(--e-5); border-top: 1px solid var(--c-bordure-3); background: var(--c-fond-tete); overflow-x: auto; scrollbar-width: none; }
   .rubriques button { min-height: var(--h-cible); font-size: var(--t-14); }
-  .rubriques button.actif { color: var(--c-structure); border-bottom-color: var(--c-structure); font-weight: var(--graisse-fort); }
+  .rubriques button.actif { color: var(--c-encre); border-bottom-color: var(--c-accent); font-weight: var(--graisse-fort); }
   .liens { margin-left: auto; display: flex; align-items: center; gap: var(--e-1); flex: none; }
   .lien {
     font: inherit; font-weight: 600; font-size: var(--t-14); border: 0; background: none; color: var(--c-structure); padding: 0 var(--e-3);
     min-height: var(--h-cible); border-radius: var(--r-2); cursor: pointer; white-space: nowrap;
   }
-  .lien:hover { background: var(--c-bleu-doux); }
+  .lien:hover { background: var(--c-zebra); }
   .lien.fermer { text-decoration: underline; text-underline-offset: 3px; }
   /* Téléphone et petite tablette : les espaces sur une seconde ligne. */
   @media (max-width: 860px) {

@@ -54,7 +54,7 @@ test('un élève comptabilise, voit le retour et son avancement, puis reprend so
 
   // Retour à l'accueil par le nom du site, sans rien perdre, puis reprise.
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Compta PME' }).click();
+  await page.getByRole('button', { name: 'TaCompta' }).click();
   await expect(page.getByRole('heading', { name: 'Bon retour, Léa' })).toBeVisible();
   await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
   await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Exercices' }).click();

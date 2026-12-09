@@ -347,7 +347,7 @@
   .deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-4); align-items: start; }
   h3 { margin: 0 0 var(--e-2); font-size: var(--t-15); color: var(--c-encre); }
   .texte-source { white-space: pre-wrap; font-size: var(--t-14); max-height: 480px; overflow-y: auto; border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); padding: var(--e-3); background: var(--c-fond-tete); }
-  mark { background: #fff1b8; color: inherit; padding: 0 2px; border-radius: 2px; }
+  mark { background: var(--c-avert-fond); color: inherit; padding: 0 2px; border-radius: 2px; }
   .grille { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); }
   .grille label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-13); font-weight: 600; }
   .grille .large { grid-column: 1 / -1; }

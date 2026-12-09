@@ -29,6 +29,7 @@
   import BoutonLien from '../composants/BoutonLien.svelte';
   import Distribuer from '../composants/Distribuer.svelte';
   import Differe from '../composants/Differe.svelte';
+  import Marque from '../composants/Marque.svelte';
 
   let code = $state('');
   let confirmation = $state('');
@@ -161,10 +162,10 @@
 
 <div class="page">
   <header class="bandeau-haut">
-    <button class="logo logo-bouton" title="Retour à la page d'accueil" onclick={() => { fermer(); etat.allerAccueil(); }}>Compta PME</button>
+    <button class="logo logo-bouton" title="Retour à la page d'accueil" onclick={() => { fermer(); etat.allerAccueil(); }}><Marque /></button>
     <span class="titre-espace">Espace enseignant</span>
     <button class="btn-lien fermer" onclick={() => (etat.guide = 'enseignant')}>Guide</button>
-    <button class="btn-lien fermer" onclick={fermer}>Fermer l'espace enseignant</button>
+    <button class="btn-lien fermer" aria-label="Fermer l'espace enseignant" onclick={fermer}><span class="libelle-long">Fermer l'espace enseignant</span><span class="libelle-court" aria-hidden="true">Fermer</span></button>
   </header>
 
   {#if !enseignant.deverrouille}
@@ -347,17 +348,24 @@
   .sauvegarde { align-items: center; flex-wrap: wrap; }
   .alerte-texte { color: var(--c-alerte-texte, var(--c-alerte-texte)); font-weight: bold; }
   .page { min-height: 100%; }
-  .bandeau-haut { background: #fff; border-bottom: 1px solid var(--c-bordure-2); padding: 0 28px; height: 60px; display: flex; align-items: center; gap: 18px; }
-  .logo { color: var(--c-texte); font-weight: bold; font-size: var(--t-15); display: flex; align-items: center; gap: 10px; }
-  .logo::before { content: 'CP'; width: 28px; height: 28px; border-radius: var(--r-2); background: var(--c-action); color: #fff; display: grid; place-items: center; font-size: var(--t-12); }
-  .titre-espace { color: var(--c-texte-2); flex: 1; }
+  .bandeau-haut { background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); padding: 0 28px; min-height: 60px; display: flex; align-items: center; gap: 18px; }
+  .logo { color: var(--c-texte); font-size: var(--t-15); display: flex; align-items: center; }
+  .titre-espace { color: var(--c-texte-2); flex: 1; min-width: 0; }
   .fermer { color: var(--c-structure); }
+  .libelle-court { display: none; }
+  /* Téléphone : en-tête resserré, libellé court visible, nom accessible complet (aria-label). */
+  @media (max-width: 600px) {
+    .bandeau-haut { padding: 0 var(--e-3); gap: var(--e-3); }
+    .titre-espace { font-size: var(--t-13); line-height: 1.2; overflow-wrap: anywhere; }
+    .libelle-long { display: none; }
+    .libelle-court { display: inline; }
+  }
   .contenu { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
   .etroit { max-width: 460px; }
   .actions { text-align: right; margin-top: 12px; display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
   td.actions { margin: 0; }
   .barre { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
-  .modele { width: 360px; }
+  .modele { width: 360px; max-width: 100%; }
   .petit { font-size: var(--t-12); }
   .aide { margin-top: 10px; }
   .a-corriger { font-size: var(--t-12); font-weight: bold; color: var(--c-alerte-texte); }

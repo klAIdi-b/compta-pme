@@ -177,7 +177,7 @@
   .aide-haut { margin: 0 0 12px; max-width: 900px; }
   h2.filiere { font-size: var(--t-17); color: var(--c-structure); margin: 18px 0 8px; }
   .carte { margin-bottom: 14px; }
-  .carte h3 { margin: 0; padding: 10px 14px; font-size: var(--t-14); border-bottom: 1px solid #d5dbe1; }
+  .carte h3 { margin: 0; padding: 10px 14px; font-size: var(--t-14); border-bottom: 1px solid var(--c-bordure-2); }
   .num { text-align: right; width: 70px; }
   .actions { white-space: nowrap; }
   .actions .btn { margin: 2px 4px 2px 0; }

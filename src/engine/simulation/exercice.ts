@@ -1,4 +1,4 @@
-// Transforme les tours joués par une entreprise en exercice de Compta PME : pièces, corrigé, bilan d'ouverture.
+// Transforme les tours joués par une entreprise en exercice de TaCompta : pièces, corrigé, bilan d'ouverture.
 // Un seul exercice par entreprise pour toute la partie (l'année fictive) : chaque tour y ajoute ses opérations,
 // numérotées à la suite. La comptabilité automatique consiste à passer ce corrigé : en comptabilité mixte (phase S4),
 // les tours non saisis par les élèves deviennent des écritures automatiques (pièces A1-1, A1-2…), déjà au journal.

@@ -120,7 +120,7 @@
 {/if}
 
 <style>
-  .voile { position: fixed; inset: 0; background: rgba(15, 39, 66, 0.35); z-index: 90; }
+  .voile { position: fixed; inset: 0; background: var(--c-voile); z-index: 90; }
   .palette {
     position: fixed; top: 12vh; left: 50%; transform: translateX(-50%); width: min(600px, calc(100vw - 24px)); z-index: 91;
     background: var(--c-fond); border-radius: var(--r-3); box-shadow: var(--ombre-haute); padding: var(--e-3); display: flex; flex-direction: column; gap: var(--e-2);

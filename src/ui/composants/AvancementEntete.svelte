@@ -71,20 +71,20 @@
   .avancement { position: relative; flex: none; }
   .declencheur {
     display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: var(--t-13); color: var(--c-texte); cursor: pointer;
-    background: #fff; border: 1px solid var(--c-bordure); border-radius: var(--r-1); padding: 4px 10px; white-space: nowrap;
+    background: var(--c-fond); border: 1px solid var(--c-bordure); border-radius: var(--r-1); padding: 4px 10px; white-space: nowrap;
   }
   .declencheur:hover { background: var(--c-selection); }
   .panneau {
     position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: min(560px, 92vw); max-height: 70vh; overflow: auto;
-    background: #fff; color: var(--c-texte); border: 1px solid var(--c-bordure); border-radius: var(--r-1); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    background: var(--c-fond); color: var(--c-texte); border: 1px solid var(--c-bordure); border-radius: var(--r-2); box-shadow: var(--ombre-haute);
   }
-  .tete { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--c-bordure-2); position: sticky; top: 0; background: #fff; }
+  .tete { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--c-bordure-2); position: sticky; top: 0; background: var(--c-fond); }
   .tete .discret { font-size: var(--t-12); flex: 1; }
   .fermer { border: 0; background: none; font-size: var(--t-17); cursor: pointer; color: var(--c-texte-2); }
   ul { list-style: none; margin: 0; padding: 0; }
   li button {
     width: 100%; display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: baseline; text-align: left;
-    font: inherit; font-size: var(--t-13); padding: 7px 12px; border: 0; border-top: 1px solid var(--c-bordure-2); background: #fff; cursor: pointer;
+    font: inherit; font-size: var(--t-13); padding: 7px 12px; border: 0; border-top: 1px solid var(--c-bordure-2); background: var(--c-fond); color: var(--c-texte); cursor: pointer;
   }
   li:nth-child(even) button { background: var(--c-zebra); }
   li button:hover { background: var(--c-selection); }

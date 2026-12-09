@@ -34,7 +34,7 @@
   });
 </script>
 
-<div class="projection" role="dialog" aria-modal="true" aria-labelledby="titre-projection">
+<div class="projection theme-clair" role="dialog" aria-modal="true" aria-labelledby="titre-projection">
   <button class="btn retour" bind:this={fermer} onclick={retour}>Retour au tableau de la partie <kbd>Échap</kbd></button>
   {#if !tour}
     <p class="vide">Aucun tour n'a encore été joué.</p>
@@ -108,7 +108,7 @@
   .classement td { font-size: var(--t-20); padding: 16px 14px; vertical-align: middle; }
   .classement tbody tr:hover td { background: inherit; }
   .rang { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; font-size: var(--t-26); background: var(--c-selection); color: var(--c-structure); }
-  .rang.premier { background: var(--c-nuit); color: #fff; }
+  .rang.premier { background: var(--c-nuit); color: var(--c-lateral-texte); }
   .part { display: inline-flex; align-items: center; gap: 10px; }
   .part .b { width: 140px; height: 14px; background: var(--c-bordure-3); border-radius: var(--r-2); overflow: hidden; }
   .part .b span { display: block; height: 100%; background: var(--c-structure); }
