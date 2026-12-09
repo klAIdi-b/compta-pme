@@ -9,7 +9,8 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   `tacompta-variantes.html` ; direction, mode sombre adouci, police Bricolage Grotesque, Helvetica dans les PDF et
   adaptation des deux tests d'écran au nom acceptés le 08.12.2026). Étape A (thème, code couleur des côtés, ligne
   d'équilibre, mode sombre avec `ChoixTheme.svelte`) et étape B (nom, logo `Marque.svelte`, favicon, PDF, Word,
-  guide, présentation, README, CLAUDE.md, agents) faites sur `apercu`, non commitées, en fin de phase. Gardés pour
+  guide, présentation, README, CLAUDE.md, agents) commitées sur `apercu` (8738491), publiées et fusionnées dans `main` le 09.12.2026 à la demande de
+  l'enseignant (PR 52). Délai des tests unitaires porté à 15 s (accord du 09.12.2026). Gardés pour
   plus tard : bilan en direct de l'élève sur l'accueil, barre de navigation en bas sur téléphone (rôle de « Plus »).
   À décider : « 1ère CFC » aussi dans l'en-tête des PDF, du Word, de l'accueil et de l'espace enseignant
   (`etiquetteNiveau`, testée) ; titre de l'export de relecture (`tests/relecture.test.ts` attend « Compta PME ») ;
