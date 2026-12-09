@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>TaCompta · direction artistique « Partie double » (maquette)</title>
+<style>
+/* Maquette du 08.12.2026, à valider. Rien n'est appliqué au logiciel.
+   Polices : aucune requête vers un serveur extérieur. Bricolage Grotesque (OFL 1.1) copiée dans polices/ ;
+   Inter reprise du fichier déjà présent dans le projet (node_modules, comme theme.css), système en secours. */
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal; font-display: swap; font-weight: 200 800;
+  src: url('polices/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal; font-display: swap; font-weight: 100 900;
+  src: local('Inter Variable'), local('Inter'),
+    url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Jetons proposés (clair) ---------- */
+:root {
+  --encre: #1d1b2f;
+  --sarcelle: #0b7a75; --sarcelle-fonce: #08625e; --sarcelle-pale: #ddf0ee; --sarcelle-texte: #08625e;
+  --prune: #8a3a6e; --prune-fonce: #5e2449; --prune-pale: #f5e4ef; --prune-texte: #8a3a6e;
+  --papier: #faf8f4; --surface: #ffffff; --trait: #e6e1d8; --zebre: #f6f3ee;
+  --texte: #1d1b2f; --texte-2: #5e596b; --bordure-champ: #8a8478;
+  --juste: #237a3b; --juste-fond: #e3f1e6; --corriger: #c0283a; --corriger-fond: #fbe7ea; --attention: #9a5800; --attention-fond: #fbf0dc;
+  --focus: #0b7a75;
+  --btn-fond: #1d1b2f; --btn-texte: #faf8f4; --btn-survol: #34314a;
+  --lateral: #1d1b2f; --lateral-texte: #faf8f4; --lateral-2: #a9a3bd; --lateral-actif: #2e2c3f; --lateral-marque: #5cc8be;
+  --sur-sarcelle: #ffffff; --sur-prune: #ffffff;
+  --cadre-fond: #ece8e0;
+  /* Tailles et espacements du design system en vigueur (inchangés). */
+  --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
+  --t-titre: clamp(1.875rem, 1.2rem + 2.6cqi, 3rem);
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
+  /* Rayons proposés : 10 à 16 px. */
+  --r-1: 10px; --r-2: 12px; --r-3: 14px; --r-4: 16px;
+  --ombre-manip: 0 1px 2px rgba(29, 27, 47, 0.08), 0 4px 12px rgba(29, 27, 47, 0.07);
+  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --police-titre: 'Bricolage Grotesque Variable', 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+}
+/* Masses du bilan, traits forts : en clair, mêmes valeurs qu'avant (aplats vifs, traits à l'encre). */
+:root {
+  --masse-s1: var(--sarcelle); --masse-s2: var(--sarcelle-fonce); --masse-p1: var(--prune); --masse-p2: var(--prune-fonce);
+  --sur-masse-s1: var(--sur-sarcelle); --sur-masse-s2: var(--sur-sarcelle); --sur-masse-p1: var(--sur-prune); --sur-masse-p2: var(--sur-prune);
+  --bord-masse-s: transparent; --bord-masse-p: transparent;
+  --trait-fort: var(--encre);
+}
+/* ---------- Mode sombre proposé (version adoucie du 08.12.2026) ----------
+   Fond anthracite teinté plutôt que presque noir, texte blanc cassé (12,4 : 1 sur le fond, 11,0 : 1 sur la surface,
+   au lieu de 15,5 et 14,1), accents désaturés, masses du bilan en aplats sombres teintés avec texte coloré, bouton
+   principal gris lavande au lieu de blanc, élévation par la clarté des surfaces (aucune ombre), traits forts adoucis.
+   Ancienne palette sombre : voir « Mode sombre : avant et après » et le tableau des contrastes. */
+:root[data-theme='sombre'] {
+  --encre: #e2dee9;
+  --sarcelle: #6fafa8; --sarcelle-fonce: #5a9690; --sarcelle-pale: #253b3b; --sarcelle-texte: #80bfb7;
+  --prune: #c090b0; --prune-fonce: #a87a99; --prune-pale: #3b2b39; --prune-texte: #d3a3c2;
+  --papier: #1f1e29; --surface: #292735; --trait: #3b3848; --zebre: #2e2c3a;
+  --texte: #e2dee9; --texte-2: #aba6b8; --bordure-champ: #827d92;
+  --juste: #8cc99d; --juste-fond: #263829; --corriger: #ec9ea6; --corriger-fond: #402a2f; --attention: #ddb277; --attention-fond: #3d3223;
+  --focus: #80bfb7;
+  --btn-fond: #beb9cc; --btn-texte: #1f1e29; --btn-survol: #ccc8d8;
+  --lateral: #1a1922; --lateral-texte: #e2dee9; --lateral-2: #a39eb1; --lateral-actif: #2e2c3a; --lateral-marque: #80bfb7;
+  --sur-sarcelle: #1f1e29; --sur-prune: #1f1e29;
+  --cadre-fond: #17161f;
+  --masse-s1: #2c4a49; --masse-s2: #253b3b; --masse-p1: #3b2b39; --masse-p2: #4e3348;
+  --sur-masse-s1: #a6d8d1; --sur-masse-s2: #94ccc5; --sur-masse-p1: #ddb3ce; --sur-masse-p2: #e6c3da;
+  --bord-masse-s: #6fafa8; --bord-masse-p: #c090b0;
+  --trait-fort: #8e899c;
+  --ombre-manip: none;
+  color-scheme: dark;
+}
+
+/* En sombre, le carré du logo s'éclaircit pour rester visible sur la surface, et ses couleurs suivent la palette adoucie. */
+:root[data-theme='sombre'] .bandeau svg > rect:first-child, :root[data-theme='sombre'] .tel-haut svg > rect:first-child { fill: #34313f; }
+:root[data-theme='sombre'] :is(.bandeau, .tel-haut, .marque-lat) svg > rect:nth-child(2),
+:root[data-theme='sombre'] :is(.bandeau, .tel-haut, .marque-lat) svg > rect:nth-child(3) { fill: #e2dee9; }
+:root[data-theme='sombre'] :is(.bandeau, .tel-haut, .marque-lat) svg > rect:nth-child(4) { fill: #80bfb7; }
+:root[data-theme='sombre'] :is(.bandeau, .tel-haut, .marque-lat) svg > rect:nth-child(5) { fill: #d3a3c2; }
+:root[data-theme='sombre'] .lateral .marque-lat .nom-marque { color: var(--lateral-texte); }
+:root[data-theme='sombre'] .lateral .marque-lat .nom-marque .ta { color: var(--prune-texte); }
+:root[data-theme='sombre'] .lateral .alerte { border-left-color: var(--attention); }
+:root[data-theme='sombre'] .cadre { box-shadow: none; }
+:root[data-theme='sombre'] .cadre.tel { border-color: #3b3848; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--police); font-size: var(--t-15); line-height: 1.5; color: var(--texte); background: var(--cadre-fond); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; }
+.num, .montant { font-variant-numeric: tabular-nums lining-nums; }
+.montant { text-align: right; white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.titre-marque, h1, h2.titre, .doc h2.ecran, .doc > header h1 { font-family: var(--police-titre); }
+.discret { color: var(--texte-2); }
+.petit { font-size: var(--t-13); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Présentation de la maquette ---------- */
+.doc { max-width: 1340px; margin: 0 auto; padding: var(--e-6) var(--e-5) var(--e-7); }
+.doc > header { display: flex; justify-content: space-between; gap: var(--e-5); align-items: flex-start; flex-wrap: wrap; margin-bottom: var(--e-5); }
+.doc > header .intro { max-width: 78ch; }
+.doc > header h1 { font-size: var(--t-26); font-weight: 800; letter-spacing: -0.02em; color: var(--encre); line-height: 1.15; margin: var(--e-1) 0 var(--e-2); }
+.surtitre { font-size: var(--t-12); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--prune-texte); }
+.bascule { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 44px; padding: 0 var(--e-4); border-radius: var(--r-1); border: 1px solid var(--bordure-champ); background: var(--surface); font-weight: 600; cursor: pointer; }
+.bascule .rond { width: 34px; height: 20px; border-radius: 999px; background: var(--trait); position: relative; }
+.bascule .rond::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--encre); transition: left .15s; }
+.bascule[aria-pressed='true'] .rond::after { left: 16px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.doc h2.ecran { font-size: var(--t-20); font-weight: 800; color: var(--encre); margin: var(--e-7) 0 var(--e-2); padding-bottom: var(--e-2); border-bottom: 2px solid var(--trait-fort); letter-spacing: -0.01em; }
+.avant { font-size: var(--t-14); color: var(--texte-2); margin-bottom: var(--e-4); max-width: 100ch; }
+.avant b { color: var(--texte); }
+.encadre { background: var(--surface); border: 1px solid var(--trait); border-left: 5px solid var(--prune); border-radius: var(--r-3); padding: var(--e-5); }
+.encadre h2 { font-family: var(--police-titre); font-size: var(--t-20); font-weight: 800; color: var(--encre); margin-bottom: var(--e-2); }
+.encadre > p { max-width: 90ch; margin-bottom: var(--e-4); }
+.regles { counter-reset: r; display: grid; gap: var(--e-3); }
+.regles li { counter-increment: r; display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-3); padding: var(--e-3) 0; border-top: 1px solid var(--trait); font-size: var(--t-14); }
+.regles li::before { content: counter(r); font-weight: 700; color: var(--texte-2); font-variant-numeric: tabular-nums; }
+.regles .ou { display: block; font-size: var(--t-12); font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--texte-2); margin-bottom: 2px; }
+.regles .avant-r { color: var(--texte-2); }
+.regles .apres-r { color: var(--texte); }
+.regles q { quotes: '« ' ' »'; }
+@media (max-width: 760px) { .regles li { grid-template-columns: 24px minmax(0, 1fr); } .regles .apres-r { grid-column: 2; } }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--e-3); margin: var(--e-4) 0; }
+.notes div { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); font-size: var(--t-14); }
+.notes b { display: block; color: var(--encre); margin-bottom: 2px; }
+.etiq-cadre { font-size: var(--t-12); color: var(--texte-2); font-weight: 650; text-transform: uppercase; letter-spacing: .05em; margin-bottom: var(--e-2); }
+.cadres { display: flex; gap: var(--e-5); align-items: flex-start; flex-wrap: wrap; }
+.cadre { container-type: inline-size; background: var(--papier); border: 1px solid var(--trait); border-radius: var(--r-4); overflow: hidden; box-shadow: 0 10px 30px rgba(29, 27, 47, 0.12); }
+.cadre.ordi { width: 1240px; max-width: 100%; }
+.cadres > div { max-width: 100%; min-width: 0; }
+@media (max-width: 480px) { .doc { padding: var(--e-4) var(--e-2) var(--e-6); } .encadre, .panneau { padding: var(--e-4) var(--e-3); } }
+.cadre.tel { width: 360px; max-width: 100%; border-radius: 28px; border: 6px solid #1d1b2f; position: relative; }
+.questions { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); padding: var(--e-4) var(--e-5); margin-top: var(--e-6); }
+.questions h2 { font-family: var(--police-titre); font-size: var(--t-20); font-weight: 800; color: var(--encre); margin-bottom: var(--e-2); }
+.questions ol { list-style: decimal; padding-left: var(--e-5); display: grid; gap: var(--e-2); }
+
+/* ---------- Identité ---------- */
+.identite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--e-5); }
+@media (max-width: 900px) { .identite { grid-template-columns: 1fr; } }
+.panneau { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); padding: var(--e-5); }
+.panneau h3 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-17); color: var(--encre); margin-bottom: var(--e-3); }
+.logos { display: flex; align-items: flex-end; gap: var(--e-6); flex-wrap: wrap; }
+.logos figure { margin: 0; display: grid; gap: var(--e-2); justify-items: center; font-size: var(--t-12); color: var(--texte-2); }
+.logos .loupe { image-rendering: pixelated; }
+.nom-marque { font-family: var(--police-titre); font-weight: 800; letter-spacing: -0.025em; color: var(--encre); }
+.nom-marque .ta { color: var(--prune-texte); }
+.mot-grand { font-size: 3rem; line-height: 1; margin-top: var(--e-5); display: flex; align-items: center; gap: var(--e-3); }
+.sur-encre { background: #1d1b2f; color: #faf8f4; border-radius: var(--r-3); padding: var(--e-4) var(--e-5); margin-top: var(--e-4); display: flex; align-items: center; gap: var(--e-3); }
+.sur-encre .nom-marque { color: #faf8f4; font-size: var(--t-26); }
+.sur-encre .nom-marque .ta { color: #e393c6; }
+.nuancier { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--e-2); }
+.nuancier div { border: 1px solid var(--trait); border-radius: var(--r-1); overflow: hidden; font-size: var(--t-12); background: var(--surface); }
+.nuancier i { display: block; height: 44px; }
+.nuancier span { display: block; padding: 4px 8px; }
+.nuancier b { display: block; font-size: var(--t-13); }
+.typo { display: grid; gap: var(--e-3); }
+.typo .t1 { font-family: var(--police-titre); font-weight: 800; font-size: 2.4rem; line-height: 1.05; letter-spacing: -0.025em; color: var(--encre); }
+.typo .t2 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-20); color: var(--encre); }
+.typo .chiffres { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 var(--e-5); font-size: var(--t-17); }
+table.contrastes { border-collapse: collapse; width: 100%; font-size: var(--t-13); }
+table.contrastes th, table.contrastes td { padding: 6px 8px; border-bottom: 1px solid var(--trait); text-align: left; vertical-align: top; }
+table.contrastes th { color: var(--texte-2); font-weight: 600; }
+table.contrastes td.montant, table.contrastes th.montant { text-align: right; }
+.pastille-c { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(128,128,128,.5); vertical-align: -2px; margin-right: 4px; }
+.ok { color: var(--juste); font-weight: 650; }
+.ko { color: var(--corriger); font-weight: 650; }
+.defile { overflow-x: auto; }
+.avant-apres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--e-2); }
+.avant-apres div { display: grid; grid-template-columns: 18px 40px minmax(0, 1fr); gap: 4px var(--e-2); align-items: center; border: 1px solid var(--trait); border-radius: var(--r-1); padding: 6px 8px; font-size: var(--t-12); background: var(--surface); }
+.avant-apres i { display: block; border-radius: 4px; border: 1px solid rgba(128, 128, 128, .5); }
+.avant-apres i.vieux { width: 18px; height: 18px; }
+.avant-apres i.neuf { width: 40px; height: 28px; }
+.avant-apres span { min-width: 0; }
+.avant-apres b { display: block; font-size: var(--t-13); }
+.avant-apres s { color: var(--texte-2); }
+
+/* ---------- Application : éléments communs ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: 40px; padding: 0 var(--e-4); border-radius: var(--r-1); border: 1px solid var(--bordure-champ); background: var(--surface); color: var(--encre); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--zebre); }
+.btn.principal { background: var(--btn-fond); border-color: var(--btn-fond); color: var(--btn-texte); box-shadow: var(--ombre-manip); }
+.btn.principal:hover { background: var(--btn-survol); }
+.btn.grand { min-height: 48px; padding: 0 var(--e-5); font-size: var(--t-15); }
+.btn[disabled] { background: var(--zebre); border-color: var(--trait); color: var(--texte-2); box-shadow: none; cursor: not-allowed; }
+.btn-lien { border: 0; background: none; padding: 0; color: var(--encre); font-weight: 650; text-decoration: underline; text-decoration-color: var(--sarcelle); text-decoration-thickness: 2px; text-underline-offset: 3px; cursor: pointer; }
+.btn-ajout { border: 1px dashed var(--bordure-champ); background: var(--surface); border-radius: var(--r-1); min-height: 34px; padding: 0 var(--e-3); font-weight: 600; font-size: var(--t-14); cursor: pointer; }
+.champ { display: flex; align-items: center; min-height: 40px; padding: 0 var(--e-3); border: 1px solid var(--bordure-champ); border-radius: var(--r-1); background: var(--surface); color: var(--texte); font-size: var(--t-14); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: var(--ombre-manip); }
+.champ.vide { color: var(--texte-2); box-shadow: none; }
+.champ.num { justify-content: flex-end; }
+.champ.debit { border-left: 4px solid var(--sarcelle); }
+.champ.credit { border-left: 4px solid var(--prune); }
+.n-compte { font-size: var(--t-12); color: var(--texte-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.etiquette { font-size: var(--t-12); font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--trait); color: var(--texte-2); background: var(--surface); }
+.etiquette.niveau { border-color: transparent; background: var(--btn-fond); color: var(--btn-texte); }
+.message { display: flex; gap: var(--e-3); align-items: flex-start; padding: var(--e-3) var(--e-4); border-radius: var(--r-2); border: 1px solid; font-size: var(--t-14); }
+.message svg { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+.message.succes { background: var(--juste-fond); border-color: var(--juste); color: var(--texte); }
+.message.succes svg, .message.succes b { color: var(--juste); }
+.message.info { background: var(--surface); border-color: var(--trait); border-left: 4px solid var(--trait-fort); }
+
+/* Bandeau de l'accueil */
+.bandeau { display: flex; align-items: center; gap: var(--e-4); min-height: 60px; padding: 0 var(--e-5); background: var(--surface); border-bottom: 1px solid var(--trait); }
+.marque { display: inline-flex; align-items: center; gap: 10px; }
+.marque .nom-marque { font-size: 1.3rem; }
+.bandeau nav { display: flex; gap: 2px; }
+.bandeau nav a { color: var(--texte); text-decoration: none; font-weight: 550; font-size: var(--t-14); padding: 18px 12px; border-bottom: 3px solid transparent; }
+.bandeau nav a.actif { color: var(--encre); font-weight: 650; border-bottom-color: var(--sarcelle); }
+.bandeau .droite { margin-left: auto; }
+.bandeau .menu { display: none; margin-left: auto; }
+@container (max-width: 760px) { .bandeau nav { display: none; } .bandeau .menu { display: inline-flex; } .bandeau { padding: 0 var(--e-4); } }
+
+/* ---------- Écran 1 : accueil ---------- */
+.contenu { padding: var(--e-6); display: grid; gap: var(--e-7); }
+@container (max-width: 760px) { .contenu { padding: var(--e-5) var(--e-4); gap: var(--e-6); } }
+.retour { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--e-6); align-items: start; }
+@container (max-width: 960px) { .retour { grid-template-columns: 1fr; } }
+.contenu > *, .retour > *, .annee > *, .masses > *, .zone > *, .dossier > * { min-width: 0; }
+.bloc span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.retour h1 { font-size: var(--t-titre); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; color: var(--encre); margin: var(--e-3) 0 var(--e-3); }
+.retour .accroche { font-size: var(--t-17); color: var(--texte-2); max-width: 44ch; }
+.prochaine { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); padding: var(--e-5); margin-top: var(--e-5); }
+.prochaine h2 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-20); color: var(--encre); margin: 4px 0 2px; }
+.avancement { display: flex; align-items: center; gap: var(--e-3); margin: var(--e-3) 0 var(--e-2); }
+.piste { flex: 1; max-width: 280px; height: 10px; border-radius: 999px; background: var(--zebre); border: 1px solid var(--trait); display: flex; overflow: hidden; }
+.piste i { display: block; height: 100%; }
+.legende { display: flex; flex-wrap: wrap; gap: 4px var(--e-4); font-size: var(--t-13); color: var(--texte-2); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.meta { font-size: var(--t-13); color: var(--texte-2); margin: var(--e-3) 0 var(--e-4); }
+.meta .a-exporter { color: var(--attention); font-weight: 650; }
+.prochaine .btn.principal { width: 100%; }
+
+/* Bilan en direct en masses */
+.direct { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); padding: var(--e-4) var(--e-5) var(--e-5); }
+.direct .tete { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-3); flex-wrap: wrap; margin-bottom: var(--e-3); }
+.direct h2 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-17); color: var(--encre); }
+.masses { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.masses .cote { display: flex; flex-direction: column; }
+.masses .cote + .cote { border-left: 2px solid var(--trait-fort); padding-left: var(--e-2); }
+.masses .cote:first-child { padding-right: var(--e-2); }
+.masses .cote-tete { display: flex; justify-content: space-between; font-weight: 700; font-size: var(--t-14); padding-bottom: 6px; margin-bottom: 6px; border-bottom: 2px solid var(--trait-fort); }
+.masses .cote-tete .marqueur { display: inline-flex; align-items: center; gap: 6px; }
+.masses .cote-tete .marqueur::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.pile { display: flex; flex-direction: column; gap: 3px; height: 210px; }
+.bloc { border-radius: 8px; font-size: var(--t-12); font-weight: 600; padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); min-height: 26px; white-space: nowrap; overflow: hidden; }
+.bloc.s1 { background: var(--masse-s1); color: var(--sur-masse-s1); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
+.bloc.s2 { background: var(--masse-s2); color: var(--sur-masse-s2); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
+.bloc.p0 { background: var(--prune-pale); color: var(--prune-texte); border: 1px solid var(--prune); }
+.bloc.p1 { background: var(--masse-p1); color: var(--sur-masse-p1); box-shadow: inset 0 0 0 1px var(--bord-masse-p); }
+.bloc.p2 { background: var(--masse-p2); color: var(--sur-masse-p2); box-shadow: inset 0 0 0 1px var(--bord-masse-p); }
+.bloc.resultat { background: transparent; color: var(--texte); border: 2px dashed var(--trait-fort); }
+.direct .effet { margin-top: var(--e-3); font-size: var(--t-13); color: var(--texte-2); }
+@container (max-width: 760px) { .pile { height: 180px; } .bloc { font-size: 11px; } }
+
+/* Votre année et carte des notions */
+.titre-section { font-family: var(--police-titre); font-weight: 800; font-size: var(--t-26); letter-spacing: -0.02em; color: var(--encre); }
+.tete-annee { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); flex-wrap: wrap; margin-bottom: var(--e-4); }
+.annees { display: inline-flex; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-2); padding: 3px; gap: 2px; flex-wrap: wrap; }
+.annees button { border: 0; background: none; border-radius: 9px; min-height: 40px; padding: 0 var(--e-4); font-weight: 600; color: var(--texte-2); cursor: pointer; }
+.annees button[aria-pressed='true'] { background: var(--btn-fond); color: var(--btn-texte); }
+.annee { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--e-4); }
+@container (max-width: 960px) { .annee { grid-template-columns: 1fr; } }
+.carte { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); }
+.programme .tete-p { display: flex; justify-content: space-between; gap: var(--e-3); align-items: baseline; padding: var(--e-4) var(--e-5) var(--e-3); flex-wrap: wrap; }
+.programme h3 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-17); color: var(--encre); }
+.chapitres { border-top: 1px solid var(--trait); }
+.chapitres li { display: grid; grid-template-columns: 24px minmax(0, 1fr) 150px 92px 16px; gap: var(--e-3); align-items: center; padding: 10px var(--e-5); border-bottom: 1px solid var(--trait); font-size: var(--t-14); }
+.chapitres li:nth-child(even) { background: var(--zebre); }
+.chapitres li:last-child { border-bottom: 0; }
+.chapitres .rang { color: var(--texte-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chapitres .nom { font-weight: 550; }
+.chapitres .nb { color: var(--texte-2); font-size: var(--t-13); text-align: right; white-space: nowrap; }
+.chapitres .fl { color: var(--texte-2); }
+@container (max-width: 760px) {
+  .chapitres li { grid-template-columns: 20px minmax(0, 1fr) auto; padding: 10px var(--e-4); }
+  .chapitres .etat-t { grid-column: 2; grid-row: 2; }
+  .chapitres .nb { grid-column: 3; grid-row: 1; }
+  .chapitres .fl { display: none; }
+}
+/* État d'une notion : un petit compte en T qui se remplit (forme du palier), toujours avec son libellé. */
+.etat-t { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-13); font-weight: 600; white-space: nowrap; }
+.etat-t svg { width: 22px; height: 18px; flex: none; }
+.etat-t .barre-t, .etat-t .pied-t { fill: var(--encre); }
+.etat-t .g, .etat-t .d { fill: none; stroke: var(--bordure-champ); stroke-width: 1.5; }
+.etat-t.en-cours .g { fill: var(--sarcelle); stroke: var(--sarcelle); }
+.etat-t.reussi .g { fill: var(--sarcelle); stroke: var(--sarcelle); }
+.etat-t.reussi .d { fill: var(--prune-pale); stroke: var(--prune); }
+.etat-t.confirme .g { fill: var(--sarcelle); stroke: var(--sarcelle); }
+.etat-t.confirme .d { fill: var(--prune); stroke: var(--prune); }
+.etat-t.raviver .g, .etat-t.raviver .d { fill: var(--attention-fond); stroke: var(--attention); stroke-dasharray: 2 1.5; }
+.etat-t.raviver { color: var(--attention); }
+.etat-t.pas { color: var(--texte-2); font-weight: 500; }
+.etat-t.confirme { color: var(--encre); }
+.portes { display: grid; gap: var(--e-3); align-content: start; }
+.porte { text-align: left; padding: var(--e-4) var(--e-5); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.porte:hover { border-color: var(--encre); box-shadow: var(--ombre-manip); transform: translateY(-2px); }
+.porte .espace { display: block; font-size: var(--t-12); font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--prune-texte); }
+.porte .t { display: block; font-family: var(--police-titre); font-size: var(--t-17); font-weight: 700; color: var(--encre); margin: 2px 0 4px; }
+.porte .x { display: block; font-size: var(--t-14); color: var(--texte-2); }
+.porte .a { display: inline-block; margin-top: var(--e-2); font-weight: 650; font-size: var(--t-14); text-decoration: underline; text-decoration-color: var(--sarcelle); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* ---------- Écran 2 : dossier (journal, bilan) ---------- */
+.dossier { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 760px; }
+@container (max-width: 900px) { .dossier { grid-template-columns: 1fr; } .lateral { display: none; } }
+.entete-dossier { display: flex; align-items: center; gap: var(--e-3); min-height: 60px; padding: 0 var(--e-5); background: var(--surface); border-bottom: 1px solid var(--trait); flex-wrap: wrap; }
+.entete-dossier .fil { display: flex; align-items: baseline; gap: var(--e-2); font-size: var(--t-14); color: var(--texte-2); min-width: 0; }
+.entete-dossier .fil b { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-17); color: var(--encre); }
+.entete-dossier .droite { margin-left: auto; display: flex; align-items: center; gap: var(--e-3); }
+.compteur { display: inline-flex; align-items: center; gap: var(--e-2); border: 1px solid var(--trait); border-radius: var(--r-1); padding: 6px 10px; font-size: var(--t-13); background: var(--surface); }
+.compteur .piste { width: 110px; height: 8px; }
+.eleve { display: inline-flex; align-items: center; gap: var(--e-2); font-size: var(--t-13); color: var(--texte-2); }
+.eleve i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 11px; background: var(--zebre); border: 1px solid var(--trait); color: var(--encre); }
+@container (max-width: 1100px) { .eleve span { display: none; } }
+.lateral { background: var(--lateral); color: var(--lateral-texte); padding: var(--e-4) var(--e-3); display: flex; flex-direction: column; gap: 2px; }
+.lateral .groupe { font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--lateral-2); padding: var(--e-4) var(--e-3) 6px; }
+.lateral a { display: flex; align-items: center; gap: 10px; color: var(--lateral-texte); text-decoration: none; font-size: var(--t-14); padding: 8px 12px; border-radius: var(--r-1); position: relative; }
+.lateral a svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; opacity: .85; }
+.lateral a .n { margin-left: auto; font-size: var(--t-12); color: var(--lateral-2); font-variant-numeric: tabular-nums; }
+.lateral a.actif { background: var(--lateral-actif); font-weight: 650; }
+.lateral a.actif::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--lateral-marque); }
+.lateral a .coche { margin-left: auto; color: var(--lateral-marque); }
+.lateral .bas { margin-top: auto; display: grid; gap: var(--e-2); padding-top: var(--e-4); }
+.lateral .btn-lat { min-height: 40px; border-radius: var(--r-1); border: 1px solid rgba(250, 248, 244, .35); background: transparent; color: var(--lateral-texte); font-weight: 600; font-size: var(--t-14); cursor: pointer; }
+.lateral .alerte { font-size: var(--t-12); color: var(--lateral-texte); border-left: 3px solid #f0b45a; padding: 2px 0 2px 8px; }
+.lateral .liens { font-size: var(--t-13); color: var(--lateral-2); padding: var(--e-2) var(--e-3) 0; display: grid; gap: 6px; }
+.lateral .marque-lat { display: flex; align-items: center; gap: 10px; padding: 0 var(--e-3) var(--e-3); border-bottom: 1px solid rgba(250, 248, 244, .14); margin-bottom: var(--e-2); }
+.lateral .marque-lat .nom-marque { color: #faf8f4; font-size: 1.2rem; }
+.lateral .marque-lat .nom-marque .ta { color: #e393c6; }
+.zone { padding: var(--e-5) var(--e-6) var(--e-6); display: grid; gap: var(--e-4); align-content: start; }
+@container (max-width: 760px) { .zone { padding: var(--e-4); } }
+.tete-vue { display: flex; justify-content: space-between; align-items: end; gap: var(--e-3); flex-wrap: wrap; }
+.tete-vue h1 { font-size: var(--t-26); font-weight: 800; letter-spacing: -0.02em; color: var(--encre); line-height: 1.1; }
+.interrupteur { display: inline-flex; border: 1px solid var(--trait); border-radius: var(--r-1); padding: 3px; background: var(--surface); }
+.interrupteur button { border: 0; background: none; border-radius: 8px; min-height: 32px; padding: 0 var(--e-3); font-size: var(--t-13); font-weight: 600; color: var(--texte-2); cursor: pointer; }
+.interrupteur button[aria-pressed='true'] { background: var(--btn-fond); color: var(--btn-texte); }
+details.mini { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-2); padding: 10px var(--e-4); font-size: var(--t-14); }
+details.mini summary { cursor: pointer; font-weight: 600; }
+details.mini summary .num { font-weight: 500; color: var(--texte-2); margin-left: var(--e-2); }
+
+/* Saisie */
+.saisie { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); box-shadow: var(--ombre-manip); overflow: hidden; }
+.saisie > header { display: flex; justify-content: space-between; align-items: center; padding: var(--e-4) var(--e-5); border-bottom: 1px solid var(--trait); }
+.saisie > header h2 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-17); color: var(--encre); }
+.operation { padding: var(--e-3) var(--e-5); background: var(--zebre); font-size: var(--t-15); border-bottom: 1px solid var(--trait); }
+.grille { padding: var(--e-3) var(--e-5) 0; }
+.grille .ligne { display: grid; grid-template-columns: 104px 56px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 112px 28px; gap: var(--e-2); align-items: start; padding-bottom: var(--e-2); }
+.grille .titres { font-size: var(--t-12); font-weight: 650; color: var(--texte-2); }
+.grille .titres .d { color: var(--sarcelle-texte); }
+.grille .titres .c { color: var(--prune-texte); }
+.grille .titres .montant { text-align: right; }
+.grille .retirer { min-height: 40px; border: 0; background: none; color: var(--texte-2); cursor: pointer; font-size: 18px; }
+.ajout { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-1) var(--e-5) var(--e-4); font-size: var(--t-13); }
+@container (max-width: 980px) {
+  .grille .ligne { grid-template-columns: 1fr 1fr; }
+  .grille .titres { display: none; }
+  .grille .ligne > .vide-cell, .grille .retirer { display: none; }
+}
+
+/* Ligne d'équilibre */
+.equilibre { padding: var(--e-4) var(--e-5); border-top: 1px solid var(--trait); display: grid; gap: var(--e-4); }
+.balance-ligne { display: grid; gap: 6px; }
+.balance-ligne .totaux { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: var(--e-3); }
+.balance-ligne .totaux .verdict-eq { display: flex; align-self: center; text-align: center; }
+@container (max-width: 560px) {
+  .balance-ligne .totaux { grid-template-columns: 1fr 1fr; }
+  .balance-ligne .totaux .verdict-eq { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+  .entete-dossier { padding: var(--e-2) var(--e-4); }
+  .entete-dossier .fil > span:first-child { display: none; }
+}
+.balance-ligne .totaux div { display: grid; }
+.balance-ligne .totaux .cote-c { text-align: right; }
+.balance-ligne .totaux small { font-size: var(--t-12); font-weight: 650; color: var(--texte-2); text-transform: uppercase; letter-spacing: .05em; }
+.balance-ligne .totaux .d small { color: var(--sarcelle-texte); }
+.balance-ligne .totaux .cote-c small { color: var(--prune-texte); }
+.balance-ligne .totaux strong { font-size: var(--t-20); font-weight: 700; font-variant-numeric: tabular-nums; }
+.barre-eq { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 14px; }
+.barre-eq .moitie { display: flex; background: var(--zebre); border: 1px solid var(--trait); overflow: hidden; }
+.barre-eq .moitie.g { justify-content: flex-end; border-radius: 999px 0 0 999px; border-right: 0; }
+.barre-eq .moitie.dr { justify-content: flex-start; border-radius: 0 999px 999px 0; border-left: 0; }
+.barre-eq .moitie.g i { background: var(--sarcelle); }
+.barre-eq .moitie.dr i { background: var(--prune); }
+.barre-eq .moitie i { display: block; height: 100%; }
+.barre-eq .moitie.dr i.manque { background: transparent; border: 2px dashed var(--prune); border-left: 0; border-radius: 0 999px 999px 0; }
+.barre-eq::after { content: ''; position: absolute; left: 50%; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--trait-fort); border-radius: 2px; }
+.verdict-eq { display: flex; align-items: center; gap: var(--e-2); font-size: var(--t-14); font-weight: 600; }
+.verdict-eq.manque { color: var(--texte); }
+.verdict-eq.manque b { color: var(--prune-texte); }
+.verdict-eq.ok { color: var(--juste); }
+.verdict-eq svg { width: 18px; height: 18px; flex: none; }
+.actions-saisie { display: flex; gap: var(--e-3); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.actions-saisie .raison { order: -1; margin-right: auto; }
+.raison { font-size: var(--t-13); color: var(--texte-2); }
+
+/* Tableau des écritures */
+.ecritures { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); overflow: hidden; }
+.ecritures > header { padding: var(--e-4) var(--e-5); border-bottom: 1px solid var(--trait); display: flex; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; align-items: baseline; }
+.ecritures h2 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-17); color: var(--encre); }
+table.tab { border-collapse: collapse; width: 100%; font-size: var(--t-14); }
+table.tab th { text-align: left; font-size: var(--t-12); font-weight: 650; color: var(--texte-2); padding: 8px 12px; border-bottom: 1px solid var(--trait); background: var(--surface); white-space: nowrap; }
+table.tab th.d { color: var(--sarcelle-texte); box-shadow: inset 0 -3px 0 var(--sarcelle); }
+table.tab th.c { color: var(--prune-texte); box-shadow: inset 0 -3px 0 var(--prune); }
+table.tab td { padding: 8px 12px; border-bottom: 1px solid var(--trait); vertical-align: top; }
+table.tab tbody tr:nth-child(even) td { background: var(--zebre); }
+table.tab td .n { display: block; font-size: var(--t-12); color: var(--texte-2); font-variant-numeric: tabular-nums; }
+table.tab th.montant, table.tab td.montant { text-align: right; }
+.juste-p { display: inline-flex; align-items: center; gap: 5px; font-size: var(--t-12); font-weight: 650; color: var(--juste); background: var(--juste-fond); border-radius: 999px; padding: 2px 8px; }
+.juste-p::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+@container (max-width: 760px) { table.tab .cache-tel { display: none; } }
+/* Cadre très étroit (téléphone de 360 px) : la date cède sa place pour que les montants restent entiers. */
+@container (max-width: 480px) { table.tab { font-size: var(--t-13); } table.tab tr > :first-child { display: none; } table.tab th, table.tab td { padding: 6px 4px; hyphens: auto; overflow-wrap: break-word; } table.tab td.montant { overflow-wrap: normal; } }
+
+/* Bilan */
+.chiffres-cles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); overflow: hidden; }
+.chiffres-cles div { padding: var(--e-3) var(--e-4); border-left: 1px solid var(--trait); }
+.chiffres-cles div:first-child { border-left: 0; }
+.chiffres-cles span { display: block; font-size: var(--t-12); color: var(--texte-2); }
+.chiffres-cles b { font-size: var(--t-20); font-variant-numeric: tabular-nums; }
+@container (max-width: 760px) { .chiffres-cles { grid-template-columns: 1fr 1fr; } .chiffres-cles div:nth-child(3) { border-left: 0; } .chiffres-cles div:nth-child(n+3) { border-top: 1px solid var(--trait); } }
+.bilan-t { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); overflow: hidden; }
+@container (max-width: 760px) { .bilan-t { grid-template-columns: 1fr; } .bilan-t .cote-b + .cote-b { border-left: 0; border-top: 2px solid var(--trait-fort); } }
+.cote-b { display: flex; flex-direction: column; }
+.cote-b + .cote-b { border-left: 2px solid var(--trait-fort); }
+.cote-b > h2 { display: flex; justify-content: space-between; align-items: center; padding: var(--e-3) var(--e-4); font-family: var(--police-titre); font-weight: 800; font-size: var(--t-17); color: var(--encre); border-bottom: 2px solid var(--trait-fort); }
+.cote-b > h2 .pastille-cote { display: inline-flex; align-items: center; gap: 8px; }
+.cote-b > h2 .pastille-cote::before { content: ''; width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
+.cote-b.actif { --c: var(--sarcelle); }
+.cote-b.passif { --c: var(--prune); }
+.cote-b > h2 .gauche-droite { font-family: var(--police); font-size: var(--t-12); font-weight: 600; color: var(--texte-2); }
+.groupe-b { padding: var(--e-3) 0 var(--e-2); }
+.groupe-b h3 { font-size: var(--t-14); font-weight: 700; color: var(--encre); padding: 0 var(--e-4) 4px; display: flex; align-items: center; gap: 8px; }
+.groupe-b h3::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--c); }
+.poste { display: grid; grid-template-columns: 44px minmax(0, 1fr) 110px 110px; gap: var(--e-2); padding: 5px var(--e-4); font-size: var(--t-14); align-items: baseline; }
+.poste:nth-child(even) { background: var(--zebre); }
+.poste .no { color: var(--texte-2); font-variant-numeric: tabular-nums; }
+.poste .montant { font-variant-numeric: tabular-nums; }
+.poste.sous-total .montant { grid-column: 4; font-weight: 700; border-top: 1px solid var(--trait-fort); padding-top: 3px; }
+.poste.resultat .nom { font-style: italic; }
+.negatif { color: var(--corriger); }
+.total-b { margin-top: auto; display: flex; justify-content: space-between; padding: var(--e-3) var(--e-4); font-weight: 700; border-top: 2px solid var(--trait-fort); }
+.total-b .montant { border-bottom: 3px double var(--trait-fort); }
+@container (max-width: 760px) { .poste { grid-template-columns: 38px minmax(0, 1fr) 96px; } .poste .vide2 { display: none; } .poste.sous-total .montant { grid-column: 3; } }
+.egalite { display: grid; gap: 6px; padding: var(--e-3) var(--e-4); background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); }
+.balance-mini { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-3); padding: var(--e-4); display: grid; gap: var(--e-3); }
+.balance-mini h2 { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-17); color: var(--encre); }
+
+/* ---------- Téléphone ---------- */
+.tel-ecran { display: flex; flex-direction: column; height: 740px; background: var(--papier); }
+.tel-haut { display: flex; align-items: center; gap: var(--e-2); padding: 10px var(--e-4); background: var(--surface); border-bottom: 1px solid var(--trait); }
+.tel-haut .titre-tel { display: grid; line-height: 1.2; min-width: 0; }
+.tel-haut .titre-tel b { font-family: var(--police-titre); font-weight: 700; font-size: var(--t-15); color: var(--encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tel-haut .titre-tel span { font-size: var(--t-12); color: var(--texte-2); }
+.tel-haut .compteur { margin-left: auto; padding: 4px 8px; }
+.tel-haut .compteur .piste { width: 44px; }
+.tel-corps { flex: 1; overflow-y: auto; padding: var(--e-3) var(--e-3) var(--e-4); display: grid; gap: var(--e-3); align-content: start; }
+.tel-corps .operation { border-radius: var(--r-2); border: 1px solid var(--trait); padding: var(--e-3); font-size: var(--t-14); }
+.fiche-ligne { background: var(--surface); border: 1px solid var(--trait); border-radius: var(--r-2); padding: var(--e-3); display: grid; gap: var(--e-2); }
+.fiche-ligne .tete-l { display: flex; justify-content: space-between; align-items: center; font-size: var(--t-12); font-weight: 650; color: var(--texte-2); }
+.cote-choix { display: inline-flex; border: 1px solid var(--trait); border-radius: 9px; overflow: hidden; }
+.cote-choix span { padding: 4px 10px; font-size: var(--t-12); font-weight: 650; min-height: 28px; display: inline-flex; align-items: center; color: var(--texte-2); }
+.cote-choix span.d.on { background: var(--sarcelle); color: var(--sur-sarcelle); }
+.cote-choix span.c.on { background: var(--prune); color: var(--sur-prune); }
+.fiche-ligne .champs { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: var(--e-2); align-items: start; }
+.fiche-ligne .champ { min-height: 44px; }
+.tel-corps .btn-ajout { min-height: 44px; width: 100%; }
+.tel-pied { background: var(--surface); border-top: 1px solid var(--trait); }
+.tel-pied .eq { padding: var(--e-2) var(--e-4) 0; display: grid; gap: 6px; }
+.tel-pied .eq .totaux-tel { display: grid; grid-template-columns: auto 1fr auto; gap: var(--e-2); align-items: center; font-size: var(--t-12); font-variant-numeric: tabular-nums; }
+.tel-pied .eq .totaux-tel > span:nth-child(2) { text-align: center; }
+.tel-pied .eq .totaux-tel > span:last-child { text-align: right; }
+.tel-pied .eq .totaux-tel .d { color: var(--sarcelle-texte); font-weight: 650; }
+.tel-pied .eq .totaux-tel .c { color: var(--prune-texte); font-weight: 650; }
+.tel-pied .eq .barre-eq { height: 10px; }
+.tel-pied .valider { padding: var(--e-2) var(--e-4) var(--e-3); display: grid; gap: 4px; }
+.tel-pied .valider .btn { min-height: 48px; width: 100%; font-size: var(--t-15); }
+.tel-pied .valider .raison { text-align: center; }
+.nav-bas { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--trait); background: var(--surface); padding-bottom: 6px; }
+.nav-bas a { display: grid; justify-items: center; gap: 2px; min-height: 56px; padding-top: 8px; text-decoration: none; color: var(--texte-2); font-size: 11.5px; font-weight: 600; position: relative; }
+.nav-bas a svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+.nav-bas a.actif { color: var(--encre); }
+.nav-bas a.actif::before { content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--sarcelle); }
+.verdict-tel { font-size: var(--t-13); }
+</style>
+</head>
+<body>
+<div class="doc">
+  <header>
+    <div class="intro">
+      <p class="surtitre">Maquette · 08.12.2026 · à valider · rien n'est appliqué au logiciel</p>
+      <h1>TaCompta : direction artistique « Partie double »</h1>
+      <p>
+        L'idée : la comptabilité, ce sont deux côtés qui s'équilibrent. Le débit et l'actif sont toujours en
+        <b style="color:var(--sarcelle-texte)">sarcelle</b>, le crédit et le passif toujours en <b style="color:var(--prune-texte)">prune</b>,
+        du journal au bilan. Une <b>ligne d'équilibre</b> montre en direct ce qui manque d'un côté. Le fond devient papier, le
+        bouton principal passe à l'encre, les titres prennent du caractère (Bricolage Grotesque).
+      </p>
+      <p class="petit discret" style="margin-top:var(--e-2)">
+        Écrans repris des écrans actuels du logiciel (captures du 08.12.2026) : mêmes rubriques, mêmes libellés, mêmes données,
+        seul l'habillage change. Données : exercice « Cycles du Léman » (<code>src/data/demo-cfc1.ts</code>), opérations 1 à 13
+        et 15 validées, opération 14 en cours de saisie. Seuls les états des notions de l'écran 1 sont fictifs.
+      </p>
+    </div>
+    <button class="bascule" type="button" aria-pressed="false" id="bascule-theme"><span class="rond" aria-hidden="true"></span>Mode sombre</button>
+  </header>
+
+  <!-- ===================== Règles touchées ===================== -->
+  <section class="encadre" aria-labelledby="titre-regles">
+    <h2 id="titre-regles">Règles validées que cette direction modifierait</h2>
+    <p>Rien ne change sans votre accord. À gauche, la règle en vigueur (<code>.claude/rules/interface.md</code> ou
+      <code>CLAUDE.md</code>) ; à droite, la formulation proposée.</p>
+    <ol class="regles">
+      <li><div class="avant-r"><span class="ou">interface.md · Charte, inspiration</span><q>fond blanc, tableaux denses à lignes alternées, montants à droite en chiffres tabulaires, soldes négatifs en rouge, une seule couleur forte pour l'action principale</q></div>
+        <div class="apres-r"><span class="ou">Proposé</span>Fond papier #FAF8F4 et surfaces blanches #FFFFFF, tableaux denses à lignes alternées #F6F3EE, montants à droite en chiffres tabulaires, soldes négatifs précédés du signe moins et en rouge #C0283A, une seule couleur forte pour l'action principale : l'encre #1D1B2F.</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Couleurs</span><q>structure #1F4E78 ; sélection #D6E4F0 ; lignes alternées #F1F6FB ; barre latérale bleu nuit #11304D ; bouton principal #C4501A (texte blanc, AA) ; #E8601C seulement pour le focus clavier, la rubrique active et les bordures d'alerte ; texte d'alerte #B34A12 ; « Juste » en vert #1D6B3A ; bordure des champs #8793A2. Palette bleu et orange conservée.</q></div>
+        <div class="apres-r"><span class="ou">Proposé</span>Palette « Partie double » : encre #1D1B2F (texte, bouton principal, barre latérale, logo) ; sarcelle #0B7A75, pâle #DDF0EE, texte sur pâle #08625E (débit, actif, focus clavier) ; prune #8A3A6E, pâle #F5E4EF (crédit, passif, accent de marque) ; papier #FAF8F4, surface #FFFFFF, traits #E6E1D8, lignes alternées #F6F3EE, texte secondaire #5E596B, bordure des champs #8A8478 ; « Juste » #237A3B, « À corriger » #C0283A, attention #9A5800. La palette bleu et orange est abandonnée.</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Couleurs (barre latérale)</span><q>barre latérale bleu nuit #11304D</q> ; rubrique active et focus en orange #E8601C.</div>
+        <div class="apres-r"><span class="ou">Proposé</span>Barre latérale à l'encre #1D1B2F ; rubrique active marquée d'un trait sarcelle clair #5CC8BE ; sur l'encre, jamais la prune foncée #8A3A6E (2,33 : 1, insuffisant) mais la prune claire #E393C6.</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Design system</span><q>police Inter (jeu latin par @font-face dans theme.css, Helvetica dans les PDF)</q></div>
+        <div class="apres-r"><span class="ou">Proposé</span>Inter pour le texte, l'interface et les montants (chiffres tabulaires) ; Bricolage Grotesque, graisses 700 et 800, pour les titres et le nom TaCompta seulement (jeu latin par @font-face, hors ligne). PDF : Helvetica conservée pour le texte (aucune police embarquée) ; couleurs des PDF passées à l'encre, sarcelle et prune (point à trancher, voir plus bas).</div></li>
+      <li><div class="avant-r"><span class="ou">CLAUDE.md · Code, dépendances admises</span><q>jspdf, jspdf-autotable, qrcode-generator, pdfjs-dist […], @fontsource-variable/inter. Toute autre dépendance doit être justifiée et acceptée.</q></div>
+        <div class="apres-r"><span class="ou">Proposé</span>Ajouter <code>@fontsource-variable/bricolage-grotesque</code> (version 5.3.1, licence SIL OFL 1.1). Seul le fichier latin à axe de graisse est servi : 41,3 Ko (woff2), mis en cache hors ligne ; police des titres, chargée avec <code>font-display: swap</code>.</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Design system (rayons)</span><q>rayons --r-1 à --r-3</q> (4, 6 et 8 px).</div>
+        <div class="apres-r"><span class="ou">Proposé</span>Coins de 10 à 16 px : --r-1 10 px (champs, boutons), --r-2 12 px (messages, petits panneaux), --r-3 14 px (cartes), --r-4 16 px (dialogues, cadres).</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Design system (couleurs d'état)</span><code>--c-succes</code> #1D6B3A, <code>--c-erreur</code> #B00020, <code>--c-avert</code> #7A5200.</div>
+        <div class="apres-r"><span class="ou">Proposé</span>Mêmes variables, nouvelles valeurs : succès #237A3B, erreur #C0283A, avertissement #9A5800 (et leurs fonds pâles). Réponses fausses toujours en <code>--c-erreur</code>.</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Charte</span><q>Libellés en minuscules, consultation à plat, seule la saisie en relief, cartes à ombre légère</q></div>
+        <div class="apres-r"><span class="ou">Proposé</span>Libellés en minuscules ; consultation à plat (cartes délimitées par un trait #E6E1D8, sans ombre) ; ombre légère seulement sur ce qui se manipule : grille de saisie, champs remplis, bouton principal, dialogues.</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Exception de l'accueil</span><q>visuels qui montrent la comptabilité, animations courtes qui ont un sens […], survol animé des cartes</q> ; démonstration en bleu, orange et vert ; surtitres orange.</div>
+        <div class="apres-r"><span class="ou">Proposé</span>Exception gardée. Les masses du bilan passent en sarcelle (actif) et prune (passif), le résultat en contour pointillé ; surtitres en prune ; grand titre en Bricolage Grotesque 800. Nouveau : l'élève qui revient voit le bilan en direct de son dossier en cours (masses), sous « Votre prochaine étape ».</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Saisie</span><q>différence débit / crédit en direct</q></div>
+        <div class="apres-r"><span class="ou">Proposé</span>Ligne d'équilibre : sous la grille, une barre partagée (débit à gauche en sarcelle, crédit à droite en prune, axe central à l'encre), les deux totaux et le message actuel « Écriture non équilibrée : il manque 2'000.00 au crédit. » ; la part qui manque est dessinée en pointillé. Reprise dans la balance (totaux et soldes) et dans l'avancement.</div></li>
+      <li><div class="avant-r"><span class="ou">Nouvelle règle</span>Aucune règle aujourd'hui sur la couleur des côtés.</div>
+        <div class="apres-r"><span class="ou">Proposé</span>Code couleur constant : débit et actif en sarcelle, crédit et passif en prune, dans le journal, les comptes en T, la balance, le bilan et l'accueil. La couleur ne porte jamais seule le sens : « Débit », « Crédit », « Actif », « Passif » sont toujours écrits. Les montants restent à l'encre.</div></li>
+      <li><div class="avant-r"><span class="ou">interface.md · Téléphone</span><q>Sous 900 px : menu repliable […]. Sous 820 px : grille de saisie empilée.</q></div>
+        <div class="apres-r"><span class="ou">Proposé</span>Sous 700 px, dans un dossier : barre de navigation en bas (Accueil, Dossier, Réviser, Plus) qui remplace le menu repliable ; saisie en fiches, une par ligne, côté débit ou crédit choisi par l'élève ; ligne d'équilibre et bouton « Valider l'écriture » fixés en bas, au-dessus de la barre. Entre 700 et 900 px, menu repliable inchangé. (À voir avec <code>mobile-dabord</code> et <code>architecte-navigation</code>.)</div></li>
+      <li><div class="avant-r"><span class="ou">Nouvelle règle</span>Pas de mode sombre aujourd'hui.</div>
+        <div class="apres-r"><span class="ou">Proposé</span>Mode sombre : suit le réglage de l'appareil, avec un choix « Clair, Sombre, Comme l'appareil » retenu dans ce navigateur. Version adoucie (08.12.2026) : fond anthracite #1F1E29, surface #292735 (élévation par la clarté, sans ombre), texte blanc cassé #E2DEE9 (12,4 : 1 sur le fond), sarcelle #6FAFA8 (texte #80BFB7), prune #C090B0 (texte #D3A3C2), masses du bilan en aplats sombres teintés à texte coloré, bouton principal gris lavande #BEB9CC sur texte #1F1E29. PDF et page à imprimer toujours en clair.</div></li>
+      <li><div class="avant-r"><span class="ou">CLAUDE.md et tout le logiciel</span><q>Compta PME</q> (titre, bandeau, favicon « CP » orange, guide, PDF, page de présentation).</div>
+        <div class="apres-r"><span class="ou">Proposé</span>TaCompta en un seul mot, « Ta » en prune et « Compta » à l'encre ; logo compte en T équilibré (64, 32 et 16 px). Deux tests d'écran cherchent le bouton « Compta PME » : à adapter avec votre accord.</div></li>
+    </ol>
+  </section>
+
+  <!-- ===================== Identité ===================== -->
+  <h2 class="ecran">Identité : le nom, le logo, la palette, les lettres</h2>
+  <p class="avant"><b>Avant :</b> carré orange #C4501A avec « CP » en blanc (favicon.svg et bandeau), nom « Compta PME » en Inter.</p>
+  <div class="identite">
+    <div class="panneau">
+      <h3>Logo : un compte en T équilibré</h3>
+      <div class="logos">
+        <figure>
+          <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Logo TaCompta, 64 px"><rect width="64" height="64" rx="15" fill="#1D1B2F"/><rect x="12" y="15" width="40" height="7" rx="3.5" fill="#FAF8F4"/><rect x="28.5" y="15" width="7" height="34" rx="3.5" fill="#FAF8F4"/><rect x="12" y="27" width="13" height="18" rx="3.5" fill="#5CC8BE"/><rect x="39" y="27" width="13" height="18" rx="3.5" fill="#E393C6"/></svg>
+          <figcaption>64 px (dessin de référence)</figcaption>
+        </figure>
+        <figure>
+          <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Logo TaCompta, 32 px"><rect width="32" height="32" rx="8" fill="#1D1B2F"/><rect x="5.5" y="6.5" width="21" height="5" rx="2.5" fill="#FAF8F4"/><rect x="13.5" y="6.5" width="5" height="19" rx="2.5" fill="#FAF8F4"/><rect x="5.5" y="14" width="6" height="9.5" rx="2" fill="#5CC8BE"/><rect x="20.5" y="14" width="6" height="9.5" rx="2" fill="#E393C6"/></svg>
+          <figcaption>32 px, barre et pied épaissis</figcaption>
+        </figure>
+        <figure>
+          <svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Logo TaCompta, 16 px"><rect width="16" height="16" rx="4" fill="#1D1B2F"/><rect x="2.5" y="3" width="11" height="3" rx="1.2" fill="#FAF8F4"/><rect x="6.5" y="3" width="3" height="10.5" rx="1.2" fill="#FAF8F4"/><rect x="2.5" y="7.5" width="3" height="5" rx="1" fill="#5CC8BE"/><rect x="10.5" y="7.5" width="3" height="5" rx="1" fill="#E393C6"/></svg>
+          <figcaption>16 px (onglet)</figcaption>
+        </figure>
+        <figure>
+          <svg class="loupe" width="64" height="64" viewBox="0 0 16 16" role="img" aria-label="Logo 16 px agrandi quatre fois"><rect width="16" height="16" rx="4" fill="#1D1B2F"/><rect x="2.5" y="3" width="11" height="3" rx="1.2" fill="#FAF8F4"/><rect x="6.5" y="3" width="3" height="10.5" rx="1.2" fill="#FAF8F4"/><rect x="2.5" y="7.5" width="3" height="5" rx="1" fill="#5CC8BE"/><rect x="10.5" y="7.5" width="3" height="5" rx="1" fill="#E393C6"/></svg>
+          <figcaption>16 px agrandi × 4</figcaption>
+        </figure>
+      </div>
+      <p class="nom-marque mot-grand"><span><span class="ta">Ta</span>Compta</span></p>
+      <p class="petit discret" style="margin-top:var(--e-2)">Bricolage Grotesque 800, « Ta » en prune #8A3A6E, « Compta » à l'encre #1D1B2F. En un seul mot.</p>
+      <div class="sur-encre">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2E2C3F"/><rect x="5.5" y="6.5" width="21" height="5" rx="2.5" fill="#FAF8F4"/><rect x="13.5" y="6.5" width="5" height="19" rx="2.5" fill="#FAF8F4"/><rect x="5.5" y="14" width="6" height="9.5" rx="2" fill="#5CC8BE"/><rect x="20.5" y="14" width="6" height="9.5" rx="2" fill="#E393C6"/></svg>
+        <span class="nom-marque"><span class="ta">Ta</span>Compta</span>
+        <span class="petit" style="margin-left:auto;color:#c8c3d6">Sur l'encre : « Ta » en prune claire #E393C6</span>
+      </div>
+    </div>
+    <div class="panneau">
+      <h3>Lettres</h3>
+      <div class="typo">
+        <p class="t1">Bon retour, Léa.</p>
+        <p class="t2">Bricolage Grotesque 700 : Nouvelle écriture</p>
+        <p>Inter 400 et 600 pour le texte et l'interface : « Achat de marchandises pour 3'000.00 : 1'000.00 payés en espèces, le solde à crédit. »</p>
+        <div class="chiffres num" aria-label="Montants en chiffres tabulaires">
+          <span>Caisse</span><span class="montant">6'050.00</span>
+          <span>Banque (n/avoir)</span><span class="montant">25'950.00</span>
+          <span>Infrastructure informatique</span><span class="montant">1'600.00</span>
+          <span>Privé</span><span class="montant negatif">−800.00</span>
+        </div>
+        <p class="petit discret">Montants : Inter, chiffres tabulaires, alignés à droite, format suisse. Bricolage Grotesque jamais pour un montant.</p>
+      </div>
+      <h3 style="margin-top:var(--e-5)">Palette</h3>
+      <div class="nuancier" id="nuancier"></div>
+    </div>
+  </div>
+
+  <div class="panneau" style="margin-top:var(--e-5)" id="sombre-compare">
+    <h3>Mode sombre : avant et après (version adoucie)</h3>
+    <p class="petit discret" style="margin-bottom:var(--e-3);max-width:100ch">
+      Votre remarque : le premier mode sombre était « un peu violent ». Il posait un texte presque blanc sur un fond presque noir
+      (15,5 : 1), des accents très saturés et lumineux en grands aplats (masses du bilan, bouton principal blanc) et des traits
+      de 2 px presque blancs. La version adoucie suit les recommandations publiques de mode sombre (Material Design : fond gris
+      foncé plutôt que noir, couleurs désaturées, élévation par des surfaces plus claires ; Apple Human Interface Guidelines :
+      couleurs atténuées en mode sombre, fonds de base et élevés). Le code couleur ne change pas : sarcelle pour le débit et l'actif,
+      prune pour le crédit et le passif. En petit, l'ancienne valeur ; en grand, la nouvelle.
+    </p>
+    <div class="avant-apres" id="avant-apres"></div>
+  </div>
+
+  <div class="panneau" style="margin-top:var(--e-5)">
+    <h3>Contrastes calculés dans la page (formule WCAG 2.2 ; AA : 4,5 pour le texte, 3 pour les grands textes et l'interface)</h3>
+    <div class="defile">
+      <table class="contrastes">
+        <thead><tr><th>Usage</th><th>Premier plan</th><th>Fond</th><th class="montant">Rapport</th><th>Texte courant</th><th>Interface</th></tr></thead>
+        <tbody id="contrastes"></tbody>
+      </table>
+    </div>
+    <p class="petit" style="margin-top:var(--e-3)"><b>Couples qui échouent et correction proposée.</b>
+      Sarcelle #0B7A75 sur sarcelle pâle #DDF0EE : 4,38 : 1, insuffisant pour du texte courant ; on y écrit en #08625E (6,09 : 1), comme le prévoit la direction.
+      Prune #8A3A6E sur l'encre #1D1B2F : 2,33 : 1 ; dans la barre latérale et sur tout fond encre, la prune claire #E393C6 (7,40 : 1).
+      Traits #E6E1D8 : 1,30 : 1 sur blanc, réservés aux séparations ; les champs prennent une bordure #8A8478 (3,72 : 1 sur blanc, 3,50 : 1 sur papier).
+      Sarcelle et prune entre elles : 1,39 : 1 ; elles ne se distinguent que par la teinte, d'où les libellés « Débit », « Crédit », « Actif », « Passif » toujours écrits et l'axe central de la ligne d'équilibre.</p>
+  </div>
+
+  <!-- ===================== Écran 1 : accueil ===================== -->
+  <h2 class="ecran">Écran 1 · l'élève revient (ordinateur, 1240 px)</h2>
+  <p class="avant"><b>Avant :</b> page d'accueil, bloc « Bon retour, Léa. » (<code>Accueil.svelte</code>), maquette <code>accueil-reference.html</code> : carte « Votre prochaine étape » à bordure orange, bouton « Reprendre » orange, puis « Votre année » et le programme de la 1ère CFC.</p>
+  <div class="cadres">
+    <div style="max-width:100%">
+      <div class="etiq-cadre">Ordinateur · un dossier en cours (14 pièces sur 15)</div>
+      <div class="cadre ordi">
+        <div class="bandeau">
+          <span class="marque" aria-label="TaCompta, accueil">
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1D1B2F"/><rect x="5.5" y="6.5" width="21" height="5" rx="2.5" fill="#FAF8F4"/><rect x="13.5" y="6.5" width="5" height="19" rx="2.5" fill="#FAF8F4"/><rect x="5.5" y="14" width="6" height="9.5" rx="2" fill="#5CC8BE"/><rect x="20.5" y="14" width="6" height="9.5" rx="2" fill="#E393C6"/></svg>
+            <span class="nom-marque"><span class="ta">Ta</span>Compta</span>
+          </span>
+          <nav aria-label="Espaces"><a class="actif" href="#" aria-current="page">Accueil</a><a href="#">Comptabilité</a><a href="#">Facturation</a><a href="#">Cours</a></nav>
+          <nav class="droite" aria-label="Aide"><a href="#">Guide d'utilisation</a><a href="#">Espace enseignant</a></nav>
+          <button class="btn menu" type="button">Menu</button>
+        </div>
+        <main class="contenu">
+          <section class="retour">
+            <div>
+              <p class="surtitre">CFC employé·e de commerce · Maturité professionnelle</p>
+              <h1>Bon retour, Léa.</h1>
+              <p class="accroche">Vous avez saisi 14 pièces sur 15 chez Cycles du Léman.</p>
+              <div class="prochaine">
+                <p class="surtitre">Votre prochaine étape</p>
+                <h2>Cycles du Léman — premier trimestre</h2>
+                <p class="petit discret">1ère CFC · Entraînement</p>
+                <div class="avancement">
+                  <div class="piste" aria-hidden="true"><i style="width:93.3%;background:var(--juste)"></i></div>
+                  <span class="petit num">14 / 15 pièces saisies</span>
+                </div>
+                <div class="legende">
+                  <span><i style="background:var(--juste)"></i>14 justes</span>
+                  <span><i style="background:var(--corriger)"></i>0 à revoir</span>
+                  <span><i style="background:var(--bordure-champ)"></i>0 incomplètes</span>
+                  <span>1 pas encore saisies</span>
+                </div>
+                <p class="meta">Dernière activité : 08.12.2026 à 21:06 · <span class="a-exporter">Copie jamais exportée</span></p>
+                <button class="btn principal grand" type="button">Reprendre <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+            <div class="direct" aria-labelledby="titre-direct">
+              <div class="tete">
+                <h2 id="titre-direct">Bilan en direct</h2>
+                <span class="petit discret num">Actif 94'380.00 · Passif 94'380.00</span>
+              </div>
+              <div class="masses">
+                <div class="cote" style="--c:var(--sarcelle)">
+                  <div class="cote-tete"><span class="marqueur">Actif</span><span class="num">94'380.00</span></div>
+                  <div class="pile">
+                    <div class="bloc s1" style="flex:55.8 1 0"><span>Actifs circulants</span><span class="num">55'780.00</span></div>
+                    <div class="bloc s2" style="flex:38.6 1 0"><span>Actifs immobilisés</span><span class="num">38'600.00</span></div>
+                  </div>
+                </div>
+                <div class="cote" style="--c:var(--prune)">
+                  <div class="cote-tete"><span class="marqueur">Passif</span><span class="num">94'380.00</span></div>
+                  <div class="pile">
+                    <div class="bloc p0" style="flex:8.25 1 0"><span>Capitaux étrangers à court terme</span><span class="num">8'250.00</span></div>
+                    <div class="bloc p1" style="flex:25 1 0"><span>Capitaux étrangers à long terme</span><span class="num">25'000.00</span></div>
+                    <div class="bloc p2" style="flex:54.6 1 0"><span>Capitaux propres (sans le résultat)</span><span class="num">54'600.00</span></div>
+                    <div class="bloc resultat" style="flex:6.53 1 0"><span>Bénéfice provisoire</span><span class="num">6'530.00</span></div>
+                  </div>
+                </div>
+              </div>
+              <p class="effet">Votre dernière écriture : Assurances (charge) +480.00 · Poste (CP) (actif) −480.00.<br />Le résultat diminue de 480.00 : il passe d'un bénéfice provisoire de 7'010.00 à un bénéfice provisoire de 6'530.00.</p>
+            </div>
+          </section>
+
+          <section aria-labelledby="titre-annee">
+            <div class="tete-annee">
+              <div>
+                <h2 id="titre-annee" class="titre-section">Votre année</h2>
+                <p class="discret petit">Le programme, les exercices et votre progression, pour votre année de formation.</p>
+              </div>
+              <div class="annees" role="group" aria-label="Année de formation">
+                <button type="button" aria-pressed="true">1ère CFC</button><button type="button" aria-pressed="false">2ème CFC</button><button type="button" aria-pressed="false">Option Finances</button><button type="button" aria-pressed="false">Maturité professionnelle</button>
+              </div>
+            </div>
+            <div class="annee">
+              <section class="carte programme" aria-labelledby="titre-prog">
+                <div class="tete-p"><h3 id="titre-prog">Programme de la 1ère CFC</h3><span class="petit discret">22 exercices · 8 notions</span></div>
+                <ol class="chapitres" id="chapitres"></ol>
+              </section>
+              <div class="portes">
+                <button class="carte porte" type="button"><span class="espace">Comptabilité</span><span class="t">Tenir une comptabilité</span><span class="x">Journal, comptes, bilan et bouclement d'une entreprise, avec une correction à chaque écriture.</span><span class="a">Mes dossiers →</span></button>
+                <button class="carte porte" type="button"><span class="espace">Cours</span><span class="t">Apprendre une notion</span><span class="x">L'essentiel, un exemple travaillé et dix questions courtes.</span><span class="a">Ouvrir le cours · 8 notions →</span></button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <div><b>Prochaine étape</b>Mêmes textes qu'aujourd'hui. Le bouton « Reprendre » passe à l'encre ; « Copie jamais exportée » reste en couleur d'attention.</div>
+    <div><b>Bilan en direct, en masses</b>Le bilan en direct du dossier en cours (aujourd'hui seulement dans le journal) monte sur l'accueil : actif en sarcelle, passif en prune, le résultat en contour pointillé, à part, pour ne jamais le confondre avec une masse du bilan.</div>
+    <div><b>Carte des notions</b>Chaque état a sa forme : un petit compte en T qui se remplit. Côté gauche seul : en cours ; les deux côtés, le droit pâle : réussi une fois ; les deux côtés pleins : confirmé (le palier atteint) ; pointillé : à raviver. Le libellé est toujours écrit. États fictifs, pour les montrer tous.</div>
+    <div><b>Écart observé</b>Le logiciel affiche aujourd'hui « CFC · niveau 1 » dans cette carte et dans l'en-tête du dossier, alors que la règle validée demande « 1ère CFC ». La maquette écrit « 1ère CFC ».</div>
+  </div>
+
+  <!-- ===================== Écran 2 : journal ===================== -->
+  <h2 class="ecran">Écran 2 · saisie au journal, ligne d'équilibre et barre latérale (ordinateur)</h2>
+  <p class="avant"><b>Avant :</b> rubrique Journal d'un dossier (<code>Journal.svelte</code>) : barre latérale bleu nuit #11304D, rubrique active à filet orange, « Total au débit » et « Total au crédit » sous deux traits séparés, message rose « Écriture non équilibrée : il manque 2'000.00 au crédit. », bouton « Valider l'écriture » grisé.</p>
+  <div class="cadres">
+    <div style="max-width:100%">
+      <div class="etiq-cadre">Ordinateur · opération 14 en cours, écriture composée non équilibrée</div>
+      <div class="cadre ordi">
+        <div class="dossier">
+          <nav class="lateral" aria-label="Rubriques du dossier">
+            <div class="marque-lat">
+              <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#2E2C3F"/><rect x="5.5" y="6.5" width="21" height="5" rx="2.5" fill="#FAF8F4"/><rect x="13.5" y="6.5" width="5" height="19" rx="2.5" fill="#FAF8F4"/><rect x="5.5" y="14" width="6" height="9.5" rx="2" fill="#5CC8BE"/><rect x="20.5" y="14" width="6" height="9.5" rx="2" fill="#E393C6"/></svg>
+              <span class="nom-marque"><span class="ta">Ta</span>Compta</span>
+            </div>
+            <a href="#"><svg viewBox="0 0 16 16"><path d="M2 7l6-5 6 5v7H2z"/></svg>Votre mission<span class="coche" aria-label="fait">✓</span></a>
+            <span class="groupe">Saisie</span>
+            <a href="#" class="actif" aria-current="page"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 6h5M5.5 9h5"/></svg>Journal<span class="n">14 / 15</span></a>
+            <span class="groupe">Comptes</span>
+            <a href="#"><svg viewBox="0 0 16 16"><path d="M2 3h12M8 3v10"/></svg>Comptes en T</a>
+            <a href="#"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 7h12M7 7v6"/></svg>Grand livre</a>
+            <a href="#"><svg viewBox="0 0 16 16"><path d="M8 2v12M3 5h10M3 5l-1.5 4h3zM13 5l-1.5 4h3z"/></svg>Balance</a>
+            <span class="groupe">États financiers</span>
+            <a href="#"><svg viewBox="0 0 16 16"><path d="M2 12l4-4 3 2 5-6"/></svg>Compte de résultat</a>
+            <a href="#"><svg viewBox="0 0 16 16"><path d="M3 13V8M7 13V4M11 13V6M2 13h12"/></svg>Bilan</a>
+            <span class="groupe">Clôture</span>
+            <a href="#"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>Bouclement</a>
+            <a href="#"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>Clôture de l'exercice</a>
+            <span class="groupe">Outils</span>
+            <a href="#"><svg viewBox="0 0 16 16"><path d="M2 3h5v10H2zM9 3h5v10H9z"/></svg>Théorie</a>
+            <div class="bas">
+              <button class="btn-lat" type="button">Exporter ma copie</button>
+              <p class="alerte">Copie jamais exportée. Votre travail n'existe que dans ce navigateur.</p>
+              <button class="btn-lat" type="button">Exporter en PDF</button>
+              <div class="liens"><span>Mes dossiers</span><span>Cours : apprendre pas à pas</span></div>
+            </div>
+          </nav>
+          <div>
+            <div class="entete-dossier">
+              <div class="fil"><span>Mes dossiers ›</span><b>Cycles du Léman</b><span>/ Journal</span></div>
+              <span class="etiquette niveau">1ère CFC</span><span class="etiquette">Entraînement</span>
+              <div class="droite">
+                <span class="compteur num">14 / 15 pièces <span class="piste" aria-hidden="true"><i style="width:93.3%;background:var(--juste)"></i></span></span>
+                <span class="eleve"><i>LM</i><span>Léa Martin · 1CFC1</span></span>
+              </div>
+            </div>
+            <div class="zone">
+              <div class="tete-vue">
+                <div><h1>Journal</h1><p class="petit discret">14 écritures validées · 14 opérations sur 15 saisies</p></div>
+                <div class="interrupteur" role="group" aria-label="Façon de saisir"><button type="button" aria-pressed="true">Saisie guidée</button><button type="button" aria-pressed="false">Saisie rapide</button></div>
+              </div>
+              <details class="mini"><summary>Bilan en direct<span class="num">Actif 94'380.00 · Passif 94'380.00</span></summary></details>
+              <p class="message succes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 10.5l2.7 2.7L14 7.5"/></svg><span><b>Juste.</b> Opération 15 : écriture correcte. Passez à l'opération 14.</span></p>
+
+              <section class="saisie" aria-label="Nouvelle écriture">
+                <header><h2>Nouvelle écriture</h2><button class="btn-lien petit" type="button">Raccourcis clavier</button></header>
+                <p class="operation"><b>Opération 14.</b> Achat de marchandises pour 3'000.00 : 1'000.00 payés en espèces, le solde à crédit.</p>
+                <div class="grille">
+                  <div class="ligne titres"><span>Date</span><span>Pièce</span><span>Libellé</span><span class="d">Compte au débit</span><span class="c">Compte au crédit</span><span class="montant">Montant CHF</span><span></span></div>
+                  <div class="ligne">
+                    <span class="champ num">20.03.2026</span><span class="champ num">14</span><span class="champ">Achat de marchandises, en partie au comptant</span>
+                    <div><span class="champ debit">Achats de marchandises</span><div class="n-compte">n° 4200</div></div>
+                    <span class="champ vide">Nom du compte…</span>
+                    <span class="champ num">3'000.00</span>
+                    <button class="retirer" type="button" aria-label="Retirer la ligne 1">×</button>
+                  </div>
+                  <div class="ligne">
+                    <span class="vide-cell"></span><span class="vide-cell"></span><span class="vide-cell"></span>
+                    <span class="champ vide">Nom du compte…</span>
+                    <div><span class="champ credit">Caisse</span><div class="n-compte">n° 1000</div></div>
+                    <span class="champ num">1'000.00</span>
+                    <button class="retirer" type="button" aria-label="Retirer la ligne 2">×</button>
+                  </div>
+                </div>
+                <div class="ajout"><button class="btn-ajout" type="button">+ Ajouter une ligne</button><span class="discret">Écriture composée : une ligne par compte, au débit ou au crédit.</span></div>
+                <div class="equilibre">
+                  <div class="balance-ligne">
+                    <div class="totaux">
+                      <div class="d"><small>Total au débit</small><strong>3'000.00</strong></div>
+                      <div class="verdict-eq manque" role="status"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14v.5"/></svg><span>Il manque <b class="num">2'000.00</b> au crédit</span></div>
+                      <div class="cote-c"><small>Total au crédit</small><strong>1'000.00</strong></div>
+                    </div>
+                    <div class="barre-eq" role="img" aria-label="Ligne d'équilibre : débit 3'000.00, crédit 1'000.00, il manque 2'000.00 au crédit">
+                      <div class="moitie g"><i style="width:100%"></i></div>
+                      <div class="moitie dr"><i style="width:33.3%"></i><i class="manque" style="width:66.7%"></i></div>
+                    </div>
+                  </div>
+                  <div class="actions-saisie">
+                    <button class="btn" type="button">Annuler</button>
+                    <button class="btn principal" type="button" disabled>Valider l'écriture</button>
+                    <span class="raison">Écriture non équilibrée : il manque 2'000.00 au crédit.</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="ecritures" aria-label="Écritures validées">
+                <header><h2>Écritures validées</h2><span class="petit discret">14 justes</span></header>
+                <div class="defile">
+                  <table class="tab">
+                    <thead><tr><th>Date</th><th>Pièce</th><th class="cache-tel">Libellé</th><th class="d">Débit</th><th class="c">Crédit</th><th class="montant">Montant</th><th class="cache-tel">Correction</th></tr></thead>
+                    <tbody>
+                      <tr><td class="num">05.01.2026</td><td class="num">1</td><td class="cache-tel">Achat de marchandises à crédit</td><td>Achats de marchandises<span class="n">4200</span></td><td>Dettes fournisseurs<span class="n">2000</span></td><td class="montant num">4'800.00</td><td class="cache-tel"><span class="juste-p">Juste</span></td></tr>
+                      <tr><td class="num">08.01.2026</td><td class="num">2</td><td class="cache-tel">Ventes au comptant</td><td>Caisse<span class="n">1000</span></td><td>Ventes de marchandises<span class="n">3200</span></td><td class="montant num">12'350.00</td><td class="cache-tel"><span class="juste-p">Juste</span></td></tr>
+                      <tr><td class="num">12.01.2026</td><td class="num">3</td><td class="cache-tel">Vente à crédit au club</td><td>Créances clients<span class="n">1100</span></td><td>Ventes de marchandises<span class="n">3200</span></td><td class="montant num">6'400.00</td><td class="cache-tel"><span class="juste-p">Juste</span></td></tr>
+                      <tr><td class="num">14.02.2026</td><td class="num">8</td><td class="cache-tel">Achat d'un ordinateur</td><td>Infrastructure informatique<span class="n">1521</span></td><td>Banque (n/avoir)<span class="n">1020</span></td><td class="montant num">1'600.00</td><td class="cache-tel"><span class="juste-p">Juste</span></td></tr>
+                      <tr><td class="num">03.03.2026</td><td class="num">11</td><td class="cache-tel">Prélèvement privé</td><td>Privé<span class="n">2850</span></td><td>Caisse<span class="n">1000</span></td><td class="montant num">800.00</td><td class="cache-tel"><span class="juste-p">Juste</span></td></tr>
+                      <tr><td class="num">25.03.2026</td><td class="num">15</td><td class="cache-tel">Prime d'assurance</td><td>Assurances<span class="n">6300</span></td><td>Poste (CP)<span class="n">1010</span></td><td class="montant num">480.00</td><td class="cache-tel"><span class="juste-p">Juste</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <div><b>La ligne d'équilibre</b>Un axe central à l'encre ; le débit pousse vers la gauche en sarcelle, le crédit vers la droite en prune, chacun proportionnel au plus grand total. Ce qui manque est dessiné en pointillé du côté qui manque, et dit en toutes lettres. Quand les deux côtés se rejoignent : « Écriture équilibrée », en vert « Juste » seulement après validation.</div>
+    <div><b>Code couleur</b>Champ choisi au débit : filet sarcelle à gauche ; au crédit : filet prune. Colonnes « Débit » et « Crédit » soulignées de leur couleur. Les montants restent à l'encre, pour la lecture.</div>
+    <div><b>Barre latérale à l'encre</b>Mêmes groupes et mêmes rubriques ; le nom TaCompta en tête ; rubrique active sur fond légèrement plus clair avec un trait sarcelle clair. Avertissement d'export en filet ambre.</div>
+    <div><b>Extrait</b>Six des quatorze écritures validées sont montrées, pour la place ; le tableau complet reste celui d'aujourd'hui (recherche, filtres, Modifier et « ⋯ »).</div>
+  </div>
+
+  <!-- ===================== Écran 3 : bilan ===================== -->
+  <h2 class="ecran">Écran 3 · bilan en forme de compte, et la balance (ordinateur)</h2>
+  <p class="avant"><b>Avant :</b> rubrique Bilan d'un dossier (<code>Bilan.svelte</code>) : deux colonnes « Actif » et « Passif » sous un filet bleu, Privé « -800.00 » en rouge, message « Bilan provisoire », phrase verte « Total de l'actif = total du passif ». Balance de vérification (<code>Balance.svelte</code>) : phrase « La balance est équilibrée ».</p>
+  <div class="cadres">
+    <div style="max-width:100%">
+      <div class="etiq-cadre">Ordinateur · même dossier, 14 pièces saisies, exercice non bouclé</div>
+      <div class="cadre ordi">
+        <div class="entete-dossier">
+          <div class="fil"><span>Mes dossiers ›</span><b>Cycles du Léman</b><span>/ Bilan</span></div>
+          <span class="etiquette niveau">1ère CFC</span><span class="etiquette">Entraînement</span>
+          <div class="droite"><span class="compteur num">14 / 15 pièces <span class="piste" aria-hidden="true"><i style="width:93.3%;background:var(--juste)"></i></span></span></div>
+        </div>
+        <div class="zone">
+          <div class="tete-vue">
+            <h1>Bilan au 25.03.2026</h1>
+            <div style="display:flex;gap:var(--e-3);align-items:center;flex-wrap:wrap">
+              <div class="interrupteur" role="group" aria-label="Bilan affiché"><button type="button" aria-pressed="false">Ouverture</button><button type="button" aria-pressed="true">Actuel</button></div>
+              <label class="petit" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" checked style="width:20px;height:20px;accent-color:var(--sarcelle)" /> Numéros de comptes</label>
+              <span class="petit discret">Montants en CHF</span>
+            </div>
+          </div>
+          <p class="message info"><span><b>Bilan provisoire.</b> L'exercice n'est pas bouclé : le bénéfice de l'exercice figure dans les capitaux propres.</span></p>
+          <div class="chiffres-cles">
+            <div><span>Total du bilan</span><b>94'380.00</b></div>
+            <div><span>Liquidités</span><b>35'480.00</b></div>
+            <div><span>Capitaux propres</span><b>61'130.00</b></div>
+            <div><span>Bénéfice de l'exercice</span><b>6'530.00</b></div>
+          </div>
+          <div class="bilan-t">
+            <section class="cote-b actif" aria-label="Actif">
+              <h2><span class="pastille-cote">Actif</span><span class="gauche-droite">côté gauche</span></h2>
+              <div class="groupe-b">
+                <h3>Actifs circulants</h3>
+                <div class="poste"><span class="no">1000</span><span class="nom">Caisse</span><span class="montant">6'050.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">1010</span><span class="nom">Poste (CP)</span><span class="montant">3'480.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">1020</span><span class="nom">Banque (n/avoir)</span><span class="montant">25'950.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">1100</span><span class="nom">Créances clients</span><span class="montant">2'300.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">1200</span><span class="nom">Stock de marchandises</span><span class="montant">18'000.00</span><span class="vide2"></span></div>
+                <div class="poste sous-total"><span></span><span class="sr-only">Total des actifs circulants</span><span class="vide2"></span><span class="montant">55'780.00</span></div>
+              </div>
+              <div class="groupe-b">
+                <h3>Actifs immobilisés</h3>
+                <div class="poste"><span class="no">1510</span><span class="nom">Mobilier et installations</span><span class="montant">15'000.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">1521</span><span class="nom">Infrastructure informatique</span><span class="montant">1'600.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">1530</span><span class="nom">Véhicules</span><span class="montant">22'000.00</span><span class="vide2"></span></div>
+                <div class="poste sous-total"><span></span><span class="sr-only">Total des actifs immobilisés</span><span class="vide2"></span><span class="montant">38'600.00</span></div>
+              </div>
+              <div class="total-b"><span>Total de l'actif</span><span class="montant num">94'380.00</span></div>
+            </section>
+            <section class="cote-b passif" aria-label="Passif">
+              <h2><span class="pastille-cote">Passif</span><span class="gauche-droite">côté droit</span></h2>
+              <div class="groupe-b">
+                <h3>Capitaux étrangers à court terme</h3>
+                <div class="poste"><span class="no">2000</span><span class="nom">Dettes fournisseurs</span><span class="montant">7'600.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">2010</span><span class="nom">Autres dettes</span><span class="montant">650.00</span><span class="vide2"></span></div>
+                <div class="poste sous-total"><span></span><span class="sr-only">Total</span><span class="vide2"></span><span class="montant">8'250.00</span></div>
+              </div>
+              <div class="groupe-b">
+                <h3>Capitaux étrangers à long terme</h3>
+                <div class="poste"><span class="no">2400</span><span class="nom">Emprunt bancaire à long terme</span><span class="montant">25'000.00</span><span class="vide2"></span></div>
+                <div class="poste sous-total"><span></span><span class="sr-only">Total</span><span class="vide2"></span><span class="montant">25'000.00</span></div>
+              </div>
+              <div class="groupe-b">
+                <h3>Capitaux propres</h3>
+                <div class="poste"><span class="no">2800</span><span class="nom">Capital</span><span class="montant">55'400.00</span><span class="vide2"></span></div>
+                <div class="poste"><span class="no">2850</span><span class="nom">Privé</span><span class="montant negatif">−800.00</span><span class="vide2"></span></div>
+                <div class="poste resultat"><span></span><span class="nom">Bénéfice de l'exercice</span><span class="montant">6'530.00</span><span class="vide2"></span></div>
+                <div class="poste sous-total"><span></span><span class="sr-only">Total</span><span class="vide2"></span><span class="montant">61'130.00</span></div>
+              </div>
+              <div class="total-b"><span>Total du passif</span><span class="montant num">94'380.00</span></div>
+            </section>
+          </div>
+          <div class="egalite">
+            <div class="balance-ligne">
+              <div class="totaux">
+                <div class="d"><small>Total de l'actif</small><strong>94'380.00</strong></div>
+                <div class="verdict-eq ok"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 10.5l2.7 2.7L14 7.5"/></svg><span>Total de l'actif = total du passif</span></div>
+                <div class="cote-c"><small>Total du passif</small><strong>94'380.00</strong></div>
+              </div>
+              <div class="barre-eq" role="img" aria-label="Ligne d'équilibre : actif et passif égaux"><div class="moitie g"><i style="width:100%"></i></div><div class="moitie dr"><i style="width:100%"></i></div></div>
+            </div>
+          </div>
+          <div class="balance-mini">
+            <h2>Balance de vérification (même dossier, extrait des totaux)</h2>
+            <div class="balance-ligne">
+              <div class="totaux">
+                <div class="d"><small>Totaux au débit</small><strong>151'570.00</strong></div>
+                <div class="verdict-eq ok"><span>Totaux égaux</span></div>
+                <div class="cote-c"><small>Totaux au crédit</small><strong>151'570.00</strong></div>
+              </div>
+              <div class="barre-eq" role="img" aria-label="Totaux au débit et au crédit égaux"><div class="moitie g"><i style="width:100%"></i></div><div class="moitie dr"><i style="width:100%"></i></div></div>
+            </div>
+            <div class="balance-ligne">
+              <div class="totaux">
+                <div class="d"><small>Soldes débiteurs</small><strong>107'400.00</strong></div>
+                <div class="verdict-eq ok"><span>Soldes égaux</span></div>
+                <div class="cote-c"><small>Soldes créditeurs</small><strong>107'400.00</strong></div>
+              </div>
+              <div class="barre-eq" role="img" aria-label="Soldes débiteurs et créditeurs égaux"><div class="moitie g"><i style="width:100%"></i></div><div class="moitie dr"><i style="width:100%"></i></div></div>
+            </div>
+            <p class="petit discret">Solde d'ouverture compris dans les totaux. La balance est équilibrée : total débit = total crédit, soldes débiteurs = soldes créditeurs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="notes">
+    <div><b>Forme de compte</b>Actif à gauche (pastille sarcelle), passif à droite (pastille prune), séparés par un trait d'encre : un grand compte en T. Sous-totaux et totaux à droite, double trait sous les totaux, chiffres tabulaires.</div>
+    <div><b>Négatif reconnaissable sans la couleur</b>Privé s'affiche « −800.00 » : vrai signe moins, en rouge #C0283A. Le bénéfice de l'exercice reste dans les capitaux propres, en italique, comme le veut le bilan avant bouclement.</div>
+    <div><b>Une perte</b>S'il y avait une perte, elle irait à l'actif, sur une ligne séparée « Perte de l'exercice », sous les actifs immobilisés, sans couleur de masse (même règle qu'aujourd'hui). Pas de chiffre inventé ici : l'exercice montré dégage un bénéfice.</div>
+    <div><b>La ligne d'équilibre reprise</b>Sous le bilan, puis dans la balance : la même barre, cette fois équilibrée. Dans l'avancement, la barre des pièces reste en vert « Juste ».</div>
+  </div>
+
+  <!-- ===================== Écran 4 : téléphone ===================== -->
+  <h2 class="ecran">Écran 4 · saisie sur téléphone (360 px)</h2>
+  <p class="avant"><b>Avant :</b> même journal à 360 px : menu repliable « ☰ » en haut, grille empilée champ par champ, bilan en direct et verdict au-dessus, « Valider l'écriture » tout en bas de la carte, hors de portée du pouce.</p>
+  <div class="cadres">
+    <div>
+      <div class="etiq-cadre">360 px · il manque 2'000.00 au crédit</div>
+      <div class="cadre tel">
+        <div class="tel-ecran">
+          <div class="tel-haut">
+            <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1D1B2F"/><rect x="5.5" y="6.5" width="21" height="5" rx="2.5" fill="#FAF8F4"/><rect x="13.5" y="6.5" width="5" height="19" rx="2.5" fill="#FAF8F4"/><rect x="5.5" y="14" width="6" height="9.5" rx="2" fill="#5CC8BE"/><rect x="20.5" y="14" width="6" height="9.5" rx="2" fill="#E393C6"/></svg>
+            <div class="titre-tel"><b>Journal</b><span>Cycles du Léman</span></div>
+            <span class="compteur num">14 / 15 <span class="piste" aria-hidden="true"><i style="width:93.3%;background:var(--juste)"></i></span></span>
+          </div>
+          <div class="tel-corps">
+            <p class="message succes verdict-tel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 10.5l2.7 2.7L14 7.5"/></svg><span><b>Juste.</b> Opération 15 : écriture correcte. Passez à l'opération 14.</span></p>
+            <p class="operation"><b>Opération 14.</b> Achat de marchandises pour 3'000.00 : 1'000.00 payés en espèces, le solde à crédit.</p>
+            <div class="fiche-ligne">
+              <div class="tete-l"><span>Ligne 1</span><span class="cote-choix" role="group" aria-label="Côté de la ligne 1"><span class="d on">Débit</span><span class="c">Crédit</span></span></div>
+              <div class="champs"><div><span class="champ debit">Achats de marchandises</span><div class="n-compte">n° 4200</div></div><span class="champ num">3'000.00</span></div>
+            </div>
+            <div class="fiche-ligne">
+              <div class="tete-l"><span>Ligne 2</span><span class="cote-choix" role="group" aria-label="Côté de la ligne 2"><span class="d">Débit</span><span class="c on">Crédit</span></span></div>
+              <div class="champs"><div><span class="champ credit">Caisse</span><div class="n-compte">n° 1000</div></div><span class="champ num">1'000.00</span></div>
+            </div>
+            <button class="btn-ajout" type="button">+ Ajouter une ligne</button>
+            <p class="petit discret">Date 20.03.2026 · pièce 14 · libellé : Achat de marchandises, en partie au comptant. <button class="btn-lien" type="button">Modifier</button></p>
+          </div>
+          <div class="tel-pied">
+            <div class="eq">
+              <div class="totaux-tel"><span class="d">Débit 3'000.00</span><span>Il manque <b class="num" style="color:var(--prune-texte)">2'000.00</b> au crédit</span><span class="c">Crédit 1'000.00</span></div>
+              <div class="barre-eq" role="img" aria-label="Débit 3'000.00, crédit 1'000.00"><div class="moitie g"><i style="width:100%"></i></div><div class="moitie dr"><i style="width:33.3%"></i><i class="manque" style="width:66.7%"></i></div></div>
+            </div>
+            <div class="valider"><button class="btn principal" type="button" disabled>Valider l'écriture</button></div>
+            <nav class="nav-bas" aria-label="Navigation principale">
+              <a href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Accueil</a>
+              <a href="#" class="actif" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5h16M12 5v14M5 10h4v6H5zM15 10h4v6h-4z"/></svg>Dossier</a>
+              <a href="#"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/></svg>Réviser</a>
+              <a href="#"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Plus</a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="etiq-cadre">360 px · troisième ligne ajoutée, écriture équilibrée</div>
+      <div class="cadre tel">
+        <div class="tel-ecran">
+          <div class="tel-haut">
+            <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1D1B2F"/><rect x="5.5" y="6.5" width="21" height="5" rx="2.5" fill="#FAF8F4"/><rect x="13.5" y="6.5" width="5" height="19" rx="2.5" fill="#FAF8F4"/><rect x="5.5" y="14" width="6" height="9.5" rx="2" fill="#5CC8BE"/><rect x="20.5" y="14" width="6" height="9.5" rx="2" fill="#E393C6"/></svg>
+            <div class="titre-tel"><b>Journal</b><span>Cycles du Léman</span></div>
+            <span class="compteur num">14 / 15 <span class="piste" aria-hidden="true"><i style="width:93.3%;background:var(--juste)"></i></span></span>
+          </div>
+          <div class="tel-corps">
+            <p class="operation"><b>Opération 14.</b> Achat de marchandises pour 3'000.00 : 1'000.00 payés en espèces, le solde à crédit.</p>
+            <div class="fiche-ligne">
+              <div class="tete-l"><span>Ligne 1</span><span class="cote-choix" role="group" aria-label="Côté de la ligne 1"><span class="d on">Débit</span><span class="c">Crédit</span></span></div>
+              <div class="champs"><div><span class="champ debit">Achats de marchandises</span><div class="n-compte">n° 4200</div></div><span class="champ num">3'000.00</span></div>
+            </div>
+            <div class="fiche-ligne">
+              <div class="tete-l"><span>Ligne 2</span><span class="cote-choix" role="group" aria-label="Côté de la ligne 2"><span class="d">Débit</span><span class="c on">Crédit</span></span></div>
+              <div class="champs"><div><span class="champ credit">Caisse</span><div class="n-compte">n° 1000</div></div><span class="champ num">1'000.00</span></div>
+            </div>
+            <div class="fiche-ligne">
+              <div class="tete-l"><span>Ligne 3</span><span class="cote-choix" role="group" aria-label="Côté de la ligne 3"><span class="d">Débit</span><span class="c on">Crédit</span></span></div>
+              <div class="champs"><div><span class="champ credit">Dettes fournisseurs</span><div class="n-compte">n° 2000</div></div><span class="champ num">2'000.00</span></div>
+            </div>
+            <button class="btn-ajout" type="button">+ Ajouter une ligne</button>
+          </div>
+          <div class="tel-pied">
+            <div class="eq">
+              <div class="totaux-tel"><span class="d">Débit 3'000.00</span><span style="color:var(--juste);font-weight:650">Écriture équilibrée</span><span class="c">Crédit 3'000.00</span></div>
+              <div class="barre-eq" role="img" aria-label="Débit et crédit égaux, 3'000.00"><div class="moitie g"><i style="width:100%"></i></div><div class="moitie dr"><i style="width:100%"></i></div></div>
+            </div>
+            <div class="valider"><button class="btn principal" type="button">Valider l'écriture</button></div>
+            <nav class="nav-bas" aria-label="Navigation principale">
+              <a href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Accueil</a>
+              <a href="#" class="actif" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5h16M12 5v14M5 10h4v6H5zM15 10h4v6h-4z"/></svg>Dossier</a>
+              <a href="#"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-3-6.2M20 4v5h-5"/></svg>Réviser</a>
+              <a href="#"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Plus</a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:420px">
+      <div class="notes" style="grid-template-columns:1fr;margin-top:0">
+        <div><b>Au pouce</b>Ligne d'équilibre et « Valider l'écriture » (48 px) toujours visibles en bas, au-dessus de la barre de navigation. La liste se fait défiler au-dessus.</div>
+        <div><b>Une fiche par ligne</b>L'élève choisit lui-même le côté (Débit ou Crédit) puis le compte : aucune contrepartie suggérée. Date, pièce et libellé, déjà remplis, se résument en une ligne modifiable.</div>
+        <div><b>Barre du bas</b>Accueil ; Dossier (les rubriques de la barre latérale) ; Réviser (Apprendre, notions à raviver) ; Plus (Comptabilité, Facturation, Cours, Guide, Espace enseignant, Exporter ma copie). Cibles de 56 px.</div>
+        <div><b>Écriture équilibrée</b>La troisième ligne (2000 Dettes fournisseurs, 2'000.00) est celle du corrigé de l'opération 14. Le verdict « Juste » ne vient qu'après « Valider l'écriture ».</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="questions">
+    <h2>Points à trancher</h2>
+    <ol>
+      <li>La direction dans son ensemble : palette encre, sarcelle et prune, fond papier, titres en Bricolage Grotesque, à la place de la palette bleu et orange conservée le 08.11.2026.</li>
+      <li>La dépendance <code>@fontsource-variable/bricolage-grotesque</code> (41,3 Ko servis, licence OFL 1.1).</li>
+      <li>Les PDF : garder Helvetica et ne changer que les couleurs (aucun poids ajouté), ou embarquer Bricolage Grotesque pour les titres des PDF (poids à mesurer, jsPDF demande une police TrueType).</li>
+      <li>Le bilan en direct sur l'accueil de l'élève qui revient (nouveau contenu de l'accueil).</li>
+      <li>La barre de navigation en bas sur téléphone, avec ses quatre entrées, à la place du menu repliable dans un dossier.</li>
+      <li>Le mode sombre : le proposer à tous, ou d'abord seulement en option dans le guide.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+// Nuancier, contrastes (valeurs calculées par la formule WCAG et notées ici), carte des notions, bascule du mode sombre.
+const NUANCES = [
+  ['Encre', '#1D1B2F', 'texte, bouton, latéral'], ['Sarcelle', '#0B7A75', 'débit, actif, focus'], ['Sarcelle pâle', '#DDF0EE', 'fond débit'],
+  ['Sarcelle texte', '#08625E', 'texte sur pâle'], ['Prune', '#8A3A6E', 'crédit, passif, marque'], ['Prune pâle', '#F5E4EF', 'fond crédit'],
+  ['Papier', '#FAF8F4', 'fond'], ['Surface', '#FFFFFF', 'cartes'], ['Traits', '#E6E1D8', 'séparations'], ['Lignes alternées', '#F6F3EE', 'zébrage'],
+  ['Texte secondaire', '#5E596B', 'proposé'], ['Bordure des champs', '#8A8478', 'proposé'],
+  ['Juste', '#237A3B', 'état'], ['À corriger', '#C0283A', 'état, négatifs'], ['Attention', '#9A5800', 'état'],
+  ['Sombre : fond', '#1F1E29', 'adouci'], ['Sombre : surface', '#292735', 'adouci'], ['Sombre : texte', '#E2DEE9', 'adouci'],
+  ['Sombre : sarcelle', '#6FAFA8', 'adouci'], ['Sombre : prune', '#C090B0', 'adouci'],
+];
+document.getElementById('nuancier').innerHTML = NUANCES.map(([n, c, r]) => `<div><i style="background:${c}"></i><span><b>${n}</b>${c}${r ? ' · ' + r : ''}</span></div>`).join('');
+
+// Mode sombre : [rôle, ancienne valeur, nouvelle valeur].
+const SOMBRE = [
+  ['Fond (papier)', '#14131F', '#1F1E29'], ['Surface (cartes)', '#1E1C2C', '#292735'], ['Lignes alternées', '#23212F', '#2E2C3A'], ['Traits', '#34314A', '#3B3848'],
+  ['Texte et encre', '#EDEAF4', '#E2DEE9'], ['Texte secondaire', '#B4AFC4', '#ABA6B8'], ['Bordure des champs', '#7A7590', '#827D92'], ['Traits forts (bilan, axe)', '#EDEAF4', '#8E899C'],
+  ['Sarcelle (barres, filets)', '#5CC8BE', '#6FAFA8'], ['Sarcelle, texte', '#5CC8BE', '#80BFB7'], ['Sarcelle pâle', '#123734', '#253B3B'],
+  ['Masse « Actifs circulants »', '#5CC8BE', '#2C4A49'], ['Texte de cette masse', '#14131F', '#A6D8D1'],
+  ['Masse « Actifs immobilisés »', '#3FA89F', '#253B3B'], ['Texte de cette masse', '#14131F', '#94CCC5'],
+  ['Prune (barres, filets)', '#E393C6', '#C090B0'], ['Prune, texte', '#E393C6', '#D3A3C2'], ['Prune pâle', '#3A1F33', '#3B2B39'],
+  ['Masse « Capitaux étrangers à long terme »', '#E393C6', '#3B2B39'], ['Texte de cette masse', '#14131F', '#DDB3CE'],
+  ['Masse « Capitaux propres »', '#C56FA8', '#4E3348'], ['Texte de cette masse', '#14131F', '#E6C3DA'],
+  ['Bouton principal', '#EDEAF4', '#BEB9CC'], ['Texte du bouton principal', '#14131F', '#1F1E29'],
+  ['Juste', '#6FCF87', '#8CC99D'], ['À corriger', '#FF8A96', '#EC9EA6'], ['Attention', '#F0B45A', '#DDB277'],
+  ['Barre latérale', '#0F0E18', '#1A1922'], ['Fond derrière les écrans', '#0B0A12', '#17161F'],
+];
+document.getElementById('avant-apres').innerHTML = SOMBRE.map(([n, a, b]) =>
+  `<div><i class="vieux" style="background:${a}" title="avant ${a}"></i><i class="neuf" style="background:${b}"></i><span><b>${n}</b><s>${a}</s> → ${b}</span></div>`).join('');
+
+// Contraste WCAG 2.2, calculé dans la page.
+const lum = (h) => {
+  const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const rapport = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+// [usage, premier plan, fond, nature : 't' texte courant, 'g' grand texte ou interface seulement, 'd' décoratif, 'x' écarté] ; une chaîne seule ouvre un groupe.
+const PAIRES = [
+  'Thème clair',
+  ['Texte, encre sur papier', '#1D1B2F', '#FAF8F4', 't'], ['Texte, encre sur blanc', '#1D1B2F', '#FFFFFF', 't'],
+  ['Texte, encre sur ligne alternée', '#1D1B2F', '#F6F3EE', 't'], ['Bouton principal : papier sur encre', '#FAF8F4', '#1D1B2F', 't'],
+  ['Texte secondaire sur blanc', '#5E596B', '#FFFFFF', 't'], ['Texte secondaire sur papier', '#5E596B', '#FAF8F4', 't'],
+  ['Sarcelle sur blanc', '#0B7A75', '#FFFFFF', 't'], ['Sarcelle sur papier', '#0B7A75', '#FAF8F4', 't'],
+  ['Sarcelle sur ligne alternée', '#0B7A75', '#F6F3EE', 't'], ['Blanc sur sarcelle (masse de l\'actif)', '#FFFFFF', '#0B7A75', 't'],
+  ['Texte sarcelle #08625E sur sarcelle pâle', '#08625E', '#DDF0EE', 't'], ['Sarcelle #0B7A75 sur sarcelle pâle', '#0B7A75', '#DDF0EE', 'g'],
+  ['Blanc sur sarcelle foncée', '#FFFFFF', '#08625E', 't'],
+  ['Prune sur blanc', '#8A3A6E', '#FFFFFF', 't'], ['Prune sur papier', '#8A3A6E', '#FAF8F4', 't'],
+  ['Prune sur prune pâle', '#8A3A6E', '#F5E4EF', 't'], ['Blanc sur prune (masse du passif)', '#FFFFFF', '#8A3A6E', 't'],
+  ['Blanc sur prune foncée (capitaux propres)', '#FFFFFF', '#5E2449', 't'],
+  ['Juste sur blanc', '#237A3B', '#FFFFFF', 't'], ['Juste sur papier', '#237A3B', '#FAF8F4', 't'], ['Juste sur son fond pâle #E3F1E6', '#237A3B', '#E3F1E6', 't'],
+  ['À corriger sur blanc', '#C0283A', '#FFFFFF', 't'], ['À corriger sur papier', '#C0283A', '#FAF8F4', 't'], ['À corriger sur ligne alternée', '#C0283A', '#F6F3EE', 't'],
+  ['Attention sur blanc', '#9A5800', '#FFFFFF', 't'], ['Attention sur papier', '#9A5800', '#FAF8F4', 't'], ['Attention sur son fond pâle #FBF0DC', '#9A5800', '#FBF0DC', 't'],
+  ['Bordure des champs #8A8478 sur blanc', '#8A8478', '#FFFFFF', 'g'], ['Bordure des champs sur papier', '#8A8478', '#FAF8F4', 'g'],
+  ['Focus sarcelle sur papier', '#0B7A75', '#FAF8F4', 'g'],
+  ['Traits #E6E1D8 sur blanc (séparations)', '#E6E1D8', '#FFFFFF', 'd'],
+  ['Latéral : papier sur encre', '#FAF8F4', '#1D1B2F', 't'], ['Latéral : groupes #A9A3BD sur encre', '#A9A3BD', '#1D1B2F', 't'],
+  ['Latéral : rubrique active, papier sur #2E2C3F', '#FAF8F4', '#2E2C3F', 't'], ['Latéral : trait actif #5CC8BE sur #2E2C3F', '#5CC8BE', '#2E2C3F', 'g'],
+  ['Prune #8A3A6E sur encre', '#8A3A6E', '#1D1B2F', 'x'], ['Prune claire #E393C6 sur encre (« Ta »)', '#E393C6', '#1D1B2F', 't'],
+  ['Logo : sarcelle claire sur encre', '#5CC8BE', '#1D1B2F', 'g'], ['Sarcelle #0B7A75 sur encre', '#0B7A75', '#1D1B2F', 'g'],
+  ['Sarcelle contre prune (côtés voisins)', '#0B7A75', '#8A3A6E', 'x'],
+  'Thème sombre adouci (proposé)',
+  ['Texte sur fond', '#E2DEE9', '#1F1E29', 't'], ['Texte sur surface', '#E2DEE9', '#292735', 't'], ['Texte sur ligne alternée', '#E2DEE9', '#2E2C3A', 't'],
+  ['Texte secondaire sur surface', '#ABA6B8', '#292735', 't'], ['Texte secondaire sur fond', '#ABA6B8', '#1F1E29', 't'], ['Texte secondaire sur ligne alternée', '#ABA6B8', '#2E2C3A', 't'],
+  ['Sarcelle, texte sur surface', '#80BFB7', '#292735', 't'], ['Sarcelle, texte sur fond', '#80BFB7', '#1F1E29', 't'], ['Sarcelle, texte sur sarcelle pâle', '#80BFB7', '#253B3B', 't'],
+  ['Prune, texte sur surface', '#D3A3C2', '#292735', 't'], ['Prune, texte sur fond', '#D3A3C2', '#1F1E29', 't'], ['Prune, texte sur prune pâle (masse à court terme)', '#D3A3C2', '#3B2B39', 't'],
+  ['Masse « Actifs circulants » : texte sur aplat teinté', '#A6D8D1', '#2C4A49', 't'], ['Masse « Actifs immobilisés »', '#94CCC5', '#253B3B', 't'],
+  ['Masse « Capitaux étrangers à long terme »', '#DDB3CE', '#3B2B39', 't'], ['Masse « Capitaux propres »', '#E6C3DA', '#4E3348', 't'],
+  ['Masses : filet sarcelle contre la surface', '#6FAFA8', '#292735', 'g'], ['Masses : filet prune contre la surface', '#C090B0', '#292735', 'g'],
+  ['Barre d\'équilibre sarcelle contre ligne alternée', '#6FAFA8', '#2E2C3A', 'g'], ['Barre d\'équilibre prune contre ligne alternée', '#C090B0', '#2E2C3A', 'g'],
+  ['Bouton principal : texte sur #BEB9CC', '#1F1E29', '#BEB9CC', 't'], ['Bouton principal contre la surface', '#BEB9CC', '#292735', 'g'],
+  ['Traits forts #8E899C contre la surface (bilan, axe, résultat)', '#8E899C', '#292735', 'g'],
+  ['Juste sur surface', '#8CC99D', '#292735', 't'], ['Juste sur son fond', '#8CC99D', '#263829', 't'],
+  ['À corriger sur surface (solde négatif)', '#EC9EA6', '#292735', 't'], ['À corriger sur ligne alternée', '#EC9EA6', '#2E2C3A', 't'], ['À corriger sur son fond', '#EC9EA6', '#402A2F', 't'],
+  ['Attention sur surface', '#DDB277', '#292735', 't'], ['Attention sur son fond', '#DDB277', '#3D3223', 't'],
+  ['Bordure des champs sur surface', '#827D92', '#292735', 'g'], ['Bordure des champs sur fond', '#827D92', '#1F1E29', 'g'], ['Focus sarcelle sur fond', '#80BFB7', '#1F1E29', 'g'],
+  ['Latéral : texte sur #1A1922', '#E2DEE9', '#1A1922', 't'], ['Latéral : groupes #A39EB1', '#A39EB1', '#1A1922', 't'], ['Latéral : rubrique active', '#E2DEE9', '#2E2C3A', 't'],
+  ['Surface contre fond (élévation, avec un trait)', '#292735', '#1F1E29', 'd'], ['Traits #3B3848 sur surface (séparations)', '#3B3848', '#292735', 'd'],
+  ['Sarcelle contre prune (côtés voisins)', '#6FAFA8', '#C090B0', 'x'],
+  'Thème sombre avant (pour mémoire, remplacé)',
+  ['Texte sur fond', '#EDEAF4', '#14131F', 't'], ['Texte sur surface #1E1C2C', '#EDEAF4', '#1E1C2C', 't'],
+  ['Texte secondaire #B4AFC4 sur surface', '#B4AFC4', '#1E1C2C', 't'],
+  ['Sarcelle sur fond', '#5CC8BE', '#14131F', 't'], ['Sarcelle sur surface', '#5CC8BE', '#1E1C2C', 't'],
+  ['Prune sur fond', '#E393C6', '#14131F', 't'], ['Prune sur surface', '#E393C6', '#1E1C2C', 't'],
+  ['Fond sur sarcelle (masse)', '#14131F', '#5CC8BE', 't'], ['Fond sur prune (masse)', '#14131F', '#E393C6', 't'],
+  ['Bouton principal, fond sur #EDEAF4', '#14131F', '#EDEAF4', 't'],
+  ['Juste #6FCF87 sur surface', '#6FCF87', '#1E1C2C', 't'], ['À corriger #FF8A96 sur surface', '#FF8A96', '#1E1C2C', 't'],
+  ['Attention #F0B45A sur surface', '#F0B45A', '#1E1C2C', 't'], ['Bordure des champs #7A7590 sur surface', '#7A7590', '#1E1C2C', 'g'],
+  ['Traits forts #EDEAF4 contre la surface', '#EDEAF4', '#1E1C2C', 'g'],
+];
+const verdict = (r, n) => {
+  if (n === 'd') return ['<span class="discret">non requis (séparation)</span>', '<span class="discret">non requis</span>'];
+  if (n === 'x') return [r >= 4.5 ? '<span class="ok">AA</span>' : '<span class="ko">échoue</span>', '<span class="ko">écarté : les libellés portent le sens</span>'];
+  const t = r >= 4.5 ? '<span class="ok">AA</span>' : (n === 'g' ? '<span class="discret">pas du texte</span>' : '<span class="ko">échoue</span>');
+  const i = r >= 3 ? '<span class="ok">conforme</span>' : '<span class="ko">échoue</span>';
+  return [t, i];
+};
+const echecs = [];
+document.getElementById('contrastes').innerHTML = PAIRES.map((x) => {
+  if (typeof x === 'string') return `<tr><th colspan="6" style="padding-top:14px;color:var(--texte)">${x}</th></tr>`;
+  const [u, a, b, n] = x;
+  const r = rapport(a, b);
+  if ((n === 't' && r < 4.5) || (n === 'g' && r < 3)) echecs.push(`${u} ${r.toFixed(2)}`);
+  const [t, i] = verdict(r, n);
+  return `<tr><td>${u}</td><td><span class="pastille-c" style="background:${a}"></span>${a}</td><td><span class="pastille-c" style="background:${b}"></span>${b}</td><td class="montant num">${r.toFixed(2).replace('.', ',')} : 1</td><td>${t}</td><td>${i}</td></tr>`;
+}).join('');
+window.__echecs = echecs; // lu par le contrôle automatique
+
+// Carte des notions : chapitres et nombres d'exercices du logiciel actuel ; états fictifs (pour montrer les cinq).
+const T = '<svg viewBox="0 0 22 18" aria-hidden="true"><rect class="barre-t" x="1" y="1" width="20" height="3" rx="1.5"/><rect class="pied-t" x="9.5" y="1" width="3" height="16" rx="1.5"/><rect class="g" x="1.75" y="6.75" width="5.5" height="9.5" rx="1.5"/><rect class="d" x="14.75" y="6.75" width="5.5" height="9.5" rx="1.5"/></svg>';
+const ETATS = { confirme: 'Confirmé', reussi: 'Réussi une fois', raviver: 'À raviver', 'en-cours': 'En cours', pas: 'Pas commencé' };
+const CHAPITRES = [
+  ['Le cadre légal de la comptabilité', null, 0], ['Le bilan', 'confirme', 0], ['Les comptes et les règles du débit et du crédit', 'reussi', 0],
+  ['Le journal et les écritures', 'raviver', 13], ['Achats et ventes à crédit : créances et dettes', 'en-cours', 20],
+  ['Charges, produits et compte de résultat', 'pas', 14], ['Compte privé et bouclement de la raison individuelle', 'pas', 11], ['Marchandises et stock', 'pas', 8],
+];
+document.getElementById('chapitres').innerHTML = CHAPITRES.map(([nom, e, nb], i) =>
+  `<li><span class="rang">${i + 1}</span><span class="nom">${nom}</span>${e ? `<span class="etat-t ${e}">${T}${ETATS[e]}</span>` : '<span></span>'}<span class="nb">${nb ? nb + ' exercices' : ''}</span><span class="fl" aria-hidden="true">→</span></li>`).join('');
+
+const bascule = document.getElementById('bascule-theme');
+bascule.addEventListener('click', () => {
+  const sombre = bascule.getAttribute('aria-pressed') !== 'true';
+  bascule.setAttribute('aria-pressed', String(sombre));
+  document.documentElement.dataset.theme = sombre ? 'sombre' : '';
+});
+</script>
+</body>
+</html>

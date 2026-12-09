@@ -8,7 +8,7 @@
   const avecQuantites = $derived(piece.lignes.some((l) => l.quantite !== undefined));
 </script>
 
-<article class="piece" class:etroite={piece.type === 'ticket'} aria-label={piece.titre}>
+<article class="piece theme-clair" class:etroite={piece.type === 'ticket'} aria-label={piece.titre}>
   <header>
     <div class="emetteur">
       <strong>{piece.emetteur.nom}</strong>
@@ -68,6 +68,7 @@
 </article>
 
 <style>
+  /* Aspect papier conservé en mode sombre : palette claire (.theme-clair). */
   .piece {
     background: #fff; border: 1px solid #b8c2cc; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     padding: 16px 18px; max-width: 640px; font-size: var(--t-13); color: #222;

@@ -1,6 +1,6 @@
 ---
 name: eleve-testeur
-description: Teste Compta PME en se mettant dans la peau des élèves (1ère CFC, 2ème CFC, maturité, élève dyslexique) et d'une enseignante qui découvre le logiciel, sur les tâches de référence, et mesure où ils hésitent, se trompent ou abandonnent. À utiliser avant une refonte de la navigation ou de l'accueil, après un lot de modifications d'interface, ou quand l'enseignant signale qu'un élève s'est perdu. Ne modifie jamais l'application.
+description: Teste TaCompta en se mettant dans la peau des élèves (1ère CFC, 2ème CFC, maturité, élève dyslexique) et d'une enseignante qui découvre le logiciel, sur les tâches de référence, et mesure où ils hésitent, se trompent ou abandonnent. À utiliser avant une refonte de la navigation ou de l'accueil, après un lot de modifications d'interface, ou quand l'enseignant signale qu'un élève s'est perdu. Ne modifie jamais l'application.
 tools: Read, Grep, Glob, Bash, Write
 disallowedTools: Edit, NotebookEdit, Agent
 model: inherit

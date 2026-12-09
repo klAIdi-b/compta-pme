@@ -72,7 +72,7 @@
       return { nom: nomFichier([x.nom, `tour-${n}`], EXT_SITUATION), donnees: new TextEncoder().encode(exporterSituation(sit)) };
     });
     telechargerBlob(nomFichier([e.nom, `situations-tour-${n}`], '.zip'), new Blob([creerZip(fichiers)], { type: 'application/zip' }));
-    message = `Un fichier de situation par groupe a été téléchargé (archive ZIP). Remettez à chaque groupe le sien (par exemple dans un devoir Google Classroom) : il l'ouvre dans Compta PME (accueil, « ouvrir la situation de mon groupe »), décide, puis dépose son fichier de décisions dans le devoir Classroom.`;
+    message = `Un fichier de situation par groupe a été téléchargé (archive ZIP). Remettez à chaque groupe le sien (par exemple dans un devoir Google Classroom) : il l'ouvre dans TaCompta (accueil, « ouvrir la situation de mon groupe »), décide, puis dépose son fichier de décisions dans le devoir Classroom.`;
   }
 
   async function importerLesDecisions() {
@@ -321,7 +321,7 @@
   .partie .titre { margin-bottom: 0; }
   .pastilles { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
   .badge { background: var(--c-selection); color: var(--c-structure); }
-  .badge.fort { background: var(--c-structure); color: #fff; }
+  .badge.fort { background: var(--c-action); color: var(--c-sur-action); }
   .actions-haut, .ligne { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .kpi { padding: 14px 18px; }

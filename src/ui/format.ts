@@ -5,6 +5,14 @@ import type { LibellesT } from '../engine/exercice';
 export const m = formatMontant;
 export const dt = formatDate;
 
+/**
+ * Montant à l'écran avec un vrai signe moins (U+2212) pour un solde négatif : reconnaissable sans la couleur
+ * (direction « Partie double », 08.12.2026). Les PDF et les fichiers gardent `m` (trait d'union).
+ */
+export function mSigne(c: number): string {
+  return c < 0 ? `−${formatMontant(-c)}` : formatMontant(c);
+}
+
 /** Date et heure locales au format suisse : « 05.11.2026 à 18:40 ». */
 export function dateHeure(iso: string): string {
   const d = new Date(iso);

@@ -78,7 +78,7 @@ export function importerPartie(texte: string): PartieEnregistree {
 }
 
 // ---------- Échange par fichier avec les groupes (phase S5, secours sans connexion) ----------
-// L'enseignant distribue une « situation » par groupe ; le groupe l'ouvre dans Compta PME, décide, et renvoie un
+// L'enseignant distribue une « situation » par groupe ; le groupe l'ouvre dans TaCompta, décide, et renvoie un
 // fichier de décisions. Aucun nom d'élève : seulement le nom de l'entreprise et le numéro du tour.
 
 export { EXT_SITUATION } from './simulation-extensions';

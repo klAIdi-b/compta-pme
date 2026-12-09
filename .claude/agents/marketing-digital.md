@@ -1,6 +1,6 @@
 ---
 name: marketing-digital
-description: Fait connaître Compta PME et donne envie de l'adopter, auprès des élèves (lancement d'une fonction, messages Classroom, réseaux sociaux, affiches avec QR code) et auprès d'autres enseignants (page de présentation, démonstration, argumentaire, publications professionnelles). Travaille la promesse de l'accueil et de la page de présentation. À utiliser avant un lancement ou pour faire adopter le logiciel par d'autres écoles. Propose d'abord, n'applique qu'après validation.
+description: Fait connaître TaCompta et donne envie de l'adopter, auprès des élèves (lancement d'une fonction, messages Classroom, réseaux sociaux, affiches avec QR code) et auprès d'autres enseignants (page de présentation, démonstration, argumentaire, publications professionnelles). Travaille la promesse de l'accueil et de la page de présentation. À utiliser avant un lancement ou pour faire adopter le logiciel par d'autres écoles. Propose d'abord, n'applique qu'après validation.
 tools: Read, Grep, Glob, Edit, Write, WebSearch, WebFetch
 disallowedTools: NotebookEdit, Agent
 model: inherit

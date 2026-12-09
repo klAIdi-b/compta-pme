@@ -4,7 +4,7 @@
   import Dialogue from './composants/Dialogue.svelte';
   import { tick } from 'svelte';
   import { etat, type Vue } from './etat.svelte';
-  import { etiquetteNiveau, LIBELLES_MODE } from '../engine/exercice';
+  import { difficulteDe, LIBELLES_MODE, LIBELLES_PARCOURS, parcoursDe } from '../engine/exercice';
   import { enseignant } from './enseignant.svelte';
   import { EXT_COPIE, empreinteTravail, exporterCopie, nomFichier, statutExport } from '../io/fichiers';
   import { telecharger, telechargerBlob } from './fichiers-navigateur';
@@ -12,6 +12,8 @@
   import { simulationEleve } from './simulation-eleve.svelte';
   import AvancementEntete from './composants/AvancementEntete.svelte';
   import Icone from './composants/Icone.svelte';
+  import ChoixTheme from './composants/ChoixTheme.svelte';
+  import Marque from './composants/Marque.svelte';
   import { vueEleve } from './modes';
   import { avecParcours, etapesParcours, etatJournal, rangParcours } from './parcours';
   import { avancementSession, avecCorrection } from './avancement';
@@ -275,10 +277,10 @@
       </button>
       {#if genre === 'travail'}
         <button class="logo logo-bouton" title="Retour à la page d'accueil" onclick={() => etat.allerAccueil()}>
-          <span class="pastille-logo" aria-hidden="true">CP</span>Compta PME
+          <Marque />
         </button>
       {:else}
-        <div class="logo"><span class="pastille-logo" aria-hidden="true">CP</span>Compta PME</div>
+        <div class="logo"><Marque /></div>
       {/if}
       <div class="dossier">
         {#if genre === 'travail'}<button class="vers-dossiers" onclick={() => etat.ouvrirRubrique('dossiers')}>Mes dossiers<span class="chevron" aria-hidden="true">›</span></button>{/if}
@@ -286,7 +288,7 @@
         <span class="fil" aria-hidden="true">/ {libelleVue}</span>
         <span class="meta">{s.dossier.formeJuridique === 'raison individuelle' ? 'Raison individuelle' : s.dossier.formeJuridique}</span>
         <span class="meta">Exercice {periode(s.dossier.debut, s.dossier.fin)}</span>
-        <span class="badge badge-niveau" title="Formation et niveau de difficulté">{etiquetteNiveau(s.exercice)}</span>
+        <span class="badge badge-niveau" title={`Année de formation · niveau de difficulté ${difficulteDe(s.exercice)}`}>{LIBELLES_PARCOURS[parcoursDe(s.exercice)]}</span>
         <span class="badge badge-mode" class:corrige={genre === 'corrige'} title="Mode">
           {genre === 'corrige' ? 'Saisie du corrigé' : s.exercice.papier ? (s.exercice.mode === 'evaluation' ? 'Énoncé papier · Évaluation' : 'Énoncé papier') : LIBELLES_MODE[s.exercice.mode]}
         </span>
@@ -352,6 +354,7 @@
         <button class="action-lateral discrete" onclick={() => (etat.guide = 'eleve')}>Guide d'utilisation</button>
           <button class="action-lateral discrete" onclick={() => (enseignant.ouvert = true)}>Espace enseignant</button>
         {/if}
+        <ChoixTheme surEncre />
       </div>
     </nav>
 
@@ -425,29 +428,29 @@
     grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; padding: 0 20px;
     background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2);
   }
-  .logo { font-weight: bold; color: var(--c-texte); font-size: var(--t-15); width: 192px; flex: none; display: flex; align-items: center; gap: 10px; }
-  .pastille-logo { width: 28px; height: 28px; border-radius: var(--r-2); background: var(--c-action); color: #fff; display: grid; place-items: center; font-size: var(--t-12); }
+  .logo { color: var(--c-texte); font-size: var(--t-15); width: 192px; flex: none; display: flex; align-items: center; gap: 10px; }
   .fil { color: var(--c-texte-2); white-space: nowrap; }
   .dossier { display: flex; align-items: baseline; gap: 16px; flex: 1; min-width: 0; }
   .dossier strong { font-size: var(--t-17); font-weight: 650; color: var(--c-encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6ch; }
   .meta { display: none; }
-  .badge-niveau { background: var(--c-structure); color: #fff; }
+  .badge-niveau { background: var(--c-action); color: var(--c-sur-action); }
   .entete .badge { align-self: center; }
-  .badge-mode { background: var(--c-selection); color: var(--c-structure); }
-  .badge-sorties { background: var(--c-bleu-doux); color: var(--c-structure); white-space: nowrap; flex-shrink: 0; }
+  .badge-mode { background: var(--c-fond); color: var(--c-texte-2); border: 1px solid var(--c-bordure-2); }
+  .badge-sorties { background: var(--c-fond-2); color: var(--c-texte); white-space: nowrap; flex-shrink: 0; }
   .badge-sorties.avec { background: var(--c-avert-fond); color: var(--c-avert); }
   .eleve { color: var(--c-texte-2); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-  .initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-selection); color: var(--c-structure); display: grid; place-items: center; font-weight: bold; font-size: var(--t-12); text-transform: uppercase; }
-  .lateral { background: var(--c-nuit); color: #fff; padding: 14px 12px; overflow-y: auto; gap: 2px; }
-  .rubrique { font-size: var(--t-12); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8fa9c4; padding: 16px 10px 8px; }
+  .initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-zebra); border: 1px solid var(--c-bordure-2); color: var(--c-encre); display: grid; place-items: center; font-weight: bold; font-size: var(--t-12); text-transform: uppercase; }
+  .lateral { background: var(--c-nuit); color: var(--c-lateral-texte); padding: 14px 12px; overflow-y: auto; gap: 2px; }
+  .rubrique { font-size: var(--t-12); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-lateral-2); padding: 16px 10px 8px; }
   .rubrique:first-child { padding-top: 4px; }
   .rubrique { padding-top: 12px; padding-bottom: 4px; }
-  .lateral a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 10px; color: #dce6f0; text-decoration: none; border-radius: var(--r-3); }
-  .lateral a:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
-  .lateral a.actif { background: rgba(255, 255, 255, 0.13); color: #fff; font-weight: 650; box-shadow: inset 3px 0 0 var(--c-accent); }
+  .lateral a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 10px; color: var(--c-lateral-lien); text-decoration: none; border-radius: var(--r-1); position: relative; }
+  .lateral a:hover { background: color-mix(in srgb, var(--c-lateral-texte) 7%, transparent); color: var(--c-lateral-texte); }
+  .lateral a.actif { background: var(--c-lateral-actif); color: var(--c-lateral-texte); font-weight: 650; }
+  .lateral a.actif::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--c-lateral-marque); }
   .lateral a .libelle { flex: 1; min-width: 0; }
-  .lateral a .compte { font-size: var(--t-12); color: #a9bccf; }
-  .lateral a .coche { font-size: var(--t-12); font-weight: 700; color: #9fd3b0; }
+  .lateral a .compte { font-size: var(--t-12); color: var(--c-lateral-2); }
+  .lateral a .coche { font-size: var(--t-12); font-weight: 700; color: var(--c-lateral-marque); }
   .vers-dossiers {
     font: inherit; font-size: var(--t-14); border: 0; background: none; padding: 0 var(--e-1); color: var(--c-structure); cursor: pointer;
     white-space: nowrap; align-self: center; min-height: var(--h-cible); border-radius: var(--r-2);
@@ -455,26 +458,27 @@
   .vers-dossiers:hover { background: var(--c-bleu-doux); }
   .vers-dossiers .chevron { margin-left: 6px; color: var(--c-texte-2); }
   .bouton-menu { display: none; }
-  .loupe { flex: none; width: 40px; height: 40px; border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); background: #fff; color: var(--c-structure); font-size: 20px; line-height: 1; cursor: pointer; }
+  .loupe { flex: none; width: 40px; height: 40px; border: 1px solid var(--c-bordure-2); border-radius: var(--r-1); background: var(--c-fond); color: var(--c-structure); font-size: 20px; line-height: 1; cursor: pointer; }
   .loupe:hover { background: var(--c-bleu-doux); }
   @media (pointer: coarse) { .loupe { width: 44px; height: 44px; } }
   .voile-menu { display: none; }
   .lateral { display: flex; flex-direction: column; }
-  .annee-lateral { display: flex; flex-direction: column; gap: 4px; padding: 4px 10px 12px; font-size: var(--t-12); color: #a9bccf; }
-  .annee-lateral select { font: inherit; font-size: var(--t-14); padding: 6px 8px; border-radius: var(--r-2); border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); color: #fff; min-height: 36px; }
-  .annee-lateral option { color: var(--c-texte); }
+  .annee-lateral { display: flex; flex-direction: column; gap: 4px; padding: 4px 10px 12px; font-size: var(--t-12); color: var(--c-lateral-2); }
+  .annee-lateral select { font: inherit; font-size: var(--t-14); padding: 6px 8px; border-radius: var(--r-2); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 35%, transparent); background: color-mix(in srgb, var(--c-lateral-texte) 6%, transparent); color: var(--c-lateral-texte); min-height: 36px; }
+  .annee-lateral option { color: var(--c-texte); background: var(--c-fond); }
   .bas { margin-top: auto; padding: 16px 0 4px; display: flex; flex-direction: column; gap: 8px; }
   .action-lateral {
     font: inherit; text-align: center; padding: 9px 10px; border-radius: var(--r-2); cursor: pointer;
-    background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent; color: var(--c-lateral-texte); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 35%, transparent);
   }
-  .action-lateral:hover { background: rgba(255, 255, 255, 0.08); }
-  .action-lateral.principale { background: var(--c-action); border-color: var(--c-action); font-weight: bold; }
-  .rappel-export { margin: 0 2px 4px; font-size: var(--t-12); line-height: 1.35; color: #9fb6cc; }
-  .rappel-export.a-faire { color: #fff; border-left: 3px solid var(--c-accent); padding-left: 7px; }
-  .action-lateral.discrete { border: none; color: #b4c6d8; font-size: var(--t-13); padding: 4px 10px; min-height: 28px; text-align: left; }
+  .action-lateral:hover { background: color-mix(in srgb, var(--c-lateral-texte) 8%, transparent); }
+  .action-lateral.principale { background: var(--c-lateral-texte); border-color: var(--c-lateral-texte); color: var(--c-nuit); font-weight: bold; }
+  .action-lateral.principale:hover { background: var(--c-lateral-lien); }
+  .rappel-export { margin: 0 2px 4px; font-size: var(--t-12); line-height: 1.35; color: var(--c-lateral-2); }
+  .rappel-export.a-faire { color: var(--c-lateral-texte); border-left: 3px solid var(--c-lateral-alerte); padding-left: 7px; }
+  .action-lateral.discrete { border: none; color: var(--c-lateral-lien); font-size: var(--t-13); padding: 4px 10px; min-height: 28px; text-align: left; }
   @media (pointer: coarse) { .lateral a, .action-lateral, .action-lateral.discrete { min-height: 44px; } }
-  .badge-mode.corrige { background: var(--c-action); color: #fff; }
+  .badge-mode.corrige { background: var(--c-credit); border-color: var(--c-credit); color: var(--c-sur-credit); }
   .bandeau-apercu {
     display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -4px 0 16px; padding: 10px 14px;
     background: var(--c-alerte-fond); border: 1px solid var(--c-avert-trait); border-radius: var(--r-3);
@@ -499,14 +503,15 @@
     .entete { gap: 12px; padding: 0 12px; }
     .bouton-menu {
       display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--c-bordure);
-      border-radius: var(--r-2); background: #fff; cursor: pointer;
+      border-radius: var(--r-1); background: var(--c-fond); cursor: pointer;
     }
     .bouton-menu .trait, .bouton-menu .trait::before, .bouton-menu .trait::after {
       display: block; width: 18px; height: 2px; background: var(--c-encre); border-radius: var(--r-1); position: relative; content: '';
     }
     .bouton-menu .trait::before { position: absolute; top: -6px; left: 0; }
     .bouton-menu .trait::after { position: absolute; top: 6px; left: 0; }
-    .logo { font-size: 0; gap: 0; }
+    /* Téléphone : le logo seul ; le nom reste lu par les lecteurs d'écran. */
+    .logo :global(.nom-marque) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .badge-niveau { display: none; }
     .lateral {
       position: fixed; top: 64px; bottom: 0; left: 0; width: min(300px, 86vw); z-index: 40; transform: translateX(-102%);
@@ -514,7 +519,7 @@
       visibility: hidden; transition: transform 0.2s ease, visibility 0s linear 0.2s; box-shadow: var(--ombre-haute);
     }
     .lateral.ouvert { transform: none; visibility: visible; transition: transform 0.2s ease; }
-    .voile-menu { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: rgba(15, 30, 45, 0.4); border: 0; }
+    .voile-menu { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: var(--c-voile); border: 0; }
     .principal { padding: 16px 14px 40px; }
   }
   .recherche-menu { display: none; }

@@ -5,6 +5,17 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- TaCompta, direction « Partie double » (demande du 08.12.2026 ; maquettes `partie-double.html` et
+  `tacompta-variantes.html` ; direction, mode sombre adouci, police Bricolage Grotesque, Helvetica dans les PDF et
+  adaptation des deux tests d'écran au nom acceptés le 08.12.2026). Étape A (thème, code couleur des côtés, ligne
+  d'équilibre, mode sombre avec `ChoixTheme.svelte`) et étape B (nom, logo `Marque.svelte`, favicon, PDF, Word,
+  guide, présentation, README, CLAUDE.md, agents) faites sur `apercu`, non commitées, en fin de phase. Gardés pour
+  plus tard : bilan en direct de l'élève sur l'accueil, barre de navigation en bas sur téléphone (rôle de « Plus »).
+  À décider : « 1ère CFC » aussi dans l'en-tête des PDF, du Word, de l'accueil et de l'espace enseignant
+  (`etiquetteNiveau`, testée) ; titre de l'export de relecture (`tests/relecture.test.ts` attend « Compta PME ») ;
+  palette du guide autonome et des fiches imprimées du simulateur. Dépôt GitHub non renommé.
+- Fusions dans `main` : PR 49 (salaires de l'option Finances), PR 50 (décisions du 04.12.2026), PR 51 (lot 4,
+  formulaire TVA).
 - Refonte de la page d'accueil (demande du 29.11.2026 ; maquette `accueil-reference.html` validée le 29.11.2026),
   fusionnée dans `main` le 29.11.2026 sur l'accord de l'enseignant (PR 38) : « Votre année » (1ère CFC, 2ème CFC, option Finances, maturité,
   choix retenu dans `prefs.parcours`) ; programme de l'année d'après le sommaire de la théorie (`src/data/programme.ts`,
@@ -84,7 +95,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   « Marchandises : rabais, escomptes, frais et stock » avec leçon et calcul de marge brute. Maquette
   `facturation-complements.html` (frais de port, note de crédit, escompte dès la livraison, « Aucune facture » et
   plusieurs crédits) en attente de validation avant le dossier de facturation.
-- Reprises, lots A à C (demande du 01.12.2026 : « tous les lots à la suite sans interruption » ; non commité).
+- Reprises, lots A à C (demande du 01.12.2026 : « tous les lots à la suite sans interruption »).
   Lot A : module Apprendre « Documents de vente et paiements » (2ème CFC ; reconnaître un document, mention
   obligatoire qui manque, déroulement d'une vente et d'un achat, payer en sécurité ; leçon) d'après CREME, vol. 3,
   ch. 25, p. 68 à 78 ; théorie : offre (ou devis), règle des quatre yeux, plafonds, contrôle d'exécution, cinq moyens
@@ -173,25 +184,25 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   charge mais compte de bilan admis, 1520 ou 1521 admis, logiciel 1521 ou 6570 admis ; produits de location et frais de
   matériaux comme les manuels ; prêt d'un proche 2010 ou 2500 ; exercice de bilan seul permis ; organisation en
   étapes acceptée.
-  Lot A fait sur `apercu`, non commité : `src/data/exercices-cfc1.ts` (Électro-Service Morand et Bijouterie Lombard,
+  Lot A fait sur `apercu` : `src/data/exercices-cfc1.ts` (Électro-Service Morand et Bijouterie Lombard,
   bilan seul ; Nettoyages Pittet, Droguerie Vernet, Cordonnerie Baud, comptes de bilan), `tests/exercices-cfc1.test.ts` ;
   `controlerExercice` accepte un exercice sans opération avec la fiche « Bilan d'ouverture » (menu « Fiches » et bouton
   « Ouvrir : Bilan d'ouverture ») ; comptages des tests `parcours-orfo23` et `classement` mis à jour. Vérifié
   par l'expert-comptable et le relecteur (corrections appliquées) ; un exercice sans opération n'a pas de variante
   d'évaluation (`varianteSure`, test `audit2` complété) ; limite connue : son énoncé ne s'imprime pas en PDF. Maquette `public/maquettes/exercices-1cfc.html` (étapes 1 à 4).
-  Lot B fait sur `apercu` (01.12.2026, l'enseignant a choisi le lot B avant la maquette), non commité : Épicerie
+  Lot B fait sur `apercu` (01.12.2026, l'enseignant a choisi le lot B avant la maquette) : Épicerie
   Ferreira (9 op.), Chaussures Rey (10 op., caisse 1520 ou 1521, décoration de vitrine 6600 avec 6700 et 1510
   admis), Morel Conseils (13 op., 3400 comme Atelier Lumen, 6800, 6900, 6950 par `comptesAjoutes`, amortissement direct à montant donné)
   dans `exercices-cfc1.ts` ; dossier de pièces Mode Marchand (11 pièces, remise au net, 3209 admis) dans
   `src/data/dossiers/cfc1-cours.ts`. Vérifié par l'expert-comptable et le relecteur (corrections appliquées).
-  Lot C fait sur `apercu` (01.12.2026), non commité : Jardins Pasche et Atelier de couture Nguyen (journal seul),
+  Lot C fait sur `apercu` (01.12.2026) : Jardins Pasche et Atelier de couture Nguyen (journal seul),
   Fiduciaire Ramseyer, Physiothérapie Aubert (cycle complet), Cabinet médical Keller (comptes tenus jusqu'au 30.11
   par des écritures automatiques R1 à R10, comme une balance de vérification). `varianteExercice` multiplie aussi les
   écritures automatiques. Intérêts créditeurs toujours sous 200.00, même en variante × 3 (impôt anticipé). Vérifié
   par l'expert-comptable et le relecteur (corrections appliquées) : les PDF de l'énoncé et du corrigé impriment les
   écritures déjà passées ; correctif ancien : une variante d'évaluation ne multiplie plus les dates des textes
   (« 31.12.2026 », « au 31.12 », « du 01.07 ») et multiplie les montants à apostrophe typographique.
-  Lot D fait sur `apercu` (01.12.2026), non commité : Architecture Dumont, « Pour aller plus loin » (fiche 34) :
+  Lot D fait sur `apercu` (01.12.2026) : Architecture Dumont, « Pour aller plus loin » (fiche 34) :
   plans 3400, matériaux 4200/3200, loyers encaissés 7500 comme les manuels (règle du cours, décision du
   01.12.2026), crochet d'attelage 1530 (6200 admis). Vérifié par l'expert-comptable et le relecteur (corrections
   appliquées). Comptages : 1ère CFC 22, groupe CFC niveau 1 : 24.

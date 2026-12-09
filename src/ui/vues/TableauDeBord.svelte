@@ -1,7 +1,7 @@
 <script lang="ts">
   import { dialogue } from '../dialogue.svelte';
   import { etat } from '../etat.svelte';
-  import { etiquetteNiveau, LIBELLES_ANNEE, LIBELLES_MODE, operationsSaisies } from '../../engine/exercice';
+  import { LIBELLES_ANNEE, LIBELLES_MODE, LIBELLES_PARCOURS, operationsSaisies, parcoursDe } from '../../engine/exercice';
   import { balance } from '../../engine/ledger';
   import { dt } from '../format';
   import { corrigerCopie } from '../../engine/notation';
@@ -67,7 +67,7 @@
 
 <section class="mission">
   <h1><span class="surtitre">Votre mission</span>{s.dossier.raisonSociale}</h1>
-  <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}${s.exercice.mode === 'evaluation' ? ' · Évaluation' : ''}` : `${s.exercice.titre} · ${etiquetteNiveau(s.exercice)} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
+  <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}${s.exercice.mode === 'evaluation' ? ' · Évaluation' : ''}` : `${s.exercice.titre} · ${LIBELLES_PARCOURS[parcoursDe(s.exercice)]} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
   {#if paragraphes.length}
     <p class="accroche">{paragraphes[0]}</p>
     {#if paragraphes.length > 1}
@@ -235,7 +235,7 @@
   .demarrer-texte h2 { font-size: var(--t-17); margin-bottom: 8px; }
   .demarrer-texte p { margin: 0; line-height: 1.6; max-width: 75ch; color: var(--c-texte); }
   .progression { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; color: var(--c-texte-2); font-size: var(--t-14); }
-  .jauge { height: 8px; border-radius: var(--r-1); background: #e8ecf2; overflow: hidden; max-width: 420px; }
+  .jauge { height: 8px; border-radius: var(--r-1); background: var(--c-fond-2); overflow: hidden; max-width: 420px; }
   .jauge span { display: block; height: 100%; background: var(--c-structure); border-radius: var(--r-1); }
   .options { display: flex; gap: 20px; flex-wrap: wrap; padding: 12px 24px; border-top: 1px solid var(--c-bordure-3); background: var(--c-zebra); font-size: var(--t-14); }
   @media (max-width: 640px) { .demarrer-action, .demarrer-action .btn { width: 100%; } }

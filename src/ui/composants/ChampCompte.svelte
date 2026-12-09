@@ -249,7 +249,7 @@
   .intitule.erreur { color: var(--c-negatif); white-space: normal; }
   .liste {
     position: fixed; z-index: 50; overflow-y: auto; overscroll-behavior: contain;
-    background: #fff; border: 1px solid var(--c-bordure); border-radius: var(--r-3); box-shadow: 0 8px 24px rgba(16, 24, 40, 0.16);
+    background: var(--c-fond); border: 1px solid var(--c-bordure); border-radius: var(--r-2); box-shadow: var(--ombre-haute);
   }
   .groupe {
     position: sticky; top: 0; background: var(--c-fond-2); color: var(--c-structure);

@@ -1,6 +1,6 @@
 ---
 name: mobile-dabord
-description: Rend Compta PME agréable sur téléphone et tablette (saisie au pouce, tableaux comptables sur petit écran, navigation, clavier virtuel, téléphone couché, appareils modestes, hors ligne). À utiliser pour tout ce qui touche l'affichage sous 900 px, les cibles tactiles, la vitesse ou l'installation sur l'écran d'accueil. Propose une maquette, n'implémente qu'après validation de l'enseignant.
+description: Rend TaCompta agréable sur téléphone et tablette (saisie au pouce, tableaux comptables sur petit écran, navigation, clavier virtuel, téléphone couché, appareils modestes, hors ligne). À utiliser pour tout ce qui touche l'affichage sous 900 px, les cibles tactiles, la vitesse ou l'installation sur l'écran d'accueil. Propose une maquette, n'implémente qu'après validation de l'enseignant.
 tools: Read, Grep, Glob, Edit, Bash, Write
 disallowedTools: NotebookEdit, Agent
 model: inherit

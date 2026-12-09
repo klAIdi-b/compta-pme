@@ -105,14 +105,14 @@
 
 <style>
   .voile { position: fixed; inset: 0; z-index: 100; pointer-events: auto; }
-  .voile:not(:has(.cible)) { background: rgba(15, 30, 45, 0.45); }
+  .voile:not(:has(.cible)) { background: var(--c-voile); }
   .cible {
     position: fixed; border: 3px solid var(--c-accent); border-radius: var(--r-1);
-    box-shadow: 0 0 0 9999px rgba(15, 30, 45, 0.45);
+    box-shadow: 0 0 0 9999px var(--c-voile);
   }
   .bulle {
-    position: fixed; z-index: 101; width: 340px; background: #fff; border-radius: var(--r-1);
-    border-top: 4px solid var(--c-structure); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); padding: 14px 16px;
+    position: fixed; z-index: 101; width: 340px; background: var(--c-fond); border-radius: var(--r-2);
+    border-top: 4px solid var(--c-debit); box-shadow: var(--ombre-haute); padding: 14px 16px;
   }
   .etape { font-size: var(--t-12); color: var(--c-texte-2); }
   h2 { font-size: var(--t-17); margin: 4px 0 8px; }

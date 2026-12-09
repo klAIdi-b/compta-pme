@@ -22,7 +22,7 @@ if (APERCU) {
   bandeau.textContent = 'Prévisualisation · version à valider, non visible des élèves';
   bandeau.setAttribute('role', 'status');
   bandeau.style.cssText =
-    'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:1000;background:#11304d;color:#fff;' +
+    'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:1000;background:#1d1b2f;color:#faf8f4;' +
     'font:600 13px system-ui,sans-serif;padding:6px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none';
   document.body.append(bandeau);
 }

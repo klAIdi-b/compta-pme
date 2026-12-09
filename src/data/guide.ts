@@ -24,7 +24,7 @@ export const GUIDE: PartieGuide[] = [
     id: 'eleve',
     titre: 'Pour les élèves',
     intro:
-      "Compta PME est un logiciel de comptabilité en partie double. Vous y tenez la comptabilité d'une entreprise " +
+      "TaCompta est un logiciel de comptabilité en partie double. Vous y tenez la comptabilité d'une entreprise " +
       'fictive : vous passez les écritures au journal, puis vous consultez les comptes et les états financiers.',
     sections: [
       {

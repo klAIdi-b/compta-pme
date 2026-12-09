@@ -1,6 +1,6 @@
 ---
 name: redacteur-interface
-description: Réécrit les textes de l'interface de Compta PME (libellés, boutons, titres, messages d'erreur et de verdict, états vides, aides, visite guidée, textes lus par les lecteurs d'écran) pour qu'ils soient compris du premier coup, dans le vocabulaire du cours. Tient le lexique du logiciel. À utiliser après un rapport de test ou avant d'ajouter une fonction. Ne touche ni aux règles comptables ni aux contenus de cours.
+description: Réécrit les textes de l'interface de TaCompta (libellés, boutons, titres, messages d'erreur et de verdict, états vides, aides, visite guidée, textes lus par les lecteurs d'écran) pour qu'ils soient compris du premier coup, dans le vocabulaire du cours. Tient le lexique du logiciel. À utiliser après un rapport de test ou avant d'ajouter une fonction. Ne touche ni aux règles comptables ni aux contenus de cours.
 tools: Read, Grep, Glob, Edit, Write
 disallowedTools: NotebookEdit, Agent
 model: inherit

@@ -1,6 +1,6 @@
 // Leçons approfondies du parcours « Apprendre », CFC 1re année (demande de l'enseignant du 24.11.2026 : une théorie
 // plus fournie, davantage d'explications et d'exemples). Plan et profondeur inspirés du cours (structure du bilan et
-// du résultat, comptabilité de l'entreprise commerciale) ; textes et exemples rédigés pour Compta PME, entreprises
+// du résultat, comptabilité de l'entreprise commerciale) ; textes et exemples rédigés pour TaCompta, entreprises
 // fictives. Les règles sont celles du projet (CLAUDE.md) et de la théorie validée (src/data/theorie.ts).
 import type { ExempleLecon, PartieLecon } from './lecons';
 

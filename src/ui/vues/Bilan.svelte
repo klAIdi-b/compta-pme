@@ -4,6 +4,7 @@
   import { estBoucle } from '../../engine/closing';
   import { dt, m } from '../format';
   import EtatEnCompte from '../composants/EtatEnCompte.svelte';
+  import LigneEquilibre from '../composants/LigneEquilibre.svelte';
 
   const d = $derived(etat.dossier);
   let quel = $state<'actuel' | 'ouverture'>('actuel');
@@ -59,22 +60,32 @@
   gauche={{ titre: 'Actif', groupes: b.actif, total: b.totalActif, libelleTotal: "Total de l'actif" }}
   droite={{ titre: 'Passif', groupes: b.passif, total: b.totalPassif, libelleTotal: 'Total du passif' }}
   numeros={etat.prefs.numerosComptes}
+  cotes
 />
 
-{#if b.equilibre}
-  <p class="ok">Total de l'actif = total du passif</p>
-{:else}
-  <p class="alerte">Le total de l'actif ne correspond pas au total du passif. Vérifiez le bilan d'ouverture.</p>
-{/if}
+<!-- Ligne d'équilibre (direction « Partie double ») : total de l'actif = total du passif. -->
+<div class="egalite">
+  <LigneEquilibre gauche="Total de l'actif" droite="Total du passif" montantGauche={b.totalActif} montantDroite={b.totalPassif} compact>
+    {#snippet verdict()}
+      {#if b.equilibre}<p class="ok verdict-eq">Total de l'actif = total du passif</p>{/if}
+    {/snippet}
+  </LigneEquilibre>
+  {#if !b.equilibre}
+    <p class="alerte">Le total de l'actif ne correspond pas au total du passif. Vérifiez le bilan d'ouverture.</p>
+  {/if}
+</div>
 
 <style>
   .options { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
   .bandeau { margin-bottom: 16px; }
-  .synthese { display: flex; flex-wrap: wrap; background: #fff; border: 1px solid var(--c-bordure-2); border-radius: var(--rayon); margin-bottom: 18px; }
+  .synthese { display: flex; flex-wrap: wrap; background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--rayon); margin-bottom: 18px; }
   .synthese div { flex: 1 1 160px; padding: 12px 18px; border-left: 1px solid var(--c-bordure-2); }
   .synthese div:first-child { border-left: 0; }
   .synthese span { display: block; font-size: var(--t-13); color: var(--c-texte-2); }
   .synthese b { font-size: var(--t-17); }
   .synthese b.negatif { color: var(--c-negatif); }
-  p { margin-top: 12px; }
+  .egalite { display: grid; margin-top: var(--e-4); padding: var(--e-3) var(--e-4); background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
+  .egalite p { margin: 0; }
+  .egalite .alerte { margin-top: var(--e-3); }
+  .verdict-eq { font-size: var(--t-14); }
 </style>

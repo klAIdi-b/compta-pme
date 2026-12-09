@@ -166,7 +166,7 @@
           {/each}
         </div>
         {#if comptabilite === 'mixte'}
-          <span class="aide">Tours saisis par les élèves dans Compta PME :</span>
+          <span class="aide">Tours saisis par les élèves dans TaCompta :</span>
           <div class="cases">
             {#each Array.from({ length: nbTours }, (_, i) => i + 1) as t}
               <label><input type="checkbox" checked={toursSaisis.includes(t)} onchange={() => basculerTour(t)} /> {t}</label>
@@ -247,14 +247,14 @@
   .choix { display: grid; gap: 12px; }
   .trois { grid-template-columns: repeat(3, 1fr); }
   .option { border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: 12px 14px; display: grid; gap: 4px; cursor: pointer; }
-  .option.on { border-color: var(--c-structure); box-shadow: 0 0 0 3px rgba(31, 78, 120, 0.12); }
+  .option.on { border-color: var(--c-structure); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 22%, transparent); }
   .ligne { display: flex; align-items: center; gap: 8px; }
   .court { width: 90px; }
   .cases { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--t-13); }
   .equipes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
   .rappel-noms { margin: 12px 0 0; padding: 10px 14px; border-left: 4px solid var(--c-avert-trait); background: var(--c-alerte-fond); border-radius: var(--r-2); font-size: var(--t-13); }
   .fin { display: flex; justify-content: flex-end; gap: 10px; }
-  .segments button[disabled] { color: #9aa5b3; cursor: not-allowed; }
+  .segments button[disabled] { color: var(--c-texte-2); opacity: 0.6; cursor: not-allowed; }
   @media (max-width: 760px) {
     .grille, .trois, .equipes { grid-template-columns: 1fr; }
   }

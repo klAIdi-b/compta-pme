@@ -1,6 +1,6 @@
 ---
 name: motivation-apprentissage
-description: Conçoit ce qui donne aux élèves envie d'ouvrir Compta PME et d'y progresser (paliers de maîtrise, carte de progression, révisions espacées, défis de classe, petites réussites, accueil de l'élève qui revient), d'après les sciences cognitives et dans le cadre strict de la décision sur la gamification. À utiliser quand l'enseignant veut rendre le logiciel plus engageant. Propose une maquette, n'implémente qu'après validation.
+description: Conçoit ce qui donne aux élèves envie d'ouvrir TaCompta et d'y progresser (paliers de maîtrise, carte de progression, révisions espacées, défis de classe, petites réussites, accueil de l'élève qui revient), d'après les sciences cognitives et dans le cadre strict de la décision sur la gamification. À utiliser quand l'enseignant veut rendre le logiciel plus engageant. Propose une maquette, n'implémente qu'après validation.
 tools: Read, Grep, Glob, Edit, Write, WebSearch, WebFetch
 disallowedTools: NotebookEdit, Agent
 model: inherit

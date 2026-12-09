@@ -257,12 +257,12 @@
   .corps-carte > .aide { margin-top: 12px; }
   .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .option { border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: 12px 14px; display: grid; gap: 4px; cursor: pointer; }
-  .option.on { border-color: var(--c-structure); box-shadow: 0 0 0 3px rgba(31, 78, 120, 0.12); }
+  .option.on { border-color: var(--c-structure); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 22%, transparent); }
   .ligne { display: flex; align-items: center; gap: 8px; }
   .entre { justify-content: space-between; flex-wrap: wrap; }
   .jauge { height: 12px; border-radius: var(--r-2); background: var(--c-bordure-3); overflow: hidden; margin: 8px 0 6px; }
   .jauge span { display: block; height: 100%; background: var(--c-structure); }
-  .jauge.depasse span { background: var(--c-accent); }
+  .jauge.depasse span { background: var(--c-avert-trait); }
   .fin { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
   @media (max-width: 900px) { .deux-col, .grille, .choix { grid-template-columns: 1fr; } }
 </style>

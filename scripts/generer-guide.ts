@@ -42,44 +42,48 @@ function sommaire(p: PartieGuide): string {
 // Enseignants d'abord : la page s'adresse aux collègues.
 const parties = [...GUIDE].sort((a, b) => (a.id === 'enseignant' ? -1 : b.id === 'enseignant' ? 1 : 0));
 
-const html = `<title>Guide Compta PME</title>
+const html = `<title>Guide TaCompta</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Mise en page : colonne de lecture unique, sommaire en tête, charte de l'application (bleu structure, orange d'action). */
+/* Mise en page : colonne de lecture unique, sommaire en tête, charte « Partie double » de l'application (papier, encre,
+   sarcelle pour les liens et le focus, prune pour les surtitres, mode sombre adouci de src/ui/theme.css). Page autonome
+   hors ligne : police système, aucune requête extérieure. */
 :root {
-  --fond: #ffffff; --texte: #1d2733; --discret: #5a6675; --structure: #1F4E78; --accent: #C4501A;
-  --sur-accent: #ffffff; --accent-texte: #A8420F;
-  --pale: #F1F6FB; --selection: #D6E4F0; --bordure: #d5dde6;
-  --police: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --fond: #faf8f4; --texte: #1d1b2f; --discret: #5e596b; --structure: #1d1b2f; --accent: #0b7a75;
+  --action: #1d1b2f; --sur-action: #faf8f4; --prune: #8a3a6e;
+  --pale: #f3f0ea; --selection: #ddf0ee; --bordure: #e6e1d8;
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --fond: #121a22; --texte: #e3e9ef; --discret: #9fb0c1; --structure: #8fbbe3; --accent: #f08a55;
-  --sur-accent: #121a22; --accent-texte: #f08a55;
-  --pale: #1a2632; --selection: #22384d; --bordure: #2c3b4a; color-scheme: dark } }
+  --fond: #1f1e29; --texte: #e2dee9; --discret: #aba6b8; --structure: #e2dee9; --accent: #80bfb7;
+  --action: #beb9cc; --sur-action: #1f1e29; --prune: #d3a3c2;
+  --pale: #292735; --selection: #253b3b; --bordure: #3b3848; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --fond: #121a22; --texte: #e3e9ef; --discret: #9fb0c1; --structure: #8fbbe3; --accent: #f08a55;
-  --sur-accent: #121a22; --accent-texte: #f08a55;
-  --pale: #1a2632; --selection: #22384d; --bordure: #2c3b4a; color-scheme: dark }
+  --fond: #1f1e29; --texte: #e2dee9; --discret: #aba6b8; --structure: #e2dee9; --accent: #80bfb7;
+  --action: #beb9cc; --sur-action: #1f1e29; --prune: #d3a3c2;
+  --pale: #292735; --selection: #253b3b; --bordure: #3b3848; color-scheme: dark }
 html, body { margin: 0; }
 body { background: var(--fond); color: var(--texte); font-family: var(--police); font-size: 16px; line-height: 1.55; }
 .page { max-width: 760px; margin: 0 auto; padding-block: 32px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 header { border-bottom: 3px solid var(--structure); padding-bottom: 18px; margin-bottom: 24px; }
-.sur-titre { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; color: var(--discret); margin: 0 0 6px; }
+.sur-titre { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: bold; color: var(--prune); margin: 0 0 6px; }
 h1 { font-size: 30px; margin: 0 0 8px; color: var(--structure); text-wrap: balance; }
 .chapeau { margin: 0; max-width: 62ch; }
 .acces { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; }
-.lien-site { display: inline-block; background: var(--accent); color: var(--sur-accent); text-decoration: none; font-weight: bold;
-  padding: 8px 14px; border-radius: 3px; }
+.lien-site { display: inline-block; background: var(--action); color: var(--sur-action); text-decoration: none; font-weight: bold;
+  padding: 10px 16px; border-radius: 10px; }
 .lien-site:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .acces code { font-size: 14px; color: var(--discret); word-break: break-all; }
-.demarrage { background: var(--pale); border: 1px solid var(--bordure); border-radius: 4px; padding: 16px 20px; margin-bottom: 28px; }
+.demarrage { background: var(--pale); border: 1px solid var(--bordure); border-radius: 14px; padding: 16px 20px; margin-bottom: 28px; }
 .demarrage h2 { font-size: 18px; margin: 0 0 8px; color: var(--structure); }
 .demarrage ol { margin: 0; padding-left: 22px; }
 nav.sommaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 32px; margin-bottom: 36px; }
 .som-titre { font-size: 15px; margin: 0 0 6px; }
 .som ol { margin: 0; padding-left: 20px; font-size: 14px; }
-a { color: var(--structure); }
+.som li { margin: 0; }
+.som a { display: inline-flex; align-items: center; min-height: 24px; padding-block: 2px; }
+a { color: var(--accent); }
 .partie { margin-top: 40px; }
 .partie > h2 { font-size: 24px; color: var(--structure); border-bottom: 1px solid var(--bordure); padding-bottom: 6px; margin: 0 0 8px; }
 .intro { color: var(--discret); max-width: 65ch; }
@@ -95,16 +99,16 @@ ol.etapes li::before { content: counter(e); position: absolute; left: 0; top: 1p
   font-variant-numeric: tabular-nums; }
 .retenir { border-left: 4px solid var(--accent); background: var(--pale); padding: 10px 14px; margin: 12px 0; }
 .retenir p { margin: 2px 0 0; }
-.etiquette { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: bold; color: var(--accent-texte); }
+.etiquette { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: bold; color: var(--prune); }
 footer { margin-top: 48px; border-top: 1px solid var(--bordure); padding-top: 12px; font-size: 13px; color: var(--discret); }
 </style>
 <div class="page">
 <header>
-  <p class="sur-titre">Compta PME · Comptabilité en partie double</p>
-  <h1>Guide d'utilisation de Compta PME</h1>
+  <p class="sur-titre">TaCompta · Comptabilité en partie double</p>
+  <h1>Guide d'utilisation de TaCompta</h1>
   <p class="chapeau">Logiciel de comptabilité en partie double pour les classes CFC et de maturité professionnelle. Il
   fonctionne dans le navigateur, sans compte ni installation ; aucune donnée d'élève n'est envoyée en ligne.</p>
-  <div class="acces"><a class="lien-site" href="${SITE}">Ouvrir Compta PME</a><code>${SITE}</code></div>
+  <div class="acces"><a class="lien-site" href="${SITE}">Ouvrir TaCompta</a><code>${SITE}</code></div>
 </header>
 
 <section class="demarrage" aria-labelledby="demarrer">

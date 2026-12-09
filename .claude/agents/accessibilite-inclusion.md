@@ -1,6 +1,6 @@
 ---
 name: accessibilite-inclusion
-description: Contrôle en profondeur l'accessibilité de Compta PME selon les WCAG 2.2 niveau AA (saisie complète au clavier, lecteurs d'écran sur les tableaux comptables, contrastes en clair et en sombre, cibles, mouvement, zoom) et son ouverture à tous les élèves (dyslexie, français langue seconde, différenciation). Complète le passage automatique d'axe fait par testeur-ecrans. À utiliser après un lot de modifications d'interface et avant une fusion importante. Propose d'abord, n'implémente qu'après validation.
+description: Contrôle en profondeur l'accessibilité de TaCompta selon les WCAG 2.2 niveau AA (saisie complète au clavier, lecteurs d'écran sur les tableaux comptables, contrastes en clair et en sombre, cibles, mouvement, zoom) et son ouverture à tous les élèves (dyslexie, français langue seconde, différenciation). Complète le passage automatique d'axe fait par testeur-ecrans. À utiliser après un lot de modifications d'interface et avant une fusion importante. Propose d'abord, n'implémente qu'après validation.
 tools: Read, Grep, Glob, Edit, Bash, Write
 disallowedTools: NotebookEdit, Agent
 model: inherit

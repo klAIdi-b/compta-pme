@@ -76,7 +76,7 @@
       `Exercice « ${ex.titre} » (${LIBELLES_MODE[mode]}).`,
       '',
       `1. Ouvrez ce lien : ${lien}`,
-      `   ou ouvrez Compta PME, « Comptabilité », « Ouvrir un fichier… », et choisissez le fichier joint au devoir.`,
+      `   ou ouvrez TaCompta, « Comptabilité », « Ouvrir un fichier… », et choisissez le fichier joint au devoir.`,
       '2. Indiquez votre prénom, votre nom et votre classe, puis cliquez sur « Commencer ».',
       '3. À la fin, cliquez sur « Exporter ma copie » et rendez le fichier dans ce devoir.',
     ].join('\n'),
@@ -171,7 +171,7 @@
 </section>
 
 {#if grand && qr}
-  <div class="grand" role="dialog" aria-modal="true" aria-label="Code QR en grand">
+  <div class="grand theme-clair" role="dialog" aria-modal="true" aria-label="Code QR en grand">
     <p class="titre-grand">{ex.titre}</p>
     <div class="qr-grand">{@html qr.svg}</div>
     <button class="btn" onclick={() => (grand = false)}>Fermer (Échap)</button>
@@ -184,7 +184,7 @@
   .corps-carte { display: flex; flex-direction: column; gap: var(--e-3); }
   .ligne-mode { display: flex; gap: var(--e-1); flex-wrap: wrap; }
   .seg { font: inherit; font-size: var(--t-14); padding: 0 var(--e-3); min-height: var(--h-cible); border: 1px solid var(--c-bordure-2); border-radius: 999px; background: var(--c-fond); color: var(--c-texte-2); cursor: pointer; }
-  .seg[aria-pressed='true'] { background: var(--c-structure); color: #fff; border-color: var(--c-structure); }
+  .seg[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); border-color: var(--c-action); }
   .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); }
   .option { min-width: 0; border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); padding: var(--e-3) var(--e-4); display: flex; flex-direction: column; gap: var(--e-2); }
   .option h3 { margin: 0; font-size: var(--t-15); color: var(--c-encre); }

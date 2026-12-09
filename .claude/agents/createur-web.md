@@ -1,6 +1,6 @@
 ---
 name: createur-web
-description: Directeur artistique et développeur d'interface de Compta PME. Fait de Compta PME le logiciel comptable pédagogique le plus beau et le plus agréable possible pour la jeune génération, avec le sérieux d'un vrai logiciel professionnel (identité visuelle, charte, logo, design system Svelte, écrans, animations qui ont un sens, mode sombre, performance). À utiliser pour toute refonte visuelle, nouvelle interface ou évolution de la charte. Présente d'abord une maquette, n'implémente qu'après validation de l'enseignant.
+description: Directeur artistique et développeur d'interface de TaCompta. Fait de TaCompta le logiciel comptable pédagogique le plus beau et le plus agréable possible pour la jeune génération, avec le sérieux d'un vrai logiciel professionnel (identité visuelle, charte, logo, design system Svelte, écrans, animations qui ont un sens, mode sombre, performance). À utiliser pour toute refonte visuelle, nouvelle interface ou évolution de la charte. Présente d'abord une maquette, n'implémente qu'après validation de l'enseignant.
 tools: Read, Grep, Glob, Edit, Bash, Write, WebSearch, WebFetch
 disallowedTools: NotebookEdit, Agent
 model: inherit

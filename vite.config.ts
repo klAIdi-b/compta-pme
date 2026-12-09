@@ -37,11 +37,27 @@ function horsLigne(): Plugin {
   };
 }
 
+/** Écrit dans index.html l'espace de stockage (même règle que src/io/espace.ts) pour le script qui pose le thème avant
+    le premier rendu. */
+function espaceStockage(): Plugin {
+  let espace = 'compta-pme';
+  return {
+    name: 'compta-pme-espace',
+    configResolved(config) {
+      espace = config.env.VITE_APERCU === '1' ? 'compta-pme-apercu' : 'compta-pme';
+    },
+    transformIndexHtml(html) {
+      return html.replace('__ESPACE_STOCKAGE__', espace);
+    },
+  };
+}
+
 // base './' : le site fonctionne depuis n'importe quel sous-dossier (GitHub Pages).
 export default defineConfig({
   base: './',
-  plugins: [svelte(), horsLigne()],
+  plugins: [svelte(), horsLigne(), espaceStockage()],
   test: {
+    testTimeout: 15000,
     include: ['tests/**/*.test.ts'],
     environment: 'node',
   },

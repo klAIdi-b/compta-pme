@@ -43,14 +43,14 @@
 
 <style>
   dialog {
-    width: min(460px, calc(100vw - 32px)); padding: var(--e-5); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3);
+    width: min(460px, calc(100vw - 32px)); padding: var(--e-5); border: 1px solid var(--c-bordure-2); border-radius: var(--r-4);
     background: var(--c-fond); color: var(--c-texte); box-shadow: var(--ombre-haute);
   }
-  dialog::backdrop { background: rgba(15, 30, 45, 0.45); }
+  dialog::backdrop { background: var(--c-voile, rgba(29, 27, 47, 0.45)); } /* valeur de secours : ::backdrop n'hérite pas des variables dans les navigateurs anciens */
   h2 { font-size: var(--t-17); margin-bottom: var(--e-2); }
   p { margin: 0 0 var(--e-2); color: var(--c-texte); }
   .actions { display: flex; justify-content: flex-end; gap: var(--e-2); margin-top: var(--e-4); flex-wrap: wrap; }
-  .danger { background: var(--c-erreur); border-color: var(--c-erreur); color: #fff; }
-  .danger:hover { background: #8c0019; border-color: #8c0019; }
+  .danger { background: var(--c-erreur); border-color: var(--c-erreur); color: var(--c-fond); }
+  .danger:hover { background: var(--c-erreur-fonce); border-color: var(--c-erreur-fonce); }
   @media (max-width: 480px) { .actions { flex-direction: column-reverse; } .actions .btn { width: 100%; justify-content: center; } }
 </style>

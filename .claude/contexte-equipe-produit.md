@@ -1,4 +1,4 @@
-# Contexte commun de l'équipe produit de Compta PME
+# Contexte commun de l'équipe produit de TaCompta
 
 Ce fichier est lu en entier par les agents de l'équipe produit (`eleve-testeur`, `architecte-navigation`,
 `mobile-dabord`, `redacteur-interface`, `accessibilite-inclusion`, `motivation-apprentissage`, `marketing-digital`,
@@ -7,7 +7,7 @@ font foi. En cas de contradiction, ce sont eux qui l'emportent.
 
 ## 1. Le produit
 
-Compta PME est un logiciel de comptabilité en partie double (plan comptable suisse) conçu pour l'enseignement
+TaCompta est un logiciel de comptabilité en partie double (plan comptable suisse) conçu pour l'enseignement
 professionnel. L'ambition de l'enseignant est d'en faire le meilleur logiciel comptable pour l'enseignement, de
 niveau professionnel, séparé de la partie théorie, utilisable par d'autres enseignants pour distribuer leurs propres
 exercices (y compris avec des énoncés papier). Il trouve la présentation actuelle trop froide et souhaite une

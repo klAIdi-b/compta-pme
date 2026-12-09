@@ -25,11 +25,11 @@
 
 <style>
   .barre { display: inline-flex; height: 10px; border-radius: var(--r-1); overflow: hidden; background: var(--c-bordure-2); vertical-align: middle; }
-  .barre.sombre { background: rgba(255, 255, 255, 0.28); }
+  .barre.sombre { background: color-mix(in srgb, var(--c-lateral-texte) 28%, transparent); }
   .juste { background: var(--c-ok); }
-  .juste-solution { background: repeating-linear-gradient(135deg, var(--c-ok) 0 3px, #b7d8c2 3px 6px); }
-  .revoir { background: var(--c-accent); }
-  .saisie { background: #8fa9c4; }
-  .neutre { background: #8fa9c4; }
-  .sombre .neutre { background: var(--c-selection); }
+  .juste-solution { background: repeating-linear-gradient(135deg, var(--c-ok) 0 3px, var(--c-ok-fond) 3px 6px); }
+  .revoir { background: var(--c-erreur); }
+  .saisie { background: var(--c-bordure); }
+  .neutre { background: var(--c-bordure); }
+  .sombre .neutre { background: var(--c-lateral-marque); }
 </style>

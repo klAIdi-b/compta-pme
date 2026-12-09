@@ -23,6 +23,7 @@
   import ChampMontant from '../composants/ChampMontant.svelte';
   import PieceVue from '../composants/PieceVue.svelte';
   import BilanVivant from '../composants/BilanVivant.svelte';
+  import LigneEquilibre from '../composants/LigneEquilibre.svelte';
   import { chapitrePourComptes } from '../../data/theorie-index';
   import { comptesDeLEtape, etapesBouclement, etapesSaisies } from '../../engine/guide-bouclement';
 
@@ -491,12 +492,6 @@
   );
 
 
-  /** Largeur d'un plateau de la balance, en pour cent du plus grand total. */
-  function partBalance(x: Centimes): number {
-    const max = Math.max(totalDebit, totalCredit);
-    return max > 0 ? (x / max) * 100 : 0;
-  }
-
   function ecartTexte(x: Centimes) {
     return x > 0 ? `il manque ${m(x)} au crédit` : `il manque ${m(-x)} au débit`;
   }
@@ -740,8 +735,8 @@
             <th class="c-date">Date</th>
             <th class="c-piece">Pièce</th>
             <th>Libellé</th>
-            <th class="c-compte">Compte au débit</th>
-            <th class="c-compte">Compte au crédit</th>
+            <th class="c-compte cote-debit">Compte au débit</th>
+            <th class="c-compte cote-credit">Compte au crédit</th>
             <th class="montant c-montant">Montant CHF</th>
             <th style="width:30px"><span class="sr-only">Retirer</span></th>
           </tr>
@@ -758,8 +753,8 @@
               {:else}
                 <td></td><td></td><td></td>
               {/if}
-              <td data-etiquette="Compte au débit" class="t-compte"><ChampCompte id={`debit-${l.cle}`} libelle={`Compte au débit, ligne ${i + 1}`} {comptes} bind:valeur={l.debit} /></td>
-              <td data-etiquette="Compte au crédit" class="t-compte"><ChampCompte id={`credit-${l.cle}`} libelle={`Compte au crédit, ligne ${i + 1}`} {comptes} bind:valeur={l.credit} aligne="droite" /></td>
+              <td data-etiquette="Compte au débit" class="t-compte saisie-debit"><ChampCompte id={`debit-${l.cle}`} libelle={`Compte au débit, ligne ${i + 1}`} {comptes} bind:valeur={l.debit} /></td>
+              <td data-etiquette="Compte au crédit" class="t-compte saisie-credit"><ChampCompte id={`credit-${l.cle}`} libelle={`Compte au crédit, ligne ${i + 1}`} {comptes} bind:valeur={l.credit} aligne="droite" /></td>
               <td data-etiquette="Montant CHF" class="t-montant"><ChampMontant id={`montant-${l.cle}`} libelle={`Montant, ligne ${i + 1}`} bind:valeur={l.montant} /></td>
               <td>
                 {#if lignes.length > 1}
@@ -806,31 +801,31 @@
       {/if}
 
       <div class="equilibre" data-visite="equilibre">
-        <!-- Balance débit / crédit : les deux plateaux se rejoignent quand l'écriture est équilibrée. -->
+        <!-- Ligne d'équilibre (direction « Partie double », 08.12.2026) : débit à gauche, crédit à droite, la part qui
+             manque en pointillé. Le texte de #raison-validation reste la source pour les lecteurs d'écran. -->
         <div class="plateaux">
-          <div class="plateau">
-            <span class="lib-plateau">Total au débit</span>
-            <b class="num somme">{m(totalDebit)}</b>
-            <span class="jauge" aria-hidden="true"><i style:width={`${partBalance(totalDebit)}%`}></i></span>
-          </div>
-          <div class="etat-equilibre" aria-live="polite" id="raison-validation">
-            {#if equilibree}
-              <span class="ok equilibree">Écriture équilibrée</span>
-            {:else if utiles.length && !incomplete}
-              <div class="ecart">{raison}</div>
-            {:else}
-              <span class="attente">{raison}</span>
-            {/if}
-          </div>
-          <div class="plateau credit">
-            <span class="lib-plateau">Total au crédit</span>
-            <b class="num somme">{m(totalCredit)}</b>
-            <span class="jauge" aria-hidden="true"><i style:width={`${partBalance(totalCredit)}%`}></i></span>
-          </div>
+          <LigneEquilibre gauche="Total au débit" droite="Total au crédit" montantGauche={totalDebit} montantDroite={totalCredit}>
+            {#snippet verdict()}
+              <span class="verdict-eq" aria-hidden="true">
+                {#if equilibree}
+                  <span class="eq-ok">{@render picto('succes')}Écriture équilibrée</span>
+                {:else if utiles.length && !incomplete && ecart !== 0}
+                  <span class="eq-manque">{@render picto('information')}<span>Il manque <b class="num" class:au-debit={ecart < 0}>{m(Math.abs(ecart))}</b> {ecart > 0 ? 'au crédit' : 'au débit'}</span></span>
+                {/if}
+              </span>
+            {/snippet}
+          </LigneEquilibre>
         </div>
         <div class="boutons">
           <button class="btn" onclick={reinitialiser}>Annuler</button>
           <button class="btn btn-principal" disabled={!equilibree} aria-describedby="raison-validation" onclick={valider}>{editionId ? 'Enregistrer la modification' : "Valider l'écriture"}</button>
+        </div>
+        <div class="etat-equilibre" aria-live="polite" id="raison-validation">
+          {#if equilibree}
+            <span class="sr-only">L'écriture est équilibrée, vous pouvez la valider.</span>
+          {:else}
+            <span class="raison-texte">{raison}</span>
+          {/if}
         </div>
       </div>
       {#if pieceDejaSaisie}
@@ -1063,7 +1058,7 @@
   .colonne-principale.rapide :global(.message.hors-enonce) { order: -2; }
   .interrupteur { display: flex; gap: var(--e-1); margin: 0 0 var(--e-3); }
   .seg { font: inherit; font-size: var(--t-14); padding: 0 var(--e-3); min-height: 36px; border: 1px solid var(--c-bordure-2); border-radius: 999px; background: var(--c-fond); color: var(--c-texte-2); cursor: pointer; }
-  .seg[aria-pressed='true'] { background: var(--c-structure); color: #fff; border-color: var(--c-structure); }
+  .seg[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); border-color: var(--c-action); }
   @media (max-width: 820px) { .interrupteur { display: none; } }
   .filtres-journal { display: flex; gap: var(--e-2); flex-wrap: wrap; align-items: center; padding: 0 16px 12px; }
   .filtres-journal .champ { width: auto; }
@@ -1084,11 +1079,11 @@
   .historique .quand { color: var(--c-texte-2); min-width: 130px; }
   .saisie td { padding: 5px 6px; border-bottom: none; }
   .saisie tbody tr:hover td { background: none; }
-  .operation-courante { padding: 12px 18px; background: #f3f8fd; border-bottom: 1px solid var(--c-bordure-3); line-height: 1.45; }
+  .operation-courante { padding: 12px 18px; background: var(--c-zebra); border-bottom: 1px solid var(--c-bordure-3); line-height: 1.45; }
   .bascule-piece { margin-left: 10px; font-size: var(--t-13); }
   .etapes-b { list-style: none; margin: 8px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; font-size: var(--t-13); }
   .etapes-b button {
-    font: inherit; cursor: pointer; padding: 3px 10px; border-radius: 999px; background: #fff;
+    font: inherit; cursor: pointer; padding: 3px 10px; border-radius: 999px; background: var(--c-fond);
     border: 1px solid var(--c-bordure-2); color: var(--c-texte-2);
   }
   .etapes-b button:hover { border-color: var(--c-structure); color: var(--c-structure); }
@@ -1096,17 +1091,17 @@
   .etapes-b button.faite { background: var(--c-ok-fond); border-color: transparent; color: var(--c-ok); }
   .sens-b { margin-top: 6px; font-size: var(--t-14); }
   .sens-b summary { cursor: pointer; color: var(--c-structure); font-weight: bold; font-size: var(--t-13); }
-  .sens-b p { margin: 6px 0 0; padding: 8px 12px; background: #fff; border-left: 3px solid var(--c-accent); border-radius: var(--r-1); }
+  .sens-b p { margin: 6px 0 0; padding: 8px 12px; background: var(--c-fond); border-left: 3px solid var(--c-accent); border-radius: var(--r-1); }
   .coche { display: inline-block; min-width: 0; margin-right: 4px; }
   .coche:empty { margin-right: 0; }
-  .aide-b { margin-top: 8px; padding: 8px 12px; background: #fff; border-left: 3px solid var(--c-structure); border-radius: var(--r-1); font-size: var(--t-14); }
+  .aide-b { margin-top: 8px; padding: 8px 12px; background: var(--c-fond); border-left: 3px solid var(--c-trait-fort); border-radius: var(--r-1); font-size: var(--t-14); }
   .aide-lien { display: inline-block; margin-top: 8px; font-size: var(--t-13); font-weight: bold; }
   .zone-piece { padding: 14px 18px; background: var(--c-fond-2); border-bottom: 1px solid var(--c-bordure-3); max-height: 420px; overflow-y: auto; }
   .grille-saisie { min-width: 0; }
   .ajout-ligne { display: flex; align-items: center; gap: 14px; padding: 2px 14px 12px; flex-wrap: wrap; font-size: var(--t-13); }
   .btn-ajout {
-    font: inherit; font-weight: bold; font-size: var(--t-13); color: var(--c-structure); background: #fff; cursor: pointer;
-    border: 1px dashed var(--c-structure); border-radius: var(--r-2); padding: 6px 12px;
+    font: inherit; font-weight: bold; font-size: var(--t-13); color: var(--c-structure); background: var(--c-fond); cursor: pointer;
+    border: 1px dashed var(--c-bordure); border-radius: var(--r-2); padding: 6px 12px;
   }
   .btn-ajout:hover { background: var(--c-survol); border-style: solid; }
   /* Grand écran : la pièce justificative à côté de la grille de saisie. */
@@ -1120,19 +1115,18 @@
   .retirer:hover { color: var(--c-negatif); }
   .saisie { box-shadow: var(--ombre-relief); border-radius: var(--r-3); }
   .equilibre {
-    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
-    padding: 14px 18px; border-top: 1px solid var(--c-bordure-3);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3) var(--e-5);
+    padding: var(--e-4) 18px; border-top: 1px solid var(--c-bordure-3);
   }
-  .plateaux { flex: 1; min-width: 320px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; }
-  .plateau { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .plateau.credit { align-items: flex-end; text-align: right; }
-  .lib-plateau { font-size: var(--t-13); color: var(--c-texte-2); }
-  .somme { font-size: var(--t-20); color: var(--c-texte); }
-  .jauge { display: flex; width: 100%; height: 6px; border-radius: var(--r-1); background: var(--c-bordure-3); overflow: hidden; }
-  .credit .jauge { justify-content: flex-end; }
-  .jauge i { display: block; height: 100%; border-radius: var(--r-1); background: var(--c-structure); transition: width 0.2s ease; }
-  .etat-equilibre { text-align: center; max-width: 300px; }
-  .attente { color: var(--c-texte-2); font-size: var(--t-14); }
+  .plateaux { grid-column: 1 / -1; min-width: 0; }
+  .verdict-eq { display: inline-flex; font-size: var(--t-14); font-weight: 600; }
+  .verdict-eq :global(svg) { width: 18px; height: 18px; flex: none; }
+  .eq-ok, .eq-manque { display: inline-flex; align-items: center; gap: var(--e-2); text-align: left; }
+  .eq-ok { color: var(--c-succes); }
+  .eq-manque { color: var(--c-texte); }
+  .eq-manque b { color: var(--c-credit-texte); }
+  .eq-manque b.au-debit { color: var(--c-debit-texte); }
+  .etat-equilibre { grid-row: 2; grid-column: 1; font-size: var(--t-13); color: var(--c-texte-2); min-width: 0; }
   .verdict { margin-bottom: 16px; scroll-margin-top: var(--e-3); }
   .verdict:empty { margin-bottom: 0; }
   .verdict .message b { font-weight: var(--graisse-fort); }
@@ -1141,9 +1135,7 @@
   .verdict .solution { margin-left: 0; }
   .verdict .solution-detail { margin-top: 10px; color: var(--c-texte); border-radius: var(--r-1); }
   .ecritures-validees { margin-top: 16px; }
-  .equilibree { display: inline-block; padding: 6px 12px; border-radius: var(--r-3); background: var(--c-ok-fond); }
-  .ecart { border-left: 4px solid var(--c-erreur); padding: 5px 10px; color: var(--c-erreur); font-weight: var(--graisse-moyen); background: var(--c-erreur-fond); border-radius: var(--r-2); font-size: var(--t-14); text-align: left; }
-  .boutons { display: flex; gap: 8px; flex: none; }
+  .boutons { display: flex; gap: 8px; flex: none; grid-row: 2; grid-column: 2; }
   .erreurs { margin: 0 14px 10px; }
   .aide-clavier { font-size: var(--t-12); color: var(--c-texte-2); padding: 0 18px 12px; }
 
@@ -1156,7 +1148,7 @@
   .boutons-ecriture { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
   .action-ecr {
     font: inherit; font-size: var(--t-13); font-weight: var(--graisse-moyen); padding: 0 8px; min-height: 30px; border-radius: var(--r-2); cursor: pointer;
-    background: #fff; color: var(--c-structure); border: 1px solid var(--c-bordure); text-align: center;
+    background: var(--c-fond); color: var(--c-structure); border: 1px solid var(--c-bordure); text-align: center;
   }
   .action-ecr:hover { background: var(--c-survol); border-color: var(--c-structure); }
   .action-ecr.supprimer { color: var(--c-negatif); }
@@ -1167,12 +1159,13 @@
   /* Débit et crédit : un filet vertical sépare les deux colonnes, comme dans un livre comptable. */
   .journal .col-debit { border-left: 1px solid var(--c-bordure-2); }
   .journal .col-credit { border-left: 1px solid var(--c-bordure-2); border-right: 1px solid var(--c-bordure-2); }
-  .journal th.col-debit, .journal th.col-credit { color: var(--c-structure); }
+  .journal th.col-debit { color: var(--c-debit-texte); box-shadow: inset 0 -3px 0 var(--c-debit); }
+  .journal th.col-credit { color: var(--c-credit-texte); box-shadow: inset 0 -3px 0 var(--c-credit); }
   .etiq-mobile { display: none; }
   tr.modifiable { cursor: pointer; }
   .formative-fin { border-left: 4px solid var(--c-ok); }
   .formative-fin p { margin: 0; }
-  .action-ecr.supprimer:hover { background: #fdf2f4; border-color: var(--c-negatif); }
+  .action-ecr.supprimer:hover { background: var(--c-erreur-fond); border-color: var(--c-negatif); }
   /* Écran étroit : le tableau défile plutôt que de couper les colonnes. */
   .defilement { overflow-x: auto; }
   .defilement .journal { min-width: 720px; }
@@ -1192,14 +1185,14 @@
     .j-actions { width: 100px; }
     .journal td, .journal th { padding-left: 6px; padding-right: 6px; }
   }
-  tr.annulee td { color: #7a8591; }
+  tr.annulee td { color: var(--c-texte-2); }
   .barre { text-decoration: line-through; }
   .statut { font-size: var(--t-12); font-weight: var(--graisse-fort); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-1); }
   .statut:not(:empty)::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .statut.juste { color: var(--c-succes); background: var(--c-succes-fond); }
-  .statut.juste-solution { color: var(--c-texte-2); background: #eef2f6; border: 1px dashed var(--c-succes); white-space: normal; line-height: 1.25; }
+  .statut.juste-solution { color: var(--c-texte-2); background: var(--c-fond-2); border: 1px dashed var(--c-succes); white-space: normal; line-height: 1.25; }
   .statut.revoir { color: var(--c-erreur); background: var(--c-erreur-fond); }
-  .statut.neutre { color: var(--c-texte-2); background: #eef2f6; }
+  .statut.neutre { color: var(--c-texte-2); background: var(--c-fond-2); }
   tr.ligne-retour td { padding-top: 0; }
   .retour { padding: 7px 12px; background: var(--c-erreur-fond); border-left: 4px solid var(--c-erreur); font-size: var(--t-13); border-radius: var(--r-2); }
   .retour.neutre { background: var(--c-fond-2); border-left-color: var(--c-bordure); color: var(--c-texte-2); }
@@ -1228,6 +1221,9 @@
   .c-date { width: 104px; }
   .c-piece { width: 56px; }
   .c-compte { width: 210px; }
+  /* Code couleur des côtés : filet sarcelle au débit, prune au crédit, sur le champ et son étiquette. */
+  .saisie-debit :global(.champ) { border-left: 4px solid var(--c-debit); }
+  .saisie-credit :global(.champ) { border-left: 4px solid var(--c-credit); }
   .c-montant { width: 118px; }
 
   @media (max-width: 1440px) {
@@ -1251,10 +1247,12 @@
     .grille-saisie td { display: block; padding: 0; border: 0; width: auto; }
     .grille-saisie td:empty { display: none; }
     .grille-saisie td[data-etiquette]::before { content: attr(data-etiquette); display: block; font-size: var(--t-12); font-weight: 600; color: var(--c-texte-2); margin-bottom: 4px; }
+    .grille-saisie td.saisie-debit[data-etiquette]::before { color: var(--c-debit-texte); }
+    .grille-saisie td.saisie-credit[data-etiquette]::before { color: var(--c-credit-texte); }
     .grille-saisie td.t-libelle, .grille-saisie td.t-compte { grid-column: 1 / -1; }
-    .plateaux { min-width: 0; width: 100%; grid-template-columns: 1fr 1fr; }
-    .etat-equilibre { grid-column: 1 / -1; grid-row: 2; max-width: none; text-align: left; }
-    .boutons { width: 100%; }
+    .equilibre { grid-template-columns: minmax(0, 1fr); }
+    .etat-equilibre { grid-column: 1; grid-row: 2; }
+    .boutons { width: 100%; grid-column: 1; grid-row: 3; }
     .boutons .btn { flex: 1; }
   }
   /* Téléphone : chaque écriture validée devient une fiche, sans défilement horizontal. */
@@ -1279,5 +1277,7 @@
     .journal .actions { flex: 1 1 auto; margin-top: 6px; }
     .journal .t-retour { flex: 1 1 100%; margin-bottom: 8px; }
     .etiq-mobile { display: inline; color: var(--c-texte-2); font-size: var(--t-13); margin-right: 4px; }
+    .col-debit .etiq-mobile { color: var(--c-debit-texte); font-weight: 650; }
+    .col-credit .etiq-mobile { color: var(--c-credit-texte); font-weight: 650; }
   }
 </style>

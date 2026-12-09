@@ -932,7 +932,7 @@
   section { margin-bottom: 14px; }
   .petit { font-size: var(--t-13); }
   .fil { display: flex; gap: 16px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-  .revision-jour { border: 1px solid #f1c9b3; background: linear-gradient(135deg, #fff 0%, var(--c-orange-doux) 100%); margin-bottom: 8px; }
+  .revision-jour { border: 1px solid var(--c-credit-pale); background: var(--c-orange-doux); margin-bottom: 8px; }
   .ligne-revision { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .ligne-revision p { margin: 4px 0 0; max-width: 60ch; }
   .echeance { font-weight: normal; color: var(--c-texte-2); }
@@ -943,15 +943,15 @@
   .grille-envoi label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); }
   @media (max-width: 700px) { .grille-envoi { grid-template-columns: 1fr; } }
   .piece-a-classer {
-    margin: 12px 0 16px; padding: 16px 18px; background: #fff; border: 1px solid #d5dce5; border-left: 5px solid var(--c-structure);
+    margin: 12px 0 16px; padding: 16px 18px; background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-left: 5px solid var(--c-trait-fort);
     border-radius: var(--r-3); box-shadow: var(--ombre-carte); font-size: var(--t-17); font-weight: 600; cursor: grab; max-width: 70ch;
   }
   .classeurs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .classeur {
     font: inherit; font-weight: 600; min-height: 84px; padding: 12px; border-radius: var(--r-3); cursor: pointer; text-align: center;
-    background: var(--c-bleu-doux); color: var(--c-structure); border: 2px dashed #a9bfd6;
+    background: var(--c-bleu-doux); color: var(--c-structure); border: 2px dashed var(--c-debit);
   }
-  .classeur[aria-checked='true'] { background: var(--c-structure); color: #fff; border-style: solid; border-color: var(--c-structure); }
+  .classeur[aria-checked='true'] { background: var(--c-action); color: var(--c-sur-action); border-style: solid; border-color: var(--c-action); }
   .classeur:disabled { cursor: default; opacity: 0.85; }
   @media (max-width: 700px) { .classeurs { grid-template-columns: 1fr 1fr; } }
   .projection .corps-carte { padding: 28px 32px; }
@@ -968,12 +968,12 @@
   .exemple-lecon { margin: 12px 0; padding: 14px 16px; background: var(--c-bleu-doux); border-radius: var(--r-3); }
   .exemple-lecon p { font-size: var(--t-15); margin-bottom: 8px; }
   .exemple-lecon ul { margin: 0; padding-left: 20px; line-height: 1.6; }
-  .exemple-lecon table { background: #fff; border-radius: var(--r-3); overflow: hidden; }
+  .exemple-lecon table { background: var(--c-fond); border-radius: var(--r-3); overflow: hidden; }
   .etiquette-ex { font-size: var(--t-12) !important; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-structure); margin-bottom: 4px !important; }
   .defile-lecon { overflow-x: auto; border-radius: var(--r-3); }
   .sommaire-lecon { margin: 12px 0 4px; padding: 12px 16px; background: var(--c-fond-tete); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); max-width: 76ch; }
   .sommaire-lecon ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; line-height: 1.7; }
-  .sommaire-lecon a { color: var(--c-structure); text-underline-offset: 3px; }
+  .sommaire-lecon a { display: block; min-height: 24px; padding-block: 2px; line-height: 1.5; color: var(--c-structure); text-underline-offset: 3px; } /* cible de 24 px au moins */
   .partie { scroll-margin-top: 12px; }
   .definitions { margin: 12px 0; padding: 12px 16px; border-left: 4px solid var(--c-structure); background: var(--c-fond-tete); border-radius: var(--r-2); display: grid; gap: 6px; }
   .definitions div { display: block; }
