@@ -5,6 +5,16 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Charte commune Geist (demande du 10.12.2026, maquette validée le 10.12.2026 : `identite-geist.html`, sources
+  `docs/identite-geist/` ; remplace « Partie double »). Étapes 1 (charte, polices Geist et Geist Mono, logo « ta »
+  + étiquette « COMPTA »), 2 (maquette autonome) et 3 (accueil et interface, compteur « sans-faute d'affilée » en
+  entraînement seulement, `src/engine/serie.ts`) commitées sur `apercu` et publiées sur `/apercu/`, non fusionnées.
+  À décider : disposition de l'écran d'exercice de la maquette (opérations à gauche, bilan à droite), gardée telle
+  quelle faute de place pour la barre latérale ; libellé du compteur ; carte « Votre progression » (notions
+  « réussie une fois » ou « confirmée ») face à la carte « Apprendre » qui compte aussi les notions à raviver ;
+  « Prochaine étape » vers la théorie ou vers Apprendre. Petits défauts relevés : focus invisible sur `main`,
+  focus perdu après la visite guidée, logo de 22 px de haut, cibles de 34 px au toucher au journal, Geist Mono
+  appliqué à quelques phrases de l'accueil, vide sous le programme à 1280 px.
 - TaCompta, direction « Partie double » (demande du 08.12.2026 ; maquettes `partie-double.html` et
   `tacompta-variantes.html` ; direction, mode sombre adouci, police Bricolage Grotesque, Helvetica dans les PDF et
   adaptation des deux tests d'écran au nom acceptés le 08.12.2026). Étape A (thème, code couleur des côtés, ligne
