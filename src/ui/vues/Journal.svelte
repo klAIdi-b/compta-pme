@@ -663,7 +663,7 @@
         </p>
       </section>
     {:else}
-    <section class="carte saisie" aria-label="Nouvelle écriture" data-visite="saisie">
+    <section class="carte saisie manipulable" aria-label="Nouvelle écriture" data-visite="saisie">
       <h2>{editionId ? `Modification de la pièce ${piece}` : 'Nouvelle écriture'}</h2>
       {#if etapeCourante}
         {@const rang = etapes.indexOf(etapeCourante) + 1}
@@ -1113,7 +1113,8 @@
     border: none; background: none; color: var(--c-texte-2); font-size: var(--t-17); line-height: 1; cursor: pointer; padding: 6px 4px;
   }
   .retirer:hover { color: var(--c-negatif); }
-  .saisie { box-shadow: var(--ombre-relief); border-radius: var(--r-3); }
+  /* Carte qu'on manipule : bordure encre et ombre décalée (.manipulable, theme.css). */
+  .saisie { border-radius: var(--r-3); }
   .equilibre {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3) var(--e-5);
     padding: var(--e-4) 18px; border-top: 1px solid var(--c-bordure-3);
@@ -1214,14 +1215,14 @@
   }
   .enonce li button:hover { background: var(--c-zebra); }
   .enonce li.courante button { background: var(--c-selection); }
-  .no { font-weight: bold; color: var(--c-structure); }
+  .no { font-weight: bold; color: var(--c-structure); font-family: var(--police-mono); font-variant-numeric: tabular-nums; }
   .enonce li.bouclement { display: grid; grid-template-columns: 26px 1fr; gap: 2px 4px; padding: 9px 14px; font-style: italic; }
   .etat { grid-column: 2; font-size: var(--t-12); color: var(--c-texte-2); }
 
   .c-date { width: 104px; }
   .c-piece { width: 56px; }
   .c-compte { width: 210px; }
-  /* Code couleur des côtés : filet sarcelle au débit, prune au crédit, sur le champ et son étiquette. */
+  /* Code couleur des côtés : filet vert pétrole au débit, prune au crédit, sur le champ et son étiquette. */
   .saisie-debit :global(.champ) { border-left: 4px solid var(--c-debit); }
   .saisie-credit :global(.champ) { border-left: 4px solid var(--c-credit); }
   .c-montant { width: 118px; }

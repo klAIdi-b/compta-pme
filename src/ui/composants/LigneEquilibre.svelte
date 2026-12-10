@@ -1,6 +1,6 @@
 <!--
   Ligne d'équilibre (direction « Partie double », maquette partie-double.html validée le 08.12.2026) : une barre partagée,
-  débit ou actif à gauche en sarcelle, crédit ou passif à droite en prune, axe central ; la part qui manque d'un côté est
+  débit ou actif à gauche en vert pétrole, crédit ou passif à droite en prune, axe central ; la part qui manque d'un côté est
   dessinée en pointillé. Les deux totaux sont écrits ; le verdict du milieu est un texte (jamais la couleur seule).
   La barre est décorative pour les lecteurs d'écran : le texte des totaux et le verdict portent le sens.
 -->

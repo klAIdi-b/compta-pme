@@ -60,7 +60,7 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
 - Svelte 5, Vite, TypeScript strict, Vitest. Pas de bibliothèque d'interface, pas de routeur.
 - Dépendances admises : `jspdf`, `jspdf-autotable`, `qrcode-generator`, `pdfjs-dist` (version « legacy », import
   d'un énoncé PDF, accord du 29.11.2026, exclue du cache hors ligne) (chargées à la demande),
-  `@fontsource-variable/inter`, `@fontsource-variable/bricolage-grotesque` (titres, accord du 08.12.2026). Toute autre dépendance doit être justifiée et acceptée.
+  `@fontsource-variable/geist`, `@fontsource-variable/geist-mono` (charte du 10.12.2026). Toute autre dépendance doit être justifiée et acceptée.
 - `src/engine/` : moteur pur (aucun import d'interface ni du DOM), entièrement testé dans `tests/`.
   `src/ui/` : composants Svelte. `src/io/` : fichiers, localStorage. `src/data/` : plan, exercices, contenus.
 - Montants en centimes entiers, jamais de flottants. Affichage `1'234.50`, dates `JJ.MM.AAAA`, monnaie CHF.
@@ -151,8 +151,9 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   logiciel (paliers par notion, carte de progression, écritures trouvées sans la solution, défi de classe projeté).
   Interdits : points, badges à collectionner, classement individuel, mascotte, récompense du temps ou des clics.
   Rien en ligne, aucun effet sur la note. Seul classement : entre groupes, dans le simulateur.
-- Inspiration : logiciels suisses (Banana, Abacus, bexio). Charte « Partie double » (validée le 08.12.2026 : encre,
-  débit et actif en sarcelle, crédit et passif en prune, mode sombre adouci), polices Inter et Bricolage Grotesque, tailles et rayons par
+- Inspiration : logiciels suisses (Banana, Abacus, bexio). Charte commune à la famille de sites (validée le 10.12.2026,
+  maquette `identite-geist.html` : papier, encre, vert pétrole pour la marque, le débit et l'actif, prune pour le crédit
+  et le passif, étiquettes penchées, ombre décalée), Geist et Geist Mono (montants), tailles et rayons par
   variables, exceptions de l'accueil : `.claude/rules/interface.md`. WCAG AA ; ordinateur, tablette, téléphone,
   projecteur. Aucun émoji.
 - Espaces : Comptabilité (Mes dossiers, Exercices, Comme en entreprise, Évaluation ; « Comme en entreprise » : exercices

@@ -440,7 +440,7 @@
   .badge-sorties.avec { background: var(--c-avert-fond); color: var(--c-avert); }
   .eleve { color: var(--c-texte-2); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
   .initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-zebra); border: 1px solid var(--c-bordure-2); color: var(--c-encre); display: grid; place-items: center; font-weight: bold; font-size: var(--t-12); text-transform: uppercase; }
-  .lateral { background: var(--c-nuit); color: var(--c-lateral-texte); padding: 14px 12px; overflow-y: auto; gap: 2px; }
+  .lateral { background: var(--c-lateral-fond); color: var(--c-lateral-texte); border-right: 1px solid var(--c-bordure-2); padding: 14px 12px; overflow-y: auto; gap: 2px; }
   .rubrique { font-size: var(--t-12); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-lateral-2); padding: 16px 10px 8px; }
   .rubrique:first-child { padding-top: 4px; }
   .rubrique { padding-top: 12px; padding-bottom: 4px; }
@@ -472,7 +472,7 @@
     background: transparent; color: var(--c-lateral-texte); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 35%, transparent);
   }
   .action-lateral:hover { background: color-mix(in srgb, var(--c-lateral-texte) 8%, transparent); }
-  .action-lateral.principale { background: var(--c-lateral-texte); border-color: var(--c-lateral-texte); color: var(--c-nuit); font-weight: bold; }
+  .action-lateral.principale { background: var(--c-lateral-texte); border-color: var(--c-lateral-texte); color: var(--c-lateral-fond); font-weight: bold; }
   .action-lateral.principale:hover { background: var(--c-lateral-lien); }
   .rappel-export { margin: 0 2px 4px; font-size: var(--t-12); line-height: 1.35; color: var(--c-lateral-2); }
   .rappel-export.a-faire { color: var(--c-lateral-texte); border-left: 3px solid var(--c-lateral-alerte); padding-left: 7px; }
@@ -510,8 +510,9 @@
     }
     .bouton-menu .trait::before { position: absolute; top: -6px; left: 0; }
     .bouton-menu .trait::after { position: absolute; top: 6px; left: 0; }
-    /* Téléphone : le logo seul ; le nom reste lu par les lecteurs d'écran. */
-    .logo :global(.nom-marque) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* Téléphone : le monogramme seul (étiquette verte « ta ») ; le nom reste lu par les lecteurs d'écran. */
+    .logo :global(.nom-marque) { display: none; }
+    .logo :global(.monogramme) { display: inline-block; }
     .badge-niveau { display: none; }
     .lateral {
       position: fixed; top: 64px; bottom: 0; left: 0; width: min(300px, 86vw); z-index: 40; transform: translateX(-102%);

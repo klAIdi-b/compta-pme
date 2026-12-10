@@ -60,7 +60,7 @@
     border-radius: 8px; font-size: var(--t-12); font-weight: 600; padding: 4px 8px; display: flex; justify-content: space-between;
     align-items: center; gap: var(--e-2); min-height: 26px; flex: var(--part) 1 0; transition: flex-grow 0.7s ease 0.9s, box-shadow 0.3s ease 0.9s; overflow: hidden; white-space: nowrap;
   }
-  /* Mêmes teintes que le « Bilan en direct » du journal : actif en sarcelle, passif en prune. */
+  /* Mêmes teintes que le « Bilan en direct » du journal : actif en vert pétrole, passif en prune. */
   .ac { background: var(--masse-s1); color: var(--sur-masse-s1); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
   .ai { background: var(--masse-s2); color: var(--sur-masse-s2); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
   .ct { background: var(--c-credit-pale); color: var(--c-credit-texte); box-shadow: inset 0 0 0 1px var(--c-credit); }

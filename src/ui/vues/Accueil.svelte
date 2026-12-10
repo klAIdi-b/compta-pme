@@ -1135,7 +1135,7 @@
   .tete-page { margin-bottom: var(--e-5); }
   .tete-page h1 { font-size: var(--t-26); max-width: none; }
   .surtitre { margin: 0 0 10px; font-size: var(--t-13); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-credit-texte); }
-  .hero h1, .premier h1 { font-size: var(--t-titre); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; max-width: 18ch; }
+  .hero h1, .premier h1 { font-size: var(--t-titre); font-weight: var(--graisse-titre); line-height: 1.04; letter-spacing: var(--interlettrage-titre); max-width: 18ch; }
   /* Premier écran : le texte et une action à gauche, le logiciel en action (ou la reprise) à droite. */
   .premier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--e-6); align-items: center; margin-bottom: var(--e-6); padding-top: var(--e-4); }
   .premier.retour { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
@@ -1165,7 +1165,7 @@
   .pastille.revoir { background: var(--c-erreur); }
   .pastille.saisie { background: var(--c-bordure); }
   .a-exporter { color: var(--c-alerte-texte); font-weight: bold; }
-  .titre-section { font-size: var(--t-26); font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .titre-section { font-size: var(--t-26); font-weight: var(--graisse-titre); letter-spacing: var(--interlettrage-titre); margin: 0; }
   /* Garanties sous les actions du premier écran : des faits vérifiables, pas de publicité. */
   .garanties { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); font-size: var(--t-13); color: var(--c-texte-2); }
   .garanties li { display: flex; align-items: center; gap: 6px; }
@@ -1244,10 +1244,10 @@
   }
 
   /* Pour les enseignants : bandeau à l'encre (prune claire, jamais la prune foncée, sur l'encre). */
-  .enseignants { margin-top: var(--e-7); background: var(--c-nuit); color: var(--c-lateral-texte); border-radius: var(--r-3); padding: var(--e-6); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: var(--e-6); }
+  .enseignants { margin-top: var(--e-7); background: var(--c-lateral-fond); border: 1px solid var(--c-bordure-2); color: var(--c-lateral-texte); border-radius: var(--r-3); padding: var(--e-6); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: var(--e-6); }
   .enseignants .surtitre { color: var(--c-lateral-prune); }
   /* Sur l'encre, le bouton principal s'inverse : papier, texte à l'encre. */
-  .enseignants .btn-principal { background: var(--c-lateral-texte); border-color: var(--c-lateral-texte); color: var(--c-nuit); box-shadow: none; }
+  .enseignants .btn-principal { background: var(--c-lateral-texte); border-color: var(--c-lateral-texte); color: var(--c-lateral-fond); box-shadow: none; }
   .enseignants .btn-principal:hover { background: var(--c-lateral-lien); border-color: var(--c-lateral-lien); }
   .enseignants h2 { color: var(--c-lateral-texte); font-size: var(--t-26); letter-spacing: -0.015em; line-height: 1.15; margin: var(--e-2) 0 var(--e-3); }
   .enseignants .intro { color: var(--c-lateral-lien); margin: 0 0 var(--e-5); }

@@ -1,23 +1,27 @@
-/* Charte visuelle « Partie double » (maquette public/maquettes/partie-double.html, validée par l'enseignant le 08.12.2026) :
-   fond papier, encre, sarcelle pour le débit et l'actif, prune pour le crédit et le passif, titres en Bricolage Grotesque,
-   mode sombre adouci. Elle remplace la palette bleu et orange (historique : docs/historique.md). Les anciens noms de
-   variables sont conservés et pointent sur les nouvelles valeurs ; le design system (tailles, espacements) ne change pas. */
+/* Charte visuelle TaCompta (validée par l'enseignant le 10.12.2026, commune à ses sites ; maquettes de référence
+   docs/identite-geist/) : fond papier, surfaces blanches, encre, vert pétrole pour la marque, le débit et l'actif, prune
+   pour le crédit et le passif, jaune pour les étiquettes de repère, menthe pour les grands chiffres de progression.
+   Une seule famille de polices : Geist pour le texte et les titres, Geist Mono pour les montants et les numéros.
+   Elle remplace la charte « Partie double » du 08.12.2026 (historique : docs/historique.md). Les anciens noms de
+   variables sont conservés et pointent sur les nouvelles valeurs. */
+/* Jeux latins seulement : ils couvrent tout le français (é, è, ç, œ, «, », ’, espace fine, vrai signe moins U+2212).
+   La flèche → (U+2192) n'est dans aucun jeu de Geist : elle vient de la police de secours du système. */
 @font-face {
-  font-family: 'Inter Variable';
+  font-family: 'Geist Variable';
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* Titres (h1, h2, titres de cartes, grand titre de l'accueil), graisses 700 et 800 ; jamais pour un montant. */
+/* Montants, numéros de comptes, d'opérations et de pièces, pourcentages : chiffres tabulaires. */
 @font-face {
-  font-family: 'Bricolage Grotesque Variable';
+  font-family: 'Geist Mono Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
     U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
@@ -25,74 +29,92 @@
   /* Typographie : sept tailles, jamais moins de 12 px. */
   --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-17: 1.0625rem; --t-20: 1.25rem; --t-26: 1.625rem;
   --t-titre: clamp(1.875rem, 1.1rem + 2.6vw, 3rem); /* grand titre de la page d'accueil seulement */
-  --graisse-moyen: 550; --graisse-fort: 650;
+  --graisse-moyen: 550; --graisse-fort: 650; --graisse-titre: 700;
+  /* Interlettrage des titres (maquette : -0.035em pour les grands titres, plus ouvert pour les petits). */
+  --interlettrage-titre: -0.035em; --interlettrage-titre-petit: -0.02em;
   /* Espacements (base 4 px). */
   --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px; --e-7: 48px;
-  /* Rayons : champs et boutons, messages et petits panneaux, cartes, dialogues. */
+  /* Rayons : champs et boutons, messages et petits panneaux, cartes, dialogues ; puis étiquettes, grandes cartes de la
+     maquette et pastilles (boutons arrondis de la maquette, à appliquer écran par écran). */
   --r-1: 10px; --r-2: 12px; --r-3: 14px; --r-4: 16px;
+  --r-etiquette: 6px; --r-5: 20px; --r-pilule: 999px;
   /* Cibles : 40 px à la souris, 44 px au doigt (voir @media pointer: coarse). */
   --h-cible: 40px;
   --rayon: var(--r-3);
   --rayon-petit: var(--r-1);
-  --police: 'Inter Variable', 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto,
+  --police: 'Geist Variable', 'Geist', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto,
     'Helvetica Neue', Arial, sans-serif;
-  --police-titre: 'Bricolage Grotesque Variable', 'Inter Variable', 'Inter', 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system,
-    BlinkMacSystemFont, 'SF Pro Display', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Ancien nom conservé : les titres sont dans la même famille que le texte (Geist 700). */
+  --police-titre: var(--police);
+  --police-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 /* Palette claire. Aussi sur .theme-clair : exceptions de la charte qui restent en clair dans le mode sombre (projection
    du simulateur, page à imprimer). */
 :root, .theme-clair {
   color-scheme: light;
-  /* Encre, papier, surfaces et traits. */
-  --c-encre: #1d1b2f;       /* texte, titres, bouton principal, barre latérale */
-  --c-texte: #1d1b2f;
-  --c-texte-2: #5e596b;
-  --c-fond-page: #faf8f4;   /* papier */
+  /* Encre, papier, surfaces et filets. */
+  --c-encre: #111014;       /* texte, titres, bouton principal */
+  --c-texte: #111014;
+  --c-texte-2: #5e5966;     /* texte secondaire, petites étiquettes */
+  --c-texte-corps: #3f3a47; /* paragraphes d'accompagnement */
+  --c-fond-page: #f5f2ec;   /* papier */
   --c-fond: #ffffff;        /* surfaces : cartes, champs */
-  --c-fond-2: #f3f0ea;
-  --c-fond-tete: #faf8f4;   /* en-têtes de tableaux */
-  --c-zebra: #f6f3ee;       /* lignes alternées */
-  --c-survol: #f1ece4;
-  --c-segments: #efebe4;    /* fond des choix segmentés */
-  --c-bordure: #8a8478;     /* champs et boutons : 3 : 1 au moins sur blanc et sur papier */
-  --c-bordure-survol: #6b6559;
-  --c-bordure-2: #e6e1d8;   /* traits : cartes et tableaux */
-  --c-bordure-3: #efebe4;   /* séparations internes */
-  --c-trait-fort: #1d1b2f;  /* axe de la ligne d'équilibre, séparation actif / passif, doubles traits des totaux */
-  /* Anciens noms : la structure et l'action passent à l'encre, l'accent (focus clavier, rubrique active) à la sarcelle. */
-  --c-structure: #1d1b2f;
-  --c-structure-2: #34314a;
-  --c-action: #1d1b2f;      /* bouton principal */
-  --c-action-fonce: #34314a;
-  --c-action-active: #0f0e1a;
-  --c-sur-action: #faf8f4;  /* texte du bouton principal */
-  --c-accent: #0b7a75;      /* focus clavier, rubrique active */
-  --c-selection: #ddf0ee;
-  --c-bleu-doux: #ddf0ee;   /* fonds d'accent (ancien nom) */
-  --c-orange-doux: #f5e4ef; /* fonds d'accent (ancien nom) */
-  --c-info-fond: #ecf5f4;
-  --c-info-texte: #1d1b2f;
-  /* Code couleur des côtés : débit et actif en sarcelle, crédit et passif en prune. Les mots Débit, Crédit, Actif,
+  --c-fond-2: #eeeae2;      /* pastilles, boutons discrets, champs désactivés */
+  --c-fond-tete: #f5f2ec;   /* en-têtes de tableaux et de cartes */
+  --c-zebra: #f5f2ec;       /* lignes alternées */
+  --c-survol: #eeeae2;
+  --c-segments: #eae5dc;    /* fond des choix segmentés, pied de page */
+  --c-bordure: #8a8495;     /* champs et boutons : 3 : 1 au moins sur blanc et sur papier */
+  --c-bordure-survol: #5e5966;
+  --c-bordure-2: #ddd7cc;   /* filets : cartes et tableaux */
+  --c-bordure-3: #e8e3da;   /* séparations internes, rails des barres d'avancement */
+  --c-bordure-tuile: #d9d3c8; /* tuiles de numéros (opérations) */
+  --c-trait-fort: #111014;  /* axe de la ligne d'équilibre, séparation actif / passif, doubles traits des totaux */
+  /* Anciens noms : la structure et l'action passent à l'encre, l'accent (focus clavier, rubrique active) au vert pétrole. */
+  --c-structure: #111014;
+  --c-structure-2: #3f3a47;
+  --c-action: #111014;      /* bouton principal */
+  --c-action-fonce: #2b2830;
+  --c-action-active: #000000;
+  --c-sur-action: #ffffff;  /* texte du bouton principal */
+  --c-accent: #0b6e5f;      /* focus clavier, rubrique active */
+  --c-selection: #d8f1ec;
+  --c-bleu-doux: #d8f1ec;   /* fonds d'accent (ancien nom) */
+  --c-orange-doux: #f6ddeb; /* fonds d'accent (ancien nom) */
+  --c-info-fond: #eaf6f3;
+  --c-info-texte: #111014;
+  /* Marque : vert pétrole, texte blanc dessus. */
+  --c-marque: #0b6e5f; --c-sur-marque: #ffffff;
+  /* Signatures : jaune des étiquettes « Opération », « Fil rouge », « Nouveau » ; menthe des grands chiffres de
+     progression, toujours en aplat avec contour encre, jamais pour un texte sur fond clair ; étiquette noire. */
+  --c-jaune: #ffd84d; --c-sur-jaune: #111014;
+  --c-menthe: #2fd39a; --c-menthe-contour: #111014;
+  --c-etiquette-noire: #111014; --c-sur-etiquette-noire: #ffffff;
+  /* Code couleur des côtés : débit et actif en vert pétrole, crédit et passif en prune. Les mots Débit, Crédit, Actif,
      Passif restent toujours écrits ; les montants restent à l'encre. */
-  --c-debit: #0b7a75; --c-debit-pale: #ddf0ee; --c-debit-texte: #08625e; --c-sur-debit: #ffffff;
-  --c-credit: #8a3a6e; --c-credit-pale: #f5e4ef; --c-credit-texte: #8a3a6e; --c-sur-credit: #ffffff;
-  --c-debit-fonce: #08625e; --c-credit-fonce: #5e2449;
-  /* Masses du bilan (accueil, bilan en direct) : aplats vifs en clair, aplats sombres teintés en sombre. */
-  --masse-s1: var(--c-debit); --masse-s2: var(--c-debit-fonce); --masse-p1: var(--c-credit); --masse-p2: var(--c-credit-fonce);
+  --c-debit: #0b6e5f; --c-debit-pale: #d8f1ec; --c-debit-texte: #0b6e5f; --c-sur-debit: #ffffff;
+  --c-credit: #7a2457; --c-credit-pale: #f6ddeb; --c-credit-texte: #7a2457; --c-sur-credit: #ffffff;
+  --c-debit-fonce: #0f4c43; --c-credit-fonce: #5c1a41; --c-credit-moyen: #9c3a72;
+  /* Masses du bilan (accueil, bilan en direct) : actifs circulants vert pétrole, immobilisés vert foncé ; dettes à long
+     terme prune moyenne, capitaux propres prune (maquette du 10.12.2026). */
+  --masse-s1: var(--c-debit); --masse-s2: var(--c-debit-fonce); --masse-p1: var(--c-credit-moyen); --masse-p2: var(--c-credit);
   --sur-masse-s1: #ffffff; --sur-masse-s2: #ffffff; --sur-masse-p1: #ffffff; --sur-masse-p2: #ffffff;
   --bord-masse-s: transparent; --bord-masse-p: transparent;
-  /* Barre latérale (encre) : sur l'encre, jamais la prune foncée, la prune claire #E393C6. */
-  --c-nuit: #1d1b2f;
-  --c-lateral-texte: #faf8f4;
-  --c-lateral-2: #a9a3bd;
-  --c-lateral-lien: #dcd8e6;
-  --c-lateral-actif: #2e2c3f;
-  --c-lateral-marque: #5cc8be;
-  --c-lateral-prune: #e393c6;
-  --c-lateral-alerte: #f0b45a;
-  /* Identité TaCompta : « Ta » en prune (prune claire sur l'encre et en sombre), logo compte en T (Marque.svelte). */
-  --c-marque-ta: #8a3a6e;
-  --logo-tuile: #1d1b2f; --logo-trait: #faf8f4; --logo-debit: #5cc8be; --logo-credit: #e393c6;
+  /* Encre en aplat (rares éléments sombres : projection du simulateur, code de partie). Le noir ne remplit jamais une
+     grande surface : la barre latérale et les bandes sont sur fond clair. */
+  --c-nuit: #111014;
+  /* Barre latérale, sur fond clair (même rôle des anciens noms : texte, rubriques, liens, rubrique active, trait). */
+  --c-lateral-fond: #ffffff;
+  --c-lateral-texte: #111014;
+  --c-lateral-2: #5e5966;
+  --c-lateral-lien: #3f3a47;
+  --c-lateral-actif: #d8f1ec;
+  --c-lateral-marque: #0b6e5f;
+  --c-lateral-prune: #7a2457;
+  --c-lateral-alerte: #c98a00;
+  /* Identité TaCompta : « ta » à l'encre, « COMPTA » en blanc dans l'étiquette vert pétrole (Marque.svelte). */
+  --c-marque-ta: #111014;
+  --logo-tuile: var(--c-marque); --logo-trait: var(--c-sur-marque);
   /* Couleurs d'état. */
   --c-succes: #237a3b; --c-succes-fond: #e3f1e6; --c-succes-texte: #124526;
   --c-erreur: #c0283a; --c-erreur-fond: #fbe7ea; --c-erreur-texte: #7a0016; --c-erreur-fonce: #9a1f2e;
@@ -102,71 +124,83 @@
   --c-negatif: #c0283a;
   --c-ok: #237a3b;
   --c-ok-fond: #e3f1e6;
-  /* Ombres : la consultation est à plat ; l'ombre est réservée à ce qui se manipule (saisie, bouton principal) et à ce
-     qui passe au-dessus (listes, dialogues). */
-  --ombre: 0 1px 2px rgba(29, 27, 47, 0.06), 0 1px 3px rgba(29, 27, 47, 0.08);
-  --ombre-relief: 0 1px 2px rgba(29, 27, 47, 0.08), 0 4px 12px rgba(29, 27, 47, 0.07);
+  /* Ombres : légères pour ce qui passe au-dessus (listes, dialogues) ; ombre noire décalée de 8 px avec bordure noire
+     de 2 px pour les cartes qu'on manipule (classe .manipulable). */
+  --ombre: 0 1px 2px rgba(17, 16, 20, 0.06), 0 1px 3px rgba(17, 16, 20, 0.08);
+  --ombre-relief: 0 1px 2px rgba(17, 16, 20, 0.08), 0 4px 12px rgba(17, 16, 20, 0.07);
   --ombre-carte: none;
-  --ombre-haute: 0 10px 30px rgba(29, 27, 47, 0.12), 0 2px 6px rgba(29, 27, 47, 0.06);
-  --ombre-bandeau-bas: 0 -4px 12px rgba(29, 27, 47, 0.08); /* bandeau collé en bas (Étape suivante) */
-  --c-voile: rgba(29, 27, 47, 0.45);
+  --ombre-haute: 0 10px 30px rgba(17, 16, 20, 0.12), 0 2px 6px rgba(17, 16, 20, 0.06);
+  --ombre-bandeau-bas: 0 -4px 12px rgba(17, 16, 20, 0.08); /* bandeau collé en bas (Étape suivante) */
+  --ombre-manipulable: 8px 8px 0 #111014;
+  --c-bord-manipulable: #111014;
+  --c-voile: rgba(17, 16, 20, 0.45);
 }
-/* Mode sombre adouci (maquette du 08.12.2026) : fond anthracite teinté, texte blanc cassé, accents désaturés,
-   élévation par la clarté des surfaces plutôt que par les ombres. Il suit l'appareil, sauf choix « Clair » ou « Sombre »
-   de l'élève (préférence enregistrée, attribut data-theme posé par etat.svelte.ts). Écran seulement : l'impression
-   reste en clair. Les deux blocs ci-dessous portent les mêmes valeurs. */
+/* Mode sombre : fond anthracite légèrement chaud, texte blanc cassé, vert et prune éclaircis et désaturés, élévation par
+   la clarté des surfaces ; l'ombre décalée devient une ombre claire discrète. Il suit l'appareil, sauf choix « Clair »
+   ou « Sombre » de l'élève (préférence enregistrée, attribut data-theme posé par etat.svelte.ts). Écran seulement :
+   l'impression reste en clair. Les deux blocs ci-dessous portent les mêmes valeurs. */
 @media screen {
   :root[data-theme='sombre'] {
     color-scheme: dark;
-    --c-encre: #e2dee9; --c-texte: #e2dee9; --c-texte-2: #aba6b8;
-    --c-fond-page: #1f1e29; --c-fond: #292735; --c-fond-2: #2e2c3a; --c-fond-tete: #2b2937; --c-zebra: #2e2c3a; --c-survol: #34313f;
-    --c-segments: #1f1e29;
-    --c-bordure: #827d92; --c-bordure-survol: #9a95aa; --c-bordure-2: #3b3848; --c-bordure-3: #34313f; --c-trait-fort: #8e899c;
-    --c-structure: #e2dee9; --c-structure-2: #ccc8d8;
-    --c-action: #beb9cc; --c-action-fonce: #ccc8d8; --c-action-active: #d8d4e2; --c-sur-action: #1f1e29;
-    --c-accent: #80bfb7; --c-selection: #253b3b; --c-bleu-doux: #253b3b; --c-orange-doux: #3b2b39; --c-info-fond: #253b3b; --c-info-texte: #e2dee9;
-    --c-debit: #6fafa8; --c-debit-pale: #253b3b; --c-debit-texte: #80bfb7; --c-sur-debit: #1f1e29;
-    --c-credit: #c090b0; --c-credit-pale: #3b2b39; --c-credit-texte: #d3a3c2; --c-sur-credit: #1f1e29;
-    --c-debit-fonce: #5a9690; --c-credit-fonce: #a87a99;
-    --masse-s1: #2c4a49; --masse-s2: #253b3b; --masse-p1: #3b2b39; --masse-p2: #4e3348;
-    --sur-masse-s1: #a6d8d1; --sur-masse-s2: #94ccc5; --sur-masse-p1: #ddb3ce; --sur-masse-p2: #e6c3da;
-    --bord-masse-s: #6fafa8; --bord-masse-p: #c090b0;
-    --c-nuit: #1a1922; --c-lateral-texte: #e2dee9; --c-lateral-2: #a39eb1; --c-lateral-lien: #d3cfdc; --c-lateral-actif: #2e2c3a;
-    --c-lateral-marque: #80bfb7; --c-lateral-prune: #d3a3c2; --c-lateral-alerte: #ddb277;
-    --c-marque-ta: #e393c6; --logo-tuile: #34313f; --logo-trait: #e2dee9; --logo-debit: #80bfb7; --logo-credit: #d3a3c2;
-    --c-succes: #8cc99d; --c-succes-fond: #263829; --c-succes-texte: #cfe9d6;
-    --c-erreur: #ec9ea6; --c-erreur-fond: #402a2f; --c-erreur-texte: #f3c4c9; --c-erreur-fonce: #f3c4c9;
-    --c-avert: #ddb277; --c-avert-fond: #3d3223; --c-avert-trait: #ddb277;
-    --c-negatif: #ec9ea6; --c-ok: #8cc99d; --c-ok-fond: #263829;
+    --c-encre: #f0ece5; --c-texte: #f0ece5; --c-texte-2: #b2aba2; --c-texte-corps: #d5cfc6;
+    --c-fond-page: #1d1b19; --c-fond: #272421; --c-fond-2: #2e2b27; --c-fond-tete: #2b2825; --c-zebra: #2b2825; --c-survol: #34302c;
+    --c-segments: #34302c;
+    --c-bordure: #8c857b; --c-bordure-survol: #b2aba2; --c-bordure-2: #3d3934; --c-bordure-3: #34302c; --c-bordure-tuile: #4a453f; --c-trait-fort: #b2aba2;
+    --c-structure: #f0ece5; --c-structure-2: #dcd6cd;
+    --c-action: #f0ece5; --c-action-fonce: #ddd7ce; --c-action-active: #c9c2b8; --c-sur-action: #1d1b19;
+    --c-accent: #6fc9b6; --c-selection: #1e3631; --c-bleu-doux: #1e3631; --c-orange-doux: #3a2430; --c-info-fond: #1e3631; --c-info-texte: #f0ece5;
+    --c-marque: #0b6e5f; --c-sur-marque: #ffffff;
+    --c-jaune: #ffd84d; --c-sur-jaune: #111014; --c-menthe: #2fd39a; --c-menthe-contour: #111014;
+    --c-etiquette-noire: #f0ece5; --c-sur-etiquette-noire: #1d1b19;
+    --c-debit: #4fae9c; --c-debit-pale: #1e3631; --c-debit-texte: #6fc9b6; --c-sur-debit: #1d1b19;
+    --c-credit: #c9789f; --c-credit-pale: #3a2430; --c-credit-texte: #e3a3c7; --c-sur-credit: #1d1b19;
+    --c-debit-fonce: #3e8c7e; --c-credit-fonce: #a8668a; --c-credit-moyen: #b86f95;
+    --masse-s1: #1f4a42; --masse-s2: #173a34; --masse-p1: #4a2239; --masse-p2: #3a1a2c;
+    --sur-masse-s1: #bfeae0; --sur-masse-s2: #a9ddd1; --sur-masse-p1: #f2c8df; --sur-masse-p2: #ebb9d5;
+    --bord-masse-s: #4fae9c; --bord-masse-p: #c9789f;
+    --c-nuit: #111014;
+    --c-lateral-fond: #272421; --c-lateral-texte: #f0ece5; --c-lateral-2: #b2aba2; --c-lateral-lien: #dcd6cd; --c-lateral-actif: #1e3631;
+    --c-lateral-marque: #6fc9b6; --c-lateral-prune: #e3a3c7; --c-lateral-alerte: #e2b66e;
+    --c-marque-ta: #f0ece5;
+    --c-succes: #8dcb9c; --c-succes-fond: #1f3325; --c-succes-texte: #cfe9d6;
+    --c-erreur: #ee9fa7; --c-erreur-fond: #3e2528; --c-erreur-texte: #f5c9cd; --c-erreur-fonce: #f5c9cd;
+    --c-avert: #e2b66e; --c-avert-fond: #3a2f1e; --c-avert-trait: #e2b66e;
+    --c-negatif: #ee9fa7; --c-ok: #8dcb9c; --c-ok-fond: #1f3325;
     --ombre: none; --ombre-relief: none; --ombre-haute: 0 12px 32px rgba(0, 0, 0, 0.45); --ombre-bandeau-bas: none;
-    --c-voile: rgba(10, 9, 16, 0.6);
+    --ombre-manipulable: 8px 8px 0 rgba(240, 236, 229, 0.14); --c-bord-manipulable: #b2aba2;
+    --c-voile: rgba(8, 7, 6, 0.6);
   }
 }
 @media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme='clair']) {
     color-scheme: dark;
-    --c-encre: #e2dee9; --c-texte: #e2dee9; --c-texte-2: #aba6b8;
-    --c-fond-page: #1f1e29; --c-fond: #292735; --c-fond-2: #2e2c3a; --c-fond-tete: #2b2937; --c-zebra: #2e2c3a; --c-survol: #34313f;
-    --c-segments: #1f1e29;
-    --c-bordure: #827d92; --c-bordure-survol: #9a95aa; --c-bordure-2: #3b3848; --c-bordure-3: #34313f; --c-trait-fort: #8e899c;
-    --c-structure: #e2dee9; --c-structure-2: #ccc8d8;
-    --c-action: #beb9cc; --c-action-fonce: #ccc8d8; --c-action-active: #d8d4e2; --c-sur-action: #1f1e29;
-    --c-accent: #80bfb7; --c-selection: #253b3b; --c-bleu-doux: #253b3b; --c-orange-doux: #3b2b39; --c-info-fond: #253b3b; --c-info-texte: #e2dee9;
-    --c-debit: #6fafa8; --c-debit-pale: #253b3b; --c-debit-texte: #80bfb7; --c-sur-debit: #1f1e29;
-    --c-credit: #c090b0; --c-credit-pale: #3b2b39; --c-credit-texte: #d3a3c2; --c-sur-credit: #1f1e29;
-    --c-debit-fonce: #5a9690; --c-credit-fonce: #a87a99;
-    --masse-s1: #2c4a49; --masse-s2: #253b3b; --masse-p1: #3b2b39; --masse-p2: #4e3348;
-    --sur-masse-s1: #a6d8d1; --sur-masse-s2: #94ccc5; --sur-masse-p1: #ddb3ce; --sur-masse-p2: #e6c3da;
-    --bord-masse-s: #6fafa8; --bord-masse-p: #c090b0;
-    --c-nuit: #1a1922; --c-lateral-texte: #e2dee9; --c-lateral-2: #a39eb1; --c-lateral-lien: #d3cfdc; --c-lateral-actif: #2e2c3a;
-    --c-lateral-marque: #80bfb7; --c-lateral-prune: #d3a3c2; --c-lateral-alerte: #ddb277;
-    --c-marque-ta: #e393c6; --logo-tuile: #34313f; --logo-trait: #e2dee9; --logo-debit: #80bfb7; --logo-credit: #d3a3c2;
-    --c-succes: #8cc99d; --c-succes-fond: #263829; --c-succes-texte: #cfe9d6;
-    --c-erreur: #ec9ea6; --c-erreur-fond: #402a2f; --c-erreur-texte: #f3c4c9; --c-erreur-fonce: #f3c4c9;
-    --c-avert: #ddb277; --c-avert-fond: #3d3223; --c-avert-trait: #ddb277;
-    --c-negatif: #ec9ea6; --c-ok: #8cc99d; --c-ok-fond: #263829;
+    --c-encre: #f0ece5; --c-texte: #f0ece5; --c-texte-2: #b2aba2; --c-texte-corps: #d5cfc6;
+    --c-fond-page: #1d1b19; --c-fond: #272421; --c-fond-2: #2e2b27; --c-fond-tete: #2b2825; --c-zebra: #2b2825; --c-survol: #34302c;
+    --c-segments: #34302c;
+    --c-bordure: #8c857b; --c-bordure-survol: #b2aba2; --c-bordure-2: #3d3934; --c-bordure-3: #34302c; --c-bordure-tuile: #4a453f; --c-trait-fort: #b2aba2;
+    --c-structure: #f0ece5; --c-structure-2: #dcd6cd;
+    --c-action: #f0ece5; --c-action-fonce: #ddd7ce; --c-action-active: #c9c2b8; --c-sur-action: #1d1b19;
+    --c-accent: #6fc9b6; --c-selection: #1e3631; --c-bleu-doux: #1e3631; --c-orange-doux: #3a2430; --c-info-fond: #1e3631; --c-info-texte: #f0ece5;
+    --c-marque: #0b6e5f; --c-sur-marque: #ffffff;
+    --c-jaune: #ffd84d; --c-sur-jaune: #111014; --c-menthe: #2fd39a; --c-menthe-contour: #111014;
+    --c-etiquette-noire: #f0ece5; --c-sur-etiquette-noire: #1d1b19;
+    --c-debit: #4fae9c; --c-debit-pale: #1e3631; --c-debit-texte: #6fc9b6; --c-sur-debit: #1d1b19;
+    --c-credit: #c9789f; --c-credit-pale: #3a2430; --c-credit-texte: #e3a3c7; --c-sur-credit: #1d1b19;
+    --c-debit-fonce: #3e8c7e; --c-credit-fonce: #a8668a; --c-credit-moyen: #b86f95;
+    --masse-s1: #1f4a42; --masse-s2: #173a34; --masse-p1: #4a2239; --masse-p2: #3a1a2c;
+    --sur-masse-s1: #bfeae0; --sur-masse-s2: #a9ddd1; --sur-masse-p1: #f2c8df; --sur-masse-p2: #ebb9d5;
+    --bord-masse-s: #4fae9c; --bord-masse-p: #c9789f;
+    --c-nuit: #111014;
+    --c-lateral-fond: #272421; --c-lateral-texte: #f0ece5; --c-lateral-2: #b2aba2; --c-lateral-lien: #dcd6cd; --c-lateral-actif: #1e3631;
+    --c-lateral-marque: #6fc9b6; --c-lateral-prune: #e3a3c7; --c-lateral-alerte: #e2b66e;
+    --c-marque-ta: #f0ece5;
+    --c-succes: #8dcb9c; --c-succes-fond: #1f3325; --c-succes-texte: #cfe9d6;
+    --c-erreur: #ee9fa7; --c-erreur-fond: #3e2528; --c-erreur-texte: #f5c9cd; --c-erreur-fonce: #f5c9cd;
+    --c-avert: #e2b66e; --c-avert-fond: #3a2f1e; --c-avert-trait: #e2b66e;
+    --c-negatif: #ee9fa7; --c-ok: #8dcb9c; --c-ok-fond: #1f3325;
     --ombre: none; --ombre-relief: none; --ombre-haute: 0 12px 32px rgba(0, 0, 0, 0.45); --ombre-bandeau-bas: none;
-    --c-voile: rgba(10, 9, 16, 0.6);
+    --ombre-manipulable: 8px 8px 0 rgba(240, 236, 229, 0.14); --c-bord-manipulable: #b2aba2;
+    --c-voile: rgba(8, 7, 6, 0.6);
   }
 }
 .theme-clair { color: var(--c-texte); }
@@ -185,10 +219,12 @@ body {
 }
 #app { height: 100%; }
 
-.num, .montant { font-variant-numeric: tabular-nums lining-nums; }
+.num, .montant, .numero { font-family: var(--police-mono); font-variant-numeric: tabular-nums lining-nums; }
+/* Les champs de montant restent dans la police mono (font: inherit des champs n'efface pas cette règle, plus précise). */
+input.num, input.montant { font-family: var(--police-mono); }
 
 /* Tablettes : pas de délai de double-tap, surbrillance du toucher discrète. */
-a, button, input, select, textarea, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: rgba(11, 122, 117, 0.14); }
+a, button, input, select, textarea, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: rgba(11, 110, 95, 0.14); }
 
 /* Lien d'évitement : visible seulement au clavier. */
 .lien-evitement { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--c-fond); color: var(--c-structure); padding: 8px 14px; border-radius: var(--r-2); font-weight: bold; box-shadow: var(--ombre-relief); }
@@ -200,18 +236,17 @@ main:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 h1, h2 { text-wrap: balance; }
-/* Titres : Bricolage Grotesque (h1 en 800, h2 et titres de cartes en 700) ; h3 et suivants en Inter. */
-h1, h2, h3 { color: var(--c-encre); }
-h1, h2 { font-family: var(--police-titre); }
-h3 { font-family: var(--police); }
-h1 { font-size: var(--t-26); line-height: 1.15; margin: 0; letter-spacing: -0.02em; font-weight: 800; }
-h2 { font-size: var(--t-17); line-height: 1.3; margin: 0; font-weight: 700; letter-spacing: -0.005em; }
+/* Titres : Geist 700, en casse de phrase (jamais en capitales), interlettrage serré ; seules les petites étiquettes
+   (12 à 13 px, 600) sont en capitales. */
+h1, h2, h3 { color: var(--c-encre); font-family: var(--police); }
+h1 { font-size: var(--t-26); line-height: 1.15; margin: 0; letter-spacing: var(--interlettrage-titre); font-weight: var(--graisse-titre); }
+h2 { font-size: var(--t-17); line-height: 1.3; margin: 0; font-weight: var(--graisse-titre); letter-spacing: var(--interlettrage-titre-petit); }
 
 .titre { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .titre .sous { color: var(--c-texte-2); }
 
 /* Cartes */
-/* Surfaces de consultation à plat ; seule la saisie du journal est en relief (--ombre-relief). */
+/* Cartes de consultation délimitées par un filet ; les cartes qu'on manipule prennent la classe .manipulable. */
 .carte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--rayon); overflow: hidden; box-shadow: var(--ombre-carte); }
 .carte > h2, .carte > header { padding: 16px 20px; border-bottom: 1px solid var(--c-bordure-3); }
 .carte > .corps-carte { padding: 18px 20px; }
@@ -246,6 +281,8 @@ th {
   border-bottom: 1px solid var(--c-bordure-2);
 }
 th.montant { text-align: right; }
+/* En-têtes de colonnes : des mots (Débit, Crédit, Montant), donc dans la police du texte. */
+th.montant, th.num, th.numero { font-family: var(--police); }
 td { padding: 9px 12px; border-bottom: 1px solid var(--c-bordure-3); vertical-align: top; }
 tr.zebre td { background: var(--c-zebra); }
 tbody tr:hover td { background: var(--c-survol); }
@@ -308,9 +345,9 @@ label.bloc { display: block; font-weight: var(--graisse-moyen); margin-bottom: 4
 .vide { padding: 28px 14px; text-align: center; color: var(--c-texte-2); }
 .ok { color: var(--c-ok); font-weight: bold; }
 
-/* Nom du logiciel (mot-symbole TaCompta, maquette partie-double.html) : Bricolage Grotesque 800, « Ta » en prune. */
-.nom-marque { font-family: var(--police-titre); font-weight: 800; letter-spacing: -0.025em; color: var(--c-encre); }
-.nom-marque .ta { color: var(--c-marque-ta); }
+/* Nom du logiciel (logo TaCompta, maquette du 10.12.2026) : dessin dans Marque.svelte ; « ta » à l'encre, « COMPTA »
+   en blanc dans l'étiquette vert pétrole penchée. */
+.nom-marque { font-family: var(--police); font-weight: 700; color: var(--c-marque-ta); }
 
 /* Nom du site cliquable : retour à la page d'accueil. */
 .logo-bouton { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; }
@@ -335,13 +372,42 @@ kbd {
   * { transition: none !important; }
 }
 
-/* Code couleur des côtés, réutilisable : en-têtes et titres Débit / Actif en sarcelle, Crédit / Passif en prune. */
+/* Code couleur des côtés, réutilisable : en-têtes et titres Débit / Actif en vert pétrole, Crédit / Passif en prune. */
 .cote-debit { color: var(--c-debit-texte); }
 .cote-credit { color: var(--c-credit-texte); }
 th.cote-debit { box-shadow: inset 0 -3px 0 var(--c-debit); }
 th.cote-credit { box-shadow: inset 0 -3px 0 var(--c-credit); }
 
+/* Signatures de la charte (10.12.2026). Petites étiquettes penchées pour les surtitres et les repères, flèche → pour
+   les actions : jamais dans les tableaux ni les champs de saisie. */
+.etiquette {
+  display: inline-block; font-size: var(--t-12); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  line-height: 1.3; padding: 4px 10px; border-radius: var(--r-etiquette); background: var(--c-fond-2); color: var(--c-encre);
+  transform: rotate(var(--etiquette-rotation, -2deg)); white-space: nowrap;
+}
+.etiquette-jaune { background: var(--c-jaune); color: var(--c-sur-jaune); }
+.etiquette-noire { background: var(--c-etiquette-noire); color: var(--c-sur-etiquette-noire); }
+.etiquette-verte { background: var(--c-marque); color: var(--c-sur-marque); }
+/* Étiquette au trait, droite (catégorie d'une carte). */
+.etiquette-contour { background: transparent; border: 1.5px solid var(--c-encre); padding: 3px 9px; --etiquette-rotation: 0deg; }
+.etiquette-droite { --etiquette-rotation: 0deg; }
+.etiquette-penchee-droite { --etiquette-rotation: 2deg; }
+/* Flèche d'action : <span class="fleche" aria-hidden="true">→</span> après le libellé d'un bouton ou d'un lien. */
+.fleche { display: inline-block; transition: transform 0.15s; }
+:is(button, a):hover .fleche { transform: translateX(3px); }
+/* Carte qu'on manipule (saisie d'une écriture) : bordure encre de 2 px et ombre décalée de 8 px. */
+.manipulable { border: 2px solid var(--c-bord-manipulable); box-shadow: var(--ombre-manipulable); }
+/* Grand chiffre de progression : menthe en aplat, contour encre (jamais un texte menthe sans contour sur fond clair). */
+.chiffre-progression {
+  font-family: var(--police); font-weight: 700; line-height: 0.8; color: var(--c-menthe);
+  -webkit-text-stroke: 2.5px var(--c-menthe-contour); paint-order: stroke fill; font-variant-numeric: lining-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleche, :is(button, a):hover .fleche { transition: none; transform: none; }
+}
+
 @media print {
   body { background: #fff; }
   .carte { box-shadow: none; }
+  .manipulable { box-shadow: none; }
 }

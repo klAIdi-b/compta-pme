@@ -542,3 +542,25 @@ ou consigne d'un rôle), vérifie-le sur les 3 démos (bénéfices 3'530.00 / 9'
 - Ce qui est vérifié, non vérifié ou bloqué, et la suite proposée.
 - Commit en français terminé par la ligne Co-Authored-By habituelle, puis attente de mon accord.
 ```
+
+---
+
+# Partie 4 · Chartes visuelles remplacées
+
+## Charte « Partie double » (validée le 08.12.2026, remplacée le 10.12.2026)
+
+- Maquettes `public/maquettes/partie-double.html` et `tacompta-variantes.html` ; elle remplaçait la palette bleu et
+  orange. Fond papier #FAF8F4, surfaces blanches, lignes alternées #F6F3EE, encre #1D1B2F pour le texte, le bouton
+  principal et la barre latérale (barre latérale sombre, rubrique active marquée d'un trait #5CC8BE, prune claire
+  #E393C6 sur l'encre) ; sarcelle #0B7A75 (pâle #DDF0EE, texte #08625E) pour le débit, l'actif et le focus ; prune
+  #8A3A6E (pâle #F5E4EF) pour le crédit, le passif et les surtitres ; traits #E6E1D8, texte secondaire #5E596B.
+- Inter pour le texte et les montants, Bricolage Grotesque 700 et 800 pour h1, h2 et les titres de cartes ; nom
+  « TaCompta » avec « Ta » en prune et logo en compte en T (tuile encre, côtés sarcelle et prune), repris dans le
+  favicon et le pied des PDF.
+- Consultation à plat (cartes délimitées par un trait, sans ombre), ombre légère sur ce qui se manipule ; aucune
+  illustration ; exception de l'accueil (visuels qui montrent la comptabilité, animations courtes, survol animé des
+  cartes). Mode sombre adouci (fond #1F1E29).
+- Remplacée le 10.12.2026 par l'identité TaCompta commune aux sites de l'enseignant (Geist et Geist Mono, vert
+  pétrole, prune, jaune et menthe, logo « ta » + étiquette « COMPTA ») : voir `.claude/rules/interface.md`. Les
+  règles fonctionnelles (code couleur des côtés, mots Débit, Crédit, Actif, Passif écrits, ligne d'équilibre, mode
+  sombre au choix, couleurs d'état) sont conservées.

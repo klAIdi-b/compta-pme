@@ -46,7 +46,7 @@
   .entete-t { text-align: center; font-weight: bold; color: var(--c-encre); padding-bottom: 6px; }
   .cotes { display: grid; grid-template-columns: 1fr 1fr; }
   .sens { text-align: center; font-size: var(--t-12); font-weight: 650; border-bottom: 2px solid var(--c-trait-fort); padding-bottom: 3px; }
-  /* Code couleur des côtés : débit en sarcelle, crédit en prune ; les mots restent écrits. */
+  /* Code couleur des côtés : débit en vert pétrole, crédit en prune ; les mots restent écrits. */
   .sens-debit { color: var(--c-debit-texte); box-shadow: inset 0 -4px 0 var(--c-debit); }
   .sens-credit { color: var(--c-credit-texte); box-shadow: inset 0 -4px 0 var(--c-credit); }
   .cote { padding: 4px 8px 6px; display: flex; flex-direction: column; gap: 2px; }

@@ -102,7 +102,7 @@
   .bloc .num { white-space: nowrap; }
   .bloc em { font-style: normal; font-weight: 700; }
   .bloc.change { box-shadow: 0 0 0 3px var(--c-avert-trait); }
-  /* Masses : actif en sarcelle, passif en prune (direction « Partie double »). */
+  /* Masses : actif en vert pétrole, passif en prune. */
   .ac { background: var(--masse-s1); color: var(--sur-masse-s1); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
   .ai { background: var(--masse-s2); color: var(--sur-masse-s2); box-shadow: inset 0 0 0 1px var(--bord-masse-s); }
   .ct { background: var(--c-credit-pale); color: var(--c-credit-texte); box-shadow: inset 0 0 0 1px var(--c-credit); }
@@ -114,6 +114,8 @@
   @media (max-width: 600px) {
     .bloc { flex-direction: column; align-items: flex-start; gap: 0; }
     .bloc .nom, .bloc .num { white-space: normal; max-width: 100%; }
+    /* Chiffres en Geist Mono, plus larges : la variation passe sous le montant. */
+    .bloc em { display: block; }
     .colonnes { gap: 8px; }
     summary { flex-wrap: wrap; gap: 4px 14px; }
     .tete { flex-wrap: wrap; gap: 0 8px; }
