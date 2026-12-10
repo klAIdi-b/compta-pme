@@ -16,7 +16,7 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 ## Charte
 
 - Identité TaCompta (validée par l'enseignant le 10.12.2026, commune à ses sites Espace cours et Œconomia ; maquettes
-  de référence `docs/identite-geist/Main.dc.html` et `Exercice.dc.html`). Elle remplace la charte « Partie double » du
+  de référence `docs/identite-geist/accueil.dc.html` et `exercice.dc.html`). Elle remplace la charte « Partie double » du
   08.12.2026 (résumé dans `docs/historique.md`). Esprit : la rigueur des logiciels comptables suisses (Banana, Abacus,
   bexio) pour les tableaux et les chiffres, la chaleur des applications aimées des 15 à 25 ans pour le reste.
 - Couleurs (`src/ui/theme.css`, anciens noms de variables conservés) : fond papier #F5F2EC, surfaces blanches,
