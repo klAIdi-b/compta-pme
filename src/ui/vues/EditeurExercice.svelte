@@ -340,7 +340,7 @@
         <ul class="a-verifier">
           {#each aVerifier as mv (cleJustifie(mv))}
             <li>
-              <span><b>Opération {mv.piece}</b> · {m(mv.centimes)} · « {aImprimer.operations.find((o) => o.numero === mv.piece)?.texte} »</span>
+              <span><b>Opération <span class="num">{mv.piece}</span></b> · <span class="num">{m(mv.centimes)}</span> · « {aImprimer.operations.find((o) => o.numero === mv.piece)?.texte} »</span>
               <button class="btn btn-petit" onclick={() => justifier(mv)}>Justifié</button>
             </li>
           {/each}
@@ -631,7 +631,7 @@
     {/each}
   </div>
   {#if totalActif !== totalPassif}
-    <p class="alerte ecart-bilan">Le bilan n'est pas équilibré : écart de {m(Math.abs(totalActif - totalPassif))}.</p>
+    <p class="alerte ecart-bilan">Le bilan n'est pas équilibré : écart de <span class="num">{m(Math.abs(totalActif - totalPassif))}</span>.</p>
   {/if}
 </section>
 

@@ -235,7 +235,7 @@
                     <td class="num">
                       {#if !c.rendu}<span class="pas-rendu">Pas rendu</span>
                       {:else if c.note === null}<span class="discret">Rendu</span>
-                      {:else}<span class:sous4={c.note < 4} title={c.ajustee ? 'Note avec un ajustement de points' : undefined}>{fmtNote(c.note)}{c.ajustee ? '*' : ''}</span>{/if}
+                      {:else}<span class="num" class:sous4={c.note < 4} title={c.ajustee ? 'Note avec un ajustement de points' : undefined}>{fmtNote(c.note)}{c.ajustee ? '*' : ''}</span>{/if}
                     </td>
                   {/each}
                   {#each l.etats as e, i (notions[i]!.id)}

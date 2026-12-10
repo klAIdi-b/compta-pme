@@ -247,6 +247,11 @@
   });
   /** Libellé de la rubrique affichée, pour le fil d'Ariane de l'en-tête. */
   const libelleVue = $derived(rubriques.flatMap((r) => r.entrees).find((e) => e.vue === etat.vue)?.libelle ?? '');
+  /** Surtitre de la vue (charte du 10.12.2026) : la rubrique de la barre latérale, en étiquette penchée ; pas pour les outils. */
+  const surtitre = $derived.by(() => {
+    const t = rubriques.find((r) => r.entrees.some((e) => e.vue === etat.vue))?.titre;
+    return t && t !== 'Outils' ? t : null;
+  });
 </script>
 
 <svelte:window onkeydown={toucheGlobale} />
@@ -380,6 +385,7 @@
           la page.
         </div>
       {/if}
+      {#if surtitre}<p class="etiquette etiquette-surtitre" aria-hidden="true">{surtitre}</p>{/if}
       {#if etat.vue === 'tableau'}<Differe charger={VUES_BASE.tableau} props={{}} />
       {:else if etat.vue === 'journal'}<Differe charger={VUES_BASE.journal} props={{}} />
       {:else if etat.vue === 'comptes'}<Differe charger={VUES_BASE.comptes} props={{}} />
@@ -431,57 +437,59 @@
   .logo { color: var(--c-texte); font-size: var(--t-15); width: 192px; flex: none; display: flex; align-items: center; gap: 10px; }
   .fil { color: var(--c-texte-2); white-space: nowrap; }
   .dossier { display: flex; align-items: baseline; gap: 16px; flex: 1; min-width: 0; }
-  .dossier strong { font-size: var(--t-17); font-weight: 650; color: var(--c-encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6ch; }
+  .dossier strong { font-size: var(--t-17); font-weight: 700; letter-spacing: var(--interlettrage-titre-petit); color: var(--c-encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6ch; }
   .meta { display: none; }
   .badge-niveau { background: var(--c-action); color: var(--c-sur-action); }
   .entete .badge { align-self: center; }
-  .badge-mode { background: var(--c-fond); color: var(--c-texte-2); border: 1px solid var(--c-bordure-2); }
+  .badge-mode { background: var(--c-fond); color: var(--c-encre); border: 1.5px solid var(--c-encre); }
   .badge-sorties { background: var(--c-fond-2); color: var(--c-texte); white-space: nowrap; flex-shrink: 0; }
   .badge-sorties.avec { background: var(--c-avert-fond); color: var(--c-avert); }
   .eleve { color: var(--c-texte-2); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-  .initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-zebra); border: 1px solid var(--c-bordure-2); color: var(--c-encre); display: grid; place-items: center; font-weight: bold; font-size: var(--t-12); text-transform: uppercase; }
+  .initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-fond-2); border: 1.5px solid var(--c-encre); color: var(--c-encre); display: grid; place-items: center; font-weight: 700; font-size: var(--t-12); text-transform: uppercase; }
   .lateral { background: var(--c-lateral-fond); color: var(--c-lateral-texte); border-right: 1px solid var(--c-bordure-2); padding: 14px 12px; overflow-y: auto; gap: 2px; }
-  .rubrique { font-size: var(--t-12); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-lateral-2); padding: 16px 10px 8px; }
+  .rubrique { font-size: var(--t-12); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-lateral-2); padding: 16px 12px 8px; }
   .rubrique:first-child { padding-top: 4px; }
   .rubrique { padding-top: 12px; padding-bottom: 4px; }
-  .lateral a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 10px; color: var(--c-lateral-lien); text-decoration: none; border-radius: var(--r-1); position: relative; }
+  /* Rubriques en pastilles (maquette du 10.12.2026) ; rubrique active sur fond vert pâle, cernée de vert pétrole. */
+  .lateral a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 12px; color: var(--c-lateral-lien); text-decoration: none; border-radius: var(--r-pilule); position: relative; font-weight: 500; }
   .lateral a:hover { background: color-mix(in srgb, var(--c-lateral-texte) 7%, transparent); color: var(--c-lateral-texte); }
-  .lateral a.actif { background: var(--c-lateral-actif); color: var(--c-lateral-texte); font-weight: 650; }
-  .lateral a.actif::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--c-lateral-marque); }
+  .lateral a.actif { background: var(--c-lateral-actif); color: var(--c-lateral-texte); font-weight: 650; box-shadow: inset 0 0 0 1.5px var(--c-lateral-marque); }
   .lateral a .libelle { flex: 1; min-width: 0; }
-  .lateral a .compte { font-size: var(--t-12); color: var(--c-lateral-2); }
+  .lateral a .compte { font-size: var(--t-12); color: var(--c-lateral-2); font-weight: 500; }
   .lateral a .coche { font-size: var(--t-12); font-weight: 700; color: var(--c-lateral-marque); }
   .vers-dossiers {
     font: inherit; font-size: var(--t-14); border: 0; background: none; padding: 0 var(--e-1); color: var(--c-structure); cursor: pointer;
-    white-space: nowrap; align-self: center; min-height: var(--h-cible); border-radius: var(--r-2);
+    white-space: nowrap; align-self: center; min-height: var(--h-cible); border-radius: var(--r-pilule); font-weight: 600; padding: 0 var(--e-3);
   }
-  .vers-dossiers:hover { background: var(--c-bleu-doux); }
+  .vers-dossiers:hover { background: var(--c-fond-2); }
   .vers-dossiers .chevron { margin-left: 6px; color: var(--c-texte-2); }
   .bouton-menu { display: none; }
-  .loupe { flex: none; width: 40px; height: 40px; border: 1px solid var(--c-bordure-2); border-radius: var(--r-1); background: var(--c-fond); color: var(--c-structure); font-size: 20px; line-height: 1; cursor: pointer; }
-  .loupe:hover { background: var(--c-bleu-doux); }
+  .loupe { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--c-fond-2); color: var(--c-structure); font-size: 20px; line-height: 1; cursor: pointer; }
+  .loupe:hover { background: var(--c-survol); }
   @media (pointer: coarse) { .loupe { width: 44px; height: 44px; } }
   .voile-menu { display: none; }
   .lateral { display: flex; flex-direction: column; }
   .annee-lateral { display: flex; flex-direction: column; gap: 4px; padding: 4px 10px 12px; font-size: var(--t-12); color: var(--c-lateral-2); }
-  .annee-lateral select { font: inherit; font-size: var(--t-14); padding: 6px 8px; border-radius: var(--r-2); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 35%, transparent); background: color-mix(in srgb, var(--c-lateral-texte) 6%, transparent); color: var(--c-lateral-texte); min-height: 36px; }
+  .annee-lateral select { font: inherit; font-size: var(--t-14); padding: 6px 12px; border-radius: var(--r-pilule); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 35%, transparent); background: color-mix(in srgb, var(--c-lateral-texte) 6%, transparent); color: var(--c-lateral-texte); min-height: 36px; }
   .annee-lateral option { color: var(--c-texte); background: var(--c-fond); }
   .bas { margin-top: auto; padding: 16px 0 4px; display: flex; flex-direction: column; gap: 8px; }
+  /* Actions du bas : pastilles au trait encre, la principale pleine à l'encre (maquette). */
   .action-lateral {
-    font: inherit; text-align: center; padding: 9px 10px; border-radius: var(--r-2); cursor: pointer;
-    background: transparent; color: var(--c-lateral-texte); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 35%, transparent);
+    font: inherit; font-weight: 600; text-align: center; padding: 8px 14px; min-height: 40px; border-radius: var(--r-pilule); cursor: pointer;
+    background: transparent; color: var(--c-lateral-texte); border: 1.5px solid var(--c-lateral-texte);
   }
   .action-lateral:hover { background: color-mix(in srgb, var(--c-lateral-texte) 8%, transparent); }
-  .action-lateral.principale { background: var(--c-lateral-texte); border-color: var(--c-lateral-texte); color: var(--c-lateral-fond); font-weight: bold; }
-  .action-lateral.principale:hover { background: var(--c-lateral-lien); }
+  .action-lateral:disabled { opacity: 0.6; cursor: progress; }
+  .action-lateral.principale { background: var(--c-action); border-color: var(--c-action); color: var(--c-sur-action); }
+  .action-lateral.principale:hover { background: var(--c-action-fonce); border-color: var(--c-action-fonce); }
   .rappel-export { margin: 0 2px 4px; font-size: var(--t-12); line-height: 1.35; color: var(--c-lateral-2); }
   .rappel-export.a-faire { color: var(--c-lateral-texte); border-left: 3px solid var(--c-lateral-alerte); padding-left: 7px; }
-  .action-lateral.discrete { border: none; color: var(--c-lateral-lien); font-size: var(--t-13); padding: 4px 10px; min-height: 28px; text-align: left; }
+  .action-lateral.discrete { border: none; color: var(--c-lateral-lien); font-size: var(--t-13); font-weight: 500; padding: 4px 12px; min-height: 28px; text-align: left; border-radius: var(--r-pilule); }
   @media (pointer: coarse) { .lateral a, .action-lateral, .action-lateral.discrete { min-height: 44px; } }
   .badge-mode.corrige { background: var(--c-credit); border-color: var(--c-credit); color: var(--c-sur-credit); }
   .bandeau-apercu {
     display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -4px 0 16px; padding: 10px 14px;
-    background: var(--c-alerte-fond); border: 1px solid var(--c-avert-trait); border-radius: var(--r-3);
+    background: var(--c-alerte-fond); border: 1px solid var(--c-avert-trait); border-radius: var(--r-4);
   }
   .principal { overflow: auto; padding: 28px 32px 56px; min-width: 0; }
   @media (max-width: 1280px) {
@@ -502,8 +510,8 @@
     .app { grid-template-columns: minmax(0, 1fr); }
     .entete { gap: 12px; padding: 0 12px; }
     .bouton-menu {
-      display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--c-bordure);
-      border-radius: var(--r-1); background: var(--c-fond); cursor: pointer;
+      display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0;
+      border-radius: 50%; background: var(--c-fond-2); cursor: pointer;
     }
     .bouton-menu .trait, .bouton-menu .trait::before, .bouton-menu .trait::after {
       display: block; width: 18px; height: 2px; background: var(--c-encre); border-radius: var(--r-1); position: relative; content: '';

@@ -87,7 +87,7 @@
 </div>
 
 <div class="bulle" role="dialog" aria-modal="true" aria-labelledby="visite-titre" style={position} bind:this={bulle}>
-  <div class="etape">Étape {i + 1} sur {etapes.length}</div>
+  <div class="etape etiquette etiquette-jaune">Étape <span class="num">{i + 1}</span> sur <span class="num">{etapes.length}</span></div>
   <h2 id="visite-titre">{etapes[i]!.titre}</h2>
   <p>{etapes[i]!.texte}</p>
   <label class="case"><input type="checkbox" bind:checked={nePlusAfficher} /> Ne plus afficher au démarrage</label>
@@ -96,7 +96,7 @@
     <span class="espace"></span>
     {#if i > 0}<button class="btn" onclick={() => i--}>Précédent</button>{/if}
     {#if i < etapes.length - 1}
-      <button class="btn btn-principal" onclick={() => i++}>Suivant</button>
+      <button class="btn btn-principal" onclick={() => i++}>Suivant<span class="fleche" aria-hidden="true">→</span></button>
     {:else}
       <button class="btn btn-principal" onclick={fermer}>Terminer</button>
     {/if}
@@ -107,14 +107,14 @@
   .voile { position: fixed; inset: 0; z-index: 100; pointer-events: auto; }
   .voile:not(:has(.cible)) { background: var(--c-voile); }
   .cible {
-    position: fixed; border: 3px solid var(--c-accent); border-radius: var(--r-1);
+    position: fixed; border: 3px solid var(--c-accent); border-radius: var(--r-3);
     box-shadow: 0 0 0 9999px var(--c-voile);
   }
   .bulle {
-    position: fixed; z-index: 101; width: 340px; background: var(--c-fond); border-radius: var(--r-2);
-    border-top: 4px solid var(--c-debit); box-shadow: var(--ombre-haute); padding: 14px 16px;
+    position: fixed; z-index: 101; width: 340px; background: var(--c-fond); border-radius: var(--r-5);
+    border: 1.5px solid var(--c-bordure-2); box-shadow: var(--ombre-haute); padding: 16px 18px;
   }
-  .etape { font-size: var(--t-12); color: var(--c-texte-2); }
+  .etape { margin-bottom: 6px; }
   h2 { font-size: var(--t-17); margin: 4px 0 8px; }
   p { margin: 0 0 12px; line-height: 1.45; }
   .case { font-size: var(--t-13); color: var(--c-texte-2); display: block; margin-bottom: 12px; }

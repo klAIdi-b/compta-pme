@@ -163,7 +163,7 @@
 <div class="page">
   <header class="bandeau-haut">
     <button class="logo logo-bouton" title="Retour à la page d'accueil" onclick={() => { fermer(); etat.allerAccueil(); }}><Marque /></button>
-    <span class="titre-espace">Espace enseignant</span>
+    <span class="titre-espace"><span class="etiquette etiquette-verte">Espace enseignant</span></span>
     <button class="btn-lien fermer" onclick={() => (etat.guide = 'enseignant')}>Guide</button>
     <button class="btn-lien fermer" aria-label="Fermer l'espace enseignant" onclick={fermer}><span class="libelle-long">Fermer l'espace enseignant</span><span class="libelle-court" aria-hidden="true">Fermer</span></button>
   </header>
@@ -186,7 +186,7 @@
             <input id="confirmation" class="champ" type="password" bind:value={confirmation} autocomplete="off" />
           {/if}
           {#if message}<p class="alerte" role="alert">{message}</p>{/if}
-          <div class="actions"><button class="btn btn-principal" type="submit">Entrer</button></div>
+          <div class="actions"><button class="btn btn-principal" type="submit">Entrer<span class="fleche" aria-hidden="true">→</span></button></div>
         </div>
       </form>
     </main>
@@ -348,7 +348,7 @@
   .sauvegarde { align-items: center; flex-wrap: wrap; }
   .alerte-texte { color: var(--c-alerte-texte, var(--c-alerte-texte)); font-weight: bold; }
   .page { min-height: 100%; }
-  .bandeau-haut { background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); padding: 0 28px; min-height: 60px; display: flex; align-items: center; gap: 18px; }
+  .bandeau-haut { background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); padding: 0 24px; min-height: 60px; display: flex; align-items: center; gap: 18px; }
   .logo { color: var(--c-texte); font-size: var(--t-15); display: flex; align-items: center; }
   .titre-espace { color: var(--c-texte-2); flex: 1; min-width: 0; }
   .fermer { color: var(--c-structure); }
@@ -357,6 +357,10 @@
   @media (max-width: 600px) {
     .bandeau-haut { padding: 0 var(--e-3); gap: var(--e-3); }
     .titre-espace { font-size: var(--t-13); line-height: 1.2; overflow-wrap: anywhere; }
+    .titre-espace .etiquette { font-size: var(--t-12); padding: 3px 8px; }
+    /* Monogramme seul (étiquette « ta ») : la place va au nom de l'espace. */
+    .logo :global(.nom-marque) { display: none; }
+    .logo :global(.monogramme) { display: inline-block; }
     .libelle-long { display: none; }
     .libelle-court { display: inline; }
   }

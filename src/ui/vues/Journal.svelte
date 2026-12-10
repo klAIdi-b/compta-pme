@@ -24,6 +24,7 @@
   import PieceVue from '../composants/PieceVue.svelte';
   import BilanVivant from '../composants/BilanVivant.svelte';
   import LigneEquilibre from '../composants/LigneEquilibre.svelte';
+  import TexteMontants from '../composants/TexteMontants.svelte';
   import { chapitrePourComptes } from '../../data/theorie-index';
   import { comptesDeLEtape, etapesBouclement, etapesSaisies } from '../../engine/guide-bouclement';
 
@@ -601,19 +602,19 @@
         {@const nomV = kc === PIECE_BOUCLEMENT ? 'Écritures de bouclement' : `${operations.find((o) => o.numero === kc)?.piece ? 'Pièce' : 'Opération'} ${kc}`}
         {#if !retour || !st || st === 'manquante'}
           {#if eV}
-            <div class="message information">{@render picto('information')}<div><b>Écriture {verdict.piece} enregistrée.</b></div></div>
+            <div class="message information">{@render picto('information')}<div><b>Écriture <span class="num">{verdict.piece}</span> enregistrée.</b></div></div>
           {/if}
         {:else if st === 'juste' && avecSolution(kc)}
           {@const suite = prochaineOperation()}
           <div class="message information">
             {@render picto('information')}
-            <div><b>Juste avec la solution.</b> {nomV} : écriture correcte, passée après avoir vu la solution.{#if suite}{' '}Essayez l'opération {suite.numero} sans l'ouvrir.{/if}</div>
+            <div><b>Juste avec la solution.</b> {nomV} : écriture correcte, passée après avoir vu la solution.{#if suite}{' '}Essayez l'opération <span class="num">{suite.numero}</span> sans l'ouvrir.{/if}</div>
           </div>
         {:else if st === 'juste'}
           {@const suite = prochaineOperation()}
           <div class="message succes">
             {@render picto('succes')}
-            <div><b>Juste.</b> {nomV} : écriture correcte.{#if suite}{' '}Passez à l'opération {suite.numero}.{/if}</div>
+            <div><b>Juste.</b> {nomV} : écriture correcte.{#if suite}{' '}Passez à l'opération <span class="num">{suite.numero}</span>.{/if}</div>
           </div>
         {:else if st === 'incomplete'}
           <div class="message avert">
@@ -714,7 +715,8 @@
         </div>
       {:else if operationCourante}
         <div class="operation-courante">
-          <b>{operationCourante.piece ? 'Pièce' : 'Opération'} {operationCourante.numero}.</b> {operationCourante.texte}
+          <span class="etiquette etiquette-jaune">{operationCourante.piece ? 'Pièce' : 'Opération'} <span class="num">{operationCourante.numero}</span><span class="sr-only">.</span></span>
+          <span class="texte-operation"><TexteMontants texte={operationCourante.texte} /></span>
           {#if operationCourante.piece}
             <button class="btn-lien bascule-piece" onclick={() => (voirPiece = !voirPiece)}>
               {voirPiece ? 'Masquer la pièce' : 'Afficher la pièce'}
@@ -747,7 +749,7 @@
           {#each lignes as l, i (l.cle)}
             <tr data-ligne={i}>
               {#if i === 0}
-                <td data-etiquette="Date"><input id="saisie-date" class="champ num" aria-label="Date" placeholder="JJ.MM.AAAA" autocomplete="off" data-champ bind:value={date} /></td>
+                <td data-etiquette="Date"><input id="saisie-date" class="champ chiffres" aria-label="Date" placeholder="JJ.MM.AAAA" autocomplete="off" data-champ bind:value={date} /></td>
                 <td data-etiquette="Pièce"><input id="saisie-piece" class="champ num" aria-label="Pièce" autocomplete="off" data-champ bind:value={piece} /></td>
                 <td data-etiquette="Libellé" class="t-libelle"><input id="saisie-libelle" class="champ" aria-label="Libellé" autocomplete="off" data-champ bind:value={libelle} /></td>
               {:else}
@@ -779,7 +781,7 @@
         <div class="liste-modeles" role="region" aria-label="Vos modèles d'écritures">
           {#each etat.session?.modeles ?? [] as mo, i (i)}
             <div class="modele">
-              <span><b>{mo.nom}</b> <span class="discret">{mo.lignes.map((l) => [l.debit ? intitules.get(l.debit) : '', l.credit ? intitules.get(l.credit) : ''].filter(Boolean).join(' / ')).join(' ; ')}{mo.lignes.some((l) => l.montant !== null) ? ` · ${m(mo.lignes.reduce((t, l) => t + (l.debit ? (l.montant ?? 0) : 0), 0))}` : ''}</span></span>
+              <span><b>{mo.nom}</b> <span class="discret">{mo.lignes.map((l) => [l.debit ? intitules.get(l.debit) : '', l.credit ? intitules.get(l.credit) : ''].filter(Boolean).join(' / ')).join(' ; ')}</span>{#if mo.lignes.some((l) => l.montant !== null)}<span class="discret"> · </span><span class="discret num">{m(mo.lignes.reduce((t, l) => t + (l.debit ? (l.montant ?? 0) : 0), 0))}</span>{/if}</span>
               <span class="boutons-modele">
                 <button class="btn btn-petit" onclick={() => insererModele(mo)}>Insérer</button>
                 <button class="btn-lien" aria-label={`Supprimer le modèle ${mo.nom}`} onclick={() => etat.retirerModele(i)}>Supprimer</button>
@@ -817,8 +819,8 @@
           </LigneEquilibre>
         </div>
         <div class="boutons">
-          <button class="btn" onclick={reinitialiser}>Annuler</button>
-          <button class="btn btn-principal" disabled={!equilibree} aria-describedby="raison-validation" onclick={valider}>{editionId ? 'Enregistrer la modification' : "Valider l'écriture"}</button>
+          <button class="btn btn-discret" onclick={reinitialiser}>Annuler</button>
+          <button class="btn btn-principal btn-valider" disabled={!equilibree} aria-describedby="raison-validation" onclick={valider}>{editionId ? 'Enregistrer la modification' : "Valider l'écriture"}<span class="fleche" aria-hidden="true">→</span></button>
         </div>
         <div class="etat-equilibre" aria-live="polite" id="raison-validation">
           {#if equilibree}
@@ -860,7 +862,7 @@
     {/if}
 
     <section class="carte ecritures-validees" aria-label="Écritures validées">
-      <h2>Écritures validées{#if filtreActif}<span class="trouvees"> · {ecrituresAffichees.length} écriture{ecrituresAffichees.length > 1 ? 's' : ''} trouvée{ecrituresAffichees.length > 1 ? 's' : ''} · total {m(totalEcritures(ecrituresAffichees))}</span>{/if}</h2>
+      <h2>Écritures validées{#if filtreActif}<span class="trouvees"> · {ecrituresAffichees.length} écriture{ecrituresAffichees.length > 1 ? 's' : ''} trouvée{ecrituresAffichees.length > 1 ? 's' : ''} · total <span class="num">{m(totalEcritures(ecrituresAffichees))}</span></span>{/if}</h2>
       {#if d.ecritures.length > 0}
         <div class="filtres-journal" role="search" aria-label="Filtres du journal">
           <input class="champ recherche-journal" type="search" bind:value={recherche} placeholder="Rechercher : libellé, compte, montant, pièce" aria-label="Rechercher dans le journal" />
@@ -868,8 +870,8 @@
             <option value="">Tous les comptes</option>
             {#each comptesDuJournal as n}<option value={n}>{intitules.get(n) ?? n}</option>{/each}
           </select>
-          <input class="champ num date-filtre" bind:value={filtreDu} placeholder="du JJ.MM" aria-label="Du (date)" />
-          <input class="champ num date-filtre" bind:value={filtreAu} placeholder="au JJ.MM" aria-label="Au (date)" />
+          <input class="champ chiffres date-filtre" bind:value={filtreDu} placeholder="du JJ.MM" aria-label="Du (date)" />
+          <input class="champ chiffres date-filtre" bind:value={filtreAu} placeholder="au JJ.MM" aria-label="Au (date)" />
           {#if filtreActif}<button class="btn-lien" onclick={() => { recherche = ''; filtreCompte = ''; filtreDu = ''; filtreAu = ''; }}>Effacer les filtres</button>{/if}
         </div>
       {/if}
@@ -905,7 +907,7 @@
                   ondblclick={() => modifiable(e) && modifier(e)}
                 >
                   {#if j === 0}
-                    <td class="num t-date">{dt(e.date)}</td>
+                    <td class="chiffres t-date">{dt(e.date)}</td>
                     <td class="num t-piece"><span class="etiq-mobile">Pièce </span>{e.piece}</td>
                     <td class="t-libelle">
                       <span class:barre={extournee}>{e.libelle}</span>
@@ -957,7 +959,7 @@
                 <tr class="ligne-historique">
                   <td colspan={retour ? 8 : 7}>
                     <div class="historique">
-                      <b>Historique · pièce {e.piece}</b>
+                      <b>Historique · pièce <span class="num">{e.piece}</span></b>
                       <ol>
                         {#each historiqueDePiece(etat.session?.historique, e.piece) as h}
                           <li>
@@ -965,7 +967,7 @@
                             <span>
                               <b>{h.type === 'creee' ? 'Créée' : h.type === 'modifiee' ? 'Modifiée' : h.type === 'extournee' ? 'Extournée' : 'Supprimée'}</b>
                               {#if h.type === 'modifiee' && h.avant && h.lignes} · {decrireModification(h.avant, h.lignes, (n) => intitules.get(n) ?? n, m)}{h.pieceAvant ? ` (pièce ${h.pieceAvant} → ${h.piece})` : ''}{/if}
-                              {#if h.type === 'creee' && h.lignes} · {h.lignes.map((l) => [l.debit ? intitules.get(l.debit) : '', l.credit ? intitules.get(l.credit) : ''].filter(Boolean).join(' / ')).join(' ; ')} {m(h.lignes.reduce((t, l) => t + (l.debit ? l.montant : 0), 0))}{/if}
+                              {#if h.type === 'creee' && h.lignes} · {h.lignes.map((l) => [l.debit ? intitules.get(l.debit) : '', l.credit ? intitules.get(l.credit) : ''].filter(Boolean).join(' / ')).join(' ; ')} <span class="num">{m(h.lignes.reduce((t, l) => t + (l.debit ? l.montant : 0), 0))}</span>{/if}
                             </span>
                             {#if h.statut && h.statut !== 'manquante'}<span class={`statut ${classeStatut(h.statut)}`}>{libelleStatut(h.statut)}</span>{/if}
                           </li>
@@ -1024,7 +1026,7 @@
           <li class:courante={o.numero === piece.trim()}>
             <button onclick={() => choisirOperation(o.numero)}>
               <span class="no">{o.numero}</span>
-              <span class="texte">{o.texte}</span>
+              <span class="texte"><TexteMontants texte={o.texte} /></span>
               {#if retour && statut(o.numero) && statut(o.numero) !== 'manquante'}
                 <span class={`etat statut ${classeStatut(statut(o.numero), o.numero)}`}>{libelleStatut(statut(o.numero), o.numero)}</span>
               {:else if saisies.has(o.numero)}<span class="etat">Saisie</span>{/if}
@@ -1057,7 +1059,8 @@
   .colonne-principale.rapide .ecritures-validees .defilement { max-height: 52vh; overflow-y: auto; }
   .colonne-principale.rapide :global(.message.hors-enonce) { order: -2; }
   .interrupteur { display: flex; gap: var(--e-1); margin: 0 0 var(--e-3); }
-  .seg { font: inherit; font-size: var(--t-14); padding: 0 var(--e-3); min-height: 36px; border: 1px solid var(--c-bordure-2); border-radius: 999px; background: var(--c-fond); color: var(--c-texte-2); cursor: pointer; }
+  .interrupteur { display: inline-flex; padding: 4px; background: var(--c-segments); border-radius: var(--r-pilule); }
+  .seg { font: inherit; font-size: var(--t-14); font-weight: 600; padding: 0 var(--e-4); min-height: 36px; border: 0; border-radius: var(--r-pilule); background: transparent; color: var(--c-encre); cursor: pointer; }
   .seg[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); border-color: var(--c-action); }
   @media (max-width: 820px) { .interrupteur { display: none; } }
   .filtres-journal { display: flex; gap: var(--e-2); flex-wrap: wrap; align-items: center; padding: 0 16px 12px; }
@@ -1067,7 +1070,7 @@
   .date-filtre { width: 100px; }
   .trouvees { font-weight: normal; font-size: var(--t-13); color: var(--c-texte-2); }
   .modeles { display: inline-flex; gap: var(--e-2); margin-left: auto; flex-wrap: wrap; }
-  .liste-modeles, .form-modele { margin: var(--e-2) 0; padding: var(--e-3); border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); background: var(--c-fond-tete); }
+  .liste-modeles, .form-modele { margin: var(--e-2) 0; padding: var(--e-3); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); background: var(--c-fond-tete); }
   .modele { display: flex; justify-content: space-between; gap: var(--e-3); align-items: center; padding: 4px 0; flex-wrap: wrap; }
   .boutons-modele { display: inline-flex; gap: var(--e-2); align-items: center; }
   .form-modele { display: flex; gap: var(--e-3); align-items: flex-end; flex-wrap: wrap; }
@@ -1079,7 +1082,11 @@
   .historique .quand { color: var(--c-texte-2); min-width: 130px; }
   .saisie td { padding: 5px 6px; border-bottom: none; }
   .saisie tbody tr:hover td { background: none; }
-  .operation-courante { padding: 12px 18px; background: var(--c-zebra); border-bottom: 1px solid var(--c-bordure-3); line-height: 1.45; }
+  /* Énoncé de l'opération (maquette) : étiquette jaune penchée, puis le texte en grand, à l'encre. */
+  .operation-courante { padding: 16px 22px 14px; background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-3); line-height: 1.45; }
+  .operation-courante > .etiquette { margin-right: 10px; vertical-align: 2px; }
+  .texte-operation { font-size: var(--t-17); font-weight: 600; letter-spacing: -0.01em; color: var(--c-encre); }
+  .operation-courante.etape-bouclement { background: var(--c-zebra); }
   .bascule-piece { margin-left: 10px; font-size: var(--t-13); }
   .etapes-b { list-style: none; margin: 8px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; font-size: var(--t-13); }
   .etapes-b button {
@@ -1101,7 +1108,7 @@
   .ajout-ligne { display: flex; align-items: center; gap: 14px; padding: 2px 14px 12px; flex-wrap: wrap; font-size: var(--t-13); }
   .btn-ajout {
     font: inherit; font-weight: bold; font-size: var(--t-13); color: var(--c-structure); background: var(--c-fond); cursor: pointer;
-    border: 1px dashed var(--c-bordure); border-radius: var(--r-2); padding: 6px 12px;
+    border: 1.5px dashed var(--c-bordure); border-radius: var(--r-pilule); padding: 6px 14px;
   }
   .btn-ajout:hover { background: var(--c-survol); border-style: solid; }
   /* Grand écran : la pièce justificative à côté de la grille de saisie. */
@@ -1114,7 +1121,7 @@
   }
   .retirer:hover { color: var(--c-negatif); }
   /* Carte qu'on manipule : bordure encre et ombre décalée (.manipulable, theme.css). */
-  .saisie { border-radius: var(--r-3); }
+  .saisie > h2 { font-size: var(--t-15); }
   .equilibre {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3) var(--e-5);
     padding: var(--e-4) 18px; border-top: 1px solid var(--c-bordure-3);
@@ -1148,7 +1155,7 @@
   /* Actions d'une écriture : petits boutons empilés, toujours visibles dans une colonne étroite. */
   .boutons-ecriture { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
   .action-ecr {
-    font: inherit; font-size: var(--t-13); font-weight: var(--graisse-moyen); padding: 0 8px; min-height: 30px; border-radius: var(--r-2); cursor: pointer;
+    font: inherit; font-size: var(--t-13); font-weight: 600; padding: 0 10px; min-height: 30px; border-radius: var(--r-pilule); cursor: pointer;
     background: var(--c-fond); color: var(--c-structure); border: 1px solid var(--c-bordure); text-align: center;
   }
   .action-ecr:hover { background: var(--c-survol); border-color: var(--c-structure); }
@@ -1188,7 +1195,7 @@
   }
   tr.annulee td { color: var(--c-texte-2); }
   .barre { text-decoration: line-through; }
-  .statut { font-size: var(--t-12); font-weight: var(--graisse-fort); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-1); }
+  .statut { font-size: var(--t-12); font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-pilule); }
   .statut:not(:empty)::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .statut.juste { color: var(--c-succes); background: var(--c-succes-fond); }
   .statut.juste-solution { color: var(--c-texte-2); background: var(--c-fond-2); border: 1px dashed var(--c-succes); white-space: normal; line-height: 1.25; }
@@ -1210,16 +1217,23 @@
   .enonce ol { margin: 0; padding: 0; list-style: none; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); overflow-y: auto; }
   .enonce li { border-bottom: 1px solid var(--c-bordure-2); }
   .enonce li button {
-    display: grid; grid-template-columns: 26px 1fr; gap: 2px 4px; width: 100%; text-align: left;
+    display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; width: 100%; text-align: left;
     font: inherit; color: inherit; background: none; border: none; padding: 9px 14px; cursor: pointer;
   }
   .enonce li button:hover { background: var(--c-zebra); }
   .enonce li.courante button { background: var(--c-selection); }
-  .no { font-weight: bold; color: var(--c-structure); font-family: var(--police-mono); font-variant-numeric: tabular-nums; }
-  .enonce li.bouclement { display: grid; grid-template-columns: 26px 1fr; gap: 2px 4px; padding: 9px 14px; font-style: italic; }
+  /* Numéros d'opérations en tuiles (maquette) : l'opération en cours en vert pétrole plein. */
+  .no {
+    font-weight: 600; color: var(--c-structure); font-family: var(--police-mono); font-variant-numeric: tabular-nums; font-size: var(--t-13);
+    display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 4px; border: 1.5px solid var(--c-bordure-tuile); border-radius: 8px; align-self: start;
+  }
+  .no:empty { border: 0; }
+  .enonce li.courante .no { background: var(--c-marque); border-color: var(--c-marque); color: var(--c-sur-marque); }
+  .enonce li.bouclement { display: grid; grid-template-columns: 34px 1fr; gap: 2px 4px; padding: 9px 14px; font-style: italic; }
   .etat { grid-column: 2; font-size: var(--t-12); color: var(--c-texte-2); }
 
-  .c-date { width: 104px; }
+  .c-date { width: 112px; }
+  #saisie-date { padding: 0 8px; }
   .c-piece { width: 56px; }
   .c-compte { width: 210px; }
   /* Code couleur des côtés : filet vert pétrole au débit, prune au crédit, sur le champ et son étiquette. */

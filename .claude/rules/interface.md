@@ -68,6 +68,18 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
   erreur, avert, information), `.btn-petit`, `.btn-danger`. Écrire toute nouvelle taille, tout rayon et toute couleur
   avec ces variables. Réponses fausses en `--c-erreur`. Exceptions voulues : projection du simulateur et page à
   imprimer.
+- Composants (étape 3 du 10.12.2026) : boutons en pastilles (`.btn` au trait encre de 1.5 px, `.btn-principal` plein à
+  l'encre, `.btn-discret` sur fond de pastille) ; choix segmentés et navigation (bandeau, barre latérale, palette) en
+  pastilles, la rubrique ouverte en vert pâle cerné de vert pétrole ; cartes à 20 px de rayon, filet de 1.5 px ;
+  en-têtes de colonnes (`thead th`) en petites capitales espacées, en-têtes de lignes en casse normale ; surtitre de la
+  vue (rubrique de la barre latérale) en étiquette penchée (`.etiquette-surtitre`) ; numéros d'opérations en tuiles.
+  Montants dans un texte d'énoncé en Geist Mono par `TexteMontants.svelte` ; dates en police du texte à chiffres
+  tabulaires (`.chiffres`).
+- Compteur « N sans-faute d'affilée » dans l'en-tête de l'exercice (`AvancementEntete.svelte`, `src/engine/serie.ts`) :
+  entraînement seulement (ni évaluation, ni aperçu, ni saisie du corrigé), opérations trouvées justes sans voir la
+  solution ; retour à zéro sans message après une écriture fausse ou une solution vue ; calculé d'après l'historique et
+  le suivi déjà enregistrés, sans effet sur la note ni la copie ; pas de zone live. Masqué sous 600 px (il reste dans le
+  récapitulatif des pièces).
 - Animations courtes et qui ont un sens seulement, coupées par `prefers-reduced-motion`. Interdits partout : émojis,
   points, badges à collectionner, classement individuel (seul le simulateur classe des groupes), mascotte, dégradés
   décoratifs, verre dépoli, textes marketing creux. Gamification permise seulement pour une maîtrise prouvée (voir

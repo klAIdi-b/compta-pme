@@ -163,7 +163,7 @@
                 <tr class:zebre={i % 2 === 1}>
                   <td>
                     {ch.libelle}
-                    {#if ligne}<span class="discret petit"> · {ligne.quantite} × {m(ligne.prixUnitaire)}</span>{/if}
+                    {#if ligne}<span class="discret petit"> · <span class="num">{ligne.quantite} × {m(ligne.prixUnitaire)}</span></span>{/if}
                   </td>
                   <td class="saisie-cell">
                     <input
@@ -297,7 +297,7 @@
           {@const eR = etatChamp(chR, fiche.controle)}
           {@const e = eS === null && eR === null ? null : eS === 'faux' || eR === 'faux' ? 'faux' : eS === 'juste' && eR === 'juste' ? 'juste' : null}
           <tr class:zebre={i % 2 === 1}>
-            <td class="nowrap">{f.numero}</td><td>{f.client}</td><td class="nowrap">{dt(f.date)}</td>
+            <td class="nowrap num">{f.numero}</td><td>{f.client}</td><td class="nowrap">{dt(f.date)}</td>
             <td>{f.delaiNet} jours net{f.escompte ? `, ${f.escompte.taux / 10} % à ${f.escompte.jours} jours` : ''}</td>
             <td class="montant num">{m(f.total)}</td>
             <td>

@@ -106,7 +106,7 @@
   </p>
   {#if termine}
     <p class="message succes" role="status">{factures ? 'Le contrôle est terminé : comptabilisez maintenant les factures et les notes de crédit.' : 'Le tri est terminé : comptabilisez maintenant les pièces retenues.'}</p>
-    <button class="btn btn-principal" onclick={() => etat.commencerSaisie()}>Passer au journal</button>
+    <button class="btn btn-principal" onclick={() => etat.commencerSaisie()}>Passer au journal<span class="fleche" aria-hidden="true">→</span></button>
   {/if}
 </div>
 

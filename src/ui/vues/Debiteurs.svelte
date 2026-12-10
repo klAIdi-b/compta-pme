@@ -94,7 +94,7 @@
 
 <p class="consigne">
   Nous sommes le {dt(c.date)}. Rattachez chaque encaissement à la facture qu'il paie, indiquez la situation de chaque
-  facture et ce qu'il reste à encaisser, puis établissez les rappels nécessaires (frais de rappel {m(c.fraisRappel)}
+  facture et ce qu'il reste à encaisser, puis établissez les rappels nécessaires (frais de rappel <span class="num">{m(c.fraisRappel)}</span>
   TVA comprise, nouveau délai de {c.delaiRappel} jours). Inscrivez 0 comme reste d'une facture soldée.
 </p>
 
@@ -130,7 +130,7 @@
       <tbody>
         {#each c.factures as fa, i (fa.numero)}
           <tr class:zebre={i % 2 === 1}>
-            <td class="nowrap">{fa.numero}</td>
+            <td class="nowrap num">{fa.numero}</td>
             <td>{nomClient(fa.client)}</td>
             <td class="nowrap">{dt(fa.date)}</td>
             <td>{conditions(fa.conditions)}</td>

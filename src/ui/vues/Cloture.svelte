@@ -123,7 +123,7 @@
       deviendra le bilan d'ouverture du 01.01.{annee + 1}. C'est facultatif : l'exercice de l'énoncé est terminé une fois le
       bouclement passé.
     </p>
-    <button class="btn btn-principal" disabled={!possible} onclick={cloturer}>Clôturer et ouvrir l'exercice {annee + 1}</button>
+    <button class="btn btn-principal" disabled={!possible} onclick={cloturer}>Clôturer et ouvrir l'exercice {annee + 1}<span class="fleche" aria-hidden="true">→</span></button>
   </div>
   {#if !possible && vueEleve(etat.genre)}<p class="discret petit">Disponible quand les écritures de bouclement sont passées au journal.</p>{/if}
   {#if erreur}<div class="alerte" role="alert">{erreur}</div>{/if}

@@ -45,37 +45,41 @@ const parties = [...GUIDE].sort((a, b) => (a.id === 'enseignant' ? -1 : b.id ===
 const html = `<title>Guide TaCompta</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Mise en page : colonne de lecture unique, sommaire en tête, charte « Partie double » de l'application (papier, encre,
-   sarcelle pour les liens et le focus, prune pour les surtitres, mode sombre adouci de src/ui/theme.css). Page autonome
-   hors ligne : police système, aucune requête extérieure. */
+/* Mise en page : colonne de lecture unique, sommaire en tête, charte TaCompta du 10.12.2026 (papier, encre, vert
+   pétrole pour les liens et le focus, prune pour les surtitres, jaune des étiquettes, mode sombre de src/ui/theme.css).
+   Page autonome hors ligne : police système (pas de Geist), aucune requête extérieure. */
 :root {
-  --fond: #faf8f4; --texte: #1d1b2f; --discret: #5e596b; --structure: #1d1b2f; --accent: #0b7a75;
-  --action: #1d1b2f; --sur-action: #faf8f4; --prune: #8a3a6e;
-  --pale: #f3f0ea; --selection: #ddf0ee; --bordure: #e6e1d8;
+  --fond: #f5f2ec; --surface: #ffffff; --texte: #111014; --discret: #5e596b; --structure: #111014; --accent: #0b6e5f;
+  --action: #111014; --sur-action: #ffffff; --prune: #7a2457; --jaune: #ffd84d; --sur-jaune: #111014;
+  --pale: #eeeae2; --selection: #d8f1ec; --bordure: #ddd7cc; --tuile: #d9d3c8;
   --police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --fond: #1f1e29; --texte: #e2dee9; --discret: #aba6b8; --structure: #e2dee9; --accent: #80bfb7;
-  --action: #beb9cc; --sur-action: #1f1e29; --prune: #d3a3c2;
-  --pale: #292735; --selection: #253b3b; --bordure: #3b3848; color-scheme: dark } }
+  --fond: #1d1b19; --surface: #272421; --texte: #f0ece5; --discret: #b2aba2; --structure: #f0ece5; --accent: #6fc9b6;
+  --action: #f0ece5; --sur-action: #1d1b19; --prune: #e3a3c7;
+  --pale: #2e2b27; --selection: #1e3631; --bordure: #3d3934; --tuile: #4a453f; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --fond: #1f1e29; --texte: #e2dee9; --discret: #aba6b8; --structure: #e2dee9; --accent: #80bfb7;
-  --action: #beb9cc; --sur-action: #1f1e29; --prune: #d3a3c2;
-  --pale: #292735; --selection: #253b3b; --bordure: #3b3848; color-scheme: dark }
+  --fond: #1d1b19; --surface: #272421; --texte: #f0ece5; --discret: #b2aba2; --structure: #f0ece5; --accent: #6fc9b6;
+  --action: #f0ece5; --sur-action: #1d1b19; --prune: #e3a3c7;
+  --pale: #2e2b27; --selection: #1e3631; --bordure: #3d3934; --tuile: #4a453f; color-scheme: dark }
 html, body { margin: 0; }
 body { background: var(--fond); color: var(--texte); font-family: var(--police); font-size: 16px; line-height: 1.55; }
 .page { max-width: 760px; margin: 0 auto; padding-block: 32px 64px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-header { border-bottom: 3px solid var(--structure); padding-bottom: 18px; margin-bottom: 24px; }
-.sur-titre { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: bold; color: var(--prune); margin: 0 0 6px; }
-h1 { font-size: 30px; margin: 0 0 8px; color: var(--structure); text-wrap: balance; }
+header { border-bottom: 2px solid var(--structure); padding-bottom: 18px; margin-bottom: 24px; }
+/* Surtitre : petite étiquette jaune penchée (signature de la charte). */
+.sur-titre { display: inline-block; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; font-weight: 600;
+  background: var(--jaune); color: var(--sur-jaune); padding: 4px 10px; border-radius: 6px; transform: rotate(-2deg); margin: 0 0 12px; }
+h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 8px; color: var(--structure); text-wrap: balance; }
+h2, h3 { letter-spacing: -0.02em; }
 .chapeau { margin: 0; max-width: 62ch; }
 .acces { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; }
-.lien-site { display: inline-block; background: var(--action); color: var(--sur-action); text-decoration: none; font-weight: bold;
-  padding: 10px 16px; border-radius: 10px; }
+.lien-site { display: inline-block; background: var(--action); color: var(--sur-action); text-decoration: none; font-weight: 600;
+  padding: 12px 22px; border-radius: 999px; }
 .lien-site:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.acces code { font-size: 14px; color: var(--discret); word-break: break-all; }
-.demarrage { background: var(--pale); border: 1px solid var(--bordure); border-radius: 14px; padding: 16px 20px; margin-bottom: 28px; }
+.acces code { font-size: 14px; font-family: var(--mono); color: var(--discret); word-break: break-all; }
+.demarrage { background: var(--surface); border: 1.5px solid var(--bordure); border-radius: 20px; padding: 18px 22px; margin-bottom: 28px; }
 .demarrage h2 { font-size: 18px; margin: 0 0 8px; color: var(--structure); }
 .demarrage ol { margin: 0; padding-left: 22px; }
 nav.sommaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 32px; margin-bottom: 36px; }
@@ -83,7 +87,7 @@ nav.sommaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(260
 .som ol { margin: 0; padding-left: 20px; font-size: 14px; }
 .som li { margin: 0; }
 .som a { display: inline-flex; align-items: center; min-height: 24px; padding-block: 2px; }
-a { color: var(--accent); }
+a { color: var(--structure); text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .partie { margin-top: 40px; }
 .partie > h2 { font-size: 24px; color: var(--structure); border-bottom: 1px solid var(--bordure); padding-bottom: 6px; margin: 0 0 8px; }
 .intro { color: var(--discret); max-width: 65ch; }
@@ -94,12 +98,12 @@ ul, ol { padding-left: 22px; }
 li { margin: 4px 0; }
 ol.etapes { counter-reset: e; list-style: none; padding-left: 0; }
 ol.etapes li { counter-increment: e; position: relative; padding-left: 34px; margin: 8px 0; }
-ol.etapes li::before { content: counter(e); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--selection); color: var(--structure); font-weight: bold; font-size: 13px; text-align: center; line-height: 22px;
-  font-variant-numeric: tabular-nums; }
-.retenir { border-left: 4px solid var(--accent); background: var(--pale); padding: 10px 14px; margin: 12px 0; }
+ol.etapes li::before { content: counter(e); position: absolute; left: 0; top: 1px; width: 24px; height: 22px; border-radius: 6px;
+  border: 1.5px solid var(--tuile); color: var(--structure); font-weight: 600; font-size: 13px; text-align: center; line-height: 22px;
+  font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.retenir { border-left: 4px solid var(--accent); background: var(--selection); padding: 10px 14px; margin: 12px 0; border-radius: 12px; }
 .retenir p { margin: 2px 0 0; }
-.etiquette { text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; font-weight: bold; color: var(--prune); }
+.etiquette { text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; font-weight: 600; color: var(--prune); }
 footer { margin-top: 48px; border-top: 1px solid var(--bordure); padding-top: 12px; font-size: 13px; color: var(--discret); }
 </style>
 <div class="page">

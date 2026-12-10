@@ -218,8 +218,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 #app { height: 100%; }
+/* Liens du texte : encre, soulignés en vert pétrole (jamais le bleu du navigateur). */
+a { color: var(--c-structure); text-decoration-color: var(--c-debit); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
 
 .num, .montant, .numero { font-family: var(--police-mono); font-variant-numeric: tabular-nums lining-nums; }
+/* Dates et autres chiffres hors montants : police du texte, chiffres tabulaires (colonnes alignées sans la largeur du
+   mono). */
+.chiffres { font-variant-numeric: tabular-nums lining-nums; }
 /* Les champs de montant restent dans la police mono (font: inherit des champs n'efface pas cette règle, plus précise). */
 input.num, input.montant { font-family: var(--police-mono); }
 
@@ -247,28 +253,33 @@ h2 { font-size: var(--t-17); line-height: 1.3; margin: 0; font-weight: var(--gra
 
 /* Cartes */
 /* Cartes de consultation délimitées par un filet ; les cartes qu'on manipule prennent la classe .manipulable. */
-.carte { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--rayon); overflow: hidden; box-shadow: var(--ombre-carte); }
+.carte { background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5); overflow: hidden; box-shadow: var(--ombre-carte); }
 .carte > h2, .carte > header { padding: 16px 20px; border-bottom: 1px solid var(--c-bordure-3); }
+/* Une carte qu'on manipule garde son rayon et passe à la bordure encre de 2 px (.manipulable, plus bas). */
 .carte > .corps-carte { padding: 18px 20px; }
 
-/* Boutons */
+/* Boutons (maquette du 10.12.2026) : pastilles arrondies. Principal plein à l'encre, secondaire au trait encre de
+   1.5 px, discret sur fond de pastille sans trait (.btn-discret). Flèche → après le libellé des actions principales. */
 .btn {
-  font: inherit; font-weight: var(--graisse-moyen); padding: 0 16px; border-radius: var(--r-2); min-height: var(--h-cible);
-  border: 1px solid var(--c-bordure); background: var(--c-fond); color: var(--c-structure); cursor: pointer;
+  font: inherit; font-weight: 600; padding: 0 18px; border-radius: var(--r-pilule); min-height: var(--h-cible);
+  border: 1.5px solid var(--c-encre); background: var(--c-fond); color: var(--c-encre); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.25;
   transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
 }
-.btn:hover:not([disabled]) { background: var(--c-fond-tete); border-color: var(--c-bordure-survol); }
+.btn:hover:not([disabled]) { background: var(--c-fond-2); border-color: var(--c-encre); }
 .btn:active:not([disabled]) { background: var(--c-selection); }
-.btn-principal { background: var(--c-action); border-color: var(--c-action); color: var(--c-sur-action); box-shadow: var(--ombre-relief); }
+.btn-discret { background: var(--c-fond-2); border-color: transparent; }
+.btn-discret:hover:not([disabled]) { background: var(--c-survol); border-color: transparent; }
+.btn-principal { background: var(--c-action); border-color: var(--c-action); color: var(--c-sur-action); box-shadow: none; }
 .btn-principal:active:not([disabled]) { background: var(--c-action-active); border-color: var(--c-action-active); }
-.btn-danger { color: var(--c-erreur); }
+.btn-danger { color: var(--c-erreur); border-color: var(--c-erreur); }
 .btn-danger:hover:not([disabled]) { background: var(--c-erreur-fond); border-color: var(--c-erreur); }
-.btn-petit { min-height: 32px; padding: 0 12px; font-size: var(--t-14); }
+.btn-petit { min-height: 32px; padding: 0 14px; font-size: var(--t-14); }
 @media (pointer: coarse) { .btn-petit { min-height: 44px; } }
-.btn-grand { padding: 0 22px; font-size: 1rem; min-height: 48px; }
+.btn-grand { padding: 0 26px; font-size: 1rem; min-height: 50px; }
 .btn-principal:hover:not([disabled]) { background: var(--c-action-fonce); border-color: var(--c-action-fonce); }
 .btn[disabled] { background: var(--c-fond-2); border-color: var(--c-bordure-2); color: var(--c-texte-2); cursor: not-allowed; box-shadow: none; }
-.btn-lien { border: none; background: none; color: var(--c-structure); text-decoration: underline; text-decoration-color: var(--c-debit); text-underline-offset: 3px; padding: 2px 0; min-height: 24px; cursor: pointer; font: inherit; }
+.btn-lien { border: none; background: none; color: var(--c-structure); text-decoration: underline; text-decoration-color: var(--c-debit); text-decoration-thickness: 1.5px; text-underline-offset: 3px; padding: 2px 0; min-height: 24px; cursor: pointer; font: inherit; font-weight: 600; }
 .btn-lien:hover { color: var(--c-structure-2); text-decoration-thickness: 2px; }
 @media (pointer: coarse) { .btn-lien { min-height: 44px; } }
 :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
@@ -280,6 +291,9 @@ th {
   padding: 8px 12px; font-size: var(--t-13); white-space: nowrap;
   border-bottom: 1px solid var(--c-bordure-2);
 }
+/* En-têtes de colonnes (maquette) : petites capitales espacées, sur la surface. Les en-têtes de lignes (th scope=row)
+   restent en casse normale : ce sont des intitulés de comptes ou de postes. */
+thead th { background: var(--c-fond); font-size: var(--t-12); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
 th.montant { text-align: right; }
 /* En-têtes de colonnes : des mots (Débit, Crédit, Montant), donc dans la police du texte. */
 th.montant, th.num, th.numero { font-family: var(--police); }
@@ -326,10 +340,10 @@ label.bloc { display: block; font-weight: var(--graisse-moyen); margin-bottom: 4
 /* Messages */
 .alerte {
   border-left: 4px solid var(--c-avert-trait); padding: 10px 14px; color: var(--c-avert);
-  background: var(--c-avert-fond); border-radius: var(--r-2);
+  background: var(--c-avert-fond); border-radius: var(--r-3);
 }
 /* Messages d'état : une couleur, un pictogramme et un mot, jamais la couleur seule. */
-.message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-radius: var(--r-2); border: 1px solid; border-left-width: 4px; }
+.message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-radius: var(--r-3); border: 1px solid; border-left-width: 4px; }
 .message > svg { width: 20px; height: 20px; margin-top: 1px; flex: none; }
 .message p { margin: 0; }
 .message .actions-message { margin-top: 8px; display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
@@ -339,7 +353,7 @@ label.bloc { display: block; font-weight: var(--graisse-moyen); margin-bottom: 4
 .message.information { border-color: var(--c-accent); background: var(--c-info-fond); color: var(--c-info-texte); }
 .alerte ul { margin: 4px 0 0; padding-left: 18px; }
 .info {
-  padding: 10px 14px; border-left: 4px solid var(--c-trait-fort); background: var(--c-fond); border-radius: var(--r-2);
+  padding: 10px 14px; border-left: 4px solid var(--c-trait-fort); background: var(--c-fond); border-radius: var(--r-3);
   border-top: 1px solid var(--c-bordure-2); border-right: 1px solid var(--c-bordure-2); border-bottom: 1px solid var(--c-bordure-2);
 }
 .vide { padding: 28px 14px; text-align: center; color: var(--c-texte-2); }
@@ -355,18 +369,19 @@ label.bloc { display: block; font-weight: var(--graisse-moyen); margin-bottom: 4
 
 kbd {
   font: var(--t-12) var(--police); border: 1px solid var(--c-bordure); border-bottom-width: 2px;
-  border-radius: 6px; padding: 0 4px; background: var(--c-fond); color: var(--c-texte);
+  border-radius: var(--r-etiquette); padding: 0 5px; background: var(--c-fond); color: var(--c-texte);
 }
 
 .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: var(--t-12); font-weight: var(--graisse-fort); white-space: nowrap; }
 
 /* Choix segmenté (onglets simples) */
-.segments { display: inline-flex; background: var(--c-segments); border-radius: var(--r-3); padding: 4px; gap: 2px; flex-wrap: wrap; }
+/* Rayon de 22 px plutôt qu'une pastille : sur plusieurs lignes (téléphone), le groupe reste un rectangle arrondi. */
+.segments { display: inline-flex; background: var(--c-segments); border-radius: 22px; padding: 4px; gap: 4px; flex-wrap: wrap; }
 .segments button {
-  font: inherit; border: none; background: transparent; color: var(--c-texte-2); padding: 0 16px; min-height: 34px; cursor: pointer; border-radius: var(--r-2); font-weight: 500;
+  font: inherit; border: none; background: transparent; color: var(--c-encre); padding: 0 16px; min-height: 36px; cursor: pointer; border-radius: var(--r-pilule); font-weight: 600;
 }
-.segments button:hover { color: var(--c-structure); }
-.segments button[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); font-weight: 650; }
+.segments button:hover { background: var(--c-fond-2); }
+.segments button[aria-pressed='true'], .segments button[aria-selected='true'] { background: var(--c-action); color: var(--c-sur-action); }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
@@ -392,11 +407,15 @@ th.cote-credit { box-shadow: inset 0 -3px 0 var(--c-credit); }
 .etiquette-contour { background: transparent; border: 1.5px solid var(--c-encre); padding: 3px 9px; --etiquette-rotation: 0deg; }
 .etiquette-droite { --etiquette-rotation: 0deg; }
 .etiquette-penchee-droite { --etiquette-rotation: 2deg; }
+/* Surtitre d'une vue : étiquette penchée au-dessus du titre (espace, rubrique). */
+.etiquette-surtitre { display: table; margin: 0 0 12px; }
 /* Flèche d'action : <span class="fleche" aria-hidden="true">→</span> après le libellé d'un bouton ou d'un lien. */
 .fleche { display: inline-block; transition: transform 0.15s; }
 :is(button, a):hover .fleche { transform: translateX(3px); }
 /* Carte qu'on manipule (saisie d'une écriture) : bordure encre de 2 px et ombre décalée de 8 px. */
-.manipulable { border: 2px solid var(--c-bord-manipulable); box-shadow: var(--ombre-manipulable); }
+.manipulable { border: 2px solid var(--c-bord-manipulable); box-shadow: var(--ombre-manipulable); border-radius: var(--r-5); }
+/* Laisser la place de l'ombre décalée à droite et dessous. */
+.manipulable { margin-right: 8px; margin-bottom: 8px; }
 /* Grand chiffre de progression : menthe en aplat, contour encre (jamais un texte menthe sans contour sur fond clair). */
 .chiffre-progression {
   font-family: var(--police); font-weight: 700; line-height: 0.8; color: var(--c-menthe);
