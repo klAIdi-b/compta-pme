@@ -3,7 +3,8 @@
   import { etat } from '../etat.svelte';
   import ChoixTheme from '../composants/ChoixTheme.svelte';
   import { lireProgression } from '../../io/apprendre';
-  import { aRevoir } from '../../engine/revision';
+  import { aRevoir, etatNotion } from '../../engine/revision';
+  import { MODULES, parcoursModule } from '../../data/apprendre';
   import { estDossier, exercicesDemo } from '../../data/demos';
   import { ETAPES_CFC1, etapeCfc1, rangDansEtape } from '../../data/etapes-cfc1';
   import { classerExercices, estModuleFacturation, etiquetteNiveau, filiereDe, LIBELLES_FILIERE, LIBELLES_MODE, LIBELLES_PARCOURS, PARCOURS_CFC, parcoursDe, type Exercice, type Filiere, type Parcours } from '../../engine/exercice';
@@ -510,6 +511,16 @@
     if (p !== 'mp') parcoursChoisi = p;
   }
   const programme = $derived(programmeDe(annee, exercicesDemo.filter((e) => !e.entreprise), progressionApprendre));
+  /**
+   * Carte « Votre progression » (charte du 10.12.2026) : notions d'Apprendre de l'année dont la maîtrise est prouvée
+   * (« réussie une fois » ou « confirmée »), sur les notions du programme de l'année. Seule une maîtrise prouvée compte
+   * (décision du 27.11.2026) : ni points, ni badge, ni classement, rien en ligne.
+   */
+  const notionsMaitrisees = $derived(
+    MODULES.filter((mo) => parcoursModule(mo) === annee && ['reussieUneFois', 'confirmee'].includes(etatNotion(progressionApprendre[mo.id]))).length,
+  );
+  /** Prochaine étape : le premier chapitre de l'année qui a des notions et dont elles ne sont pas toutes maîtrisées. */
+  const prochainChapitre = $derived(programme.chapitres.find((c) => c.notions.length > 0 && c.etat !== 'reussi' && c.etat !== 'confirme') ?? null);
   /** Sur téléphone, le programme montre trois chapitres ; « Tout voir » déplie la liste (maquette, écran 2). */
   let programmeOuvert = $state(false);
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
@@ -582,18 +593,25 @@
 
 <div class="page">
   <BandeauRubriques actif={page} />
-  <main class="contenu">
+  <main class="contenu" class:contenu-accueil={page === 'accueil'}>
     {#if page === 'accueil'}
+    <!-- Accueil (charte TaCompta, maquette identite-geist.html validée le 10.12.2026) : bandes alternées papier et blanc. -->
+    {#snippet garantie(texte: string)}
+      <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>{texte}</li>
+    {/snippet}
+    {#snippet coche()}
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" class="coche"><path d="M5 12l5 5L20 7" /></svg>
+    {/snippet}
     {#if enCours}
       <!-- L'élève revient : une seule action, reprendre (direction B de la maquette accueil-engageant). -->
       <section class="premier retour" aria-labelledby="titre-accueil">
         <div class="hero-texte">
-          <p class="surtitre">CFC employé·e de commerce · Maturité professionnelle</p>
+          <p class="surtitre-hero"><span class="etiquette etiquette-noire">CFC employé·e de commerce · Maturité professionnelle</span></p>
           <h1 id="titre-accueil">Bon retour, {enCours.eleve.prenom}.</h1>
           <p class="accroche">{resumeRetour}</p>
         </div>
         <div class="prochaine">
-          <p class="surtitre">Votre prochaine étape</p>
+          <p class="surtitre-carte"><span class="etiquette etiquette-verte">Votre prochaine étape</span></p>
           <h2 id="titre-reprise">{enCours.exercice.titre}</h2>
           <div class="discret petit">{etiquetteNiveau(enCours.exercice)} · {LIBELLES_MODE[enCours.exercice.mode]}</div>
           {#if av}
@@ -625,7 +643,7 @@
       <!-- Nouvel élève : le logiciel en action, et une première écriture en un clic (direction A). -->
       <section class="premier" aria-labelledby="titre-accueil">
         <div class="hero-texte">
-          <p class="surtitre">CFC employé·e de commerce · Maturité professionnelle</p>
+          <p class="surtitre-hero"><span class="etiquette etiquette-noire">CFC employé·e de commerce · Maturité professionnelle</span></p>
           <h1 id="titre-accueil">{eleveConnu ? `Bon retour, ${eleveConnu.prenom}.` : 'Passez votre première écriture.'}</h1>
           <p class="accroche">
             {#if demoJouee}Voilà ce que vous ferez ici : des écritures, et leur effet sur les comptes. Votre travail reste dans ce navigateur.
@@ -634,17 +652,17 @@
           <div class="actions-hero">
             {#if demoJouee}
               <button class="btn btn-principal btn-grand" onclick={() => allerAuChoix('entrainement')}>Continuer avec une vraie entreprise&nbsp;<span class="fleche" aria-hidden="true">→</span></button>
-              <button class="btn btn-grand" onclick={() => (demoJouee = false)}>Rejouer la démonstration</button>
+              <button class="btn btn-grand btn-trait" onclick={() => (demoJouee = false)}>Rejouer la démonstration</button>
             {:else}
               <button class="btn btn-principal btn-grand" onclick={validerDemo}>Valider cette écriture</button>
-              <button class="btn btn-grand" onclick={() => allerAuChoix('entrainement')}>Choisir un exercice&nbsp;<span class="fleche" aria-hidden="true">→</span></button>
+              <button class="btn btn-grand btn-trait" onclick={() => allerAuChoix('entrainement')}>Choisir un exercice&nbsp;<span class="fleche" aria-hidden="true">→</span></button>
             {/if}
           </div>
           <ul class="garanties">
-            <li>Plan comptable PME suisse</li>
-            <li>Correction à chaque écriture</li>
-            <li>Rien n'est envoyé en ligne</li>
-            <li>Fonctionne hors ligne</li>
+            {@render garantie('Plan comptable PME suisse')}
+            {@render garantie('Correction à chaque écriture')}
+            {@render garantie("Rien n'est envoyé en ligne")}
+            {@render garantie('Fonctionne hors ligne')}
           </ul>
         </div>
         <DemoEcriture joue={demoJouee} />
@@ -658,11 +676,11 @@
       </p>
     {/if}
 
-      <section class="votre-annee" aria-labelledby="titre-annee">
+      <section class="bande votre-annee" aria-labelledby="titre-annee">
         <div class="tete-annee">
           <div>
             <h2 id="titre-annee" class="titre-section">Votre année</h2>
-            <p class="discret petit">Le programme, les exercices et votre progression, pour votre année de formation.</p>
+            <p class="sous-titre-section">Le programme, les exercices et votre progression, pour votre année de formation.</p>
           </div>
           <div class="annees" role="group" aria-label="Année de formation">
             {#each ANNEES as p (p)}
@@ -671,16 +689,17 @@
           </div>
         </div>
         <div class="annee">
-          <section class="carte programme" aria-labelledby="titre-programme">
+          <section class="programme" aria-labelledby="titre-programme">
             <div class="tete-programme">
               <h3 id="titre-programme">Programme {annee === 'finances' ? "de l'option Finances" : annee === 'mp' ? 'de la maturité professionnelle' : `de la ${NOMS_ANNEES[annee]}`}</h3>
-              <span class="discret petit">{pluriel(programme.exercices, 'exercice')} · {pluriel(programme.notions, 'notion')}</span>
+              <span class="compte-programme">{pluriel(programme.exercices, 'exercice')} · {pluriel(programme.notions, 'notion')}</span>
             </div>
             <ol class="chapitres" class:replie={!programmeOuvert && programme.chapitres.length > 3}>
               {#each programme.chapitres as c, i (c.id)}
+                {@const maitrise = c.etat === 'reussi' || c.etat === 'confirme'}
                 <li>
                   <button type="button" class="ligne-chapitre" onclick={() => ouvrirChapitre(c.id)}>
-                    <span class="rang num" aria-hidden="true">{i + 1}</span>
+                    <span class="rang num" class:maitrise aria-hidden="true">{#if maitrise}{@render coche()}{:else}{i + 1}{/if}</span>
                     <span class="nom">{c.titre}</span>
                     {#if c.etat}<span class={`etat-ch ${c.etat}`}>{LIBELLES_ETAT_CHAPITRE[c.etat]}</span>{:else}<span></span>{/if}
                     <span class="nb">{c.exercices ? pluriel(c.exercices, 'exercice') : ''}</span>
@@ -695,73 +714,87 @@
               </button>
             {/if}
           </section>
-          <div class="portes">
+          <div class="colonne-annee">
             {#if revisionsDues > 0}
               <p class="revision"><b>{pluriel(revisionsDues, 'notion')} à réviser aujourd'hui</b><button class="btn-lien" onclick={() => etat.ouvrirRubrique('apprendre')}>Réviser</button></p>
             {/if}
-            <button class="porte principale" onclick={() => { if (eleveConnu) etat.ouvrirRubrique('dossiers'); else allerAuChoix('entrainement'); }}>
-              <span class="porte-espace">Comptabilité</span>
-              <span class="porte-titre">Tenir une comptabilité</span>
-              <span class="porte-texte">Journal, comptes, bilan et bouclement d'une entreprise, avec une correction à chaque écriture.</span>
-              <span class="porte-action">{eleveConnu ? 'Mes dossiers' : `${pluriel(programme.exercices, 'exercice')} et dossiers de pièces`} <span class="fleche" aria-hidden="true">→</span></span>
-            </button>
-            <button class="porte" onclick={() => etat.ouvrirRubrique('apprendre')}>
-              <span class="porte-espace">Cours</span>
-              <span class="porte-titre">Apprendre une notion</span>
-              <span class="porte-texte">L'essentiel, un exemple travaillé et dix questions courtes.</span>
-              <span class="porte-action">{programme.notionsReussies > 0 ? `Continuer le parcours · ${programme.notionsReussies} ${programme.notionsReussies > 1 ? 'notions réussies' : 'notion réussie'} sur ${programme.notions}` : `Ouvrir le cours · ${pluriel(programme.notions, 'notion')}`} <span class="fleche" aria-hidden="true">→</span></span>
-            </button>
-            <button class="porte" onclick={() => allerAuChoix('evaluation')}>
-              <span class="porte-espace">Comptabilité</span>
-              <span class="porte-titre">Faire une évaluation</span>
-              <span class="porte-texte">Ouvrez le fichier remis par votre enseignant, puis rendez votre copie dans Google Classroom.</span>
-              <span class="porte-action">Ouvrir une évaluation <span class="fleche" aria-hidden="true">→</span></span>
-            </button>
+            {#if programme.notions > 0}
+              <!-- Seule une maîtrise prouvée par Apprendre compte (décision du 27.11.2026) : ni points, ni badge, ni classement. -->
+              <section class="progression" aria-labelledby="titre-progression">
+                <h3 id="titre-progression" class="petit-titre">Votre progression</h3>
+                <p class="chiffre-ligne">
+                  <span class="chiffre-progression grand-chiffre">{notionsMaitrisees}</span>
+                  <span class="chiffre-libelle">{notionsMaitrisees > 1 ? 'notions maîtrisées' : 'notion maîtrisée'}<br />sur {programme.notions}</span>
+                </p>
+                <span class="rail" aria-hidden="true"><span style:width={`${(notionsMaitrisees / programme.notions) * 100}%`}></span></span>
+                {#if prochainChapitre}
+                  <p class="prochaine-notion">Prochaine étape : <button type="button" class="btn-lien" onclick={() => ouvrirChapitre(prochainChapitre.id)}>{prochainChapitre.titre}</button></p>
+                {/if}
+              </section>
+            {/if}
+            <section class="fil-rouge" aria-labelledby="titre-fil">
+              <span class="etiquette etiquette-jaune">Fil rouge</span>
+              <h3 id="titre-fil">Suivre une entreprise : Cycles du Léman</h3>
+              <p class="sous-fil">Le même magasin de vélos, de la 1ère à la 2ème CFC</p>
+              <ol class="etapes-fil">
+                {#each FIL_ROUGE as x, i (x.id)}
+                  {@const st = etatExercice(x.ex)}
+                  <li class:fait={st.classe === 'fini'}>
+                    <button type="button" class="etape-fil" class:choisi={choix === x.id} onclick={() => choisirFilRouge(x.ex)}>
+                      <span class="num-fil num" class:fait={st.classe === 'fini'} aria-hidden="true">{#if st.classe === 'fini'}{@render coche()}{:else}{i + 1}{/if}</span>
+                      <span class="texte-fil">{x.etape}<span class="petit">{NOMS_ANNEES[parcoursDe(x.ex)]}{st.texte ? ` · ${st.texte}` : ''}</span></span>
+                      <span class="fleche" aria-hidden="true">→</span>
+                    </button>
+                  </li>
+                {/each}
+                <li>
+                  <div class="etape-fil simulateur">
+                    <span class="num-fil num" aria-hidden="true">{FIL_ROUGE.length + 1}</span>
+                    <span class="texte-fil">Simulateur d'entreprise en groupe<span class="petit">Situation remise par l'enseignant : <button class="btn-lien" onclick={ouvrirSituation}>ouvrir la situation de mon groupe</button></span></span>
+                  </div>
+                </li>
+              </ol>
+            </section>
+            {#if erreurImport}<div class="alerte" role="alert">{erreurImport}</div>{/if}
           </div>
         </div>
       </section>
 
-      <section class="carte fil-rouge" aria-labelledby="titre-fil">
-        <div class="tete-fil">
-          <h2 id="titre-fil">Suivre une entreprise : Cycles du Léman</h2>
-          <span class="discret petit">Le même magasin de vélos, de la 1ère à la 2ème CFC</span>
-        </div>
-        <ol class="etapes-fil">
-          {#each FIL_ROUGE as x, i (x.id)}
-            {@const st = etatExercice(x.ex)}
-            <li class:fait={st.classe === 'fini'}>
-              <button type="button" class="etape-fil" class:choisi={choix === x.id} onclick={() => choisirFilRouge(x.ex)}>
-                <span class="num-fil" class:fait={st.classe === 'fini'} aria-hidden="true">{st.classe === 'fini' ? '✓' : i + 1}</span>
-                <span class="texte-fil">{x.etape}<span class="discret petit">{NOMS_ANNEES[parcoursDe(x.ex)]}{st.texte ? ` · ${st.texte}` : ''}</span></span>
-              </button>
-            </li>
-          {/each}
-          <li>
-            <div class="etape-fil simulateur">
-              <span class="num-fil" aria-hidden="true">{FIL_ROUGE.length + 1}</span>
-              <span class="texte-fil">Simulateur d'entreprise en groupe<span class="discret petit">Situation remise par l'enseignant : <button class="btn-lien" onclick={ouvrirSituation}>ouvrir la situation de mon groupe</button></span></span>
-            </div>
-          </li>
-        </ol>
-      </section>
-      {#if erreurImport}<div class="alerte" role="alert">{erreurImport}</div>{/if}
+      <div class="portes">
+        <button class="porte principale" onclick={() => { if (eleveConnu) etat.ouvrirRubrique('dossiers'); else allerAuChoix('entrainement'); }}>
+          <span class="porte-espace etiquette etiquette-contour">Comptabilité</span>
+          <span class="porte-titre">Tenir une comptabilité</span>
+          <span class="porte-texte">Journal, comptes, bilan et bouclement d'une entreprise, avec une correction à chaque écriture.</span>
+          <span class="porte-action">{eleveConnu ? 'Mes dossiers' : `${pluriel(programme.exercices, 'exercice')} et dossiers de pièces`} <span class="fleche" aria-hidden="true">→</span></span>
+        </button>
+        <button class="porte" onclick={() => etat.ouvrirRubrique('apprendre')}>
+          <span class="porte-espace etiquette etiquette-contour">Cours</span>
+          <span class="porte-titre">Apprendre une notion</span>
+          <span class="porte-texte">L'essentiel, un exemple travaillé et dix questions courtes.</span>
+          <span class="porte-action">{programme.notionsReussies > 0 ? `Continuer le parcours · ${programme.notionsReussies} ${programme.notionsReussies > 1 ? 'notions réussies' : 'notion réussie'} sur ${programme.notions}` : `Ouvrir le cours · ${pluriel(programme.notions, 'notion')}`} <span class="fleche" aria-hidden="true">→</span></span>
+        </button>
+        <button class="porte" onclick={() => allerAuChoix('evaluation')}>
+          <span class="porte-espace etiquette etiquette-contour">Comptabilité</span>
+          <span class="porte-titre">Faire une évaluation</span>
+          <span class="porte-texte">Ouvrez le fichier remis par votre enseignant, puis rendez votre copie dans Google Classroom.</span>
+          <span class="porte-action">Ouvrir une évaluation <span class="fleche" aria-hidden="true">→</span></span>
+        </button>
+      </div>
 
-      <section class="enseignants" aria-labelledby="titre-enseignants">
-        <div>
-          <p class="surtitre">Pour les enseignants</p>
-          <h2 id="titre-enseignants">De l'énoncé à la note, sans rien mettre en ligne.</h2>
-          <p class="intro">Les copies circulent par fichiers et par Google Classroom. Aucun compte, aucune donnée d'élève sur un serveur.</p>
-          <button class="btn btn-principal btn-grand" onclick={ouvrirEnseignant}>Ouvrir l'espace des enseignants <span class="fleche" aria-hidden="true">→</span></button>
-        </div>
+      <section class="bande enseignants" aria-labelledby="titre-enseignants">
+        <p class="surtitre-carte"><span class="etiquette etiquette-verte">Pour les enseignants</span></p>
+        <h2 id="titre-enseignants" class="titre-section">De l'énoncé à la note, sans rien mettre en ligne.</h2>
+        <p class="intro">Les copies circulent par fichiers et par Google Classroom. Aucun compte, aucune donnée d'élève sur un serveur.</p>
         <ol class="etapes-prof">
-          <li><span class="rang">1 · Préparer</span><b>Créer ou importer un énoncé</b><span>Éditeur d'exercice, import d'un énoncé PDF ou Word, variante réécrite pour l'évaluation notée.</span></li>
-          <li><span class="rang">2 · Distribuer</span><b>Lien, fichier ou papier</b><span>Un lien d'exercice, un fichier pour Google Classroom, ou un énoncé papier avec son code.</span></li>
-          <li><span class="rang">3 · Corriger</span><b>Toutes les copies d'un coup</b><span>Copies rejouées et contrôlées, barème et note au demi-point, copies identiques signalées.</span></li>
-          <li><span class="rang">4 · Suivre</span><b>La classe, notion par notion</b><span>Réussite par notion, élèves à reprendre, erreur la plus fréquente, défi de classe à projeter.</span></li>
+          <li><span class="rang num">1 · Préparer</span><b>Créer ou importer un énoncé</b><span>Éditeur d'exercice, import d'un énoncé PDF ou Word, variante réécrite pour l'évaluation notée.</span></li>
+          <li><span class="rang num">2 · Distribuer</span><b>Lien, fichier ou papier</b><span>Un lien d'exercice, un fichier pour Google Classroom, ou un énoncé papier avec son code.</span></li>
+          <li><span class="rang num">3 · Corriger</span><b>Toutes les copies d'un coup</b><span>Copies rejouées et contrôlées, barème et note au demi-point, copies identiques signalées.</span></li>
+          <li><span class="rang num">4 · Suivre</span><b>La classe, notion par notion</b><span>Réussite par notion, élèves à reprendre, erreur la plus fréquente, défi de classe à projeter.</span></li>
         </ol>
+        <button class="btn btn-principal btn-grand" onclick={ouvrirEnseignant}>Ouvrir l'espace des enseignants <span class="fleche" aria-hidden="true">→</span></button>
       </section>
 
-      <footer class="pied-accueil">
+      <footer class="bande pied-accueil">
         <div><b>Comptabilité suisse</b>Plan comptable PME, TVA 8,1 % · 2,6 % · 3,8 %, états financiers selon les art. 959a et 959b CO.</div>
         <div><b>Conforme au cours</b>Programme de l'ORFO 2023 et de la maturité professionnelle, d'après les plans d'études.</div>
         <div><b>Données protégées</b>Tout reste dans ce navigateur et dans vos fichiers (LPD, LIPAD). Fonctionne hors ligne.</div>
@@ -1135,156 +1168,14 @@
   .tete-page { margin-bottom: var(--e-5); }
   .tete-page h1 { font-size: var(--t-26); max-width: none; }
   .surtitre { margin: 0 0 10px; font-size: var(--t-13); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--c-credit-texte); }
-  .hero h1, .premier h1 { font-size: var(--t-titre); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; max-width: 18ch; }
-  /* Premier écran : le texte et une action à gauche, le logiciel en action (ou la reprise) à droite. */
-  .premier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--e-6); align-items: center; margin-bottom: var(--e-6); padding-top: var(--e-4); }
-  .premier.retour { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-  .hero-texte { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-4); min-width: 0; animation: arrive 0.4s ease both; }
-  .hero-texte .accroche { margin: 0; }
-  .hero-texte .surtitre { margin: 0; }
-  .actions-hero { display: flex; gap: var(--e-3); flex-wrap: wrap; }
-  .premier :global(.demo), .prochaine { animation: arrive 0.45s ease 0.1s both; }
-  .prochaine { background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); box-shadow: var(--ombre-carte); padding: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; }
-  .prochaine h2 { font-size: var(--t-20); letter-spacing: -0.01em; }
-  .prochaine .surtitre { margin: 0; }
-  .prochaine .btn { margin-top: var(--e-3); align-self: stretch; justify-content: center; }
+  .hero h1 { font-size: var(--t-titre); font-weight: var(--graisse-titre); line-height: 1.04; letter-spacing: var(--interlettrage-titre); max-width: 18ch; }
   .fleche { display: inline-block; transition: transform 0.15s; }
   button:hover .fleche { transform: translateX(3px); }
-  /* Arrivée par un léger glissement, sans fondu : le texte reste lisible (contraste) dès la première image. */
-  @keyframes arrive { from { transform: translateY(10px); } to { transform: none; } }
   .accroche { margin: 14px 0 0; font-size: var(--t-17); color: var(--c-texte-2); max-width: 60ch; line-height: 1.55; }
   .carte + .carte, .carte + form, section + form, section + section { margin-top: 20px; }
   .tete-simple { padding: 16px 20px; border-bottom: 1px solid var(--c-bordure-3); }
   .lien { border-left: 4px solid var(--c-credit); margin-bottom: 20px; }
   .lien p { margin: 6px 0 0; }
-  .reprise-avancement { margin-top: 6px; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
-  .meta-reprise { margin-top: 2px; }
-  .legende { display: flex; gap: 14px; font-size: var(--t-12); color: var(--c-texte-2); flex-wrap: wrap; }
-  .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
-  .pastille.juste { background: var(--c-ok); }
-  .pastille.revoir { background: var(--c-erreur); }
-  .pastille.saisie { background: var(--c-bordure); }
-  .a-exporter { color: var(--c-alerte-texte); font-weight: bold; }
-  .titre-section { font-size: var(--t-26); font-weight: 800; letter-spacing: -0.02em; margin: 0; }
-  /* Garanties sous les actions du premier écran : des faits vérifiables, pas de publicité. */
-  .garanties { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); font-size: var(--t-13); color: var(--c-texte-2); }
-  .garanties li { display: flex; align-items: center; gap: 6px; }
-  .garanties li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c-succes); }
-  .aussi-reviser { margin: var(--e-3) 0 0; }
-
-  /* Votre année : programme de l'année et portes d'entrée (maquette accueil-reference.html). */
-  .votre-annee { margin-top: var(--e-7); }
-  .tete-annee { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); flex-wrap: wrap; margin-bottom: var(--e-4); }
-  .tete-annee p { margin: 2px 0 0; }
-  .annees { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); }
-  .annees button { font: inherit; border: 0; background: none; border-radius: var(--r-2); min-height: 40px; padding: 0 var(--e-4); font-weight: 600; color: var(--c-texte-2); cursor: pointer; }
-  .annees button:hover { color: var(--c-encre); background: var(--c-zebra); }
-  .annees button[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); }
-  .annee { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--e-4); align-items: start; }
-  .programme { overflow: hidden; }
-  .tete-programme { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-4) var(--e-5) var(--e-3); }
-  .tete-programme h3 { margin: 0; font-size: var(--t-17); font-family: var(--police-titre); font-weight: 700; }
-  .chapitres { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-bordure-3); }
-  .chapitres li { border-bottom: 1px solid var(--c-bordure-3); }
-  .ligne-chapitre {
-    font: inherit; color: inherit; text-align: left; width: 100%; background: none; border: 0; cursor: pointer;
-    display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 84px 16px; gap: var(--e-3); align-items: center; padding: 10px var(--e-5); min-height: var(--h-cible);
-  }
-  .ligne-chapitre:hover { background: var(--c-selection); }
-  .ligne-chapitre:hover .nom { color: var(--c-structure); text-decoration: underline; text-underline-offset: 2px; }
-  .ligne-chapitre .fleche { color: var(--c-structure); font-weight: 650; }
-  .chapitres li:nth-child(even) { background: var(--c-zebra); }
-  .chapitres li:last-child { border-bottom: 0; }
-  .chapitres .rang { font-size: var(--t-13); color: var(--c-texte-2); font-weight: 600; }
-  .chapitres .nom { font-weight: 550; }
-  .chapitres .nb { font-size: var(--t-13); color: var(--c-texte-2); text-align: right; white-space: nowrap; }
-  .etat-ch { font-size: var(--t-12); font-weight: 650; padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--c-bordure-2); color: var(--c-texte-2); }
-  .etat-ch.confirme { background: var(--c-ok-fond); border-color: var(--c-ok-fond); color: var(--c-ok); }
-  .etat-ch.reussi { background: var(--c-fond); border-color: var(--c-ok); color: var(--c-ok); }
-  .etat-ch.aRaviver { background: var(--c-avert-fond); border-color: var(--c-avert-fond); color: var(--c-alerte-texte); }
-  .etat-ch.enCours { color: var(--c-debit-texte); border-color: var(--c-debit); }
-  .portes { display: grid; gap: var(--e-3); }
-  .porte {
-    font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: var(--e-4) var(--e-5);
-    background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); box-shadow: var(--ombre-carte); color: var(--c-texte);
-    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-  }
-  .porte.principale { border-left: 4px solid var(--c-debit); }
-  .porte:hover { border-color: var(--c-encre); box-shadow: var(--ombre-relief); transform: translateY(-2px); }
-  .porte.principale:hover { border-left-color: var(--c-debit); }
-  .porte-titre { font-family: var(--police-titre); font-size: var(--t-17); font-weight: 700; color: var(--c-encre); letter-spacing: -0.01em; }
-  .porte-texte { color: var(--c-texte-2); line-height: 1.5; font-size: var(--t-14); }
-  .porte-action { font-weight: 650; color: var(--c-encre); margin-top: 4px; font-size: var(--t-14); text-decoration: underline; text-decoration-color: var(--c-debit); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .revision { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-3) var(--e-4); background: var(--c-avert-fond); border: 1px solid var(--c-avert-trait); border-radius: var(--r-3); font-size: var(--t-14); }
-  .revision b { color: var(--c-alerte-texte); }
-
-  /* Fil rouge Cycles du Léman, en frise. */
-  .fil-rouge { margin-top: var(--e-6); }
-  .tete-fil { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 16px 20px 0; }
-  .tete-fil h2 { margin: 0; font-size: var(--t-17); }
-  .etapes-fil { list-style: none; margin: 0; padding: 12px 14px 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .etapes-fil li { position: relative; }
-  .etapes-fil li:not(:last-child)::after { content: ''; position: absolute; top: 23px; left: 46px; right: -4px; height: 2px; background: var(--c-bordure-2); }
-  .etapes-fil li.fait::after { background: var(--c-ok); }
-  .etape-fil {
-    position: relative; z-index: 1; font: inherit; text-align: left; width: 100%; height: 100%; display: flex; flex-direction: column; gap: var(--e-2); align-items: flex-start; padding: 10px;
-    border: 1px solid transparent; border-radius: var(--r-3); background: none; cursor: pointer; color: var(--c-texte);
-  }
-  .etape-fil.simulateur { cursor: default; }
-  button.etape-fil:hover { background: var(--c-zebra); }
-  .etape-fil.choisi { border-color: var(--c-encre); background: var(--c-fond); }
-  .num-fil { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700; font-size: var(--t-13); background: var(--c-fond); border: 2px solid var(--c-encre); color: var(--c-encre); }
-  .num-fil.fait { background: var(--c-ok); border-color: var(--c-ok); color: var(--c-fond); }
-  .texte-fil { display: flex; flex-direction: column; gap: 2px; font-weight: 600; line-height: 1.35; }
-  .texte-fil .discret { font-weight: normal; }
-  @media (max-width: 860px) {
-    .etapes-fil { grid-template-columns: 1fr; gap: 0; }
-    .etapes-fil li:not(:last-child)::after { top: 38px; bottom: -4px; left: 22px; right: auto; width: 2px; height: auto; }
-    .etape-fil { flex-direction: row; gap: 10px; }
-  }
-
-  /* Pour les enseignants : bandeau à l'encre (prune claire, jamais la prune foncée, sur l'encre). */
-  .enseignants { margin-top: var(--e-7); background: var(--c-nuit); color: var(--c-lateral-texte); border-radius: var(--r-3); padding: var(--e-6); display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: var(--e-6); }
-  .enseignants .surtitre { color: var(--c-lateral-prune); }
-  /* Sur l'encre, le bouton principal s'inverse : papier, texte à l'encre. */
-  .enseignants .btn-principal { background: var(--c-lateral-texte); border-color: var(--c-lateral-texte); color: var(--c-nuit); box-shadow: none; }
-  .enseignants .btn-principal:hover { background: var(--c-lateral-lien); border-color: var(--c-lateral-lien); }
-  .enseignants h2 { color: var(--c-lateral-texte); font-size: var(--t-26); letter-spacing: -0.015em; line-height: 1.15; margin: var(--e-2) 0 var(--e-3); }
-  .enseignants .intro { color: var(--c-lateral-lien); margin: 0 0 var(--e-5); }
-  .etapes-prof { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
-  .etapes-prof li { background: color-mix(in srgb, var(--c-lateral-texte) 6%, transparent); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 14%, transparent); border-radius: var(--r-3); padding: var(--e-4); }
-  .etapes-prof .rang { font-size: var(--t-12); font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-lateral-prune); }
-  .etapes-prof b { display: block; font-size: var(--t-17); margin: 2px 0 4px; }
-  .etapes-prof span:not(.rang) { display: block; color: var(--c-lateral-lien); font-size: var(--t-14); }
-
-  /* Pied de l'accueil : ce que le logiciel garantit. */
-  .pied-accueil { margin-top: var(--e-6); border-top: 1px solid var(--c-bordure-2); padding-top: var(--e-5); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-5); font-size: var(--t-13); color: var(--c-texte-2); }
-  .reglage-theme { display: block; margin-top: var(--e-3); }
-  .pied-accueil b { display: block; color: var(--c-encre); font-size: var(--t-14); margin-bottom: 4px; }
-  @media (max-width: 960px) {
-    .annee { grid-template-columns: minmax(0, 1fr); }
-    .enseignants { grid-template-columns: minmax(0, 1fr); padding: var(--e-5); }
-    .pied-accueil { grid-template-columns: 1fr 1fr; }
-  }
-  .tout-voir { display: none; }
-  @media (max-width: 640px) {
-    .chapitres.replie li:nth-child(n + 4) { display: none; }
-    .tout-voir { display: block; margin: 0; padding: var(--e-3) var(--e-4); min-height: 44px; width: 100%; text-align: left; border-top: 1px solid var(--c-bordure-3); }
-    /* Sur téléphone, un enseignant veut surtout ouvrir son espace : le titre et le bouton suffisent. */
-    .enseignants .intro, .etapes-prof { display: none; }
-    .porte-texte { display: none; }
-    .pied-accueil { gap: var(--e-3); }
-    .annees { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-    .annees button { min-height: 44px; padding: 0 var(--e-2); }
-    .ligne-chapitre { grid-template-columns: 20px minmax(0, 1fr) auto 14px; padding: 10px var(--e-4); }
-    .chapitres .nb { grid-column: 2; grid-row: 2; text-align: left; }
-    .chapitres .nb:empty { display: none; }
-    .tete-programme { padding: var(--e-4) var(--e-4) var(--e-3); }
-    .etapes-prof { grid-template-columns: minmax(0, 1fr); }
-    .enseignants { padding: var(--e-5) var(--e-4); }
-    .enseignants h2 { font-size: var(--t-20); }
-    .pied-accueil { grid-template-columns: minmax(0, 1fr); }
-  }
   .choisir { overflow: visible; scroll-margin-top: 80px; }
   .tete-choisir { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 20px; border-bottom: 1px solid var(--c-bordure-3); }
   .tete-choisir h2 { font-size: var(--t-20); }
@@ -1363,8 +1254,6 @@
   }
   .actions-confirmation { display: flex; gap: 8px; margin-top: 10px; }
   .pied-page { text-align: center; margin: 28px 0 0; }
-  .porte-espace { font-size: var(--t-12); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-credit-texte); }
-  .renvoi-dossiers { margin: 0 0 var(--e-5); color: var(--c-texte-2); }
   /* Mes dossiers */
   .tete-dossiers { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e-4); flex-wrap: wrap; }
   .tete-dossiers .accroche { margin-top: var(--e-2); }
@@ -1403,19 +1292,10 @@
   @media (max-width: 760px) { .cartes-exo { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {
     .choisi-texte { white-space: normal; }
-    .reprise-avancement :global(.barre) { max-width: 100%; flex: 1 1 160px; }
     .grille { grid-template-columns: 1fr; }
     .contenu { padding: 28px 16px 40px; }
-    .accroche { font-size: var(--t-17); }
-    .premier, .premier.retour { grid-template-columns: minmax(0, 1fr); gap: var(--e-4); padding-top: 0; margin-bottom: var(--e-5); }
-    .actions-hero { width: 100%; }
-    .actions-hero .btn { flex: 1 1 100%; justify-content: center; }
-    .prochaine { padding: var(--e-4); }
   }
-  @media (max-width: 960px) and (min-width: 641px) { .premier, .premier.retour { grid-template-columns: minmax(0, 1fr); } }
   @media (prefers-reduced-motion: reduce) {
-    .porte:hover { transform: none; }
-    .hero-texte, .premier :global(.demo), .prochaine { animation: none; }
     .fleche { transition: none; }
     button:hover .fleche { transform: none; }
   }
@@ -1423,4 +1303,198 @@
   .pratique { margin-bottom: var(--e-4); }
   .pratique ol { margin: 0; padding-left: calc(var(--e-5) + var(--e-3)); display: grid; gap: var(--e-2); }
   .evaluation-papier { margin-top: var(--e-3); font-size: var(--t-14); }
+
+  /* ===== Accueil (charte TaCompta, maquette identite-geist.html, validée le 10.12.2026) ===== */
+  /* Tailles propres à l'accueil, au-delà de --t-titre (maquette : titre de 44 à 76 px, titres de section de 44 px,
+     chiffre de progression de 110 px) ; le dernier pied de page touche le bas de l'écran. */
+  .contenu-accueil {
+    --t-accueil-titre: clamp(2.25rem, 1.05rem + 4.6vw, 4.5rem);
+    --t-accueil-section: clamp(1.75rem, 1.1rem + 2.2vw, 2.75rem);
+    --t-accueil-chiffre: clamp(4.5rem, 3rem + 4.4vw, 6.875rem);
+    padding-bottom: 0;
+  }
+  /* Premier écran : le texte et une action à gauche, le logiciel en action (ou la reprise) à droite. */
+  .premier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--e-7); align-items: center; padding: var(--e-5) 0 var(--e-7); }
+  .premier.retour { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .premier h1 { font-size: var(--t-accueil-titre); line-height: 1.02; letter-spacing: -0.04em; max-width: 13ch; }
+  .hero-texte { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-5); min-width: 0; animation: arrive 0.4s ease both; }
+  .surtitre-hero, .surtitre-carte { margin: 0; }
+  /* Étiquette noire du surtitre : elle passe à la ligne sur téléphone au lieu de déborder. */
+  .surtitre-hero .etiquette { white-space: normal; font-size: var(--t-13); padding: 6px 12px; }
+  .hero-texte .accroche { margin: 0; font-size: var(--t-20); color: var(--c-texte-corps); max-width: 30em; line-height: 1.5; }
+  .actions-hero { display: flex; gap: var(--e-3); flex-wrap: wrap; }
+  .contenu-accueil .btn-grand { min-height: 52px; padding: 0 26px; border-radius: var(--r-pilule); font-weight: 600; }
+  /* Action secondaire : bouton au trait encre, comme « Choisir un exercice → » de la maquette. */
+  .btn-trait { background: transparent; border: 1.5px solid var(--c-encre); color: var(--c-encre); }
+  .btn-trait:hover:not([disabled]) { background: var(--c-fond); border-color: var(--c-encre); }
+  /* Garanties sous les actions : des faits vérifiables, pas de publicité. */
+  .garanties { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 10px var(--e-5); font-size: var(--t-14); color: var(--c-texte-corps); }
+  .garanties li { display: flex; align-items: center; gap: var(--e-2); }
+  .garanties svg { color: var(--c-accent); }
+  .garanties svg, .coche { flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .premier :global(.demo) { animation: arrive 0.45s ease 0.1s both; }
+  /* Arrivée par un léger glissement, sans fondu : le texte reste lisible (contraste) dès la première image. */
+  @keyframes arrive { from { transform: translateY(10px); } to { transform: none; } }
+
+  /* Reprise de l'élève qui revient : carte au trait encre de 2 px (sans ombre décalée : on n'y saisit rien). */
+  .prochaine { background: var(--c-fond); border: 2px solid var(--c-bord-manipulable); border-radius: var(--r-5); padding: var(--e-5); display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; animation: arrive 0.45s ease 0.1s both; }
+  .prochaine h2 { font-size: var(--t-26); letter-spacing: var(--interlettrage-titre-petit); line-height: 1.15; margin-top: var(--e-2); }
+  .prochaine .btn { margin-top: var(--e-3); align-self: stretch; justify-content: center; }
+  .reprise-avancement { margin-top: 6px; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; }
+  .meta-reprise { margin-top: 2px; }
+  .legende { display: flex; gap: 14px; font-size: var(--t-12); color: var(--c-texte-2); flex-wrap: wrap; }
+  .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+  .pastille.juste { background: var(--c-ok); }
+  .pastille.revoir { background: var(--c-erreur); }
+  .pastille.saisie { background: var(--c-bordure); }
+  .a-exporter { color: var(--c-alerte-texte); font-weight: bold; }
+  .aussi-reviser { margin: var(--e-3) 0 0; }
+  .renvoi-dossiers { margin: 0 0 var(--e-5); color: var(--c-texte-2); }
+
+  /* Bandes pleine largeur (« Votre année », enseignants, pied) : le fond et les filets se prolongent hors du conteneur
+     par une ombre et une bordure-image, qui n'élargissent pas la page (débordement d'encre, pas de défilement). */
+  .contenu-accueil .bande {
+    margin: 0; padding-block: var(--e-7); background: var(--c-fond);
+    box-shadow: 0 0 0 100vmax var(--c-fond); clip-path: inset(0 -100vmax);
+    border-block: 1px solid var(--c-bordure-2);
+    border-image: linear-gradient(var(--c-bordure-2), var(--c-bordure-2)) 1 / 1px 0 / 0 100vmax;
+  }
+  .titre-section { font-size: var(--t-accueil-section); font-weight: var(--graisse-titre); line-height: 1.02; letter-spacing: var(--interlettrage-titre); margin: 0; }
+  .sous-titre-section { margin: 10px 0 0; font-size: var(--t-15); color: var(--c-texte-2); }
+
+  /* Votre année : programme de l'année à gauche ; progression, fil rouge et révisions à droite. */
+  .tete-annee { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e-4); flex-wrap: wrap; }
+  .annees { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--c-fond-page); border-radius: var(--r-pilule); }
+  .annees button { font: inherit; font-size: var(--t-14); border: 0; background: none; border-radius: var(--r-pilule); min-height: 40px; padding: 0 var(--e-4); font-weight: 600; color: var(--c-texte); cursor: pointer; }
+  .annees button:hover { background: var(--c-survol); }
+  .annees button[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); }
+  .annee { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; align-items: flex-start; }
+  .contenu-accueil .annee > * { margin: 0; }
+  .programme { flex: 999 1 560px; min-width: 0; border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5); overflow: hidden; background: var(--c-fond); }
+  .colonne-annee { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--e-4); }
+  .contenu-accueil .colonne-annee > * { margin: 0; }
+  .tete-programme { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-2) var(--e-3); flex-wrap: wrap; padding: 14px 20px; background: var(--c-fond-page); }
+  .tete-programme h3 { margin: 0; font-size: var(--t-15); font-weight: 650; letter-spacing: normal; }
+  .compte-programme { font-family: var(--police-mono); font-size: var(--t-13); color: var(--c-texte-2); }
+  .chapitres { list-style: none; margin: 0; padding: 0; }
+  .chapitres li { border-top: 1px solid var(--c-bordure-3); }
+  .ligne-chapitre {
+    font: inherit; color: inherit; text-align: left; width: 100%; background: none; border: 0; cursor: pointer;
+    display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto 20px; gap: var(--e-3); align-items: center; padding: 12px 20px; min-height: var(--h-cible);
+  }
+  .ligne-chapitre:hover { background: var(--c-survol); }
+  .ligne-chapitre:hover .nom { text-decoration: underline; text-decoration-color: var(--c-accent); text-underline-offset: 3px; }
+  .ligne-chapitre .fleche { font-weight: 650; }
+  .chapitres .rang { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--c-encre); display: grid; place-items: center; font-size: var(--t-13); font-weight: 600; }
+  .chapitres .rang.maitrise { background: var(--c-marque); border-color: var(--c-marque); color: var(--c-sur-marque); }
+  .chapitres .nom { font-weight: 600; font-size: var(--t-15); }
+  .chapitres .nb { font-size: var(--t-13); color: var(--c-texte-2); text-align: right; white-space: nowrap; }
+  /* États des notions : écrits en toutes lettres, la couleur ne fait que les souligner. */
+  .etat-ch { font-size: var(--t-13); font-weight: 600; white-space: nowrap; color: var(--c-texte-2); }
+  .etat-ch.enCours { color: var(--c-texte); }
+  .etat-ch.reussi, .etat-ch.confirme { color: var(--c-succes); }
+  .etat-ch.aRaviver { color: var(--c-alerte-texte); background: var(--c-avert-fond); padding: 2px 8px; border-radius: var(--r-pilule); }
+  .tout-voir { display: none; }
+  .revision { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-3) var(--e-4); background: var(--c-avert-fond); border: 1px solid var(--c-avert-trait); border-radius: var(--r-4); font-size: var(--t-14); }
+  .revision b { color: var(--c-alerte-texte); }
+
+  /* Votre progression : notions maîtrisées (prouvées par Apprendre), grand chiffre menthe au contour encre. */
+  .progression { background: var(--c-fond-page); border: 2px solid var(--c-bord-manipulable); border-radius: var(--r-5); padding: 22px; }
+  .petit-titre { margin: 0; font-size: var(--t-13); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-texte-2); }
+  .chiffre-ligne { display: flex; align-items: flex-end; gap: 10px; margin: var(--e-3) 0 0; }
+  .grand-chiffre { font-size: var(--t-accueil-chiffre); }
+  .chiffre-libelle { font-size: var(--t-20); font-weight: 600; line-height: 1.2; padding-bottom: 2px; }
+  .rail { display: block; margin-top: var(--e-4); height: 10px; border-radius: var(--r-pilule); background: var(--c-bordure-3); overflow: hidden; }
+  .rail > span { display: block; height: 100%; background: var(--c-accent); }
+  .prochaine-notion { margin: var(--e-3) 0 0; font-size: var(--t-14); color: var(--c-texte-corps); }
+
+  /* Fil rouge Cycles du Léman : carte vert pétrole, texte blanc, étiquette jaune. */
+  .fil-rouge { --fil-texte-2: color-mix(in srgb, var(--c-sur-marque) 86%, var(--c-marque)); background: var(--c-marque); color: var(--c-sur-marque); border-radius: var(--r-5); padding: 22px; }
+  .fil-rouge h3 { margin: 12px 0 0; color: var(--c-sur-marque); font-size: var(--t-20); line-height: 1.15; letter-spacing: var(--interlettrage-titre-petit); }
+  .sous-fil { margin: 6px 0 0; font-size: var(--t-14); color: var(--fil-texte-2); }
+  .etapes-fil { list-style: none; margin: var(--e-3) 0 0; padding: 0; display: grid; gap: 2px; }
+  .etape-fil {
+    font: inherit; text-align: left; width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) 16px; gap: 10px; align-items: start;
+    padding: 8px; border: 1.5px solid transparent; border-radius: var(--r-3); background: none; color: var(--c-sur-marque); cursor: pointer;
+  }
+  button.etape-fil:hover { background: color-mix(in srgb, var(--c-sur-marque) 12%, transparent); }
+  .etape-fil.choisi { border-color: var(--c-sur-marque); }
+  .etape-fil.simulateur { cursor: default; grid-template-columns: 28px minmax(0, 1fr); }
+  .etape-fil .fleche { margin-top: 3px; }
+  .num-fil { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-13); font-weight: 600; border: 2px solid var(--c-sur-marque); }
+  .num-fil.fait { background: var(--c-sur-marque); color: var(--c-marque); }
+  .texte-fil { display: flex; flex-direction: column; gap: 2px; font-weight: 600; line-height: 1.35; padding-top: 3px; }
+  .texte-fil .petit { font-weight: 400; color: var(--fil-texte-2); }
+  .fil-rouge .btn-lien { color: var(--c-sur-marque); text-decoration-color: var(--c-jaune); text-align: left; }
+  /* Sur le vert, le contour de focus vert de la charte ne se verrait pas : il passe au jaune. */
+  .fil-rouge :focus-visible { outline-color: var(--c-jaune); }
+
+  /* Trois accès : cartes au filet, catégorie en étiquette au trait. */
+  .portes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; padding-block: var(--e-7); }
+  .porte {
+    font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; padding: var(--e-5);
+    background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5); color: var(--c-texte);
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .porte:hover { border-color: var(--c-encre); transform: translateY(-2px); }
+  .porte-espace { align-self: flex-start; }
+  .porte-titre { font-size: var(--t-26); font-weight: var(--graisse-titre); color: var(--c-encre); letter-spacing: -0.025em; line-height: 1.15; }
+  .porte-texte { color: var(--c-texte-corps); line-height: 1.5; font-size: var(--t-15); }
+  .porte-action { margin-top: auto; padding-top: var(--e-2); font-weight: 600; font-size: var(--t-15); color: var(--c-encre); }
+
+  /* Pour les enseignants : bande claire, étiquette verte, quatre étapes au filet. */
+  .enseignants .titre-section { margin-top: 18px; max-width: 18em; }
+  .enseignants .intro { margin: 14px 0 0; font-size: var(--t-17); color: var(--c-texte-corps); max-width: 40em; }
+  .etapes-prof { list-style: none; margin: var(--e-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .etapes-prof li { border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-4); padding: 20px; }
+  .etapes-prof .rang { font-size: var(--t-13); color: var(--c-accent); }
+  .etapes-prof b { display: block; font-size: var(--t-17); margin: 10px 0 6px; color: var(--c-encre); }
+  .etapes-prof span:not(.rang) { display: block; color: var(--c-texte-corps); font-size: var(--t-14); line-height: 1.5; }
+  .enseignants > .btn { margin-top: 28px; }
+
+  /* Pied de l'accueil : ce que le logiciel garantit, sur une bande sable. */
+  .contenu-accueil .pied-accueil {
+    background: var(--c-segments); box-shadow: 0 0 0 100vmax var(--c-segments); border-block: 0; border-image: none; padding-block: 40px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; font-size: var(--t-14); line-height: 1.5; color: var(--c-texte-corps);
+  }
+  .pied-accueil b { display: block; color: var(--c-encre); }
+  .reglage-theme { display: block; margin-top: var(--e-3); }
+
+  @media (max-width: 960px) {
+    .premier, .premier.retour { grid-template-columns: minmax(0, 1fr); gap: var(--e-6); }
+  }
+  @media (max-width: 640px) {
+    .premier, .premier.retour { gap: var(--e-5); padding: 0 0 var(--e-6); }
+    .hero-texte { gap: var(--e-4); }
+    .hero-texte .accroche { font-size: var(--t-17); }
+    .garanties { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: var(--t-13); }
+    .garanties li { align-items: flex-start; }
+    .actions-hero { width: 100%; }
+    .actions-hero .btn { flex: 1 1 100%; justify-content: center; }
+    .prochaine { padding: var(--e-4); }
+    .prochaine h2 { font-size: var(--t-20); }
+    .reprise-avancement :global(.barre) { max-width: 100%; flex: 1 1 160px; }
+    .contenu-accueil .bande, .portes { padding-block: var(--e-6); }
+    .annee { margin-top: var(--e-5); gap: var(--e-5); }
+    .annees { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: var(--r-4); }
+    .annees button { min-height: 44px; padding: 0 var(--e-2); border-radius: var(--r-2); }
+    .chapitres.replie li:nth-child(n + 4) { display: none; }
+    .tout-voir { display: block; margin: 0; padding: var(--e-3) var(--e-4); min-height: 44px; width: 100%; text-align: left; border-top: 1px solid var(--c-bordure-3); }
+    .ligne-chapitre { grid-template-columns: 28px minmax(0, 1fr) auto 14px; padding: 10px var(--e-4); }
+    .chapitres .rang { width: 28px; height: 28px; }
+    .chapitres .nb { grid-column: 2; grid-row: 2; text-align: left; }
+    .chapitres .nb:empty { display: none; }
+    .tete-programme { padding: var(--e-3) var(--e-4); }
+    .progression, .fil-rouge { padding: var(--e-4); }
+    /* Sur téléphone, un enseignant veut surtout ouvrir son espace : le titre et le bouton suffisent. */
+    .enseignants .intro, .etapes-prof { display: none; }
+    .porte-texte { display: none; }
+    .porte-titre { font-size: var(--t-20); }
+    .portes { gap: var(--e-3); }
+    .contenu-accueil .pied-accueil { gap: var(--e-3); padding-block: var(--e-6); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-texte, .premier :global(.demo), .prochaine { animation: none; }
+    .porte, .porte:hover { transition: none; transform: none; }
+  }
 </style>

@@ -25,7 +25,7 @@
     gauche: Colonne;
     droite: Colonne;
     numeros: boolean;
-    /** Bilan : actif en sarcelle, passif en prune (code couleur des côtés) ; les titres restent écrits. */
+    /** Bilan : actif en vert pétrole, passif en prune (code couleur des côtés) ; les titres restent écrits. */
     cotes?: boolean;
   } = $props();
 </script>
@@ -71,12 +71,12 @@
   .colonne { display: flex; flex-direction: column; min-width: 0; }
   .separee { border-left: 2px solid var(--c-trait-fort); }
   .tete {
-    color: var(--c-encre); font-family: var(--police-titre); font-weight: 800; padding: 12px 14px; font-size: var(--t-17);
+    color: var(--c-encre); font-family: var(--police-titre); font-weight: var(--graisse-titre); padding: 12px 14px; font-size: var(--t-17);
     border-bottom: 2px solid var(--c-trait-fort);
   }
   .corps { flex: 1; padding: 6px 0; }
   .groupe { font-weight: 700; color: var(--c-encre); padding: 10px 14px 4px; display: flex; align-items: center; gap: 8px; }
-  /* Bilan : pastille sarcelle à l'actif, prune au passif ; filet de la même couleur devant chaque groupe. */
+  /* Bilan : pastille vert pétrole à l'actif, prune au passif ; filet de la même couleur devant chaque groupe. */
   .cotes .gauche { --c-cote: var(--c-debit); }
   .cotes .droite { --c-cote: var(--c-credit); }
   .cotes .marqueur { display: inline-flex; align-items: center; gap: 8px; }

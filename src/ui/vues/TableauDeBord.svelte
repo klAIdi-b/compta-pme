@@ -66,7 +66,7 @@
 </script>
 
 <section class="mission">
-  <h1><span class="surtitre">Votre mission</span>{s.dossier.raisonSociale}</h1>
+  <h1><span class="surtitre etiquette etiquette-jaune">Votre mission</span>{s.dossier.raisonSociale}</h1>
   <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}${s.exercice.mode === 'evaluation' ? ' · Évaluation' : ''}` : `${s.exercice.titre} · ${LIBELLES_PARCOURS[parcoursDe(s.exercice)]} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
   {#if paragraphes.length}
     <p class="accroche">{paragraphes[0]}</p>
@@ -143,16 +143,16 @@
     <h2>Évaluation formative</h2>
     <div class="corps-carte">
       {#if resultat}
-        <p class="note">Note indicative : <b>{resultat.note.toFixed(1)}</b> <span class="discret">({fmt(resultat.points)} / {fmt(resultat.max)} points)</span></p>
+        <p class="note">Note indicative : <b class="num">{resultat.note.toFixed(1)}</b> <span class="discret">({fmt(resultat.points)} / {fmt(resultat.max)} points)</span></p>
         <p>
           {resultat.operations.filter((o) => o.diagnostic === 'juste').length} opération{resultat.operations.filter((o) => o.diagnostic === 'juste').length > 1 ? 's' : ''}
           juste{resultat.operations.filter((o) => o.diagnostic === 'juste').length > 1 ? 's' : ''} sur {resultat.operations.length}.
           Cette note n'est pas transmise : elle vous aide à savoir où vous en êtes.
         </p>
-        <div class="actions"><button class="btn btn-principal" onclick={() => etat.aller('journal')}>Voir la correction dans le journal</button></div>
+        <div class="actions"><button class="btn btn-principal" onclick={() => etat.aller('journal')}>Voir la correction dans le journal<span class="fleche" aria-hidden="true">→</span></button></div>
       {:else}
         <p>Aucun retour n'est donné pendant la saisie. Quand vous avez terminé, cliquez sur « Terminer » : vous verrez ce qui est juste ou à revoir, les solutions et une note indicative.</p>
-        <div class="actions"><button class="btn btn-principal" onclick={terminer}>Terminer et voir la correction</button></div>
+        <div class="actions"><button class="btn btn-principal" onclick={terminer}>Terminer et voir la correction<span class="fleche" aria-hidden="true">→</span></button></div>
       {/if}
     </div>
   </section>
@@ -167,7 +167,7 @@
         {#if total > 0 && !triAFaire}
           <div class="progression" aria-label="Avancement du journal">
             <div class="jauge"><span style:width={`${Math.round((saisies / total) * 100)}%`}></span></div>
-            <span><b>{saisies}</b> opération{saisies > 1 ? 's' : ''} sur {total} saisie{saisies > 1 ? 's' : ''} · balance {balance(s.dossier).equilibree ? 'équilibrée' : 'non équilibrée'}</span>
+            <span><b class="num">{saisies}</b> opération{saisies > 1 ? 's' : ''} sur <span class="num">{total}</span> saisie{saisies > 1 ? 's' : ''} · balance {balance(s.dossier).equilibree ? 'équilibrée' : 'non équilibrée'}</span>
           </div>
         {/if}
       {:else}
@@ -181,21 +181,21 @@
     <div class="demarrer-action">
       {#if s.exercice.papier}
         {#if Object.keys(s.exercice.ouvertureActif).length === 0}
-          <button class="btn btn-principal btn-grand" onclick={() => etat.aller('ouverture')}>Saisir le bilan d'ouverture</button>
+          <button class="btn btn-principal btn-grand" onclick={() => etat.aller('ouverture')}>Saisir le bilan d'ouverture<span class="fleche" aria-hidden="true">→</span></button>
         {:else}
           <button class="btn btn-principal btn-grand" onclick={() => etat.aller('journal')}>
             {s.dossier.ecritures.some((e) => !e.automatique) ? 'Continuer la saisie' : 'Commencer la saisie'}
-          </button>
+          <span class="fleche" aria-hidden="true">→</span></button>
         {/if}
       {:else if triAFaire}
-        <button class="btn btn-principal btn-grand" onclick={() => etat.aller('tri')}>{s.exercice.parametres.genreTri === 'factures' ? 'Contrôler les factures' : 'Trier les pièces'}</button>
+        <button class="btn btn-principal btn-grand" onclick={() => etat.aller('tri')}>{s.exercice.parametres.genreTri === 'factures' ? 'Contrôler les factures' : 'Trier les pièces'}<span class="fleche" aria-hidden="true">→</span></button>
       {:else if total > 0}
         <button class="btn btn-principal btn-grand" onclick={() => etat.commencerSaisie()}>
           {s.dossier.ecritures.some((e) => !e.automatique) ? 'Continuer la saisie' : 'Commencer la saisie'}
-        </button>
+        <span class="fleche" aria-hidden="true">→</span></button>
       {:else}
         {#each premiereFiche as v}
-          <button class="btn btn-principal btn-grand" onclick={() => etat.aller(v.vue)}>Ouvrir : {v.libelle}</button>
+          <button class="btn btn-principal btn-grand" onclick={() => etat.aller(v.vue)}>Ouvrir : {v.libelle}<span class="fleche" aria-hidden="true">→</span></button>
         {/each}
       {/if}
     </div>
@@ -212,7 +212,7 @@
   .suivi-sorties b { display: block; margin-bottom: 2px; }
   .actions-suivi { margin-top: var(--e-3); display: flex; gap: var(--e-2) var(--e-4); flex-wrap: wrap; align-items: center; }
   .retour { border-left: 4px solid var(--c-succes); margin-bottom: var(--e-4); }
-  .surtitre-retour { margin: 0; font-size: var(--t-12); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-succes); }
+  .surtitre-retour { margin: 0; font-size: var(--t-12); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--c-succes); }
   .ligne-retour { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e-3); flex-wrap: wrap; margin-top: 4px; }
   .tableau-retour { width: 100%; }
   .tableau-retour .juste { color: var(--c-succes); font-weight: 600; }
@@ -220,7 +220,8 @@
   .note-retour td { background: var(--c-info-fond); font-size: var(--t-13); }
   .mission { margin-bottom: 24px; max-width: 78ch; }
   .mission h1 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.025em; }
-  .surtitre { display: block; font-size: var(--t-13); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-action-fonce); margin-bottom: 6px; }
+  /* Surtitre en étiquette jaune penchée (charte du 10.12.2026), sur sa propre ligne dans le titre. */
+  .surtitre { display: table; margin-bottom: 12px; letter-spacing: 0.06em; }
   .sous-titre { margin: 6px 0 0; color: var(--c-texte-2); }
   .accroche { font-size: var(--t-17); line-height: 1.6; margin: 16px 0 0; }
   .suite { margin-top: 10px; }
@@ -235,8 +236,8 @@
   .demarrer-texte h2 { font-size: var(--t-17); margin-bottom: 8px; }
   .demarrer-texte p { margin: 0; line-height: 1.6; max-width: 75ch; color: var(--c-texte); }
   .progression { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; color: var(--c-texte-2); font-size: var(--t-14); }
-  .jauge { height: 8px; border-radius: var(--r-1); background: var(--c-fond-2); overflow: hidden; max-width: 420px; }
-  .jauge span { display: block; height: 100%; background: var(--c-structure); border-radius: var(--r-1); }
+  .jauge { height: 10px; border-radius: var(--r-pilule); background: var(--c-bordure-3); overflow: hidden; max-width: 420px; }
+  .jauge span { display: block; height: 100%; background: var(--c-debit); border-radius: var(--r-pilule); }
   .options { display: flex; gap: 20px; flex-wrap: wrap; padding: 12px 24px; border-top: 1px solid var(--c-bordure-3); background: var(--c-zebra); font-size: var(--t-14); }
   @media (max-width: 640px) { .demarrer-action, .demarrer-action .btn { width: 100%; } }
 </style>

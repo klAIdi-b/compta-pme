@@ -67,7 +67,7 @@
     <h2>Facture {fa.numero} · {fo?.nom ?? fa.fournisseur} <span class="discret">du {dt(fa.date)}, livrée le {dt(fa.dateLivraison)}</span></h2>
     <div class="corps-carte">
       <p class="conditions">
-        Conditions : {fa.delaiNet} jours net{#if fa.escompte}, {pc(fa.escompte.taux)} d'escompte à {fa.escompte.jours} jours {DEPART[fa.escompte.depart]}{/if}.
+        Conditions : {fa.delaiNet} jours net{#if fa.escompte}, <span class="num">{pc(fa.escompte.taux)}</span> d'escompte à {fa.escompte.jours} jours {DEPART[fa.escompte.depart]}{/if}.
       </p>
       <table class="controle">
         <thead><tr><th>Article</th><th class="montant">Commandé</th><th class="montant">Reçu en bon état</th><th class="montant">Facturé</th><th class="montant">Prix HT</th></tr></thead>
@@ -79,7 +79,7 @@
         </tbody>
       </table>
       {#if fa.remarque}<p class="remarque">{fa.remarque}</p>{/if}
-      {#if fa.noteCredit}<p class="remarque">Note de crédit {fa.noteCredit.numero} du {dt(fa.noteCredit.date)} : {m(fa.noteCredit.montant)} TVA comprise.</p>{/if}
+      {#if fa.noteCredit}<p class="remarque">Note de crédit <span class="num">{fa.noteCredit.numero}</span> du {dt(fa.noteCredit.date)} : <span class="num">{m(fa.noteCredit.montant)}</span> TVA comprise.</p>{/if}
 
       <div class="grille">
         {@render champ(champs, saisie, 'du', 'Montant dû après contrôle (TVA comprise)', '0.00')}
@@ -129,7 +129,7 @@
         {@const es = etatDe(champsOuv, ouvertes, `s:${fa.numero}`)}
         {@const er = etatDe(champsOuv, ouvertes, `r:${fa.numero}`)}
         <tr class:zebre={i % 2 === 1}>
-          <td class="nowrap">{fa.numero}</td>
+          <td class="nowrap num">{fa.numero}</td>
           <td>{fournisseur(fa.fournisseur)?.nom}</td>
           <td class="nowrap">{fa.delaiNet} jours net</td>
           <td class:faux={es === 'faux'} class:juste={es === 'juste'}>

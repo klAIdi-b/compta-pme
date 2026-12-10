@@ -16,7 +16,7 @@
     </div>
     <div class="titre-piece">
       <div class="titre">{piece.titre}</div>
-      {#if piece.numero}<div>N° {piece.numero}</div>{/if}
+      {#if piece.numero}<div>N° <span class="num">{piece.numero}</span></div>{/if}
       <div>{dt(piece.date)}</div>
     </div>
   </header>

@@ -42,7 +42,7 @@
   />
   <p class="discret">
     Total des produits moins total des charges :
-    <b>{cr.resultat >= 0 ? 'bénéfice' : 'perte'} de {m(Math.abs(cr.resultat))}</b>.
+    <b>{cr.resultat >= 0 ? 'bénéfice' : 'perte'} de <span class="num">{m(Math.abs(cr.resultat))}</span></b>.
   </p>
 {/if}
 

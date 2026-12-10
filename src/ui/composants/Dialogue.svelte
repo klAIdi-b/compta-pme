@@ -43,7 +43,7 @@
 
 <style>
   dialog {
-    width: min(460px, calc(100vw - 32px)); padding: var(--e-5); border: 1px solid var(--c-bordure-2); border-radius: var(--r-4);
+    width: min(460px, calc(100vw - 32px)); padding: var(--e-5); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5);
     background: var(--c-fond); color: var(--c-texte); box-shadow: var(--ombre-haute);
   }
   dialog::backdrop { background: var(--c-voile, rgba(29, 27, 47, 0.45)); } /* valeur de secours : ::backdrop n'hérite pas des variables dans les navigateurs anciens */
@@ -51,6 +51,7 @@
   p { margin: 0 0 var(--e-2); color: var(--c-texte); }
   .actions { display: flex; justify-content: flex-end; gap: var(--e-2); margin-top: var(--e-4); flex-wrap: wrap; }
   .danger { background: var(--c-erreur); border-color: var(--c-erreur); color: var(--c-fond); }
+  h2 { letter-spacing: var(--interlettrage-titre-petit); }
   .danger:hover { background: var(--c-erreur-fonce); border-color: var(--c-erreur-fonce); }
   @media (max-width: 480px) { .actions { flex-direction: column-reverse; } .actions .btn { width: 100%; justify-content: center; } }
 </style>

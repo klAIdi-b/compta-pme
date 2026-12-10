@@ -237,7 +237,7 @@
     </div>
   {/if}
   <div class="intitule" class:erreur={inconnu}>
-    {#if compte}n° {compte.numero}{:else if inconnu}{resultats.length > 1
+    {#if compte}n° <span class="num">{compte.numero}</span>{:else if inconnu}{resultats.length > 1
         ? 'Plusieurs comptes correspondent : choisissez dans la liste'
         : 'Aucun compte de ce nom : choisissez dans la liste'}{/if}
   </div>

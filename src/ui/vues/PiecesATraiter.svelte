@@ -42,7 +42,7 @@
         {@const e = etatDe(`a:${p.numero}`)}
         {@const eu = etatDe(`u:${p.numero}`)}
         <tr class:zebre={i % 2 === 1}>
-          <td class="nowrap">{p.numero}</td>
+          <td class="nowrap num">{p.numero}</td>
           <td>
             {p.libelle}
             {#if p.texte}

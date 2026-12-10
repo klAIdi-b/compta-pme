@@ -18,6 +18,7 @@
   import type { TypeCompte } from '../../engine/plan';
   import { LECONS, exemplesDe } from '../../data/lecons';
   import BandeauRubriques from '../composants/BandeauRubriques.svelte';
+  import TexteMontants from '../composants/TexteMontants.svelte';
   import { enregistrerPalier, enregistrerRevision, enregistrerSerie, lireProgression, reprendreProgression, type Progression } from '../../io/apprendre';
   import { aRevoir, etatNotion, LIBELLES_ETAT_NOTION } from '../../engine/revision';
   import { EXT_PROGRESSION, exporterProgression, importerProgression } from '../../io/progression';
@@ -399,7 +400,7 @@
               <h2>Révision du jour</h2>
               <p>{dus.length} notion{dus.length > 1 ? 's' : ''} à confirmer : {Math.min(dus.length, 5) * 2} questions, deux par notion, quelques minutes. Se souvenir quelques jours plus tard, c'est ce qui fait retenir.</p>
             </div>
-            <button class="btn btn-principal" onclick={commencerRevision}>Commencer la révision</button>
+            <button class="btn btn-principal" onclick={commencerRevision}>Commencer la révision<span class="fleche" aria-hidden="true">→</span></button>
           </div>
         </section>
       {/if}
@@ -583,14 +584,14 @@
       <div class="actions-bas">
         {#if guidePossible}<button class="btn" onclick={commencerGuide}>S'entraîner avec aide (3 questions)</button>{/if}
         <button class="btn" onclick={projeter}>Projeter une question pour la classe</button>
-        <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série de {NB} questions</button>
+        <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série de {NB} questions<span class="fleche" aria-hidden="true">→</span></button>
       </div>
       {@render navigationModules()}
     {:else if etape === 'serie' && q}
       <nav class="fil">
         <button class="btn-lien" onclick={() => ouvrir(module)}>{module.titre}</button>
         <span class="discret">
-          {mode === 'guide' ? 'Entraînement guidé · ' : mode === 'revision' ? 'Révision du jour · ' : ''}Question {rang + 1} sur {questions.length}{#if mode === 'serie'} · {pts(justes)} point{justes >= 2 ? 's' : ''}{/if}
+          {mode === 'guide' ? 'Entraînement guidé · ' : mode === 'revision' ? 'Révision du jour · ' : ''}Question <span class="num">{rang + 1}</span> sur <span class="num">{questions.length}</span>{#if mode === 'serie'}{' · '}<span class="num">{pts(justes)}</span> point{justes >= 2 ? 's' : ''}{/if}
         </span>
       </nav>
       <div class="barre" aria-hidden="true"><span style:width={`${(rang / questions.length) * 100}%`}></span></div>
@@ -600,7 +601,7 @@
           {#if q.format === 'composee'}
             {@const tache = q.palier === 3 ? 'pour chaque ligne, choisissez le côté et le compte, puis saisissez le montant' : q.palier === 2 ? 'pour chaque ligne, choisissez le côté et le compte' : 'choisissez le compte de chaque ligne'}
             <p class="consigne">{#if q.palier}<span class="palier">Palier {q.palier}</span> {/if}{module?.chapitreMasque ? tache.charAt(0).toUpperCase() + tache.slice(1) : `${q.sujet} · ${tache}`}</p>
-            <p class="enonce">{q.texte}</p>
+            <p class="enonce"><TexteMontants texte={q.texte} /></p>
             <table class="donnees composee">
               <thead><tr><th>Côté</th><th>Compte</th><th class="montant">Montant</th>{#if corrigee}<th></th>{/if}</tr></thead>
               <tbody>
@@ -690,7 +691,7 @@
             </div>
           {:else if q.format === 'variation'}
             <p class="consigne">Quel est l'effet de cette opération sur le bilan ?</p>
-            <p class="enonce">{q.texte}</p>
+            <p class="enonce"><TexteMontants texte={q.texte} /></p>
             <div class="choix-colonne" role="radiogroup" aria-label="Effet sur le bilan">
               {#each q.choix as c, i}
                 <label class="option"><input type="radio" name="var" value={i} bind:group={choix} disabled={corrigee} /> {c}</label>
@@ -698,7 +699,7 @@
             </div>
           {:else if q.format === 'ecriture'}
             <p class="consigne">Passez l'écriture de cette opération.</p>
-            <p class="enonce">{q.texte}</p>
+            <p class="enonce"><TexteMontants texte={q.texte} /></p>
             <div class="grille-ecriture">
               <label>Compte au débit
                 <select bind:value={debit} disabled={corrigee || donne.debit}>
@@ -803,9 +804,9 @@
       </section>
       <div class="actions-bas">
         {#if !corrigee}
-          <button class="btn btn-principal" disabled={!prete} onclick={verifier}>Vérifier</button>
+          <button class="btn btn-principal" disabled={!prete} onclick={verifier}>Vérifier<span class="fleche" aria-hidden="true">→</span></button>
         {:else}
-          <button class="btn btn-principal" onclick={continuer}>{rang < questions.length - 1 ? 'Question suivante' : 'Voir le résultat'}</button>
+          <button class="btn btn-principal" onclick={continuer}>{rang < questions.length - 1 ? 'Question suivante' : 'Voir le résultat'}<span class="fleche" aria-hidden="true">→</span></button>
         {/if}
       </div>
     {:else if etape === 'projection' && proj}
@@ -852,7 +853,7 @@
           <div class="corps-carte"><p>Entraînement guidé terminé. À vous maintenant, sans aide : la série compte pour la maîtrise.</p></div>
         </section>
         <div class="actions-bas">
-          <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série de {NB} questions</button>
+          <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série de {NB} questions<span class="fleche" aria-hidden="true">→</span></button>
           <button class="btn" onclick={commencerGuide}>Refaire l'entraînement guidé</button>
         </div>
       {:else}
@@ -906,16 +907,16 @@
       </section>
       <div class="actions-bas">
         {#if reussi && module && palier < palierMax(module)}
-          <button class="btn btn-principal" onclick={() => commencerSerie((palier + 1) as 2 | 3)}>Continuer au palier {palier + 1} : {palier === 1 ? 'sans les côtés' : 'avec les montants'}</button>
+          <button class="btn btn-principal" onclick={() => commencerSerie((palier + 1) as 2 | 3)}>Continuer au palier {palier + 1} : {palier === 1 ? 'sans les côtés' : 'avec les montants'}<span class="fleche" aria-hidden="true">→</span></button>
           {#if suivant}<button class="btn" onclick={() => ouvrir(suivant)}>Module suivant : {suivant.titre}</button>{/if}
         {:else if reussi && suivant}
-          <button class="btn btn-principal" onclick={() => ouvrir(suivant)}>Module suivant : {suivant.titre}</button>
+          <button class="btn btn-principal" onclick={() => ouvrir(suivant)}>Module suivant : {suivant.titre}<span class="fleche" aria-hidden="true">→</span></button>
           <button class="btn" onclick={() => commencerSerie()}>Nouvelle série</button>
         {:else if reussi}
-          <button class="btn btn-principal" onclick={() => etat.allerAccueil()}>Passer à un exercice complet</button>
+          <button class="btn btn-principal" onclick={() => etat.allerAccueil()}>Passer à un exercice complet<span class="fleche" aria-hidden="true">→</span></button>
           <button class="btn" onclick={() => commencerSerie()}>Nouvelle série</button>
         {:else}
-          <button class="btn btn-principal" onclick={() => commencerSerie(palier)}>Nouvelle série{palier > 1 ? ` au palier ${palier}` : ''}</button>
+          <button class="btn btn-principal" onclick={() => commencerSerie(palier)}>Nouvelle série{palier > 1 ? ` au palier ${palier}` : ''}<span class="fleche" aria-hidden="true">→</span></button>
           <button class="btn" onclick={() => ouvrir(module)}>Revoir l'essentiel et l'exemple</button>
         {/if}
       </div>
@@ -1014,7 +1015,12 @@
   .donnees td, .donnees th { padding: 6px 8px; }
   .reponses td:first-child { width: 55%; }
   .champ-calcul { width: 140px; text-align: right; font-size: var(--t-15); padding: 5px 8px; }
-  .composee select { min-width: 300px; font-size: var(--t-14); padding: 5px; }
+  /* Listes déroulantes des questions : même aspect que les champs (.champ). */
+  .composee select, .reponses select, .grille-ecriture select {
+    font: inherit; border: 1px solid var(--c-bordure); border-radius: var(--r-1); background: var(--c-fond); color: var(--c-texte); min-height: 38px;
+  }
+  .composee select:focus-visible, .reponses select:focus-visible, .grille-ecriture select:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
+  .composee select { min-width: 300px; font-size: var(--t-14); padding: 5px 10px; }
   .composee select.cote { min-width: 0; width: 7.5rem; }
   /* Téléphone : côté et montant sur une rangée, la liste des comptes en pleine largeur dessous (paliers, 29.11.2026). */
   @media (max-width: 700px) {
@@ -1027,14 +1033,15 @@
     .composee select { min-width: 0; width: 100%; }
     .composee select.cote { width: 7.5rem; }
   }
-  .reponses select { min-width: 260px; font-size: var(--t-14); padding: 5px; }
+  .reponses select { min-width: 260px; font-size: var(--t-14); padding: 5px 10px; }
   .unite { color: var(--c-texte-2); font-size: var(--t-12); margin-left: 4px; }
   .attendu { color: var(--c-erreur); font-weight: bold; white-space: nowrap; }
   .faux-ligne { background: var(--c-erreur-fond); }
   .enonce-calcul { margin: 4px 0; font-weight: bold; }
   .modules { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
   .module { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin: 0; }
-  .rang { width: 30px; height: 30px; border-radius: 50%; background: var(--c-selection); color: var(--c-structure); display: grid; place-items: center; font-weight: bold; flex: none; }
+  /* Numéro du module en tuile (maquette du 10.12.2026), en Geist Mono. */
+  .rang { width: 32px; height: 32px; border-radius: 8px; border: 1.5px solid var(--c-bordure-tuile); background: var(--c-fond); color: var(--c-encre); display: grid; place-items: center; font-family: var(--police-mono); font-weight: 600; font-size: var(--t-13); flex: none; }
   .module .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .lien-module { border: none; background: none; padding: 0; font: inherit; font-weight: bold; color: var(--c-structure); cursor: pointer; text-align: left; }
   .lien-module:hover { text-decoration: underline; }
@@ -1044,7 +1051,7 @@
   .vers-theorie { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
   .vers-theorie a { color: var(--c-structure); font-weight: var(--graisse-moyen); text-underline-offset: 3px; min-height: 24px; display: inline-flex; align-items: center; }
   .operation, .enonce { font-weight: bold; }
-  .enonce { font-size: var(--t-17); margin: 4px 0 14px; }
+  .enonce { font-size: var(--t-17); margin: 4px 0 14px; letter-spacing: -0.01em; }
   .consigne { margin: 0; color: var(--c-texte-2); }
   .palier { display: inline-block; font-size: var(--t-12); font-weight: var(--graisse-fort); color: var(--c-structure); background: var(--c-bleu-doux); border: 1px solid var(--c-selection); border-radius: var(--r-1); padding: 0 var(--e-2); }
   .raisonnement { margin: 8px 0; padding-left: 22px; }
@@ -1060,7 +1067,7 @@
   .option:has(input:checked) { border-color: var(--c-structure); background: var(--c-selection); }
   .grille-ecriture { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
   .grille-ecriture label, .grille-solde label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-13); }
-  .grille-ecriture select { font-size: var(--t-15); padding: 6px; }
+  .grille-ecriture select { font-size: var(--t-15); padding: 6px 10px; }
   .montant-donne { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-13); text-align: right; }
   .montant-donne b { font-size: var(--t-15); padding: 6px 0; }
   .liste-erreurs tr.choisie { background: var(--c-selection); }

@@ -290,7 +290,7 @@
       {#if erreursRelecture.length}<div class="alerte" role="status"><ul>{#each erreursRelecture as e}<li>{e}</li>{/each}</ul></div>{/if}
       <div class="pied">
         <button class="btn" onclick={() => (etape = 'depot')}>Recommencer</button>
-        <button class="btn btn-principal" disabled={erreursRelecture.length > 0} onclick={continuer}>Continuer : bilan d'ouverture</button>
+        <button class="btn btn-principal" disabled={erreursRelecture.length > 0} onclick={continuer}>Continuer : bilan d'ouverture<span class="fleche" aria-hidden="true">→</span></button>
       </div>
     </div>
   {:else}

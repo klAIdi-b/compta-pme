@@ -24,10 +24,10 @@
 </span>
 
 <style>
-  .barre { display: inline-flex; height: 10px; border-radius: var(--r-1); overflow: hidden; background: var(--c-bordure-2); vertical-align: middle; }
+  .barre { display: inline-flex; height: 8px; border-radius: var(--r-pilule); overflow: hidden; background: var(--c-bordure-3); vertical-align: middle; }
   .barre.sombre { background: color-mix(in srgb, var(--c-lateral-texte) 28%, transparent); }
-  .juste { background: var(--c-ok); }
-  .juste-solution { background: repeating-linear-gradient(135deg, var(--c-ok) 0 3px, var(--c-ok-fond) 3px 6px); }
+  .juste { background: var(--c-debit); }
+  .juste-solution { background: repeating-linear-gradient(135deg, var(--c-debit) 0 3px, var(--c-debit-pale) 3px 6px); }
   .revoir { background: var(--c-erreur); }
   .saisie { background: var(--c-bordure); }
   .neutre { background: var(--c-bordure); }

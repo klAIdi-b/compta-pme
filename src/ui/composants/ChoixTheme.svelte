@@ -40,6 +40,6 @@
   .sur-encre button { flex: 1 1 auto; padding: 0 6px; }
   .sur-encre button:not([aria-pressed='true']) { color: var(--c-lateral-lien); }
   .sur-encre button:hover { color: var(--c-lateral-texte); }
-  .sur-encre button[aria-pressed='true'] { background: var(--c-lateral-texte); color: var(--c-nuit); }
+  .sur-encre button[aria-pressed='true'] { background: var(--c-lateral-texte); color: var(--c-lateral-fond); }
   @media (pointer: coarse) { button { min-height: 44px; } }
 </style>

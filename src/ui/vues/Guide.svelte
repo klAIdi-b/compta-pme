@@ -13,7 +13,7 @@
 <div class="page">
   <header class="bandeau-haut">
     <button class="logo logo-bouton" title="Retour à la page d'accueil" onclick={() => etat.allerAccueil()}><Marque /></button>
-    <span class="titre-espace">Guide d'utilisation</span>
+    <span class="titre-espace"><span class="etiquette etiquette-contour">Guide d'utilisation</span></span>
     <button class="btn-lien fermer" onclick={onFermer}>Fermer le guide</button>
   </header>
   <main class="contenu">
@@ -60,7 +60,7 @@
 
 <style>
   .page { min-height: 100%; }
-  .bandeau-haut { background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); padding: 0 28px; height: 60px; display: flex; align-items: center; gap: 18px; }
+  .bandeau-haut { background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 18px; }
   .logo { color: var(--c-texte); font-size: var(--t-15); display: flex; align-items: center; }
   .titre-espace { color: var(--c-texte-2); flex: 1; }
   .fermer { color: var(--c-structure); }
@@ -73,7 +73,14 @@
   .corps-carte p { margin: 0 0 10px; }
   .etapes li, ul li { margin-bottom: 6px; }
   .retenir {
-    border-left: 4px solid var(--c-structure); background: var(--c-selection); padding: 8px 12px; font-weight: bold;
+    border-left: 4px solid var(--c-accent); background: var(--c-selection); padding: 10px 14px; font-weight: 600; border-radius: var(--r-2);
   }
+  .sommaire li::marker { font-family: var(--police-mono); color: var(--c-texte-2); }
   @media (max-width: 700px) { .sommaire ol { columns: 1; } }
+  @media (max-width: 600px) {
+    .bandeau-haut { padding: 0 var(--e-3); gap: var(--e-3); }
+    .logo :global(.nom-marque) { display: none; }
+    .logo :global(.monogramme) { display: inline-block; }
+    .titre-espace .etiquette { font-size: var(--t-12); padding: 3px 8px; white-space: normal; }
+  }
 </style>

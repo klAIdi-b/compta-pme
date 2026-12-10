@@ -62,7 +62,7 @@
       {#if !bloque}
         <button class="btn btn-principal" onclick={continuer}>
           {suivante ? `Étape suivante : ${suivante.libelle}` : 'Exercice terminé : tableau de bord'}
-        </button>
+        <span class="fleche" aria-hidden="true">→</span></button>
       {/if}
     </div>
   {:else if rang === 0 && journal.manquantes === 0}

@@ -72,8 +72,8 @@
     {#if boucle}
       <p class="ok">L'exercice est bouclé : le résultat est viré et le compte privé est soldé.</p>
     {:else}
-      <p>Total des produits {m(cr.totalProduits)} − total des charges {m(cr.totalCharges)} =
-        <b>{cr.resultat >= 0 ? 'bénéfice' : 'perte'} de {m(Math.abs(cr.resultat))}</b>.</p>
+      <p>Total des produits <span class="num">{m(cr.totalProduits)}</span> − total des charges <span class="num">{m(cr.totalCharges)}</span> =
+        <b>{cr.resultat >= 0 ? 'bénéfice' : 'perte'} de <span class="num">{m(Math.abs(cr.resultat))}</span></b>.</p>
       {#if automatique}
         <p class="discret">Pour cet exercice, le logiciel passe lui-même les écritures de bouclement ; vous les retrouverez dans le journal (pièces B1, B2…).</p>
         <p><button class="btn btn-principal" onclick={boucleAutomatiquement}>Passer les écritures de bouclement</button></p>
@@ -84,7 +84,7 @@
         {:else}
           <p class="discret">Passez au journal l'écriture de bouclement B1 : résultat viré du compte de résultat au bénéfice reporté.</p>
         {/if}
-        <p><button class="btn btn-principal" onclick={() => etat.ouvrirOperation(prochaineB)}>Saisir les écritures de bouclement ({prochaineB})</button></p>
+        <p><button class="btn btn-principal" onclick={() => etat.ouvrirOperation(prochaineB)}>Saisir les écritures de bouclement ({prochaineB})<span class="fleche" aria-hidden="true">→</span></button></p>
       {/if}
     {/if}
   </div>

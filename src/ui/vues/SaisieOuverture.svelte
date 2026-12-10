@@ -106,10 +106,10 @@
 <div class="pied">
   <span role="status" aria-live="polite">
     {#if totalActif === 0 && totalPassif === 0}<span class="discret">Le total de l'actif doit être égal au total du passif.</span>
-    {:else if ecart === 0}<span class="ok">Actif {m(totalActif)} = Passif {m(totalPassif)} · le bilan d'ouverture est équilibré.</span>
-    {:else}<span class="ecart">Différence : {m(Math.abs(ecart))} ({ecart > 0 ? "l'actif dépasse le passif" : "le passif dépasse l'actif"}).</span>{/if}
+    {:else if ecart === 0}<span class="ok">Actif <span class="num">{m(totalActif)}</span> = Passif <span class="num">{m(totalPassif)}</span> · le bilan d'ouverture est équilibré.</span>
+    {:else}<span class="ecart">Différence : <span class="num">{m(Math.abs(ecart))}</span> ({ecart > 0 ? "l'actif dépasse le passif" : "le passif dépasse l'actif"}).</span>{/if}
   </span>
-  <button class="btn btn-principal" onclick={valider}>Valider l'ouverture et passer au journal</button>
+  <button class="btn btn-principal" onclick={valider}>Valider l'ouverture et passer au journal<span class="fleche" aria-hidden="true">→</span></button>
 </div>
 {#if erreurs.length}
   <div class="alerte" role="alert"><b>Le bilan d'ouverture n'a pas été enregistré :</b><ul>{#each erreurs as e}<li>{e}</li>{/each}</ul></div>
