@@ -626,11 +626,12 @@ $effect.root(() => {
   $effect(() => {
     etat.sauver();
   });
-  // Apparence choisie par l'élève : attribut lu par theme.css ; sans choix, le mode suit l'appareil.
+  // Apparence choisie par l'élève : attribut lu par theme.css. Sans choix, clair (décision du 11.12.2026) ; le mode
+  // suit l'appareil seulement sur le choix « Comme l'appareil » ('auto').
   $effect(() => {
     const t = etat.prefs.theme;
     if (typeof document === 'undefined') return;
-    if (t === 'clair' || t === 'sombre') document.documentElement.dataset.theme = t;
-    else delete document.documentElement.dataset.theme;
+    if (t === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t === 'sombre' ? 'sombre' : 'clair';
   });
 });

@@ -57,7 +57,8 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
   les lecteurs d'écran.
 - Mode sombre : fond anthracite légèrement chaud (#1D1B19, surfaces #272421), texte blanc cassé #F0ECE5, vert et prune
   éclaircis et désaturés pour le texte (#6FC9B6, #E3A3C7), ombre décalée remplacée par une ombre claire discrète et un
-  trait. Suit l'appareil, choix « Comme l'appareil, Clair, Sombre » (`etat.prefs.theme`, `ChoixTheme.svelte`, pied
+  trait. Clair par défaut (décision de l'enseignant du 11.12.2026, aussi pour le guide autonome et la présentation) ;
+  choix « Clair, Comme l'appareil, Sombre » (`etat.prefs.theme`, `ChoixTheme.svelte`, pied
   de l'accueil et bas de la barre latérale ; posé avant le premier rendu par un script de `index.html`, clé remplacée
   par le plugin `espaceStockage` de `vite.config.ts`). Écran seulement ; impression, PDF et projection du simulateur
   restent en clair (classe `.theme-clair`). Toute couleur passe par une variable (aucun `#fff` en dur hors pièces et
