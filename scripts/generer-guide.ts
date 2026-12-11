@@ -137,10 +137,19 @@ ${parties.map(partie).join('\n')}
 
 const document = autonome
   ? `<!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Même apparence que l'application : clair par défaut, sombre si l'élève l'a choisi, comme l'appareil sur « auto ».
+try {
+  var cle = location.pathname.indexOf('/apercu/') >= 0 ? 'compta-pme-apercu:v1' : 'compta-pme:v1';
+  var t = ((JSON.parse(localStorage.getItem(cle) || 'null') || {}).prefs || {}).theme;
+  if (t === 'sombre') document.documentElement.setAttribute('data-theme', 'dark');
+  else if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+} catch (e) {}
+</script>
 ${html.replace('<div class="page">', '</head>\n<body>\n<div class="page">')}</body>
 </html>
 `

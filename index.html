@@ -13,12 +13,15 @@
     <script>
       // Apparence choisie par l'élève, posée avant le premier rendu (sinon un éclair clair en mode sombre). Même clé
       // que src/io/stockage.ts (CLE_ELEVE ; espace écrit par vite.config.ts) ; etat.svelte.ts reprend ensuite la main.
-      // En cas d'erreur (stockage fermé, données abîmées), rien n'est fait : le mode suit l'appareil.
+      // Clair par défaut (décision de l'enseignant du 11.12.2026) : sombre si l'élève l'a choisi, comme l'appareil seulement
+      // sur le choix « Comme l'appareil » ('auto'). En cas d'erreur (stockage fermé, données abîmées) : clair.
+      var theme = 'clair';
       try {
         var cle = '__ESPACE_STOCKAGE__:v1';
         var t = ((JSON.parse(localStorage.getItem(cle) || 'null') || {}).prefs || {}).theme;
-        if (t === 'clair' || t === 'sombre') document.documentElement.setAttribute('data-theme', t);
+        theme = t === 'sombre' ? 'sombre' : t === 'auto' ? '' : 'clair';
       } catch (e) {}
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
     </script>
   </head>
   <body>

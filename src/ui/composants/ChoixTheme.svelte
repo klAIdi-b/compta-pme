@@ -1,5 +1,5 @@
 <!--
-  Choix de l'apparence (direction « Partie double », validée le 08.12.2026) : comme l'appareil, clair ou sombre.
+  Choix de l'apparence : clair (par défaut depuis le 11.12.2026), comme l'appareil ou sombre.
   Enregistré dans les préférences de l'élève (etat.prefs.theme, champ facultatif). Réglage discret : pied de l'accueil
   et bas de la barre latérale d'un dossier. Trois boutons plutôt qu'une liste : rien ne se mêle aux listes de comptes.
 -->
@@ -9,12 +9,12 @@
   let { surEncre = false }: { surEncre?: boolean } = $props();
   const uid = $props.id();
   const CHOIX = [
-    { id: 'auto', libelle: "Comme l'appareil" },
     { id: 'clair', libelle: 'Clair' },
+    { id: 'auto', libelle: "Comme l'appareil" },
     { id: 'sombre', libelle: 'Sombre' },
   ] as const;
-  // Toute valeur inconnue (préférence ancienne ou abîmée) retombe sur « Comme l'appareil ».
-  const actuel = $derived(CHOIX.some((c) => c.id === etat.prefs.theme) ? etat.prefs.theme : 'auto');
+  // Sans choix, ou valeur inconnue (préférence ancienne ou abîmée) : « Clair », le défaut depuis le 11.12.2026.
+  const actuel = $derived(CHOIX.some((c) => c.id === etat.prefs.theme) ? etat.prefs.theme : 'clair');
 </script>
 
 <div class="choix-theme" class:sur-encre={surEncre}>
