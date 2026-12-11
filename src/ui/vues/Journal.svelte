@@ -27,6 +27,7 @@
   import TexteMontants from '../composants/TexteMontants.svelte';
   import { chapitrePourComptes } from '../../data/theorie-index';
   import { comptesDeLEtape, etapesBouclement, etapesSaisies } from '../../engine/guide-bouclement';
+  import { etatTuile, MOTS_TUILE, nomTuile, resumeTuiles, ZONE_BILAN_COLONNE, ZONE_PIECE_COTE } from '../disposition';
 
   type LigneSaisie = { cle: number; debit: string | null; credit: string | null; montant: Centimes | null };
 
@@ -493,6 +494,64 @@
   );
 
 
+  // ---- Disposition (11.12.2026, maquette `exercice-disposition.html`, proposition A) ----
+  /** Tuiles d'opérations : état lu par la forme et par un mot ; sans retour (évaluation), ni juste ni faux. */
+  const tuiles = $derived(
+    operations.map((o) => ({
+      o,
+      etat: etatTuile({ saisie: saisies.has(o.numero), retour, diagnostic: statut(o.numero), solutionVue: !!suivi[o.numero]?.solutionVue }),
+    })),
+  );
+  const indexCourant = $derived(tuiles.findIndex((t) => t.o.numero === piece.trim()));
+  const statutBouclement = $derived(retour && avecBouclement ? statut(PIECE_BOUCLEMENT) : null);
+  const resume = $derived(
+    resumeTuiles(tuiles.map((t) => t.etat)) +
+      (statutBouclement && statutBouclement !== 'manquante' ? ` · Bouclement : ${libelleStatut(statutBouclement).toLowerCase()}` : ''),
+  );
+  const ligneCourante = $derived(
+    indexCourant >= 0
+      ? `${tuiles[indexCourant]!.o.piece ? 'Pièce' : 'Opération'} ${tuiles[indexCourant]!.o.numero} sur ${operations.length}`
+      : `${operations.length} opération${operations.length > 1 ? 's' : ''}`,
+  );
+  /** Téléphone : tuiles repliées au départ ; « Énoncé complet » replié partout. */
+  let opsOuvertes = $state(false);
+  let enonceOuvert = $state(false);
+  /** Une seule tabulation pour la liste des tuiles ; les flèches, Début et Fin passent d'une tuile à l'autre. */
+  let focusTuile = $state(-1);
+  let listeTuiles = $state<HTMLUListElement | undefined>();
+  const arret = $derived(
+    focusTuile >= 0 && focusTuile < tuiles.length ? focusTuile : indexCourant >= 0 ? indexCourant : Math.max(0, tuiles.findIndex((t) => t.etat === 'afaire')),
+  );
+  $effect(() => {
+    void indexCourant;
+    focusTuile = -1;
+  });
+  function toucheTuiles(e: KeyboardEvent) {
+    const n = tuiles.length;
+    if (!n) return;
+    let i = arret;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = Math.min(n - 1, i + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = Math.max(0, i - 1);
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'End') i = n - 1;
+    else return;
+    e.preventDefault();
+    focusTuile = i;
+    listeTuiles?.querySelectorAll<HTMLButtonElement>('button.tuile')[i]?.focus();
+  }
+  const motMajuscule = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const situation = $derived((ex.situation ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean));
+
+  /** Largeur de la zone du journal (mesurée, pas la largeur de l'écran) : bilan en colonne, pièce à côté de la grille. */
+  let largeurZone = $state(0);
+  const bilanAffiche = $derived(vueEleve(etat.genre) && !rapide);
+  /** Exercice avec pièces (« Comme en entreprise ») : la pièce prend la place à côté de la grille, le bilan reste replié dessous. */
+  const avecPieces = $derived(operations.some((o) => !!o.piece));
+  const colonneBilan = $derived(bilanAffiche && !avecPieces && largeurZone >= ZONE_BILAN_COLONNE);
+  const pieceCote = $derived(largeurZone >= ZONE_PIECE_COTE);
+  /** Colonne de saisie étroite : colonnes de la grille resserrées pour garder le libellé lisible. */
+  const compacte = $derived(largeurZone > 0 && (colonneBilan ? largeurZone - 316 : largeurZone) < 900);
+
   function ecartTexte(x: Centimes) {
     return x > 0 ? `il manque ${m(x)} au crédit` : `il manque ${m(-x)} au débit`;
   }
@@ -569,6 +628,85 @@
   {/if}
 {/snippet}
 
+<!-- Bandeau des opérations (proposition A du 10.12.2026, retenue le 11.12.2026) : tuiles numérotées au-dessus du verdict
+     et de la saisie, qui remplacent la colonne « Énoncé · opérations » ; le texte des opérations est dans « Énoncé
+     complet ». Une seule tabulation pour les tuiles (flèches entre elles). Sur téléphone, replié en une ligne. -->
+{#snippet marqueTuile(e: string)}
+  {#if e === 'juste' || e === 'solution'}<span class="marque" aria-hidden="true">✓</span>
+  {:else if e === 'revoir' || e === 'incomplete'}<span class="marque" aria-hidden="true"><span>!</span></span>
+  {:else if e === 'saisie'}<span class="marque" aria-hidden="true"></span>{/if}
+{/snippet}
+{#snippet boutonEnonce(classe: string)}
+  <button type="button" class={`btn btn-petit btn-discret ouvre-enonce ${classe}`} aria-expanded={enonceOuvert} aria-controls={enonceOuvert ? 'enonce-complet' : undefined} onclick={() => (enonceOuvert = !enonceOuvert)}>
+    {enonceOuvert ? "Masquer l'énoncé complet" : 'Énoncé complet'}
+  </button>
+{/snippet}
+{#snippet bandeauOperations()}
+  <section class="carte bandeau-ops enonce" aria-labelledby="titre-operations" data-visite="enonce">
+    {#if operations.length === 0}
+      <h2 id="titre-operations" class="titre-ops">Opérations</h2>
+      <p class="vide-ops">Aucune opération dans l'énoncé pour cet exercice.</p>
+    {:else}
+      <div class="tete-ops">
+        <h2 id="titre-operations" class="titre-ops">Opérations</h2>
+        <span class="resume">{resume}</span>
+        {@render boutonEnonce('enonce-large')}
+      </div>
+      <button type="button" class="ouvre-ops" aria-expanded={opsOuvertes} aria-controls="contenu-operations" onclick={() => (opsOuvertes = !opsOuvertes)}>
+        <span><span class="ligne-courante">{ligneCourante}</span><span class="resume">{resume}</span></span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+      </button>
+      <div class="contenu-ops" id="contenu-operations" class:ferme={!opsOuvertes}>
+        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+        <ul class="tuiles" aria-label="Opérations de l'énoncé" bind:this={listeTuiles} onkeydown={toucheTuiles}>
+          {#each tuiles as t, i (t.o.numero)}
+            <li>
+              <button
+                type="button"
+                class={`tuile ${t.etat}`}
+                aria-label={nomTuile(t.o.numero, t.etat, i === indexCourant, t.o.piece ? 'Pièce' : 'Opération')}
+                aria-current={i === indexCourant ? 'step' : undefined}
+                tabindex={i === arret ? 0 : -1}
+                onfocus={() => (focusTuile = i)}
+                onclick={() => choisirOperation(t.o.numero)}
+              ><span class="numero">{t.o.numero}</span>{@render marqueTuile(t.etat)}</button>
+            </li>
+          {/each}
+        </ul>
+        {@render boutonEnonce('enonce-telephone')}
+      </div>
+      <!-- Rendu seulement une fois ouvert : le texte des opérations ne double pas celui de la saisie dans la page. -->
+      {#if enonceOuvert}
+      <div class="enonce-complet" id="enonce-complet" role="region" aria-label="Énoncé complet">
+        {#each situation as para}<p class="situation"><TexteMontants texte={para} /></p>{/each}
+        <ol>
+          {#each tuiles as t, i (t.o.numero)}
+            <li class:courante={i === indexCourant}>
+              <button type="button" onclick={() => choisirOperation(t.o.numero)}>
+                <span class="no">{t.o.numero}</span>
+                <span class="texte"><TexteMontants texte={t.o.texte} /></span>
+                {#if i === indexCourant || t.etat !== 'afaire'}
+                  <span class={`etat-op ${t.etat}`}>{i === indexCourant ? 'En cours' : ''}{i === indexCourant && t.etat !== 'afaire' ? ' · ' : ''}{t.etat !== 'afaire' ? (i === indexCourant ? MOTS_TUILE[t.etat] : motMajuscule(MOTS_TUILE[t.etat])) : ''}</span>
+                {/if}
+              </button>
+            </li>
+          {/each}
+          {#if retour && avecBouclement}
+            <li class="bouclement">
+              <span class="no"></span>
+              <span class="texte">Écritures de bouclement</span>
+              {#if statutBouclement && statutBouclement !== 'manquante'}
+                <span class={`etat-op statut ${classeStatut(statutBouclement)}`}>{libelleStatut(statutBouclement)}</span>
+              {/if}
+            </li>
+          {/if}
+        </ol>
+      </div>
+      {/if}
+    {/if}
+  </section>
+{/snippet}
+
 <div class="titre">
   <h1>Journal</h1>
   <span class="sous">
@@ -583,15 +721,15 @@
     <button class="seg" aria-pressed={rapide} onclick={() => (etat.prefs.saisieRapide = true)}>Saisie rapide</button>
   </div>
 {/if}
-{#if vueEleve(etat.genre) && !rapide}<BilanVivant />{/if}
 {#if papier}
   <p class="message information bandeau-papier">
     Énoncé sur papier : le logiciel ne corrige pas pendant la saisie. Saisissez chaque opération de la feuille avec son
     numéro de pièce ; votre enseignant corrigera votre copie exportée.
   </p>
 {/if}
-<div class="mise-en-page" class:sans-enonce={papier}>
+<div class="zone-journal" class:avec-colonne={colonneBilan} class:piece-cote={pieceCote} class:compacte class:zone-large={largeurZone >= 1000} bind:clientWidth={largeurZone}>
   <div class="colonne-principale" class:rapide>
+    {#if !papier}{@render bandeauOperations()}{/if}
     <!-- Verdict de la dernière écriture validée, au-dessus de la saisie (25.11.2026, audit) : après « Valider », il est
          ramené à l'écran s'il n'y est pas ; l'énoncé de l'opération suivante et la grille viennent juste dessous. -->
     <div class="verdict" bind:this={zoneVerdict} role="status" aria-live="polite" aria-atomic="true">
@@ -851,6 +989,8 @@
     </section>
     {/if}
 
+    {#if bilanAffiche && !colonneBilan}<div class="bilan-sous-saisie"><BilanVivant /></div>{/if}
+
     {#if horsEnonce.length}
       <div class="message avert hors-enonce" role="status">
         {@render picto('avert')}
@@ -1015,42 +1155,79 @@
     </section>
   </div>
 
-  {#if !papier}
-  <aside class="carte enonce" aria-label="Énoncé" data-visite="enonce">
-    <h2>Énoncé · opérations</h2>
-    {#if operations.length === 0}
-      <p class="vide">Aucune opération dans l'énoncé pour cet exercice.</p>
-    {:else}
-      <ol>
-        {#each operations as o}
-          <li class:courante={o.numero === piece.trim()}>
-            <button onclick={() => choisirOperation(o.numero)}>
-              <span class="no">{o.numero}</span>
-              <span class="texte"><TexteMontants texte={o.texte} /></span>
-              {#if retour && statut(o.numero) && statut(o.numero) !== 'manquante'}
-                <span class={`etat statut ${classeStatut(statut(o.numero), o.numero)}`}>{libelleStatut(statut(o.numero), o.numero)}</span>
-              {:else if saisies.has(o.numero)}<span class="etat">Saisie</span>{/if}
-            </button>
-          </li>
-        {/each}
-        {#if retour && avecBouclement}
-          <li class="bouclement">
-            <span class="no"></span>
-            <span class="texte">Écritures de bouclement</span>
-            {#if statut(PIECE_BOUCLEMENT) && statut(PIECE_BOUCLEMENT) !== 'manquante'}
-              <span class={`etat statut ${classeStatut(statut(PIECE_BOUCLEMENT))}`}>{libelleStatut(statut(PIECE_BOUCLEMENT))}</span>
-            {/if}
-          </li>
-        {/if}
-      </ol>
-    {/if}
-  </aside>
-  {/if}
+  {#if colonneBilan}<div class="colonne-bilan"><BilanVivant colonne /></div>{/if}
 </div>
 
 <style>
-  .mise-en-page { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
-  .mise-en-page.sans-enonce { grid-template-columns: minmax(0, 1fr); }
+  /* Zone du journal : une colonne ; le bilan en direct passe à droite quand la zone est assez large (mesurée). */
+  .zone-journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  .zone-journal.avec-colonne { grid-template-columns: minmax(0, 1fr) 300px; }
+  .colonne-bilan { position: sticky; top: 0; min-width: 0; }
+  .bilan-sous-saisie { margin-top: 16px; }
+  .bilan-sous-saisie :global(.bilan-vivant) { margin-bottom: 0; }
+  .zone-journal.compacte .c-date { width: 90px; }
+  .zone-journal.compacte .c-piece { width: 44px; }
+  .zone-journal.compacte .c-compte { width: 150px; }
+  .zone-journal.compacte .c-montant { width: 92px; }
+
+  /* Bandeau des opérations : tuiles numérotées (vrais boutons), état par la forme et un mot. */
+  .bandeau-ops { padding: 14px 16px; margin-bottom: 16px; }
+  .tete-ops { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+  .titre-ops { font-size: var(--t-15); margin: 0; letter-spacing: var(--interlettrage-titre-petit); }
+  .resume { font-size: var(--t-13); color: var(--c-texte-2); }
+  .tete-ops .ouvre-enonce { margin-left: auto; }
+  .vide-ops { margin: 6px 0 0; color: var(--c-texte-2); font-size: var(--t-14); }
+  .ouvre-ops { display: none; }
+  .enonce-telephone { display: none; }
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 52px)); gap: 12px 6px; list-style: none; padding: 0; margin: 12px 0 4px; }
+  .tuile {
+    position: relative; display: grid; place-items: center; width: 100%; height: 40px; padding: 0; cursor: pointer;
+    font: inherit; font-family: var(--police-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--t-14);
+    border-radius: var(--r-1); border: 1.5px solid var(--c-bordure); background: var(--c-fond); color: var(--c-encre);
+  }
+  @media (pointer: coarse) { .tuile { height: 44px; } }
+  .tuile:hover { background: var(--c-fond-2); }
+  .tuile .marque {
+    position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--police); font-size: 11px; font-weight: 800; line-height: 1; border: 1.5px solid var(--c-fond);
+  }
+  .tuile.juste { border: 2px solid var(--c-succes); background: var(--c-succes-fond); }
+  .tuile.juste .marque { background: var(--c-succes); color: var(--c-fond); }
+  .tuile.solution { border: 2px dashed var(--c-succes); }
+  .tuile.solution .marque { background: var(--c-fond); color: var(--c-succes); border: 1.5px solid var(--c-succes); border-radius: 4px; }
+  .tuile.revoir { border: 2px solid var(--c-erreur); background: var(--c-erreur-fond); }
+  .tuile.revoir .marque, .tuile.incomplete .marque { border-radius: 3px; transform: rotate(45deg); width: 16px; height: 16px; }
+  .tuile.revoir .marque { background: var(--c-erreur); color: var(--c-fond); }
+  .tuile.revoir .marque > span, .tuile.incomplete .marque > span { transform: rotate(-45deg); }
+  .tuile.incomplete { border: 2px dashed var(--c-avert-trait); background: var(--c-avert-fond); }
+  .tuile.incomplete .marque { background: var(--c-avert-trait); color: var(--c-sur-jaune); }
+  .tuile.saisie { border: 2px solid var(--c-encre); background: var(--c-fond-2); }
+  .tuile.saisie .marque { background: var(--c-encre); width: 10px; height: 10px; top: -4px; right: -4px; }
+  .tuile[aria-current='step'] {
+    background: var(--c-marque); border: 2px solid var(--c-marque); color: var(--c-sur-marque);
+    box-shadow: 0 0 0 2px var(--c-fond), 0 0 0 4px var(--c-encre);
+  }
+  .tuile[aria-current='step']::after {
+    content: ''; position: absolute; bottom: -10px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--c-encre);
+  }
+  .tuile[aria-current='step'] .marque { display: none; }
+  .enonce-complet { margin-top: 12px; border-top: 1px solid var(--c-bordure-3); padding-top: 10px; }
+  .situation { font-size: var(--t-14); color: var(--c-texte-corps); margin: 0 0 8px; max-width: 75ch; }
+  .enonce-complet ol { list-style: none; margin: 0; padding: 0; }
+  .zone-large .enonce-complet ol { columns: 2; column-gap: 20px; }
+  .enonce-complet li { break-inside: avoid; border-bottom: 1px solid var(--c-bordure-3); }
+  .enonce-complet li button {
+    display: grid; grid-template-columns: 40px 1fr; gap: 2px 10px; width: 100%; text-align: left; font: inherit; font-size: var(--t-14);
+    color: inherit; background: none; border: 0; padding: 7px 4px; cursor: pointer;
+  }
+  .enonce-complet li button:hover { background: var(--c-zebra); }
+  .enonce-complet li.courante button { background: var(--c-selection); }
+  .enonce-complet li.bouclement { display: grid; grid-template-columns: 40px 1fr; gap: 2px 10px; padding: 7px 4px; font-size: var(--t-14); font-style: italic; }
+  .enonce-complet li.courante .no { background: var(--c-marque); border-color: var(--c-marque); color: var(--c-sur-marque); }
+  .etat-op { grid-column: 2; font-size: var(--t-12); font-weight: 600; color: var(--c-texte-2); justify-self: start; }
+  .etat-op.juste { color: var(--c-succes); }
+  .etat-op.revoir { color: var(--c-erreur); }
+  .etat-op.incomplete { color: var(--c-avert); }
   .bandeau-papier { margin: 0 0 var(--e-4); }
   .piece-deja { margin: var(--e-2) 0 0; }
   .colonne-principale { min-width: 0; display: flex; flex-direction: column; }
@@ -1058,6 +1235,7 @@
   .colonne-principale.rapide .ecritures-validees { order: -1; margin-top: 0; margin-bottom: 16px; }
   .colonne-principale.rapide .ecritures-validees .defilement { max-height: 52vh; overflow-y: auto; }
   .colonne-principale.rapide :global(.message.hors-enonce) { order: -2; }
+  .colonne-principale.rapide .bandeau-ops { order: -3; }
   .interrupteur { display: flex; gap: var(--e-1); margin: 0 0 var(--e-3); }
   .interrupteur { display: inline-flex; padding: 4px; background: var(--c-segments); border-radius: var(--r-pilule); }
   .seg { font: inherit; font-size: var(--t-14); font-weight: 600; padding: 0 var(--e-4); min-height: 36px; border: 0; border-radius: var(--r-pilule); background: transparent; color: var(--c-encre); cursor: pointer; }
@@ -1111,11 +1289,9 @@
     border: 1.5px dashed var(--c-bordure); border-radius: var(--r-pilule); padding: 6px 14px;
   }
   .btn-ajout:hover { background: var(--c-survol); border-style: solid; }
-  /* Grand écran : la pièce justificative à côté de la grille de saisie. */
-  @media (min-width: 1600px) {
-    .plan-saisie.avec-piece { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
-    .plan-saisie.avec-piece .zone-piece { order: 2; max-height: 560px; border-bottom: 0; border-left: 1px solid var(--c-bordure-3); }
-  }
+  /* Zone large (mesurée) : la pièce justificative à côté de la grille de saisie. */
+  .piece-cote .plan-saisie.avec-piece { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+  .piece-cote .plan-saisie.avec-piece .zone-piece { order: 2; max-height: 560px; border-bottom: 0; border-left: 1px solid var(--c-bordure-3); }
   .retirer {
     border: none; background: none; color: var(--c-texte-2); font-size: var(--t-17); line-height: 1; cursor: pointer; padding: 6px 4px;
   }
@@ -1214,23 +1390,12 @@
   .solution-detail td { border: none; padding: 2px 14px 2px 0; background: none !important; }
   .mention { font-size: var(--t-12); color: var(--c-texte-2); font-style: italic; margin-left: 4px; }
 
-  .enonce ol { margin: 0; padding: 0; list-style: none; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); overflow-y: auto; }
-  .enonce li { border-bottom: 1px solid var(--c-bordure-2); }
-  .enonce li button {
-    display: grid; grid-template-columns: 34px 1fr; gap: 2px 8px; width: 100%; text-align: left;
-    font: inherit; color: inherit; background: none; border: none; padding: 9px 14px; cursor: pointer;
-  }
-  .enonce li button:hover { background: var(--c-zebra); }
-  .enonce li.courante button { background: var(--c-selection); }
   /* Numéros d'opérations en tuiles (maquette) : l'opération en cours en vert pétrole plein. */
   .no {
     font-weight: 600; color: var(--c-structure); font-family: var(--police-mono); font-variant-numeric: tabular-nums; font-size: var(--t-13);
     display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 4px; border: 1.5px solid var(--c-bordure-tuile); border-radius: 8px; align-self: start;
   }
   .no:empty { border: 0; }
-  .enonce li.courante .no { background: var(--c-marque); border-color: var(--c-marque); color: var(--c-sur-marque); }
-  .enonce li.bouclement { display: grid; grid-template-columns: 34px 1fr; gap: 2px 4px; padding: 9px 14px; font-style: italic; }
-  .etat { grid-column: 2; font-size: var(--t-12); color: var(--c-texte-2); }
 
   .c-date { width: 112px; }
   #saisie-date { padding: 0 8px; }
@@ -1241,10 +1406,6 @@
   .saisie-credit :global(.champ) { border-left: 4px solid var(--c-credit); }
   .c-montant { width: 118px; }
 
-  @media (max-width: 1440px) {
-    .mise-en-page { grid-template-columns: 1fr; }
-    .enonce ol { max-height: none; }
-  }
   /* Tablette en paysage et petits écrans : comptes et montant plus étroits pour laisser de la place au libellé. */
   @media (max-width: 1180px) {
     .c-date { width: 90px; }
@@ -1272,6 +1433,20 @@
   }
   /* Téléphone : chaque écriture validée devient une fiche, sans défilement horizontal. */
   @media (max-width: 700px) {
+    /* Opérations repliées en une ligne (« Opération 6 sur 15 » et le résumé) ; un toucher déplie les tuiles. */
+    .ouvre-ops {
+      display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; padding: 0;
+      font: inherit; font-weight: 600; color: var(--c-encre); background: none; border: 0; cursor: pointer; text-align: left;
+    }
+    .ouvre-ops .ligne-courante { display: block; }
+    .ouvre-ops .resume { display: block; font-weight: 500; }
+    .ouvre-ops .chevron { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; transition: transform 0.15s; }
+    .ouvre-ops[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+    .tete-ops { display: none; }
+    .contenu-ops.ferme { display: none; }
+    .tuiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tuile { height: 44px; }
+    .enonce-telephone { display: flex; width: 100%; margin-top: 12px; }
     .defilement { overflow-x: visible; }
     .defilement .journal { min-width: 0; display: block; font-size: var(--t-14); }
     .journal thead { display: none; }

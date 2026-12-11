@@ -154,9 +154,16 @@ export const GUIDE: PartieGuide[] = [
                 'bilan), « Clôture » (bouclement), « Fiches » (les fiches demandées par l’exercice) et « Outils » (TVA, ' +
                 'salaire, facturation, budget, théorie). Les étapes de l’exercice sont cochées une fois faites ; en bas de ' +
                 'chaque écran, « Étape suivante » indique toujours la suite, dans l’ordre du cours.',
-              'Sur téléphone ou petite tablette, ce menu s’ouvre avec le bouton à trois traits en haut à gauche.',
+              'Sur téléphone ou petite tablette, ce menu s’ouvre avec le bouton à trois traits en haut à gauche. Sur ' +
+                'ordinateur, « Replier le menu » le réduit à ses icônes (le nom de chaque rubrique s’affiche au survol) ; ' +
+                'le logiciel s’en souvient. Sur un écran de 1440 à 1599 pixels, il est replié d’emblée.',
               'Au centre : une seule tâche à la fois.',
-              'Dans le journal, l’énoncé et ses opérations sont affichés à droite ou en dessous, selon la taille de l’écran.',
+              'Dans le journal, les opérations sont des tuiles numérotées au-dessus de la saisie : leur forme et un mot ' +
+                'indiquent si elles sont à faire, en cours, justes, justes avec la solution ou à revoir (en évaluation, ' +
+                'seulement à faire ou saisie). Un clic sur une tuile ouvre l’opération ; « Énoncé complet » affiche le texte ' +
+                'de toutes les opérations. Sur téléphone, les tuiles sont repliées sous « Opération N sur M ».',
+              'Le bilan en direct se place à droite de la saisie sur un grand écran, sinon il est replié sous la saisie, ' +
+                'avec les totaux de l’actif et du passif.',
             ],
           },
         ],
@@ -191,7 +198,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'etapes',
             items: [
-              "Cliquez sur une opération de l'énoncé : la date et le numéro de pièce se remplissent. Le numéro de pièce est " +
+              "Cliquez sur la tuile d'une opération (ou sur son texte dans « Énoncé complet ») : la date et le numéro de pièce se remplissent. Le numéro de pièce est " +
                 "toujours le numéro de l'opération.",
               'Écrivez un libellé court (par exemple « Achat de marchandises à crédit »).',
               'Choisissez le compte au débit, puis le compte au crédit, puis tapez le montant.',
