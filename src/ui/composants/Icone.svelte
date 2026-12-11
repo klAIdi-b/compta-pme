@@ -26,6 +26,19 @@
     cloture: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5zM12 15v2',
     repartition: 'M12 3v9l7 4M12 12l-7 4',
     theorie: 'M4 5.5c3-1.5 5.5-1.5 8 0 2.5-1.5 5-1.5 8 0V19c-3-1.5-5.5-1.5-8 0-2.5-1.5-5-1.5-8 0zM12 5.5V19',
+    // Bas de la barre latérale et bouton du menu en icônes (11.12.2026).
+    exporter: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+    pdf: 'M6 3h9l4 4v14H6zM9 13h6M9 17h4',
+    dossiers: 'M3 7h7l2 2h9v10H3z',
+    recherche: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+    cours: 'M4 19V6l8-3 8 3v13l-8 3zM12 3v19',
+    guide: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 9.5a2 2 0 1 1 2.5 2c-.5.2-.5.8-.5 1.5M12 16v.5',
+    enseignant: 'M4 8l8-4 8 4-8 4zM7 10v5c3 2 7 2 10 0v-5',
+    enregistrer: 'M5 12.5l4.5 4.5L19 7',
+    fermer: 'M6 6l12 12M18 6L6 18',
+    plier: 'M15 6l-6 6 6 6',
+    deplier: 'M9 6l6 6-6 6',
+    epingle: 'M9 4h6l-1 6 3 3H7l3-3zM12 13v7',
   };
 </script>
 

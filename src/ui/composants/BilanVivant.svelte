@@ -52,17 +52,23 @@
     return { comptes, suite };
   });
 
+  /**
+   * Disposition (11.12.2026, maquette `exercice-disposition.html`, proposition A) : en colonne de droite quand la zone du
+   * journal est assez large, toujours ouvert ; sinon replié sous la saisie, avec les deux totaux visibles. Ouvert d'emblée
+   * en 1ère CFC, comme avant : sous la saisie, il ne la repousse plus.
+   */
+  let { colonne = false }: { colonne?: boolean } = $props();
   let ouvert = $state(etat.exercice.niveau === 'CFC1');
 </script>
 
-<details class="carte bilan-vivant" bind:open={ouvert}>
-  <summary><h2>Bilan en direct</h2><span class="discret">Actif {m(blocs.totalActif)} · Passif {m(blocs.totalPassif)}</span></summary>
+{#snippet corps()}
   <div class="corps">
     <div class="colonnes" role="img" aria-label={`Actif ${m(blocs.totalActif)}, passif ${m(blocs.totalPassif)} ; hauteur des blocs indicative`}>
       {#each [{ nom: 'Actif', liste: blocs.actif, total: blocs.totalActif }, { nom: 'Passif', liste: blocs.passif, total: blocs.totalPassif }] as col (col.nom)}
         <div class="colonne" class:actif={col.nom === 'Actif'} class:passif={col.nom === 'Passif'}>
           <div class="tete"><b class="marqueur">{col.nom}</b><span class="num">{m(col.total)}</span></div>
-          <div class="pile" style:height={`${Math.max(60, (col.total / echelle) * 220)}px`}>
+          <div class="pile" style:height={colonne ? undefined : `${Math.max(60, (col.total / echelle) * 220)}px`}
+            style:min-height={colonne ? `${Math.max(60, (col.total / echelle) * 320)}px` : undefined}>
             {#each col.liste as k (k.titre)}
               <div class={`bloc ${k.classe}`} class:change={variation(k) !== 0} style:flex-grow={Math.max(k.montant, col.total * 0.08)}>
                 <span class="nom">{k.titre}</span>
@@ -77,7 +83,19 @@
       {#if effet}<b>Votre dernière écriture :</b> {effet.comptes}.{#if effet.suite}<br />{effet.suite}{/if}{:else}Passez une écriture : vous verrez ici son effet sur le bilan.{/if}
     </p>
   </div>
-</details>
+{/snippet}
+
+{#if colonne}
+  <section class="carte bilan-vivant en-colonne" aria-labelledby="titre-bilan-direct">
+    <div class="tete-colonne"><h2 id="titre-bilan-direct">Bilan en direct</h2></div>
+    {@render corps()}
+  </section>
+{:else}
+  <details class="carte bilan-vivant" bind:open={ouvert}>
+    <summary><h2>Bilan en direct</h2><span class="discret">Actif {m(blocs.totalActif)} · Passif {m(blocs.totalPassif)}</span></summary>
+    {@render corps()}
+  </details>
+{/if}
 
 <style>
   .bilan-vivant { margin-bottom: 16px; }
@@ -111,6 +129,19 @@
   /* Résultat provisoire : à part, contour en tirets, sans couleur de masse ; il change à chaque charge ou produit. */
   .perte, .benefice { background: transparent; color: var(--c-texte); border: 2px dashed var(--c-trait-fort); }
   .effet { margin: 14px 0 0; }
+  /* Colonne de droite (300 px) : blocs empilés plus serrés, noms sur deux lignes au besoin. */
+  .en-colonne { margin-bottom: 0; }
+  .tete-colonne { padding: 14px 16px 0; }
+  .tete-colonne h2 { margin: 0; font-size: var(--t-17); letter-spacing: var(--interlettrage-titre-petit); }
+  .en-colonne .corps { padding: 0 16px 16px; border-top: 0; }
+  .en-colonne .colonnes { gap: 8px; }
+  .en-colonne .colonnes .passif { padding-left: 6px; }
+  .en-colonne .tete { flex-wrap: wrap; gap: 0 6px; font-size: var(--t-13); }
+  .en-colonne .bloc { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 2px; padding: 5px 8px; font-size: var(--t-12); flex-basis: auto; min-height: 0; overflow: visible; }
+  .en-colonne .bloc .num { white-space: normal; }
+  .en-colonne .bloc .nom { white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+  .en-colonne .bloc em { display: block; }
+  .en-colonne .effet { font-size: var(--t-13); line-height: 1.45; }
   @media (max-width: 600px) {
     .bloc { flex-direction: column; align-items: flex-start; gap: 0; }
     .bloc .nom, .bloc .num { white-space: normal; max-width: 100%; }

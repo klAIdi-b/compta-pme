@@ -97,11 +97,18 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - Dans un dossier : en-tête avec dossier, exercice, niveau et mode ; barre latérale groupée (Votre mission, Saisie,
   Comptes, États financiers, Clôture, Fiches, Outils), étapes cochées, « Étape suivante » (`parcours.ts`) ; rubriques
   activées seulement ; une seule tâche à la fois. Pas de parcours pour le simulateur.
+- Barre latérale repliable en icônes (« Replier le menu », préférence `prefs.menu` lue par `lireMenu`, `src/ui/disposition.ts`) :
+  repliée par défaut entre 1440 et 1599 px ; dépliée par-dessus le contenu (Échap, focus rendu, contenu `inert`) ; libellés
+  masqués visuellement mais lus, infobulle au survol et au focus (proposition A de `exercice-disposition.html`, 11.12.2026).
 - Dénominations affichées : « 1ère CFC », « 2ème CFC », « Maturité professionnelle » (`LIBELLES_NIVEAU`,
   `LIBELLES_ANNEE`) ; les identifiants `CFC1` / `CFC2` du code ne changent pas.
 
 ## Saisie
 
+- Journal (proposition A, 11.12.2026) : bandeau d'opérations au-dessus du verdict et de la saisie, tuiles boutons (état par
+  la forme et un mot ; en évaluation seulement à faire, en cours, saisie ; une tabulation, flèches entre les tuiles),
+  « Énoncé complet » dépliable, replié en « Opération N sur M » sous 700 px ; bilan en direct en colonne de droite dès
+  1140 px de zone mesurée (sauf exercice avec pièces : pièce à côté de la grille dès 1280 px), sinon replié sous la saisie.
 - Grille de saisie en haut du journal ; saisie guidée par défaut, saisie rapide au choix de l'élève (pas sous 821 px,
   imposable par exercice). Tab entre les champs, Entrée valide ; différence débit / crédit en direct par la ligne d'équilibre.
 - Champ compte = liste déroulante complète, groupée par classe, filtrée par la frappe (nom d'abord, numéro accepté) ;

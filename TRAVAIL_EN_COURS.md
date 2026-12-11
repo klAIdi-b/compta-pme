@@ -5,10 +5,16 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Écran d'exercice, nouvelle disposition (proposition A de `exercice-disposition.html`, choisie par Claude sur
+  délégation de l'enseignant le 10.12.2026) : bandeau d'opérations en tuiles au-dessus de la saisie, bilan en
+  direct en colonne de droite quand la zone atteint 1140 px, barre latérale repliable en icônes (`prefs.menu`,
+  repliée par défaut entre 1440 et 1599 px). Sur `apercu` et `/apercu/`, non fusionnée. À voir : badge
+  « Entraînement » qui passe à la ligne à 1440 px avec un long niveau ; petits blocs du bilan sans nom sur téléphone.
 - Charte commune Geist (demande du 10.12.2026, maquette validée le 10.12.2026 : `identite-geist.html`, sources
   `docs/identite-geist/` ; remplace « Partie double »). Étapes 1 (charte, polices Geist et Geist Mono, logo « ta »
   + étiquette « COMPTA »), 2 (maquette autonome) et 3 (accueil et interface, compteur « sans-faute d'affilée » en
-  entraînement seulement, `src/engine/serie.ts`) commitées sur `apercu` et publiées sur `/apercu/`, non fusionnées.
+  entraînement seulement, `src/engine/serie.ts`) commitées sur `apercu` et publiées, puis fusionnées dans `main` le 10.12.2026 à la demande de l'enseignant
+  (PR 53).
   À décider : disposition de l'écran d'exercice de la maquette (opérations à gauche, bilan à droite), gardée telle
   quelle faute de place pour la barre latérale ; libellé du compteur ; carte « Votre progression » (notions
   « réussie une fois » ou « confirmée ») face à la carte « Apprendre » qui compte aussi les notions à raviver ;

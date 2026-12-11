@@ -17,6 +17,7 @@
   import { vueEleve } from './modes';
   import { avecParcours, etapesParcours, etatJournal, rangParcours } from './parcours';
   import { avancementSession, avecCorrection } from './avancement';
+  import { lireMenu, menuEnIcones } from './disposition';
   import { estBoucle } from '../engine/closing';
   import { dossierDeLEnonce } from '../engine/cloture';
   import { dateHeure, periode } from './format';
@@ -227,15 +228,74 @@
     if (ouvrir) (navigation?.querySelector<HTMLElement>('[aria-current="page"]') ?? navigation?.querySelector<HTMLElement>('a'))?.focus();
     else if (rendreFocus) boutonMenu?.focus();
   }
+  /**
+   * Menu en icônes (11.12.2026, maquette `exercice-disposition.html`, proposition A) : par défaut entre 1440 et 1599 px,
+   * ou sur choix de l'élève (préférence `menu`, lue de façon tolérante). Déplié, il passe par-dessus le contenu, comme le
+   * menu du téléphone : Échap le referme, le focus revient au bouton, le contenu est inerte.
+   */
+  let largeurFenetre = $state(typeof window === 'undefined' ? 1366 : window.innerWidth);
+  $effect(() => {
+    const maj = () => (largeurFenetre = window.innerWidth);
+    window.addEventListener('resize', maj);
+    return () => window.removeEventListener('resize', maj);
+  });
+  const enIcones = $derived(menuEnIcones(lireMenu(etat.prefs.menu), largeurFenetre));
+  let railOuvert = $state(false);
+  let boutonPlier = $state<HTMLButtonElement | null>(null);
+  $effect(() => {
+    if (!enIcones) railOuvert = false;
+  });
+  async function basculerRail(ouvrir: boolean, rendreFocus = true) {
+    if (railOuvert === ouvrir) return;
+    railOuvert = ouvrir;
+    bulle = null;
+    await tick();
+    if (ouvrir) (navigation?.querySelector<HTMLElement>('[aria-current="page"]') ?? navigation?.querySelector<HTMLElement>('a'))?.focus();
+    else if (rendreFocus) boutonPlier?.focus();
+  }
+  /** « Replier le menu » : menu complet → en icônes (retenu) ; en icônes → déplié par-dessus ; déplié → refermé. */
+  function plierMenu() {
+    if (enIcones) basculerRail(!railOuvert);
+    else {
+      etat.prefs.menu = 'replie';
+      tick().then(() => boutonPlier?.focus());
+    }
+  }
+  /** « Garder le menu déplié » : le menu complet revient à toutes les largeurs d'ordinateur (retenu). */
+  async function garderDeplie() {
+    etat.prefs.menu = 'deplie';
+    railOuvert = false;
+    await tick();
+    boutonPlier?.focus();
+  }
+  /** Infobulle des icônes (survol et focus), seulement quand le menu est en icônes ; Échap la ferme. */
+  let bulle = $state<{ texte: string; x: number; y: number } | null>(null);
+  function montrerBulle(ev: Event) {
+    if (!enIcones || railOuvert) return;
+    const el = (ev.target as HTMLElement | null)?.closest<HTMLElement>('[data-bulle]');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    bulle = { texte: el.dataset.bulle ?? '', x: r.right + 8, y: r.top + r.height / 2 };
+  }
+  /** Un choix fait dans le menu déplié par-dessus le referme (sans reprendre le focus). */
+  function choixDansMenu(ev: MouseEvent) {
+    if (!railOuvert) return;
+    const el = (ev.target as HTMLElement | null)?.closest('a, .bas button');
+    if (el && !el.closest('.choix-theme')) basculerRail(false, false);
+  }
   function toucheGlobale(e: KeyboardEvent) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && etat.session && ecran === 'logiciel') {
       e.preventDefault();
       paletteOuverte = !paletteOuverte;
       return;
     }
+    if (e.key === 'Escape' && bulle) bulle = null;
     if (e.key === 'Escape' && menuOuvert) {
       e.preventDefault();
       basculerMenu(false);
+    } else if (e.key === 'Escape' && railOuvert && !e.defaultPrevented) {
+      e.preventDefault();
+      basculerRail(false);
     }
   }
   // Fenêtre élargie pendant que le menu est ouvert (tablette tournée) : le menu redevient la barre latérale.
@@ -275,7 +335,7 @@
   {@const s = etat.session}
   {@const genre = etat.genre}
   <a class="lien-evitement" href="#contenu-principal">Aller au contenu</a>
-  <div class="app">
+  <div class="app" class:rail={enIcones} class:rail-ouvert={railOuvert}>
     <header class="entete" data-visite="entete">
       <button class="bouton-menu" bind:this={boutonMenu} aria-expanded={menuOuvert} aria-controls="navigation-principale" onclick={() => basculerMenu(!menuOuvert)}>
         <span class="trait" aria-hidden="true"></span><span class="sr-only">Menu</span>
@@ -309,8 +369,35 @@
       {/if}
     </header>
 
-    {#if menuOuvert}<button class="voile-menu" aria-label="Fermer le menu" tabindex="-1" onclick={() => basculerMenu(false)}></button>{/if}
-    <nav class="lateral" class:ouvert={menuOuvert} bind:this={navigation} id="navigation-principale" aria-label="Navigation" data-visite="navigation">
+    {#if menuOuvert || railOuvert}<button class="voile-menu" aria-label="Fermer le menu" tabindex="-1" onclick={() => (menuOuvert ? basculerMenu(false) : basculerRail(false))}></button>{/if}
+    <!-- Survol et focus : infobulles du menu en icônes ; clic : un choix referme le menu déplié par-dessus. -->
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events, a11y_mouse_events_have_key_events -->
+    <nav
+      class="lateral"
+      class:ouvert={menuOuvert}
+      bind:this={navigation}
+      id="navigation-principale"
+      aria-label="Navigation"
+      data-visite="navigation"
+      onpointerover={montrerBulle}
+      onpointerleave={() => (bulle = null)}
+      onfocusin={montrerBulle}
+      onfocusout={() => (bulle = null)}
+      onscroll={() => (bulle = null)}
+      onclick={choixDansMenu}
+    >
+      <div class="plier-actions">
+        <button
+          type="button"
+          class="bouton-plier"
+          bind:this={boutonPlier}
+          aria-expanded={!enIcones || railOuvert}
+          aria-controls="navigation-principale"
+          data-bulle={enIcones && !railOuvert ? 'Déplier le menu' : undefined}
+          onclick={plierMenu}
+        ><Icone nom={enIcones && !railOuvert ? 'deplier' : 'plier'} /><span class="txt">{enIcones && !railOuvert ? 'Déplier le menu' : 'Replier le menu'}</span></button>
+        {#if railOuvert}<button type="button" class="bouton-plier garder" onclick={garderDeplie}><Icone nom="epingle" /><span class="txt">Garder le menu déplié</span></button>{/if}
+      </div>
       {#if s.archives.length}
         <label class="annee-lateral">
           <span>Exercice comptable</span>
@@ -333,31 +420,39 @@
               basculerMenu(false, false);
               etat.aller(e.vue);
             }}
-            ><Icone nom={e.vue} /><span class="libelle">{e.libelle}</span>{#if e.compte}<span class="compte num">{e.compte}</span>{/if}{#if e.fait}<span class="coche" aria-hidden="true">✓</span><span class="sr-only"> (fait)</span>{/if}</a
+            data-bulle={`${e.libelle}${e.compte ? `, ${e.compte}` : ''}${e.fait ? ' (fait)' : ''}`}
+            ><Icone nom={e.vue} /><span class="libelle">{e.libelle}</span>{#if e.compte}<span class="compte num">{e.compte}</span><span class="pastille num" aria-hidden="true">{e.compte.split(/[ /]/)[0]}</span>{/if}{#if e.fait}<span class="coche" aria-hidden="true">✓</span><span class="sr-only"> (fait)</span>{/if}</a
           >
         {/each}
       {/each}
       <div class="bas">
         {#if genre === 'corrige'}
-          <button class="action-lateral principale" onclick={() => terminerCorrige(true)}>Enregistrer le corrigé</button>
-          <button class="action-lateral" onclick={() => terminerCorrige(false)}>Abandonner</button>
+          <button class="action-lateral principale" data-bulle="Enregistrer le corrigé" onclick={() => terminerCorrige(true)}><Icone nom="enregistrer" /><span class="txt">Enregistrer le corrigé</span></button>
+          <button class="action-lateral" data-bulle="Abandonner" onclick={() => terminerCorrige(false)}><Icone nom="fermer" /><span class="txt">Abandonner</span></button>
         {:else if genre === 'apercu'}
-          <button class="action-lateral principale" onclick={fermerApercu}>Fermer l'aperçu</button>
+          <button class="action-lateral principale" data-bulle="Fermer l'aperçu" onclick={fermerApercu}><Icone nom="fermer" /><span class="txt">Fermer l'aperçu</span></button>
         {:else}
-          <button class="action-lateral" class:principale={journalTermine || !avecParcours(s.exercice)} onclick={exporterMaCopie}>Exporter ma copie</button>
+          <button
+            class="action-lateral"
+            class:principale={journalTermine || !avecParcours(s.exercice)}
+            class:a-exporter={statut === 'jamais' || statut === 'modifie'}
+            data-bulle="Exporter ma copie"
+            aria-describedby={statut !== 'vide' ? 'rappel-export' : undefined}
+            onclick={exporterMaCopie}
+          ><Icone nom="exporter" /><span class="txt">Exporter ma copie</span></button>
           {#if statut !== 'vide'}
-            <p class="rappel-export" class:a-faire={statut !== 'a-jour'} role="status">
+            <p class="rappel-export" id="rappel-export" class:a-faire={statut !== 'a-jour'} role="status">
               {#if statut === 'jamais'}Copie jamais exportée. Votre travail n'existe que dans ce navigateur.
               {:else if statut === 'modifie'}Modifiée depuis le dernier export ({heureExport}). Exportez à nouveau avant de rendre.
               {:else}Copie exportée le {heureExport}.{/if}
             </p>
           {/if}
-          <button class="action-lateral" onclick={exporterPdf} disabled={pdfEnCours}>{pdfEnCours ? 'Création du PDF…' : 'Exporter en PDF'}</button>
-          <button class="action-lateral discrete" onclick={() => { basculerMenu(false, false); etat.ouvrirRubrique('dossiers'); }}>Mes dossiers</button>
-          <button class="action-lateral discrete recherche-menu" onclick={() => { basculerMenu(false, false); paletteOuverte = true; }}>Rechercher (rubrique, compte, pièce)</button>
-          {#if !etat.coursBloque}<button class="action-lateral discrete" onclick={() => etat.ouvrirRubrique('apprendre')}>Cours : apprendre pas à pas</button>{/if}
-        <button class="action-lateral discrete" onclick={() => (etat.guide = 'eleve')}>Guide d'utilisation</button>
-          <button class="action-lateral discrete" onclick={() => (enseignant.ouvert = true)}>Espace enseignant</button>
+          <button class="action-lateral" data-bulle="Exporter en PDF" onclick={exporterPdf} disabled={pdfEnCours}><Icone nom="pdf" /><span class="txt">{pdfEnCours ? 'Création du PDF…' : 'Exporter en PDF'}</span></button>
+          <button class="action-lateral discrete" data-bulle="Mes dossiers" onclick={() => { basculerMenu(false, false); etat.ouvrirRubrique('dossiers'); }}><Icone nom="dossiers" /><span class="txt">Mes dossiers</span></button>
+          <button class="action-lateral discrete recherche-menu" onclick={() => { basculerMenu(false, false); paletteOuverte = true; }}><Icone nom="recherche" /><span class="txt">Rechercher (rubrique, compte, pièce)</span></button>
+          {#if !etat.coursBloque}<button class="action-lateral discrete" data-bulle="Cours : apprendre pas à pas" onclick={() => etat.ouvrirRubrique('apprendre')}><Icone nom="cours" /><span class="txt">Cours : apprendre pas à pas</span></button>{/if}
+          <button class="action-lateral discrete" data-bulle="Guide d'utilisation" onclick={() => (etat.guide = 'eleve')}><Icone nom="guide" /><span class="txt">Guide d'utilisation</span></button>
+          <button class="action-lateral discrete" data-bulle="Espace enseignant" onclick={() => (enseignant.ouvert = true)}><Icone nom="enseignant" /><span class="txt">Espace enseignant</span></button>
         {/if}
         <ChoixTheme surEncre />
       </div>
@@ -365,7 +460,7 @@
 
     <!-- Zone qui défile : atteignable au clavier (règle WCAG scrollable-region-focusable). -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <main class="principal" id="contenu-principal" tabindex="0" aria-label="Contenu" inert={menuOuvert}>
+    <main class="principal" id="contenu-principal" tabindex="0" aria-label="Contenu" inert={menuOuvert || railOuvert}>
       {#if genre === 'apercu'}
         <div class="bandeau-apercu" role="status">
           <span><b>Aperçu enseignant.</b> Vous voyez l'exercice comme vos élèves{s.exercice.mode === 'evaluation' ? ' (évaluation : aucun retour pendant la saisie)' : s.exercice.mode === 'formative' ? ' (évaluation formative : correction quand l’élève termine)' : ''}. Ce que vous saisissez ici n'est ni enregistré dans l'exercice, ni dans une copie.</span>
@@ -416,6 +511,7 @@
       {#if vueEleve(genre)}<EtapeSuivante />{/if}
     </main>
   </div>
+  {#if bulle}<div class="infobulle" aria-hidden="true" style:left={`${bulle.x}px`} style:top={`${bulle.y}px`}>{bulle.texte}</div>{/if}
   {#if etat.visiteOuverte}<Visite />{/if}
   <Palette
     bind:ouverte={paletteOuverte}
@@ -530,8 +626,56 @@
     .lateral.ouvert { transform: none; visibility: visible; transition: transform 0.2s ease; }
     .voile-menu { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: var(--c-voile); border: 0; }
     .principal { padding: 16px 14px 40px; }
+    .lateral .plier-actions { display: none; }
   }
   .recherche-menu { display: none; }
+  /* Bouton « Replier le menu » (11.12.2026) ; absent sur téléphone, où le menu s'ouvre par le bouton « Menu ». */
+  .plier-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .bouton-plier {
+    display: flex; align-items: center; gap: 10px; border: 0; background: var(--c-fond-2); color: var(--c-lateral-texte); border-radius: var(--r-pilule);
+    min-height: 36px; padding: 0 12px; font: inherit; font-weight: 600; font-size: var(--t-13); cursor: pointer;
+  }
+  .bouton-plier:hover { background: var(--c-survol); }
+  @media (pointer: coarse) { .bouton-plier { min-height: 44px; } }
+  /* Icônes des actions du bas : seulement dans le menu en icônes (le menu complet garde ses pastilles de texte). */
+  .action-lateral :global(.icone) { display: none; }
+  .pastille { display: none; }
+  .infobulle {
+    position: fixed; z-index: 60; transform: translateY(-50%); background: var(--c-action); color: var(--c-sur-action); font-size: var(--t-13);
+    font-weight: 600; padding: 5px 10px; border-radius: var(--r-1); pointer-events: none; white-space: nowrap; box-shadow: var(--ombre-haute);
+  }
+  /* Menu en icônes (76 px) : les libellés restent lus (masqués visuellement, jamais display: none). */
+  .app.rail { grid-template-columns: 76px minmax(0, 1fr); }
+  .app.rail .principal { grid-column: 2; grid-row: 2; }
+  .app.rail:not(.rail-ouvert) .lateral { padding: 12px 10px; align-items: center; }
+  .app.rail:not(.rail-ouvert) .rubrique { font-size: 0; padding: 0; width: 36px; height: 1px; background: var(--c-bordure-3); margin: 8px 0 6px; }
+  .app.rail:not(.rail-ouvert) .lateral a { width: 52px; justify-content: center; padding: 6px 0; min-height: 40px; flex: none; }
+  .app.rail:not(.rail-ouvert) .lateral a .libelle,
+  .app.rail:not(.rail-ouvert) .lateral a .compte,
+  .app.rail:not(.rail-ouvert) .txt,
+  .app.rail:not(.rail-ouvert) .rappel-export { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .app.rail:not(.rail-ouvert) .lateral a .coche {
+    position: absolute; top: 1px; right: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--c-lateral-marque); color: var(--c-lateral-fond);
+    font-size: 10px; display: grid; place-items: center;
+  }
+  .app.rail:not(.rail-ouvert) .pastille {
+    display: block; position: absolute; bottom: 0; right: 0; font-size: 10px; font-weight: 600; line-height: 1.3; background: var(--c-fond-2);
+    border: 1px solid var(--c-bordure); border-radius: var(--r-etiquette); padding: 0 3px; color: var(--c-lateral-texte);
+  }
+  .app.rail:not(.rail-ouvert) .bouton-plier { width: 52px; justify-content: center; padding: 0; min-height: 40px; }
+  .app.rail:not(.rail-ouvert) .plier-actions { justify-content: center; }
+  .app.rail:not(.rail-ouvert) .bas { align-items: center; }
+  .app.rail:not(.rail-ouvert) .action-lateral { width: 52px; padding: 0; min-height: 40px; display: grid; place-items: center; position: relative; }
+  .app.rail:not(.rail-ouvert) .action-lateral :global(.icone) { display: block; }
+  .app.rail:not(.rail-ouvert) .action-lateral.a-exporter::after {
+    content: '!'; position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 3px; transform: rotate(45deg);
+    background: var(--c-lateral-alerte); color: var(--c-sur-jaune); font-size: 10px; font-weight: 800; display: grid; place-items: center;
+  }
+  .app.rail:not(.rail-ouvert) .bas :global(.choix-theme), .app.rail:not(.rail-ouvert) .annee-lateral { display: none; }
+  @media (pointer: coarse) { .app.rail:not(.rail-ouvert) .lateral a, .app.rail:not(.rail-ouvert) .action-lateral { min-height: 44px; } }
+  /* Menu déplié par-dessus le contenu (même mécanisme que le menu du téléphone). */
+  .app.rail-ouvert .lateral { position: fixed; top: 64px; bottom: 0; left: 0; width: 264px; z-index: 40; box-shadow: var(--ombre-haute); }
+  .app.rail-ouvert .voile-menu { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: var(--c-voile); border: 0; }
   @media (max-width: 600px) {
     .dossier, .eleve { display: none; }
     .duree-sorties { display: none; }

@@ -16,8 +16,8 @@
     },
     {
       cible: 'enonce',
-      titre: 'Énoncé',
-      texte: "L'énoncé liste les opérations à comptabiliser. Cliquez sur une opération pour la sélectionner.",
+      titre: 'Opérations',
+      texte: "Les tuiles numérotées sont les opérations à comptabiliser, avec leur état. Cliquez sur une tuile pour la sélectionner ; « Énoncé complet » affiche le texte de toutes les opérations.",
     },
     {
       cible: 'saisie',

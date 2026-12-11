@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TaCompta · disposition de l'écran d'exercice (proposition du 10.12.2026, non validée)</title>
+<style>
+/* Maquette autonome : aucune requête extérieure. Geist et Geist Mono (SIL OFL 1.1) dans polices/.
+   Une seule page sert deux usages : sans paramètre, la présentation (textes, tableaux, écrans en vignettes) ;
+   avec ?ecran=A ou ?ecran=B, l'écran d'exercice simulé, affiché dans les cadres de la présentation. */
+@font-face {
+  font-family: 'Geist'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('polices/geist-latin-wght-normal.woff2') format('woff2-variations'), url('polices/geist-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Geist Mono'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('polices/geist-mono-latin-wght-normal.woff2') format('woff2-variations'), url('polices/geist-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Variables : mêmes noms et mêmes valeurs que src/ui/theme.css (extrait). */
+:root {
+  --c-encre: #111014; --c-texte: #111014; --c-texte-2: #5e5966; --c-texte-corps: #3f3a47;
+  --c-fond-page: #f5f2ec; --c-fond: #ffffff; --c-fond-2: #eeeae2; --c-fond-tete: #f5f2ec; --c-zebra: #f5f2ec; --c-segments: #eae5dc;
+  --c-bordure: #8a8495; --c-bordure-2: #ddd7cc; --c-bordure-3: #e8e3da; --c-bordure-tuile: #d9d3c8; --c-trait-fort: #111014;
+  --c-action: #111014; --c-sur-action: #ffffff; --c-accent: #0b6e5f; --c-selection: #d8f1ec;
+  --c-marque: #0b6e5f; --c-sur-marque: #ffffff; --c-jaune: #ffd84d; --c-sur-jaune: #111014;
+  --c-debit: #0b6e5f; --c-debit-pale: #d8f1ec; --c-debit-texte: #0b6e5f;
+  --c-credit: #7a2457; --c-credit-pale: #f6ddeb; --c-credit-texte: #7a2457;
+  --masse-s1: #0b6e5f; --masse-s2: #0f4c43; --masse-p0: #f6ddeb; --masse-p1: #9c3a72; --masse-p2: #7a2457;
+  --sur-masse: #ffffff; --sur-masse-p0: #5c1a41;
+  --c-lateral-fond: #ffffff; --c-lateral-actif: #d8f1ec; --c-lateral-marque: #0b6e5f; --c-lateral-2: #5e5966; --c-lateral-lien: #3f3a47;
+  --c-succes: #237a3b; --c-succes-fond: #e3f1e6; --c-erreur: #c0283a; --c-erreur-fond: #fbe7ea; --c-avert: #9a5800; --c-avert-fond: #fbf0dc; --c-avert-trait: #c98a00;
+  --c-info-fond: #eaf6f3;
+  --ombre-haute: 0 10px 30px rgba(17, 16, 20, .12), 0 2px 6px rgba(17, 16, 20, .06);
+  --ombre-manipulable: 8px 8px 0 #111014; --c-bord-manipulable: #111014; --c-voile: rgba(17, 16, 20, .45);
+  --police: 'Geist', system-ui, sans-serif; --police-mono: 'Geist Mono', ui-monospace, monospace;
+  --t-12: 12px; --t-13: 13px; --t-14: 14px; --t-15: 15px; --t-17: 17px; --t-20: 20px; --t-26: 26px;
+  --r-1: 10px; --r-2: 12px; --r-4: 16px; --r-5: 20px; --r-etiquette: 6px; --r-pilule: 999px;
+  --h-cible: 40px;
+}
+:root[data-theme='sombre'] {
+  color-scheme: dark;
+  --c-encre: #f0ece5; --c-texte: #f0ece5; --c-texte-2: #b2aba2; --c-texte-corps: #d5cfc6;
+  --c-fond-page: #1d1b19; --c-fond: #272421; --c-fond-2: #2e2b27; --c-fond-tete: #2b2825; --c-zebra: #2b2825; --c-segments: #34302c;
+  --c-bordure: #8c857b; --c-bordure-2: #3d3934; --c-bordure-3: #34302c; --c-bordure-tuile: #4a453f; --c-trait-fort: #b2aba2;
+  --c-action: #f0ece5; --c-sur-action: #1d1b19; --c-accent: #6fc9b6; --c-selection: #1e3631;
+  --c-debit: #4fae9c; --c-debit-pale: #1e3631; --c-debit-texte: #6fc9b6;
+  --c-credit: #c9789f; --c-credit-pale: #3a2430; --c-credit-texte: #e3a3c7;
+  --masse-s1: #1f4a42; --masse-s2: #173a34; --masse-p0: #3a2430; --masse-p1: #4a2239; --masse-p2: #3a1a2c;
+  --sur-masse: #f0ece5; --sur-masse-p0: #f2c8df;
+  --c-lateral-fond: #272421; --c-lateral-actif: #1e3631; --c-lateral-marque: #6fc9b6; --c-lateral-2: #b2aba2; --c-lateral-lien: #dcd6cd;
+  --c-succes: #8dcb9c; --c-succes-fond: #1f3325; --c-erreur: #ee9fa7; --c-erreur-fond: #3e2528; --c-avert: #e2b66e; --c-avert-fond: #3a2f1e; --c-avert-trait: #e2b66e;
+  --c-info-fond: #1e3631;
+  --ombre-haute: 0 12px 32px rgba(0, 0, 0, .45);
+  --ombre-manipulable: 8px 8px 0 rgba(240, 236, 229, .14); --c-bord-manipulable: #b2aba2; --c-voile: rgba(8, 7, 6, .6);
+}
+@media (pointer: coarse) { :root { --h-cible: 44px; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--police); color: var(--c-texte); background: var(--c-fond-page); font-size: var(--t-15); line-height: 1.45; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+.num, .montant, .numero { font-family: var(--police-mono); font-variant-numeric: tabular-nums; }
+.chiffres { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.etiquette { display: inline-block; font-size: var(--t-12); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: var(--r-etiquette); transform: rotate(-2deg); }
+.etiquette-jaune { background: var(--c-jaune); color: var(--c-sur-jaune); }
+.etiquette-contour { border: 1.5px solid var(--c-encre); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--h-cible); padding: 0 18px; border-radius: var(--r-pilule); border: 1.5px solid var(--c-encre); background: transparent; font-weight: 600; cursor: pointer; }
+.btn-principal { background: var(--c-action); color: var(--c-sur-action); border-color: var(--c-action); }
+.btn-principal:disabled { opacity: .55; cursor: not-allowed; }
+.btn-discret { background: var(--c-fond-2); border-color: transparent; }
+.btn-petit { min-height: 32px; padding: 0 12px; font-size: var(--t-13); }
+.btn-lien { background: none; border: 0; padding: 4px 2px; min-height: 28px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--c-encre); font-size: var(--t-14); }
+.discret { color: var(--c-texte-2); }
+
+/* ============ Présentation (page sans paramètre) ============ */
+.pres { max-width: 1240px; margin: 0 auto; padding: 0 4% 64px; }
+.pres-tete { background: var(--c-segments); border-bottom: 2px solid var(--c-encre); padding: 20px 4%; }
+.pres-tete .interne { max-width: 1240px; margin: 0 auto; }
+.mention { display: inline-block; font-weight: 700; font-size: var(--t-13); letter-spacing: .06em; text-transform: uppercase; background: var(--c-encre); color: var(--c-fond-page); padding: 5px 10px; border-radius: var(--r-etiquette); transform: rotate(-2deg); }
+.pres h1 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.035em; line-height: 1.05; margin: 18px 0 10px; }
+.pres h2 { font-size: var(--t-26); letter-spacing: -.035em; margin: 48px 0 10px; line-height: 1.1; }
+.pres h3 { font-size: var(--t-17); letter-spacing: -.02em; margin: 26px 0 8px; }
+.pres p, .pres li { color: var(--c-texte-corps); max-width: 900px; }
+.pres-tete h1 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -.035em; line-height: 1.05; margin: 14px 0 8px; }
+.pres-tete p { margin: 0; color: var(--c-texte-corps); max-width: 900px; }
+.sommaire { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sommaire a { color: var(--c-encre); text-decoration: none; font-weight: 600; font-size: var(--t-14); padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; border: 1.5px solid var(--c-encre); border-radius: var(--r-pilule); }
+.reglages { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin: 22px 0 0; padding: 14px 16px; background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-4); position: sticky; top: 0; z-index: 5; }
+.reglages .groupe { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.reglages .groupe > span { font-size: var(--t-13); font-weight: 600; color: var(--c-texte-2); }
+.segments { display: inline-flex; gap: 2px; padding: 3px; background: var(--c-segments); border-radius: var(--r-pilule); }
+.segments button { border: 0; background: transparent; border-radius: var(--r-pilule); min-height: 36px; padding: 0 14px; font-weight: 600; font-size: var(--t-14); cursor: pointer; }
+.segments button[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); }
+@media (pointer: coarse) { .segments button { min-height: 44px; } }
+.vitrine { margin: 18px 0 8px; }
+.vitrine figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; font-weight: 600; margin-bottom: 8px; }
+.vitrine figcaption a { color: var(--c-encre); font-size: var(--t-14); }
+.cadre { position: relative; overflow: hidden; border: 2px solid var(--c-encre); border-radius: var(--r-2); background: var(--c-fond-page); }
+.cadre iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: var(--c-fond-page); }
+.vitrines-cote { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 1000px) { .vitrines-cote { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } }
+.carte-pres { background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5); padding: 20px 22px; margin: 16px 0; }
+.carte-pres > :first-child { margin-top: 0; }
+.encadre { background: var(--c-fond); border: 2px solid var(--c-encre); border-radius: var(--r-5); padding: 20px 22px; box-shadow: var(--ombre-manipulable); margin: 20px 8px 28px 0; }
+.encadre h2 { margin-top: 0; }
+.encadre ol { padding-left: 22px; }
+.encadre li { margin: 8px 0; }
+.tab-pres { width: 100%; border-collapse: collapse; font-size: var(--t-14); background: var(--c-fond); }
+.tab-pres th, .tab-pres td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--c-bordure-3); }
+.tab-pres thead th { font-size: var(--t-12); letter-spacing: .06em; text-transform: uppercase; color: var(--c-texte-2); background: var(--c-fond-tete); }
+.tab-pres tbody th { font-weight: 600; }
+.defile-x { overflow-x: auto; border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-2); }
+@media (max-width: 700px) {
+  .tab-pres.empile thead { display: none; }
+  .tab-pres.empile, .tab-pres.empile tbody, .tab-pres.empile tr, .tab-pres.empile th, .tab-pres.empile td { display: block; }
+  .tab-pres.empile tr { padding: 10px 12px; border-bottom: 1px solid var(--c-bordure-3); }
+  .tab-pres.empile th, .tab-pres.empile td { border: 0; padding: 2px 0; }
+  .tab-pres.empile td[data-et]::before { content: attr(data-et) ' : '; font-weight: 600; color: var(--c-texte-2); }
+  .defile-x { overflow-x: visible; }
+}
+.change { color: var(--c-credit-texte); font-weight: 600; }
+.legende-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: 0; list-style: none; margin: 12px 0; }
+.legende-tuiles li { display: flex; gap: 12px; align-items: flex-start; background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-2); padding: 12px; max-width: none; }
+.legende-tuiles li p { margin: 2px 0 0; font-size: var(--t-13); }
+
+/* ============ Tuiles d'opérations (communes à la présentation et à l'écran) ============ */
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0; }
+.tuile {
+  position: relative; display: grid; place-items: center; width: 100%; min-width: 40px; height: 40px; padding: 0;
+  font-family: var(--police-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--t-14);
+  border-radius: var(--r-1); border: 1.5px solid var(--c-bordure); background: var(--c-fond); color: var(--c-encre); cursor: pointer;
+}
+@media (pointer: coarse) { .tuile { height: 44px; } }
+.tuile:hover { background: var(--c-fond-2); }
+.tuile .marque { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-family: var(--police); font-size: 11px; font-weight: 800; line-height: 1; border: 1.5px solid var(--c-fond); }
+.tuile.juste { border: 2px solid var(--c-succes); background: var(--c-succes-fond); }
+.tuile.juste .marque { background: var(--c-succes); color: var(--c-fond); }
+.tuile.solution { border: 2px dashed var(--c-succes); background: var(--c-fond); }
+.tuile.solution .marque { background: var(--c-fond); color: var(--c-succes); border: 1.5px solid var(--c-succes); border-radius: 4px; }
+.tuile.revoir { border: 2px solid var(--c-erreur); background: var(--c-erreur-fond); }
+.tuile.revoir .marque { background: var(--c-erreur); color: var(--c-fond); border-radius: 3px; transform: rotate(45deg); }
+.tuile.revoir .marque > span { transform: rotate(-45deg); }
+.tuile.saisie { border: 2px solid var(--c-encre); background: var(--c-fond-2); }
+.tuile.saisie .marque { background: var(--c-encre); color: var(--c-fond); width: 10px; height: 10px; top: -4px; right: -4px; }
+.tuile[aria-current='step'] { background: var(--c-marque); border: 2px solid var(--c-marque); color: var(--c-sur-marque); box-shadow: 0 0 0 2px var(--c-fond), 0 0 0 4px var(--c-encre); }
+.tuile[aria-current='step']::after { content: ''; position: absolute; bottom: -9px; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--c-encre); }
+.tuile[aria-current='step'] .marque { display: none; }
+
+/* ============ Écran d'exercice simulé (?ecran=A ou B) ============ */
+.app { display: grid; grid-template-columns: 244px minmax(0, 1fr); grid-template-rows: 64px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+.entete { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 0 20px; background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-2); min-width: 0; }
+.logo { display: flex; align-items: center; gap: 4px; flex: none; text-decoration: none; color: var(--c-encre); background: none; border: 0; padding: 4px; border-radius: var(--r-1); cursor: pointer; }
+.logo .ta { font-weight: 700; font-size: 18px; letter-spacing: -.03em; }
+.logo .compta { display: inline-block; font-weight: 700; font-size: 15px; letter-spacing: .04em; background: var(--c-marque); color: var(--c-sur-marque); padding: 1px 8px 2px; border-radius: 5px; transform: rotate(-3deg); }
+.logo .mono { display: none; font-weight: 700; font-size: 15px; background: var(--c-marque); color: var(--c-sur-marque); padding: 2px 8px 3px; border-radius: 6px; transform: rotate(-3deg); }
+.dossier { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; overflow: hidden; }
+.variante-b .eleve .nom, .variante-b .fil, .variante-b .badge-mode, .variante-b .vers-dossiers { display: none; }
+.vers-dossiers { border: 0; background: none; font-weight: 600; font-size: var(--t-14); padding: 0 10px; min-height: var(--h-cible); border-radius: var(--r-pilule); cursor: pointer; white-space: nowrap; }
+.dossier strong { font-size: var(--t-17); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6ch; }
+.fil { color: var(--c-texte-2); white-space: nowrap; }
+.badge { font-size: var(--t-12); font-weight: 600; padding: 4px 10px; border-radius: var(--r-pilule); white-space: nowrap; }
+.badge-niveau { background: var(--c-action); color: var(--c-sur-action); }
+.badge-mode { border: 1.5px solid var(--c-encre); }
+.loupe { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--c-fond-2); cursor: pointer; display: grid; place-items: center; }
+.loupe svg, .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.avancement { display: flex; align-items: center; gap: 12px; flex: none; }
+.declencheur { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: var(--t-14); background: transparent; border: 0; border-radius: var(--r-pilule); padding: 4px 12px; min-height: var(--h-cible); cursor: pointer; white-space: nowrap; }
+.barre-av { display: flex; width: 120px; height: 8px; border-radius: 99px; background: var(--c-bordure-3); overflow: hidden; }
+.barre-av i { display: block; height: 100%; }
+.barre-av .j { background: var(--c-marque); }
+.barre-av .r { background: var(--c-erreur); }
+.barre-av .s { background: var(--c-texte-2); }
+.serie { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1.5px solid var(--c-encre); border-radius: var(--r-pilule); font-size: var(--t-14); font-weight: 600; white-space: nowrap; }
+.eleve { display: flex; align-items: center; gap: 8px; color: var(--c-texte-2); white-space: nowrap; flex: none; }
+.initiales { width: 32px; height: 32px; border-radius: 50%; background: var(--c-fond-2); border: 1.5px solid var(--c-encre); color: var(--c-encre); display: grid; place-items: center; font-weight: 700; font-size: var(--t-12); }
+.bouton-menu { display: none; }
+.btn-entete { min-height: 40px; }
+.rubriques-b, .export-b { display: none; }
+
+/* Barre latérale */
+.lateral { background: var(--c-lateral-fond); border-right: 1px solid var(--c-bordure-2); padding: 12px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+.plier { display: flex; align-items: center; gap: 10px; border: 0; background: var(--c-fond-2); border-radius: var(--r-pilule); min-height: 36px; padding: 0 12px; font-weight: 600; font-size: var(--t-13); cursor: pointer; margin-bottom: 6px; color: var(--c-encre); }
+.rubrique { font-size: var(--t-12); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-lateral-2); padding: 12px 12px 4px; }
+.lateral a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 12px; color: var(--c-lateral-lien); text-decoration: none; border-radius: var(--r-pilule); font-weight: 500; position: relative; }
+.lateral a:hover { background: var(--c-fond-2); }
+.lateral a[aria-current='page'] { background: var(--c-lateral-actif); color: var(--c-encre); font-weight: 650; box-shadow: inset 0 0 0 1.5px var(--c-lateral-marque); }
+.lateral a .libelle { flex: 1; min-width: 0; }
+.lateral a .compte { font-size: var(--t-12); color: var(--c-lateral-2); }
+.lateral a .coche { font-size: var(--t-12); font-weight: 700; color: var(--c-lateral-marque); }
+.lateral .bas { margin-top: auto; padding: 16px 0 4px; display: flex; flex-direction: column; gap: 8px; }
+.action-lateral { font-weight: 600; text-align: center; padding: 8px 14px; min-height: 40px; border-radius: var(--r-pilule); cursor: pointer; background: transparent; border: 1.5px solid var(--c-encre); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.action-lateral.discrete { border: 0; font-size: var(--t-13); font-weight: 500; text-align: left; justify-content: flex-start; min-height: 28px; color: var(--c-lateral-lien); }
+.rappel-export { margin: 0 2px 4px; font-size: var(--t-12); line-height: 1.35; color: var(--c-encre); border-left: 3px solid var(--c-avert-trait); padding-left: 7px; }
+.voile { display: none; }
+/* Menu en icônes (rail) : les libellés restent lus par les lecteurs d'écran ; une infobulle les montre au survol et au focus. */
+.app[data-menu='rail'] { grid-template-columns: 76px minmax(0, 1fr); }
+.app[data-menu='rail'] .lateral { padding: 12px 10px; align-items: center; }
+.app[data-menu='rail'] .rubrique { font-size: 0; padding: 6px 0; width: 36px; border-top: 1px solid var(--c-bordure-3); margin-top: 4px; }
+.app[data-menu='rail'] .lateral a { width: 52px; justify-content: center; padding: 6px 0; min-height: 40px; }
+.app[data-menu='rail'] .lateral a .libelle, .app[data-menu='rail'] .lateral a .compte, .app[data-menu='rail'] .plier .txt,
+.app[data-menu='rail'] .action-lateral .txt, .app[data-menu='rail'] .rappel-export { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.app[data-menu='rail'] .lateral a .coche { position: absolute; top: 2px; right: 4px; width: 15px; height: 15px; border-radius: 50%; background: var(--c-lateral-marque); color: var(--c-fond); font-size: 10px; display: grid; place-items: center; }
+.app[data-menu='rail'] .lateral a .pastille-compte { display: block; }
+.app[data-menu='rail'] .action-lateral.discrete { display: none; }
+.lien-evitement { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--c-fond); color: var(--c-encre); padding: 8px 14px; border-radius: var(--r-2); font-weight: 700; border: 2px solid var(--c-encre); }
+.lien-evitement:focus { top: 8px; }
+.pastille-compte { display: none; position: absolute; bottom: 1px; right: 0; font-family: var(--police-mono); font-size: 10px; font-weight: 600; background: var(--c-fond-2); border: 1px solid var(--c-bordure); border-radius: 6px; padding: 0 3px; color: var(--c-encre); }
+.app[data-menu='rail'] .plier { width: 52px; justify-content: center; padding: 0; min-height: 40px; }
+.app[data-menu='rail'] .action-lateral { width: 52px; padding: 0; position: relative; }
+.app[data-menu='rail'] .action-lateral.a-faire::after { content: '!'; position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 3px; transform: rotate(45deg); background: var(--c-avert-trait); color: #111014; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+.infobulle { position: fixed; z-index: 60; background: var(--c-action); color: var(--c-sur-action); font-size: var(--t-13); font-weight: 600; padding: 5px 10px; border-radius: 8px; pointer-events: none; white-space: nowrap; }
+/* Rail déplié par l'élève : le menu complet passe par-dessus le contenu (même mécanisme que le menu du téléphone). */
+.app[data-menu='rail-ouvert'] { grid-template-columns: 76px minmax(0, 1fr); }
+.app[data-menu='rail-ouvert'] .lateral { position: fixed; top: 64px; bottom: 0; left: 0; width: 260px; z-index: 40; box-shadow: var(--ombre-haute); }
+.app[data-menu='rail-ouvert'] .voile { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: var(--c-voile); border: 0; }
+
+.principal { overflow: auto; padding: 24px 28px 56px; min-width: 0; container-type: inline-size; container-name: zone; }
+.etiquette-surtitre { margin: 0 0 6px; background: var(--c-fond); }
+.titre-vue { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.titre-vue h1 { margin: 0; font-size: var(--t-26); letter-spacing: -.035em; }
+.titre-vue .sous { color: var(--c-texte-2); font-size: var(--t-14); }
+.interrupteur { display: inline-flex; gap: 2px; padding: 3px; background: var(--c-segments); border-radius: var(--r-pilule); margin-left: auto; }
+.interrupteur button { border: 0; background: transparent; border-radius: var(--r-pilule); min-height: 34px; padding: 0 14px; font-weight: 600; font-size: var(--t-13); cursor: pointer; }
+.interrupteur button[aria-pressed='true'] { background: var(--c-fond); box-shadow: inset 0 0 0 1.5px var(--c-encre); }
+
+/* Mise en page du journal : une colonne ; le bilan passe en colonne de droite dès que la zone fait 1140 px. */
+.journal-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 14px; align-items: start; }
+.carte { background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5); }
+.carte h2 { font-size: var(--t-17); letter-spacing: -.02em; margin: 0; }
+
+/* Bandeau des opérations */
+.bandeau-ops { padding: 14px 16px; }
+.bandeau-ops .tete { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.bandeau-ops .tete h2 { font-size: var(--t-15); }
+.bandeau-ops .resume { font-size: var(--t-13); color: var(--c-texte-2); }
+.bandeau-ops .tete .btn { margin-left: auto; }
+.bandeau-ops .tuiles { margin-top: 12px; grid-template-columns: repeat(15, minmax(40px, 52px)); }
+.ouvre-ops { display: none; }
+.enonce-complet { margin-top: 12px; border-top: 1px solid var(--c-bordure-3); padding-top: 10px; }
+.enonce-complet[hidden] { display: none; }
+.enonce-complet .situation { font-size: var(--t-14); color: var(--c-texte-corps); margin: 0 0 8px; max-width: 75ch; }
+.enonce-complet ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 20px; }
+.enonce-complet li { break-inside: avoid; }
+.enonce-complet li button { display: grid; grid-template-columns: 40px 1fr; gap: 2px 10px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--c-bordure-3); padding: 7px 4px; cursor: pointer; font-size: var(--t-14); }
+.enonce-complet li button:hover { background: var(--c-zebra); }
+.enonce-complet .no { font-family: var(--police-mono); font-weight: 600; font-size: var(--t-13); border: 1.5px solid var(--c-bordure); border-radius: 8px; height: 26px; display: grid; place-items: center; }
+.enonce-complet .etat { grid-column: 2; font-size: var(--t-12); font-weight: 600; color: var(--c-texte-2); }
+.enonce-complet .etat.juste { color: var(--c-succes); }
+.enonce-complet .etat.revoir { color: var(--c-erreur); }
+
+/* Verdict */
+.message { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-2); border-left: 4px solid; font-size: var(--t-14); }
+.message svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; margin-top: 1px; }
+.message p { margin: 4px 0 0; }
+.message.succes { background: var(--c-succes-fond); border-color: var(--c-succes); }
+.message.succes svg { color: var(--c-succes); }
+.message.erreur { background: var(--c-erreur-fond); border-color: var(--c-erreur); }
+.message.erreur svg { color: var(--c-erreur); }
+.message.information { background: var(--c-info-fond); border-color: var(--c-marque); }
+.message.avert { background: var(--c-avert-fond); border-color: var(--c-avert-trait); }
+.verdict:empty { display: none; }
+
+/* Carte de saisie */
+.saisie { border: 2px solid var(--c-bord-manipulable); box-shadow: var(--ombre-manipulable); margin-right: 8px; overflow: hidden; }
+.saisie > h2 { padding: 16px 18px 0; }
+.operation-courante { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 18px 14px; border-bottom: 1px solid var(--c-bordure-3); }
+.texte-operation { font-size: var(--t-17); font-weight: 600; letter-spacing: -.01em; flex: 1 1 320px; }
+.liens-op { display: flex; gap: 14px; flex-wrap: wrap; }
+.plan-saisie { display: grid; grid-template-columns: minmax(0, 1fr); }
+.zone-piece { padding: 14px 18px; background: var(--c-fond-2); border-bottom: 1px solid var(--c-bordure-3); }
+.zone-piece[hidden] { display: none; }
+.schema-piece { background: #ffffff; color: #111014; border: 1px solid #ddd7cc; border-radius: 8px; padding: 14px; max-width: 360px; }
+.schema-piece i { display: block; height: 8px; border-radius: 4px; background: #e8e3da; margin: 8px 0; }
+.schema-piece p { margin: 0; font-size: var(--t-12); color: #5e5966; }
+.grille-saisie { padding: 4px 10px 0; }
+.grille-saisie table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grille-saisie th { font-size: var(--t-12); letter-spacing: .06em; text-transform: uppercase; color: var(--c-texte-2); text-align: left; padding: 10px 6px 6px; font-weight: 600; }
+.grille-saisie th.cote-debit { color: var(--c-debit-texte); }
+.grille-saisie th.cote-credit { color: var(--c-credit-texte); }
+.grille-saisie th.montant { text-align: right; }
+.grille-saisie td { padding: 4px 6px 10px; vertical-align: top; position: relative; }
+.c-date { width: 112px; } .c-piece { width: 60px; } .c-compte { width: 200px; } .c-montant { width: 120px; }
+.champ { width: 100%; min-height: var(--h-cible); padding: 0 10px; border: 1.5px solid var(--c-bordure); border-radius: var(--r-1); background: var(--c-fond); color: var(--c-encre); font-size: var(--t-14); }
+.champ.num { text-align: right; }
+.saisie-debit .champ { border-left: 4px solid var(--c-debit); }
+.saisie-credit .champ { border-left: 4px solid var(--c-credit); }
+.liste-comptes { position: absolute; z-index: 20; left: 6px; top: calc(100% - 8px); width: min(330px, 80vw); max-height: 260px; overflow-y: auto; margin: 0; padding: 4px 0; list-style: none; background: var(--c-fond); border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); box-shadow: var(--ombre-haute); }
+.liste-comptes[hidden] { display: none; }
+.liste-comptes .groupe { font-size: var(--t-12); font-weight: 600; color: var(--c-texte-2); padding: 8px 12px 2px; }
+.liste-comptes [role='option'] { display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; cursor: pointer; font-size: var(--t-14); }
+.liste-comptes [role='option'] .num { font-size: var(--t-12); color: var(--c-texte-2); }
+.liste-comptes [aria-selected='true'] { background: var(--c-selection); box-shadow: inset 3px 0 0 var(--c-marque); }
+.equilibre { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 18px; align-items: end; padding: 14px 18px 16px; border-top: 1px solid var(--c-bordure-3); }
+.ligne-eq .totaux { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 12px; }
+.ligne-eq small { display: block; font-size: var(--t-12); font-weight: 600; }
+.ligne-eq .g small { color: var(--c-debit-texte); }
+.ligne-eq .d { text-align: right; }
+.ligne-eq .d small { color: var(--c-credit-texte); }
+.ligne-eq strong { font-family: var(--police-mono); font-size: var(--t-15); }
+.ligne-eq .milieu { font-size: var(--t-13); font-weight: 600; text-align: center; }
+.ligne-eq .milieu .ok { color: var(--c-succes); }
+.ligne-eq .barre { display: grid; grid-template-columns: 1fr 1fr; height: 10px; margin-top: 6px; position: relative; }
+.ligne-eq .barre::after { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--c-trait-fort); }
+.ligne-eq .moitie { display: flex; }
+.ligne-eq .g-b { justify-content: flex-end; }
+.ligne-eq .plein-g { background: var(--c-debit); border-radius: 5px 0 0 5px; }
+.ligne-eq .plein-d { background: var(--c-credit); border-radius: 0 5px 5px 0; }
+.ligne-eq .manque { border: 2px dashed var(--c-credit); border-left: 0; border-radius: 0 5px 5px 0; }
+.boutons { display: flex; gap: 10px; }
+.raison { grid-column: 1 / -1; margin: 0; font-size: var(--t-13); color: var(--c-texte-2); }
+.aide-clavier { padding: 0 18px 14px; font-size: var(--t-13); }
+.aide-clavier summary { cursor: pointer; font-weight: 600; min-height: 28px; display: flex; align-items: center; }
+kbd { font-family: var(--police-mono); font-size: var(--t-12); border: 1px solid var(--c-bordure); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+
+/* Bilan en direct */
+.bilan-direct { padding: 14px 16px; }
+.bilan-direct .tete-b { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ouvre-bilan { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; padding: 0; min-height: var(--h-cible); cursor: pointer; text-align: left; }
+.ouvre-bilan .chevron { transition: transform .15s; }
+.ouvre-bilan[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+.titre-colonne-b { display: none; }
+.corps-bilan[hidden] { display: none; }
+.colonnes-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+.colonnes-b .tete-col { display: flex; justify-content: space-between; font-size: var(--t-13); font-weight: 700; margin-bottom: 5px; }
+.colonnes-b .actif .tete-col b { color: var(--c-debit-texte); }
+.colonnes-b .passif .tete-col b { color: var(--c-credit-texte); }
+.pile { display: flex; flex-direction: column; gap: 4px; height: 230px; }
+.bloc { border-radius: 8px; padding: 6px 8px; font-size: var(--t-12); font-weight: 600; display: flex; flex-direction: column; justify-content: space-between; color: var(--sur-masse); min-height: 38px; }
+.bloc .num { font-size: var(--t-12); }
+.bloc em { display: block; font-style: normal; font-weight: 700; }
+.bloc > span:first-child { overflow-wrap: anywhere; hyphens: auto; }
+.bloc.ac { background: var(--masse-s1); } .bloc.ai { background: var(--masse-s2); }
+.bloc.ct { background: var(--masse-p0); color: var(--sur-masse-p0); border: 1.5px solid var(--c-credit); }
+.bloc.lt { background: var(--masse-p1); } .bloc.cp { background: var(--masse-p2); }
+.bloc.benefice { background: var(--c-fond); color: var(--c-encre); border: 2px dashed var(--c-credit); }
+.bloc.change { outline: 3px solid var(--c-jaune); outline-offset: 1px; }
+.effet { margin: 12px 0 0; font-size: var(--t-13); line-height: 1.45; color: var(--c-texte-corps); background: var(--c-fond-page); border-radius: var(--r-1); padding: 10px 12px; }
+.resume-b { font-size: var(--t-13); color: var(--c-texte-2); }
+
+/* Écritures validées */
+.validees { overflow: hidden; }
+.validees > h2 { padding: 14px 18px; border-bottom: 1px solid var(--c-bordure-3); }
+.journal { width: 100%; border-collapse: collapse; font-size: var(--t-14); }
+.journal th { font-size: var(--t-12); letter-spacing: .06em; text-transform: uppercase; color: var(--c-texte-2); text-align: left; padding: 9px 8px; font-weight: 600; background: var(--c-fond-tete); }
+.journal th.col-debit { color: var(--c-debit-texte); } .journal th.col-credit { color: var(--c-credit-texte); }
+.journal td { padding: 9px 8px; border-top: 1px solid var(--c-bordure-3); vertical-align: top; }
+.journal .montant { text-align: right; white-space: nowrap; }
+.journal .int { display: block; font-family: var(--police-mono); font-size: var(--t-12); color: var(--c-texte-2); }
+.statut { font-size: var(--t-12); font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--r-pilule); }
+.statut::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.statut.juste { color: var(--c-succes); background: var(--c-succes-fond); }
+.statut.juste-solution { color: var(--c-texte-2); background: var(--c-fond-2); border: 1px dashed var(--c-succes); white-space: normal; }
+.statut.revoir { color: var(--c-erreur); background: var(--c-erreur-fond); }
+.action-ecr { border: 1.5px solid var(--c-bordure); background: var(--c-fond); border-radius: var(--r-pilule); min-height: 30px; padding: 0 10px; font-size: var(--t-13); font-weight: 600; cursor: pointer; }
+.actions { white-space: nowrap; }
+.retour { padding: 8px 12px; background: var(--c-erreur-fond); border-left: 4px solid var(--c-erreur); font-size: var(--t-13); border-radius: var(--r-2); }
+.etiq-mobile { display: none; }
+.j-date { width: 100px; } .j-piece { width: 56px; } .j-montant { width: 104px; } .j-correction { width: 120px; } .j-actions { width: 118px; }
+
+/* Grande zone : bilan en colonne de droite, toujours ouvert. */
+@container zone (min-width: 1140px) {
+  .journal-grille { grid-template-columns: minmax(0, 1fr) 300px; }
+  .journal-grille > * { grid-column: 1; }
+  .journal-grille > .bilan-direct { grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 0; }
+  .ouvre-bilan { display: none; }
+  .titre-colonne-b { display: flex; justify-content: space-between; align-items: baseline; }
+  .corps-bilan[hidden] { display: block; }
+  .pile { height: 300px; }
+}
+@media (max-width: 1280px) { .fil { display: none; } .eleve .nom { display: none; } }
+@media (max-width: 1180px) { .c-date { width: 96px; } .c-piece { width: 48px; } .c-compte { width: 160px; } .c-montant { width: 100px; } .badge-mode { display: none; } }
+@media (max-width: 1100px) { .bandeau-ops .tuiles { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); } .enonce-complet ol { columns: 1; } }
+/* Téléphone et petite tablette : menu en tiroir. */
+@media (max-width: 900px) {
+  .app, .app[data-menu] { grid-template-columns: minmax(0, 1fr); }
+  .entete { gap: 10px; padding: 0 12px; }
+  .bouton-menu { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--c-fond-2); cursor: pointer; }
+  .logo .ta, .logo .compta { display: none; }
+  .logo .mono { display: inline-block; }
+  .badge-niveau { display: none; }
+  .lateral { position: fixed; top: 64px; bottom: 0; left: 0; width: min(300px, 86vw); z-index: 40; transform: translateX(-102%); visibility: hidden; box-shadow: var(--ombre-haute); }
+  .app.tiroir-ouvert .lateral { transform: none; visibility: visible; }
+  .app.tiroir-ouvert .voile { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: var(--c-voile); border: 0; }
+  .plier { display: none; }
+  .principal { padding: 16px 14px 40px; }
+}
+@media (max-width: 820px) {
+  .interrupteur { display: none; }
+  .grille-saisie thead { display: none; }
+  .grille-saisie table, .grille-saisie tbody { display: block; }
+  .grille-saisie tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 8px; }
+  .grille-saisie td { display: block; padding: 0; width: auto; }
+  .grille-saisie td[data-et]::before { content: attr(data-et); display: block; font-size: var(--t-12); font-weight: 600; color: var(--c-texte-2); margin-bottom: 4px; }
+  .grille-saisie td.saisie-debit::before { color: var(--c-debit-texte); }
+  .grille-saisie td.saisie-credit::before { color: var(--c-credit-texte); }
+  .grille-saisie td.t-libelle, .grille-saisie td.t-compte, .grille-saisie td.t-montant { grid-column: 1 / -1; }
+  .grille-saisie td.t-retirer { display: none; }
+  .equilibre { grid-template-columns: minmax(0, 1fr); }
+  .boutons { flex-direction: column-reverse; }
+  .boutons .btn { width: 100%; }
+}
+@media (max-width: 700px) {
+  .dossier, .eleve, .loupe, .serie { display: none; }
+  .entete { justify-content: space-between; }
+  .barre-av { width: 22vw; }
+  .declencheur { font-size: var(--t-13); padding: 4px 6px; }
+  /* Opérations repliées : un bouton les déplie ; l'opération en cours reste écrite. */
+  .ouvre-ops { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; text-align: left; font-weight: 600; }
+  .bandeau-ops .tete { display: none; }
+  .bandeau-ops .contenu-ops[hidden] { display: none; }
+  .bandeau-ops .tuiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .bandeau-ops .ouvre-enonce { margin-top: 12px; width: 100%; }
+  .texte-operation { font-size: var(--t-15); }
+  .saisie { margin-right: 6px; }
+  .journal thead { display: none; }
+  .journal, .journal tbody { display: block; }
+  .journal tr { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 10px 14px; border-top: 1px solid var(--c-bordure-3); }
+  .journal td { display: block; padding: 0; border: 0; }
+  .journal td:empty { display: none; }
+  .journal .t-libelle { flex: 1 1 100%; font-weight: 600; }
+  .journal .t-compte { flex: 1 1 60%; }
+  .journal .t-compte .int { display: inline; margin-left: 6px; }
+  .journal .t-montant { margin-left: auto; }
+  .journal .t-date, .journal .t-piece { color: var(--c-texte-2); font-size: var(--t-13); }
+  .journal tr.ligne-retour { border-top: 0; padding-top: 0; }
+  .etiq-mobile { display: inline; color: var(--c-texte-2); font-size: var(--t-13); margin-right: 4px; }
+  .col-debit .etiq-mobile { color: var(--c-debit-texte); font-weight: 650; }
+  .col-credit .etiq-mobile { color: var(--c-credit-texte); font-weight: 650; }
+  .action-ecr { min-height: 44px; }
+}
+
+/* ============ Variante B : trois colonnes, rubriques derrière un bouton ============ */
+.app.variante-b { grid-template-columns: minmax(0, 1fr); }
+.variante-b .lateral { position: fixed; top: 64px; bottom: 0; left: 0; width: 280px; z-index: 40; transform: translateX(-102%); visibility: hidden; box-shadow: var(--ombre-haute); }
+.variante-b.tiroir-ouvert .lateral { transform: none; visibility: visible; }
+.variante-b.tiroir-ouvert .voile { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: var(--c-voile); border: 0; }
+.variante-b .plier { display: none; }
+.variante-b .rubriques-b { display: inline-flex; }
+.variante-b .export-b { display: inline-flex; }
+.variante-b .bouton-menu { display: none; }
+.variante-b .journal-b { display: grid; grid-template-columns: 210px minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.variante-b .ops-b { padding: 14px; position: sticky; top: 0; }
+.variante-b .ops-b .tuiles { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; }
+.variante-b .ops-b h2 { font-size: var(--t-12); letter-spacing: .08em; text-transform: uppercase; color: var(--c-texte-2); }
+.variante-b .ops-b p { font-size: var(--t-13); color: var(--c-texte-corps); margin: 12px 0 0; }
+@media (max-width: 1439px) {
+  .variante-b .journal-b { grid-template-columns: 190px minmax(0, 1fr); }
+  .variante-b .journal-b > .bilan-direct { grid-column: 2; }
+}
+@media (max-width: 900px) {
+  .variante-b .journal-b { grid-template-columns: minmax(0, 1fr); }
+  .variante-b .journal-b > .bilan-direct { grid-column: 1; }
+  .variante-b .rubriques-b .txt, .variante-b .export-b { display: none; }
+}
+
+/* Évaluation : ni verdict, ni compteur, ni correction. */
+.mode-evaluation .serie, .mode-evaluation .verdict, .mode-evaluation .col-correction, .mode-evaluation .ligne-retour, .mode-evaluation .aide-op { display: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="racine"></div>
+
+<template id="tpl-presentation">
+<div class="pres-tete">
+<div class="interne">
+<span class="mention">Proposition du 10.12.2026, non validée</span>
+<h1>Écran d'exercice : nouvelle disposition</h1>
+<p>Comment rapprocher l'écran du journal de la maquette de référence de la charte Geist (grille des opérations, saisie, bilan) sans perdre la barre latérale par rubriques. Données réelles de l'exercice « Cycles du Léman, premier trimestre » (1ère CFC) : opérations, bilan d'ouverture et corrigé repris de <span class="num">src/data/demo-cfc1.ts</span>. Situation montrée : opérations 1 à 5 saisies (la 2 juste avec la solution, la 3 à revoir), opération 6 en cours.</p>
+<nav class="sommaire" aria-label="Parties de la maquette">
+<a href="#proposition">Proposition A</a><a href="#tuiles">États des tuiles</a><a href="#tableau-a">Fonctions, A</a><a href="#variante">Variante B</a><a href="#trancher">Points à trancher</a>
+</nav>
+</div>
+</div>
+<main class="pres" id="contenu-pres">
+<div class="reglages" role="group" aria-label="Réglages des écrans montrés">
+<div class="groupe"><span id="lib-mode">Mode</span><div class="segments" role="group" aria-labelledby="lib-mode"><button type="button" data-reglage="mode" data-valeur="entrainement" aria-pressed="true">Entraînement</button><button type="button" data-reglage="mode" data-valeur="evaluation" aria-pressed="false">Évaluation</button></div></div>
+<div class="groupe"><span id="lib-piece">Pièce</span><div class="segments" role="group" aria-labelledby="lib-piece"><button type="button" data-reglage="piece" data-valeur="0" aria-pressed="true">Sans pièce</button><button type="button" data-reglage="piece" data-valeur="1" aria-pressed="false">Avec pièce</button></div></div>
+<div class="groupe"><span id="lib-theme">Aperçu</span><div class="segments" role="group" aria-labelledby="lib-theme"><button type="button" data-reglage="theme" data-valeur="clair" aria-pressed="true">Clair</button><button type="button" data-reglage="theme" data-valeur="sombre" aria-pressed="false">Sombre</button></div></div>
+</div>
+
+<h2 id="proposition">Proposition A : barre latérale gardée, bilan en colonne dès que la place le permet</h2>
+<p>Toutes les fonctions actuelles restent où l'élève les connaît. Trois changements seulement :</p>
+<ol>
+<li><b>Grille des opérations en bandeau au-dessus du verdict et de la saisie</b>, en tuiles numérotées qui sont de vrais boutons. Elle remplace la colonne « Énoncé · opérations » de droite ; l'énoncé complet (situation et texte des quinze opérations, avec leur état en mots) s'ouvre sous les tuiles par « Énoncé complet ». Le bandeau tient sur une ligne dès 1100 px (15 tuiles), passe sur deux lignes en dessous, et se replie sur téléphone.</li>
+<li><b>Bilan en direct en colonne de droite, toujours ouvert, dès que la zone de contenu atteint 1140 px</b> (requête de conteneur, pas de largeur d'écran fixe) : la saisie garde au moins 820 px, la largeur où la grille cesse de s'empiler. En dessous, il reste replié sous la carte de saisie, avec les deux totaux visibles.</li>
+<li><b>Barre latérale repliable en icônes</b> (76 px) par un bouton « Replier le menu », préférence retenue. Par défaut, elle se replie seule entre 1440 et 1599 px : c'est ce qui libère la place du bilan en colonne. Dépliée, elle passe par-dessus le contenu (même mécanisme que le menu du téléphone : Échap, focus rendu, contenu inerte). Dès 1600 px, menu complet et bilan en colonne tiennent ensemble.</li>
+</ol>
+<p><b>Pourquoi le bandeau plutôt que la colonne de gauche sous « Journal » :</b> la colonne de gauche disparaît quand le menu est en icônes et sur téléphone ; les tuiles devraient alors changer de place selon la largeur. En bandeau, elles sont au même endroit à toutes les tailles, juste au-dessus de la saisie qu'elles commandent, et l'ordre de lecture reste simple : où j'en suis, le verdict, l'opération, la saisie, l'effet sur le bilan, le journal.</p>
+
+<figure class="vitrine" data-largeur="1440" data-hauteur="900" data-ecran="A">
+<figcaption><span>A · 1440 px : menu en icônes, bilan en colonne</span><a data-lien href="#">Ouvrir à taille réelle</a></figcaption>
+<div class="cadre"><iframe title="Proposition A à 1440 pixels"></iframe></div>
+</figure>
+<figure class="vitrine" data-largeur="1280" data-hauteur="860" data-ecran="A">
+<figcaption><span>A · 1280 px : menu complet, bilan replié sous la saisie</span><a data-lien href="#">Ouvrir à taille réelle</a></figcaption>
+<div class="cadre"><iframe title="Proposition A à 1280 pixels"></iframe></div>
+</figure>
+<div class="vitrines-cote">
+<div>
+<h3>Téléphone, 375 px : ordre de lecture</h3>
+<ol>
+<li>En-tête : menu, monogramme, « 5 / 15 pièces » et la barre (le compteur reste dans le récapitulatif).</li>
+<li>Surtitre « Saisie », titre « Journal ».</li>
+<li>Opérations repliées : « Opération 6 sur 15 » et le résumé en mots ; un toucher déplie les tuiles (cinq par ligne, 44 px) et l'énoncé complet.</li>
+<li>Verdict de la dernière écriture.</li>
+<li>Carte de saisie empilée (date et pièce côte à côte, puis libellé, débit, crédit, montant), ligne d'équilibre, « Valider l'écriture » en pleine largeur.</li>
+<li>Bilan en direct replié, avec les deux totaux.</li>
+<li>Écritures validées en fiches.</li>
+</ol>
+<p>Changement voulu : le bilan en direct vient après la saisie, et non plus avant, pour que la saisie soit visible sans défiler.</p>
+</div>
+<figure class="vitrine" data-largeur="375" data-hauteur="812" data-ecran="A">
+<figcaption><span>A · 375 px</span><a data-lien href="#">Ouvrir</a></figcaption>
+<div class="cadre"><iframe title="Proposition A à 375 pixels"></iframe></div>
+</figure>
+</div>
+
+<h2 id="tuiles">États des tuiles d'opérations</h2>
+<p>Chaque tuile est un bouton (« Opération 3, à revoir ») qui ouvre l'opération dans la saisie, ou l'écriture déjà passée en modification. L'état se lit par la forme et par un mot, jamais par la seule couleur ; le résumé en mots suit la ligne de tuiles. Le bord d'une tuile à faire passe de #D9D3C8 (1,49 : 1, signalé dans la maquette de référence) à #8A8495 (3 : 1 au moins).</p>
+<ul class="legende-tuiles" id="legende"></ul>
+<p>En évaluation, trois états seulement : à faire, en cours, saisie (fond de pastille, bord encre, point plein). Une opération incomplète prend la forme « à revoir » avec le mot « incomplète ».</p>
+
+<h3 id="tableau-a">Proposition A : fonction actuelle → où elle se trouve</h3>
+<div class="defile-x"><table class="tab-pres empile">
+<thead><tr><th scope="col">Fonction actuelle</th><th scope="col">Aujourd'hui</th><th scope="col">Proposition A</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rubriques (Votre mission, Saisie, Comptes, États financiers, Clôture, Fiches, Outils)</th><td data-et="Aujourd'hui">Barre latérale</td><td data-et="A">Barre latérale ; en icônes avec infobulle et nom lu entre 1440 et 1599 px ou sur choix de l'élève</td></tr>
+<tr><th scope="row">Étapes cochées, « 5 / 15 » sur Journal</th><td data-et="Aujourd'hui">Barre latérale</td><td data-et="A">Inchangé ; en icônes : coche ronde et petite pastille du nombre, texte lu</td></tr>
+<tr><th scope="row">« Étape suivante »</th><td data-et="Aujourd'hui">Bandeau collé en bas du contenu</td><td data-et="A">Inchangé</td></tr>
+<tr><th scope="row">Exporter ma copie, rappel d'export, PDF, Mes dossiers, Guide, Espace enseignant, thème</th><td data-et="Aujourd'hui">Bas de la barre latérale</td><td data-et="A">Inchangé ; en icônes : boutons nommés, losange « ! » quand la copie n'est pas à jour, texte du rappel dans le nom du bouton</td></tr>
+<tr><th scope="row">Avancement « N / M pièces », récapitulatif, compteur sans-faute</th><td data-et="Aujourd'hui">En-tête</td><td data-et="A">Inchangé</td></tr>
+<tr><th scope="row">Liste des opérations (clic = ouvrir l'opération)</th><td data-et="Aujourd'hui">Colonne de droite « Énoncé · opérations » (au-dessus de 1440 px), sous la saisie en dessous</td><td data-et="A"><span class="change">Tuiles en bandeau au-dessus de la saisie</span> ; textes dans « Énoncé complet »</td></tr>
+<tr><th scope="row">Bilan en direct</th><td data-et="Aujourd'hui">Carte repliable au-dessus de la saisie (ouverte en 1ère CFC)</td><td data-et="A"><span class="change">Colonne de droite toujours ouverte</span> dès 1140 px de zone ; sinon replié sous la saisie</td></tr>
+<tr><th scope="row">Verdict, indice, « Voir la solution », « Revoir la théorie », « Corriger l'écriture »</th><td data-et="Aujourd'hui">Au-dessus de la saisie</td><td data-et="A">Inchangé (sous le bandeau des tuiles)</td></tr>
+<tr><th scope="row">Opération en cours, « Afficher la pièce »</th><td data-et="Aujourd'hui">Haut de la carte de saisie ; pièce à côté de la grille dès 1600 px</td><td data-et="A">Inchangé ; pièce à côté de la grille quand la zone est large (voir point à trancher 3)</td></tr>
+<tr><th scope="row">Saisie guidée ou rapide, liste déroulante des comptes, Tab, Entrée, ligne d'équilibre, raison du bouton grisé, modèles, raccourcis</th><td data-et="Aujourd'hui">Carte de saisie</td><td data-et="A">Inchangé</td></tr>
+<tr><th scope="row">Écritures validées, filtres, Modifier, « ⋯ » (Extourner, Supprimer, Dupliquer, Historique), indice par ligne</th><td data-et="Aujourd'hui">Sous la saisie</td><td data-et="A">Inchangé</td></tr>
+<tr><th scope="row">Palette Ctrl + K, loupe</th><td data-et="Aujourd'hui">En-tête</td><td data-et="A">Inchangé</td></tr>
+</tbody>
+</table></div>
+
+<h3>Proposition A : points de vigilance</h3>
+<ul>
+<li><b>Lecteur d'écran.</b> Le bandeau est une région nommée « Opérations » avec une liste de boutons ; l'opération en cours porte <span class="num">aria-current="step"</span>. Le résumé en mots n'est pas une zone live (le verdict l'est déjà). En icônes, chaque lien garde son texte (masqué visuellement, pas <span class="num">display: none</span>).</li>
+<li><b>Ordre du Tab.</b> En-tête, menu, puis dans le contenu : sélecteur guidée ou rapide, quinze tuiles, « Énoncé complet », verdict, saisie, bilan, journal. Quinze arrêts avant la saisie, c'est long : proposition d'une seule tabulation pour la liste (flèches gauche et droite entre les tuiles, <span class="num">roving tabindex</span>), et le lien d'évitement « Aller à la saisie ». À trancher (point 5).</li>
+<li><b>Saisie empilée sous 820 px</b> : inchangée ; la zone de saisie garde toujours 820 px au moins quand le bilan est en colonne, la grille ne s'empile donc jamais à cause de la colonne.</li>
+<li><b>Tests d'écran qui risquent de casser</b> : <span class="num">e2e/eleve.spec.ts</span> clique dans <span class="num">.enonce li</span> (ligne 240, à remplacer par la tuile « Opération 1 ») ; le test du bilan en direct (lignes 42 à 47) lit <span class="num">.bilan-vivant summary</span>, qui devient un bouton ou un titre selon la largeur ; <span class="num">e2e/papier.spec.ts</span> vérifie l'absence de la région « Énoncé » (garder ce nom pour l'énoncé complet, absent en énoncé papier) ; le test des cibles de 24 px à 360 px couvre les nouvelles tuiles (44 px). Le test du menu du téléphone ne change pas.</li>
+<li><b>Énoncé papier, simulateur, fiche seule</b> : pas de tuiles (pas d'opérations dans le logiciel) ; le bilan en colonne reste possible.</li>
+<li><b>Projecteur</b> (1280 ou 1024 px) : menu complet, bilan replié ; l'enseignant peut replier le menu pour obtenir la colonne.</li>
+</ul>
+
+<h2 id="variante">Variante B : trois colonnes comme la maquette de référence</h2>
+<p>Opérations à gauche (grille de 4 tuiles par ligne), saisie et journal au centre, bilan à droite. La barre latérale n'est plus visible : un bouton « Rubriques » dans l'en-tête l'ouvre en tiroir, et « Exporter ma copie » monte dans l'en-tête. Sous 1440 px, le bilan passe sous la saisie ; sous 900 px, l'écran est celui de la proposition A.</p>
+<figure class="vitrine" data-largeur="1440" data-hauteur="900" data-ecran="B">
+<figcaption><span>B · 1440 px</span><a data-lien href="#">Ouvrir à taille réelle</a></figcaption>
+<div class="cadre"><iframe title="Variante B à 1440 pixels"></iframe></div>
+</figure>
+<figure class="vitrine" data-largeur="1280" data-hauteur="860" data-ecran="B">
+<figcaption><span>B · 1280 px</span><a data-lien href="#">Ouvrir à taille réelle</a></figcaption>
+<div class="cadre"><iframe title="Variante B à 1280 pixels"></iframe></div>
+</figure>
+<h3>Variante B : fonction actuelle → où elle se trouve</h3>
+<div class="defile-x"><table class="tab-pres empile">
+<thead><tr><th scope="col">Fonction actuelle</th><th scope="col">Variante B</th><th scope="col">Coût</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rubriques et étapes cochées</th><td data-et="B">Tiroir « Rubriques » de l'en-tête</td><td data-et="Coût">Plus visibles en permanence : l'élève ne voit plus d'un coup d'œil où il en est dans l'exercice (balance, bilan, bouclement)</td></tr>
+<tr><th scope="row">Exporter ma copie, rappel d'export</th><td data-et="B">Bouton de l'en-tête ; rappel en pastille sur le bouton</td><td data-et="Coût">En-tête plus chargé ; il faut retirer le nom de l'élève et un badge à 1280 px</td></tr>
+<tr><th scope="row">PDF, Mes dossiers, Guide, Espace enseignant, thème</th><td data-et="B">Tiroir</td><td data-et="Coût">Un clic de plus</td></tr>
+<tr><th scope="row">Opérations</th><td data-et="B">Colonne de gauche</td><td data-et="Coût">Aucun</td></tr>
+<tr><th scope="row">Bilan en direct</th><td data-et="B">Colonne de droite dès 1440 px</td><td data-et="Coût">Aucun</td></tr>
+<tr><th scope="row">Autres vues (balance, comptes en T, bilan…)</th><td data-et="B">Pleine largeur, rubriques par le tiroir</td><td data-et="Coût">Deux dispositions différentes dans le même dossier, ou le tiroir partout : changement d'habitude pour toutes les classes</td></tr>
+</tbody>
+</table></div>
+<h3>Variante B : points de vigilance</h3>
+<ul>
+<li>Le tiroir à toutes les largeurs : test du menu à reprendre (aujourd'hui « Menu » sous 900 px seulement) et test de la navigation de l'évaluation fermée (lien Théorie absent) à faire dans le tiroir ouvert.</li>
+<li>Ordre du Tab plus naturel (tuiles, puis saisie, puis bilan), mais la colonne de gauche de 210 px réduit la saisie : à 1280 px, elle tombe à 820 px environ, à la limite de l'empilement.</li>
+<li>« Étape suivante » reste en bas ; c'est alors le seul repère du parcours visible sans ouvrir le tiroir.</li>
+</ul>
+
+<section class="encadre" id="trancher" aria-labelledby="titre-trancher">
+<h2 id="titre-trancher">Points à trancher par l'enseignant</h2>
+<ol>
+<li><b>Proposition A ou variante B.</b> Recommandation : A, qui ne retire rien et ne change que l'écran du journal.</li>
+<li><b>Menu replié seul entre 1440 et 1599 px</b> pour gagner la colonne du bilan, ou toujours complet par défaut (le bilan reste alors replié jusqu'à 1600 px, sauf si l'élève replie le menu).</li>
+<li><b>Pièce et bilan quand il y a une pièce</b> (« Comme en entreprise ») : en zone large, la pièce se place à droite de la grille, dans la carte de saisie, et le bilan se replie sous la saisie (montré avec « Avec pièce ») ; ou bien le bilan garde sa colonne et la pièce reste au-dessus de la grille, comme aujourd'hui sous 1600 px.</li>
+<li><b>Bilan en direct sous la saisie</b> (et non plus au-dessus) aux largeurs où il est replié, et replié par défaut même en 1ère CFC ; ou ouvert par défaut en 1ère CFC comme aujourd'hui.</li>
+<li><b>Tuiles : un seul arrêt de tabulation</b> (flèches entre les tuiles) ou quinze arrêts.</li>
+<li><b>Le texte des opérations suivantes</b> n'est plus visible en permanence au-dessus de 1440 px (il l'est aujourd'hui dans la colonne « Énoncé · opérations ») : « Énoncé complet » replié suffit-il, ou faut-il le garder ouvert par défaut ?</li>
+</ol>
+</section>
+
+<h3>Contrastes vérifiés (WCAG 2.2, AA)</h3>
+<ul>
+<li>Bord des tuiles à faire #8A8495 sur blanc : 3,61 : 1 (au lieu de #D9D3C8, 1,49 : 1). Tuile en cours : blanc sur #0B6E5F, 6,16 : 1, avec un anneau encre et une pointe.</li>
+<li>Bord « juste » #237A3B sur #E3F1E6 : 4,6 : 1 ; bord « à revoir » #C0283A sur #FBE7EA : 4,9 : 1 ; numéros à l'encre sur ces fonds : plus de 15 : 1.</li>
+<li>Sombre : bords #8DCB9C, #EE9FA7 et #8C857B sur #272421 au-dessus de 3 : 1 ; texte #F0ECE5 sur #272421 : 13 : 1 environ.</li>
+</ul>
+<p class="discret">Liste des comptes de la maquette réduite aux comptes de l'exercice ; dans le logiciel, la liste reste complète, groupée par classe. La pièce affichée avec « Avec pièce » est un schéma sans contenu : l'exercice Cycles du Léman n'a pas de pièces.</p>
+</main>
+</template>
+
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var ecran = params.get('ecran');
+  var mode = params.get('mode') === 'evaluation' ? 'evaluation' : 'entrainement';
+  var avecPiece = params.get('piece') === '1';
+  var theme = params.get('theme') === 'sombre' ? 'sombre' : 'clair';
+  if (theme === 'sombre') document.documentElement.setAttribute('data-theme', 'sombre');
+
+  /* Données de src/data/demo-cfc1.ts et src/data/plan-pme.csv (reprises telles quelles). */
+  var OPS = [
+    ['1', '2026-01-05', "Achat de marchandises à crédit chez un fournisseur, 4'800.00."],
+    ['2', '2026-01-08', "Ventes au comptant de la période, 12'350.00."],
+    ['3', '2026-01-12', "Vente de vélos à crédit à un club de cyclisme, 6'400.00."],
+    ['4', '2026-01-15', "Versement de 9'000.00 de la caisse sur le compte bancaire."],
+    ['5', '2026-01-31', "Paiement du loyer de janvier par la banque, 1'850.00."],
+    ['6', '2026-02-02', "Paiement par la banque de la facture du fournisseur de l'opération 1, 4'800.00."],
+    ['7', '2026-02-10', "Le club de cyclisme règle sa facture par virement bancaire, 6'400.00."],
+    ['8', '2026-02-14', "Achat d'un ordinateur pour le bureau, payé par la banque, 1'600.00."],
+    ['9', '2026-02-20', "Facture d'électricité payée par le compte postal, 240.00."],
+    ['10', '2026-02-28', "Salaire de l'employé payé par la banque, 4'200.00."],
+    ['11', '2026-03-03', "Sandra Rochat prélève 800.00 en espèces dans la caisse pour ses besoins privés."],
+    ['12', '2026-03-10', "Facture reçue d'une agence pour une annonce dans le journal local, 650.00, payable à 30 jours."],
+    ['13', '2026-03-15', "Remboursement partiel de la dette bancaire à long terme, par la banque, 5'000.00."],
+    ['14', '2026-03-20', "Achat de marchandises pour 3'000.00 : 1'000.00 payés en espèces, le solde à crédit."],
+    ['15', '2026-03-25', "Prime d'assurance contre le vol et l'incendie payée par le compte postal, 480.00."]
+  ];
+  var COMPTES = [
+    ['1000', 'Caisse'], ['1010', 'Poste (CP)'], ['1020', 'Banque (n/avoir)'], ['1100', 'Créances clients'], ['1200', 'Stock de marchandises'],
+    ['1510', 'Mobilier et installations'], ['1521', 'Infrastructure informatique'], ['1530', 'Véhicules'],
+    ['2000', 'Dettes fournisseurs'], ['2010', 'Autres dettes'], ['2400', 'Emprunt bancaire à long terme'], ['2800', 'Capital'], ['2850', 'Privé'],
+    ['3200', 'Ventes de marchandises'], ['4200', 'Achats de marchandises'], ['5200', 'Salaires'],
+    ['6000', 'Loyers'], ['6300', 'Assurances'], ['6400', 'Électricité, gaz (autres énergies)'], ['6600', 'Publicité']
+  ];
+  var CLASSES = { 1: 'Classe 1 : Actifs', 2: 'Classe 2 : Passifs', 3: "Classe 3 : Chiffre d'affaires (ventes et prestations de service)", 4: 'Classe 4 : Charges de marchandises et de services', 5: 'Classe 5 : Charges de personnel', 6: "Classe 6 : Autres charges d'exploitation, amortissements, résultat financier" };
+  var NOM = {}; COMPTES.forEach(function (c) { NOM[c[0]] = c[1]; });
+  /* Écritures de l'élève (simulation) : 1, 2, 4, 5 selon le corrigé ; 3 avec Caisse au lieu de Créances clients. */
+  var ECR = {
+    '1': { lib: 'Achat de marchandises à crédit', d: '4200', c: '2000', m: "4'800.00", st: 'juste' },
+    '2': { lib: 'Ventes au comptant', d: '1000', c: '3200', m: "12'350.00", st: 'solution' },
+    '3': { lib: 'Vente de vélos au club', d: '1000', c: '3200', m: "6'400.00", st: 'revoir' },
+    '4': { lib: 'Versement de la caisse à la banque', d: '1020', c: '1000', m: "9'000.00", st: 'juste' },
+    '5': { lib: 'Loyer de janvier', d: '6000', c: '1020', m: "1'850.00", st: 'juste' }
+  };
+  var LIB_ETAT = { juste: 'juste', solution: 'juste avec la solution', revoir: 'à revoir', afaire: 'à faire', saisie: 'saisie', encours: 'en cours' };
+  var MARQUE = { juste: '✓', solution: '✓', revoir: '<span>!</span>', saisie: '' };
+  var evaluation = mode === 'evaluation';
+  var courante = '6';
+
+  function dt(iso) { var p = iso.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  /* Montants d'un texte d'énoncé en Geist Mono (comme TexteMontants.svelte). */
+  function montants(t) { return esc(t).replace(/(\d{1,3}(?:'\d{3})*\.\d{2})/g, '<span class="num">$1</span>'); }
+  function etatDe(n) {
+    var e = ECR[n];
+    if (!e) return 'afaire';
+    return evaluation ? 'saisie' : e.st;
+  }
+  function tuile(n, avecCourante) {
+    var et = etatDe(n);
+    var cour = avecCourante && n === courante;
+    var nom = 'Opération ' + n + ', ' + (cour ? 'en cours' + (et !== 'afaire' ? ', ' + LIB_ETAT[et] : '') : LIB_ETAT[et]);
+    var m = MARQUE[et] !== undefined ? '<span class="marque" aria-hidden="true">' + MARQUE[et] + '</span>' : '';
+    return '<li><button type="button" class="tuile ' + et + '" data-op="' + n + '" aria-label="' + nom + '"' + (cour ? ' aria-current="step"' : '') + '>' + n + m + '</button></li>';
+  }
+  function resume() {
+    if (evaluation) return '5 saisies · 10 à faire';
+    return '3 justes (dont 1 avec la solution) · 1 à revoir · 10 à faire';
+  }
+
+  /* ---------- Présentation ---------- */
+  if (!ecran) {
+    document.getElementById('racine').appendChild(document.getElementById('tpl-presentation').content.cloneNode(true));
+    var reglages = { mode: mode, piece: avecPiece ? '1' : '0', theme: theme };
+    var legende = [
+      ['afaire', 'À faire', 'Fond blanc, bord gris au trait (3 : 1).'],
+      ['encours', 'En cours', 'Vert pétrole plein, anneau encre et pointe vers la saisie ; « en cours » dans le nom.'],
+      ['juste', 'Juste', 'Bord vert plein, coche dans un rond.'],
+      ['solution', 'Juste avec la solution', 'Bord vert en tirets, coche dans un carré au trait.'],
+      ['revoir', 'À revoir', 'Bord rouge, losange avec « ! ».'],
+      ['saisie', 'Saisie (évaluation)', 'Fond de pastille, bord encre, point plein.']
+    ];
+    document.getElementById('legende').innerHTML = legende.map(function (l, i) {
+      var et = l[0] === 'encours' ? 'afaire' : l[0];
+      var m = MARQUE[et] !== undefined ? '<span class="marque" aria-hidden="true">' + MARQUE[et] + '</span>' : '';
+      return '<li><span class="tuile ' + et + '" style="width:44px;flex:none;cursor:default"' + (l[0] === 'encours' ? ' aria-current="step"' : '') + ' aria-hidden="true">' + (i + 3) + m + '</span><div><b>' + l[1] + '</b><p>' + l[2] + '</p></div></li>';
+    }).join('');
+    var vitrines = Array.prototype.slice.call(document.querySelectorAll('.vitrine'));
+    function adresse(v) {
+      return '?ecran=' + v.dataset.ecran + '&mode=' + reglages.mode + '&piece=' + reglages.piece + '&theme=' + reglages.theme;
+    }
+    function charger() {
+      vitrines.forEach(function (v) {
+        var f = v.querySelector('iframe');
+        var a = adresse(v);
+        f.src = a;
+        v.querySelector('[data-lien]').href = a;
+      });
+    }
+    function mesurer() {
+      vitrines.forEach(function (v) {
+        var L = +v.dataset.largeur, H = +v.dataset.hauteur;
+        var cadre = v.querySelector('.cadre');
+        var f = v.querySelector('iframe');
+        var dispo = cadre.parentNode.clientWidth - 4;
+        var s = Math.min(1, dispo / L);
+        f.style.width = L + 'px'; f.style.height = H + 'px';
+        f.style.transform = 'scale(' + s + ')';
+        cadre.style.width = Math.ceil(L * s + 4) + 'px';
+        cadre.style.height = Math.ceil(H * s + 4) + 'px';
+      });
+    }
+    document.querySelectorAll('[data-reglage]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = b.dataset.reglage;
+        reglages[r] = b.dataset.valeur;
+        document.querySelectorAll('[data-reglage="' + r + '"]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        if (r === 'theme') {
+          if (b.dataset.valeur === 'sombre') document.documentElement.setAttribute('data-theme', 'sombre');
+          else document.documentElement.removeAttribute('data-theme');
+        }
+        charger();
+      });
+    });
+    if (theme === 'sombre') document.querySelectorAll('[data-reglage="theme"]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.valeur === 'sombre')); });
+    charger(); mesurer();
+    window.addEventListener('resize', mesurer);
+    return;
+  }
+
+  /* ---------- Écran d'exercice simulé ---------- */
+  var B = ecran === 'B';
+  document.title = 'TaCompta · Cycles du Léman · Journal (' + (B ? 'variante B' : 'proposition A') + ')';
+  var ico = {
+    tableau: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5', journal: 'M6 3.5h9l3.5 3.5v13.5H6zM9 9h7M9 13h7M9 17h4', comptes: 'M4 5h16M12 5v14M4 19h16',
+    grandlivre: 'M4 4h16v16H4zM4 9h16M9 9v11', balance: 'M12 4v16M6 7h12M4 14l2-6 2 6a2 2 0 0 1-4 0zM16 14l2-6 2 6a2 2 0 0 1-4 0z',
+    resultat: 'M3 17l6-6 4 4 8-8M15 7h6v6', bilan: 'M4 20V10M10 20V4M16 20v-7M2 20h20', bouclement: 'M5 12.5l4.5 4.5L19 7',
+    cloture: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5zM12 15v2', theorie: 'M4 5.5c3-1.5 5.5-1.5 8 0 2.5-1.5 5-1.5 8 0V19c-3-1.5-5.5-1.5-8 0-2.5-1.5-5-1.5-8 0zM12 5.5V19',
+    exporter: 'M12 4v11M7 10l5 5 5-5M5 20h14', pdf: 'M6 3h9l4 4v14H6zM9 13h6M9 17h4', dossiers: 'M3 7h7l2 2h9v10H3z',
+    plier: 'M15 6l-6 6 6 6', deplier: 'M9 6l6 6-6 6', loupe: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4', guide: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 9.5a2 2 0 1 1 2.5 2c-.5.2-.5.8-.5 1.5M12 16v.5', enseignant: 'M4 8l8-4 8 4-8 4zM7 10v5c3 2 7 2 10 0v-5'
+  };
+  function svg(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ico[n] + '"/></svg>'; }
+  var rub = [
+    [null, [['tableau', 'Votre mission', true]]],
+    ['Saisie', [['journal', 'Journal', false, '5 / 15']]],
+    ['Comptes', [['comptes', 'Comptes en T'], ['grandlivre', 'Grand livre'], ['balance', 'Balance']]],
+    ['États financiers', [['resultat', 'Compte de résultat'], ['bilan', 'Bilan']]],
+    ['Clôture', [['bouclement', 'Bouclement'], ['cloture', "Clôture de l'exercice"]]],
+    ['Outils', evaluation ? [] : [['theorie', 'Théorie']]]
+  ];
+  var nav = rub.map(function (r) {
+    if (!r[1].length) return '';
+    return (r[0] ? '<div class="rubrique">' + r[0] + '</div>' : '') + r[1].map(function (e) {
+      var actif = e[0] === 'journal';
+      return '<a href="#' + e[0] + '" data-bulle="' + e[1] + (e[3] ? ', ' + e[3] : '') + '"' + (actif ? ' aria-current="page"' : '') + '>' + svg(e[0]) + '<span class="libelle">' + e[1] + '</span>' +
+        (e[3] ? '<span class="compte num">' + e[3] + '</span><span class="pastille-compte" aria-hidden="true">5</span>' : '') +
+        (e[2] ? '<span class="coche" aria-hidden="true">✓</span><span class="sr-only"> (fait)</span>' : '') + '</a>';
+    }).join('');
+  }).join('');
+  var rappel = 'Copie jamais exportée. Votre travail n’existe que dans ce navigateur.';
+  var bas = '<div class="bas">' +
+    '<button type="button" class="action-lateral a-faire" data-bulle="Exporter ma copie" aria-describedby="rappel">' + svg('exporter') + '<span class="txt">Exporter ma copie</span></button>' +
+    '<p class="rappel-export" id="rappel" role="status">' + rappel + '</p>' +
+    '<button type="button" class="action-lateral" data-bulle="Exporter en PDF">' + svg('pdf') + '<span class="txt">Exporter en PDF</span></button>' +
+    '<button type="button" class="action-lateral discrete">Mes dossiers</button>' +
+    (evaluation ? '' : '<button type="button" class="action-lateral discrete">Cours : apprendre pas à pas</button>') +
+    '<button type="button" class="action-lateral discrete">Guide d’utilisation</button>' +
+    '<button type="button" class="action-lateral discrete">Espace enseignant</button>' +
+    '</div>';
+
+  var opsListe = OPS.map(function (o) { return tuile(o[0], true); }).join('');
+  var enonce = '<div class="enonce-complet" id="enonce-complet" role="region" aria-label="Énoncé" hidden>' +
+    '<p class="situation">Sandra Rochat exploite en raison individuelle le magasin de vélos Cycles du Léman, à Carouge. Le bilan d’ouverture au 01.01.2026 est déjà saisi. Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l’opération comme numéro de pièce. Il n’y a pas d’autre opération jusqu’au 31.12.2026 : bouclez ensuite l’exercice.</p><ol>' +
+    OPS.map(function (o) {
+      var et = etatDe(o[0]);
+      var mot = o[0] === courante ? 'En cours' : (et === 'afaire' ? '' : LIB_ETAT[et].charAt(0).toUpperCase() + LIB_ETAT[et].slice(1));
+      return '<li><button type="button" data-op="' + o[0] + '"><span class="no">' + o[0] + '</span><span>' + montants(o[2]) + '</span>' + (mot ? '<span class="etat ' + (et === 'solution' ? '' : et) + '">' + mot + '</span>' : '') + '</button></li>';
+    }).join('') + '</ol></div>';
+
+  var bandeau = B
+    ? '<section class="carte ops-b" aria-labelledby="titre-ops"><h2 id="titre-ops">Opérations</h2><ul class="tuiles">' + opsListe + '</ul><p class="resume-ops">' + resume() + '</p><button type="button" class="btn btn-petit btn-discret ouvre-enonce" aria-expanded="false" aria-controls="enonce-complet" style="margin-top:12px;width:100%">Énoncé complet</button>' + enonce + '</section>'
+    : '<section class="carte bandeau-ops" aria-labelledby="titre-ops">' +
+      '<button type="button" class="ouvre-ops" aria-expanded="false" aria-controls="contenu-ops"><span>Opération <span class="num">6</span> sur <span class="num">15</span><span class="discret" style="display:block;font-weight:500;font-size:13px">' + resume() + '</span></span>' + '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+      '<div class="tete"><h2 id="titre-ops">Opérations</h2><span class="resume">' + resume() + '</span><button type="button" class="btn btn-petit btn-discret ouvre-enonce" aria-expanded="false" aria-controls="enonce-complet">Énoncé complet</button></div>' +
+      '<div class="contenu-ops" id="contenu-ops"><ul class="tuiles">' + opsListe + '</ul></div>' + enonce + '</section>';
+
+  var verdict = '<div class="verdict" role="status" aria-live="polite" aria-atomic="true"><div class="message succes"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6.5 10.5l2.5 2.5 4.5-5"/></svg><div><b>Juste.</b> Opération <span class="num">5</span> : écriture correcte. Passez à l’opération <span class="num">6</span>.</div></div></div>';
+
+  var piece = avecPiece
+    ? '<div class="zone-piece" tabindex="0" role="region" aria-label="Pièce comptable"><div class="schema-piece" aria-hidden="true"><p>Emplacement de la pièce</p><i style="width:55%"></i><i style="width:80%"></i><i style="width:70%"></i><i style="width:40%;margin-left:auto"></i></div><p class="discret" style="font-size:12px;margin:8px 0 0">Schéma sans contenu : cet exercice n’a pas de pièces.</p></div>'
+    : '';
+  var saisie = '<section class="carte saisie" aria-labelledby="titre-saisie">' +
+    '<h2 id="titre-saisie">Nouvelle écriture</h2>' +
+    '<div class="operation-courante"><span class="etiquette etiquette-jaune">Opération <span class="num" id="no-courant">6</span><span class="sr-only">.</span></span><span class="texte-operation" id="texte-courant">' + montants(OPS[5][2]) + '</span>' +
+    (avecPiece ? '<button type="button" class="btn-lien" aria-expanded="true">Masquer la pièce</button>' : '') + '</div>' +
+    '<div class="plan-saisie">' + piece +
+    '<div class="grille-saisie"><table><thead><tr><th class="c-date" scope="col">Date</th><th class="c-piece" scope="col">Pièce</th><th scope="col">Libellé</th><th class="c-compte cote-debit" scope="col">Compte au débit</th><th class="c-compte cote-credit" scope="col">Compte au crédit</th><th class="c-montant montant" scope="col">Montant CHF</th><th style="width:34px" scope="col"><span class="sr-only">Retirer</span></th></tr></thead>' +
+    '<tbody><tr>' +
+    '<td data-et="Date"><input class="champ chiffres" id="saisie-date" aria-label="Date" value="02.02.2026" autocomplete="off"></td>' +
+    '<td data-et="Pièce"><input class="champ num" id="saisie-piece" aria-label="Pièce" value="6" autocomplete="off" style="text-align:left"></td>' +
+    '<td data-et="Libellé" class="t-libelle"><input class="champ" id="saisie-libelle" aria-label="Libellé" value="Paiement du fournisseur" autocomplete="off"></td>' +
+    '<td data-et="Compte au débit" class="t-compte saisie-debit">' + champCompte('debit', 'Compte au débit, ligne 1', 'Dettes fournisseurs') + '</td>' +
+    '<td data-et="Compte au crédit" class="t-compte saisie-credit">' + champCompte('credit', 'Compte au crédit, ligne 1', '') + '</td>' +
+    '<td data-et="Montant CHF" class="t-montant"><input class="champ num" id="saisie-montant" aria-label="Montant, ligne 1" value="4\'800.00" autocomplete="off"></td>' +
+    '<td class="t-retirer"></td></tr></tbody></table></div>' +
+    '<div class="equilibre"><div class="ligne-eq"><div class="totaux"><div class="g"><small>Total au débit</small><strong>4\'800.00</strong></div><div class="milieu" aria-hidden="true">Il manque <span class="num">4\'800.00</span> au crédit</div><div class="d"><small>Total au crédit</small><strong>0.00</strong></div></div>' +
+    '<div class="barre" aria-hidden="true"><div class="moitie g-b"><i class="plein-g" style="width:100%"></i></div><div class="moitie"><i class="manque" style="width:100%"></i></div></div></div>' +
+    '<div class="boutons"><button type="button" class="btn btn-discret">Annuler</button><button type="button" class="btn btn-principal" disabled aria-describedby="raison-validation">Valider l’écriture<span aria-hidden="true">→</span></button></div>' +
+    '<p class="raison" id="raison-validation" aria-live="polite">Choisissez le compte au crédit, ou ajoutez une ligne pour une écriture composée.</p></div>' +
+    '<details class="aide-clavier"><summary>Raccourcis clavier</summary><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante, puis validation quand l’écriture est équilibrée · compte : tapez une partie du nom, puis <kbd>Tab</kbd> ou <kbd>Entrée</kbd> choisit le compte en surbrillance</details>' +
+    '</div></section>';
+
+  function champCompte(id, libelle, valeur) {
+    return '<input class="champ" id="cpt-' + id + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liste-' + id + '" aria-label="' + libelle + '" value="' + valeur + '" autocomplete="off" placeholder="Nom ou numéro">' +
+      '<ul class="liste-comptes" id="liste-' + id + '" role="listbox" aria-label="Comptes" hidden></ul>';
+  }
+
+  var blocs = {
+    actif: [['ac', 'Actifs circulants', "72'900.00", "−1'850.00"], ['ai', 'Actifs immobilisés', "37'000.00", '']],
+    passif: [['ct', 'Capitaux étrangers à court terme', "12'400.00", ''], ['lt', 'Capitaux étrangers à long terme', "30'000.00", ''], ['cp', 'Capitaux propres', "55'400.00", ''], ['benefice', 'Bénéfice provisoire', "12'100.00", "−1'850.00"]]
+  };
+  var poids = { ac: 72900, ai: 37000, ct: 12400, lt: 30000, cp: 55400, benefice: 12100 };
+  function pile(l) {
+    return l.map(function (b) {
+      return '<div class="bloc ' + b[0] + (b[3] ? ' change' : '') + '" style="flex-grow:' + Math.max(poids[b[0]], 9000) + '"><span>' + b[1] + '</span><span class="num">' + b[2] + (b[3] ? '<em>(' + b[3] + ')</em>' : '') + '</span></div>';
+    }).join('');
+  }
+  var bilan = '<section class="carte bilan-direct" aria-labelledby="titre-bilan">' +
+    '<button type="button" class="ouvre-bilan" aria-expanded="false" aria-controls="corps-bilan"><span><span style="font-weight:700;font-size:17px" id="titre-bilan">Bilan en direct</span><span class="resume-b" style="display:block">Actif <span class="num">109\'900.00</span> · Passif <span class="num">109\'900.00</span></span></span><svg class="ico chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+    '<div class="titre-colonne-b"><h2>Bilan en direct</h2><span class="resume-b">Cycles du Léman</span></div>' +
+    '<div class="corps-bilan" id="corps-bilan" hidden>' +
+    '<div class="colonnes-b" role="img" aria-label="Actif 109\'900.00, passif 109\'900.00 ; hauteur des blocs indicative">' +
+    '<div class="actif"><div class="tete-col"><b>Actif</b><span class="num">109\'900.00</span></div><div class="pile">' + pile(blocs.actif) + '</div></div>' +
+    '<div class="passif"><div class="tete-col"><b>Passif</b><span class="num">109\'900.00</span></div><div class="pile">' + pile(blocs.passif) + '</div></div></div>' +
+    '<p class="effet" role="status"><b>Votre dernière écriture :</b> Loyers (charge) <span class="num">+1\'850.00</span> · Banque (n/avoir) (actif) <span class="num">−1\'850.00</span>.<br>Le résultat diminue de <span class="num">1\'850.00</span> : il passe d’un bénéfice provisoire de <span class="num">13\'950.00</span> à un bénéfice provisoire de <span class="num">12\'100.00</span>.</p>' +
+    '</div></section>';
+
+  var lignesJ = ['1', '2', '3', '4', '5'].map(function (n, k) {
+    var e = ECR[n], o = OPS[+n - 1];
+    var st = e.st === 'juste' ? '<span class="statut juste">Juste</span>' : e.st === 'solution' ? '<span class="statut juste-solution">Juste avec la solution</span>' : '<span class="statut revoir">À revoir</span>';
+    var l = '<tr><td class="chiffres t-date">' + dt(o[1]) + '</td><td class="num t-piece"><span class="etiq-mobile">Pièce </span>' + n + '</td><td class="t-libelle">' + e.lib + '</td>' +
+      '<td class="col-debit t-compte"><span class="etiq-mobile">Débit </span>' + NOM[e.d] + '<span class="int">' + e.d + '</span></td>' +
+      '<td class="col-credit t-compte"><span class="etiq-mobile">Crédit </span>' + NOM[e.c] + '<span class="int">' + e.c + '</span></td>' +
+      '<td class="montant num t-montant">' + e.m + '</td><td class="col-correction">' + st + '</td>' +
+      '<td class="actions"><button type="button" class="action-ecr" aria-label="Modifier la pièce ' + n + '">Modifier</button> <button type="button" class="action-ecr" aria-label="Autres actions pour la pièce ' + n + '"><span aria-hidden="true">⋯</span></button></td></tr>';
+    if (e.st === 'revoir') {
+      l += '<tr class="ligne-retour"><td></td><td></td><td colspan="6"><div class="retour"><b>Indice :</b> Bonne classe de comptes, mais un compte n’est pas le bon. Modifiez l’écriture (bouton Modifier ou double-clic sur la ligne), ou supprimez-la. <button type="button" class="btn-lien">Voir la solution</button> <button type="button" class="btn-lien">Revoir la théorie</button></div></td></tr>';
+    }
+    return l;
+  }).join('');
+  var journal = '<section class="carte validees" aria-labelledby="titre-validees"><h2 id="titre-validees">Écritures validées</h2><div style="overflow-x:auto"><table class="journal"><thead><tr><th class="j-date" scope="col">Date</th><th class="j-piece" scope="col">Pièce</th><th scope="col">Libellé</th><th class="col-debit" scope="col">Débit</th><th class="col-credit" scope="col">Crédit</th><th class="j-montant montant" scope="col">Montant</th><th class="j-correction col-correction" scope="col">Correction</th><th class="j-actions" scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>' + lignesJ + '</tbody></table></div></section>';
+
+  var bilanOuPiece = bilan;
+
+  var html =
+    '<a class="lien-evitement" href="#contenu">Aller au contenu</a><a class="lien-evitement" href="#saisie-date">Aller à la saisie</a>' +
+    '<div class="app' + (B ? ' variante-b' : '') + (evaluation ? ' mode-evaluation' : '') + '" id="app">' +
+    '<header class="entete">' +
+    '<button type="button" class="bouton-menu" id="bouton-menu" aria-expanded="false" aria-controls="navigation-principale"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span></button>' +
+    (B ? '<button type="button" class="btn btn-discret btn-entete rubriques-b" id="bouton-rubriques" aria-expanded="false" aria-controls="navigation-principale"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="txt">Rubriques</span></button>' : '') +
+    '<button type="button" class="logo" aria-label="TaCompta, retour à la page d’accueil"><span class="ta" aria-hidden="true">ta</span><span class="compta" aria-hidden="true">COMPTA</span><span class="mono" aria-hidden="true">ta</span></button>' +
+    '<div class="dossier"><button type="button" class="vers-dossiers">Mes dossiers <span aria-hidden="true">›</span></button><strong>Cycles du Léman</strong><span class="fil" aria-hidden="true">/ Journal</span><span class="badge badge-niveau">1ère CFC</span><span class="badge badge-mode">' + (evaluation ? 'Évaluation' : 'Entraînement') + '</span></div>' +
+    '<button type="button" class="loupe" aria-label="Rechercher : rubrique, compte, pièce ou action (Ctrl + K)">' + svg('loupe').replace('class="ico"', 'class="ico"') + '</button>' +
+    '<div class="avancement"><button type="button" class="declencheur" aria-expanded="false"><span><span class="num">5 / 15</span> pièces</span><span class="barre-av" aria-hidden="true">' +
+    (evaluation ? '<i class="s" style="width:33.3%"></i>' : '<i class="j" style="width:26.7%"></i><i class="r" style="width:6.7%"></i>') + '</span></button>' +
+    '<span class="serie" title="Écritures trouvées justes à la suite, sans voir la solution (sans effet sur la note)"><span class="num">2</span> sans-faute d’affilée</span></div>' +
+    (B ? '<button type="button" class="btn btn-principal btn-entete export-b">Exporter ma copie</button>' : '') +
+    '<div class="eleve"><span class="initiales" aria-hidden="true">LM</span><span class="nom">Léa Martin · 1CFC-A</span></div>' +
+    '</header>' +
+    '<button type="button" class="voile" id="voile" aria-label="Fermer le menu" tabindex="-1"></button>' +
+    '<nav class="lateral" id="navigation-principale" aria-label="Navigation">' +
+    (B ? '' : '<button type="button" class="plier" id="plier" aria-expanded="true" aria-controls="navigation-principale" data-bulle="Déplier le menu">' + svg('plier') + '<span class="txt">Replier le menu</span></button>') +
+    nav + bas + '</nav>' +
+    '<main class="principal" id="contenu" tabindex="0" aria-label="Contenu">' +
+    '<p class="etiquette etiquette-contour etiquette-surtitre" aria-hidden="true">Saisie</p>' +
+    '<div class="titre-vue"><h1>Journal</h1><span class="sous">5 écritures validées · 5 opérations sur 15 saisies</span>' +
+    '<div class="interrupteur" role="group" aria-label="Façon de saisir"><button type="button" aria-pressed="true">Saisie guidée</button><button type="button" aria-pressed="false">Saisie rapide</button></div></div>' +
+    (B
+      ? '<div class="journal-b" style="margin-top:14px">' + bandeau + '<div style="display:grid;gap:16px;min-width:0">' + verdict + saisie + journal + '</div>' + bilan + '</div>'
+      : '<div class="journal-grille">' + bandeau + verdict + saisie + bilanOuPiece + journal + '</div>') +
+    '</main></div>' +
+    '<div class="infobulle" id="infobulle" hidden></div>';
+  document.getElementById('racine').innerHTML = html;
+  if (!B && avecPiece) document.getElementById('app').classList.add('avec-piece');
+
+  /* --- Menu : complet, en icônes, ou en tiroir --- */
+  var app = document.getElementById('app');
+  var pref = 'auto';
+  var tiroir = false;
+  function largeur() { return window.innerWidth; }
+  function appliquer() {
+    var w = largeur();
+    var plier = document.getElementById('plier');
+    if (B || w <= 900) { app.removeAttribute('data-menu'); }
+    else {
+      var rail = pref === 'replie' || (pref === 'auto' && w >= 1440 && w < 1600);
+      app.setAttribute('data-menu', rail ? (tiroir ? 'rail-ouvert' : 'rail') : 'plein');
+      if (plier) {
+        var txt = rail && !tiroir ? 'Déplier le menu' : 'Replier le menu';
+        plier.querySelector('.txt').textContent = txt;
+        plier.setAttribute('aria-expanded', String(!rail || tiroir));
+        plier.dataset.bulle = txt;
+        plier.innerHTML = svg(rail && !tiroir ? 'deplier' : 'plier') + '<span class="txt">' + txt + '</span>';
+      }
+    }
+    var ouvert = (w <= 900 || B) && tiroir;
+    app.classList.toggle('tiroir-ouvert', ouvert);
+    var nav = document.getElementById('navigation-principale');
+    var main = document.getElementById('contenu');
+    var bloque = tiroir;
+    if (bloque) main.setAttribute('inert', ''); else main.removeAttribute('inert');
+    ['bouton-menu', 'bouton-rubriques'].forEach(function (id) { var b = document.getElementById(id); if (b) b.setAttribute('aria-expanded', String(tiroir)); });
+  }
+  function basculer(ouvrir) {
+    tiroir = ouvrir; appliquer();
+    if (ouvrir) { var a = document.querySelector('.lateral a[aria-current]'); if (a) a.focus(); }
+  }
+  document.getElementById('bouton-menu').addEventListener('click', function () { basculer(!tiroir); });
+  var br = document.getElementById('bouton-rubriques'); if (br) br.addEventListener('click', function () { basculer(!tiroir); });
+  document.getElementById('voile').addEventListener('click', function () { basculer(false); });
+  var plierB = document.getElementById('plier');
+  if (plierB) plierB.addEventListener('click', function () {
+    var w = largeur();
+    var rail = pref === 'replie' || (pref === 'auto' && w >= 1440 && w < 1600);
+    if (rail && !tiroir) { tiroir = true; appliquer(); return; }
+    if (tiroir) { tiroir = false; appliquer(); plierB.focus(); return; }
+    pref = 'replie'; appliquer();
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && tiroir) { tiroir = false; appliquer(); var r = document.getElementById(B ? 'bouton-rubriques' : (largeur() <= 900 ? 'bouton-menu' : 'plier')); if (r) r.focus(); }
+  });
+  window.addEventListener('resize', appliquer);
+  appliquer();
+
+  /* --- Infobulles du menu en icônes (survol et focus) --- */
+  var bulle = document.getElementById('infobulle');
+  function montrer(el) {
+    if (app.getAttribute('data-menu') !== 'rail' || !el.dataset.bulle) return;
+    var r = el.getBoundingClientRect();
+    bulle.textContent = el.dataset.bulle; bulle.hidden = false;
+    bulle.style.left = (r.right + 8) + 'px'; bulle.style.top = (r.top + r.height / 2 - 14) + 'px';
+  }
+  document.querySelectorAll('.lateral [data-bulle]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { montrer(el); });
+    el.addEventListener('focus', function () { montrer(el); });
+    el.addEventListener('mouseleave', function () { bulle.hidden = true; });
+    el.addEventListener('blur', function () { bulle.hidden = true; });
+  });
+
+  /* --- Disclosures : opérations (téléphone), énoncé complet, bilan replié --- */
+  function disclosure(btn) {
+    btn.addEventListener('click', function () {
+      var cible = document.getElementById(btn.getAttribute('aria-controls'));
+      var ouvert = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!ouvert));
+      cible.hidden = ouvert;
+    });
+  }
+  document.querySelectorAll('.ouvre-ops, .ouvre-enonce, .ouvre-bilan').forEach(disclosure);
+  /* Téléphone : tuiles repliées au départ. */
+  var co = document.getElementById('contenu-ops');
+  if (co && largeur() <= 700) co.hidden = true;
+
+  /* --- Choix d'une opération (tuile ou énoncé) --- */
+  function choisir(n) {
+    courante = n;
+    var o = OPS[+n - 1], e = ECR[n];
+    document.querySelectorAll('.tuile[data-op]').forEach(function (t) {
+      var et = etatDe(t.dataset.op), cour = t.dataset.op === n;
+      if (cour) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
+      t.setAttribute('aria-label', 'Opération ' + t.dataset.op + ', ' + (cour ? 'en cours' + (et !== 'afaire' ? ', ' + LIB_ETAT[et] : '') : LIB_ETAT[et]));
+    });
+    document.getElementById('no-courant').textContent = n;
+    document.getElementById('texte-courant').innerHTML = montants(o[2]);
+    document.getElementById('titre-saisie').textContent = e ? 'Modification de la pièce ' + n : 'Nouvelle écriture';
+    document.getElementById('saisie-date').value = dt(o[1]);
+    document.getElementById('saisie-piece').value = n;
+    document.getElementById('saisie-libelle').value = e ? e.lib : '';
+    document.getElementById('cpt-debit').value = e ? NOM[e.d] : '';
+    document.getElementById('cpt-credit').value = e ? NOM[e.c] : '';
+    document.getElementById('saisie-montant').value = e ? e.m : '';
+    document.getElementById('saisie-date').focus();
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-op]');
+    if (b && b.tagName === 'BUTTON') choisir(b.dataset.op);
+  });
+
+  /* --- Liste déroulante des comptes : filtre par la frappe, Tab ou Entrée choisit le compte désigné --- */
+  ['debit', 'credit'].forEach(function (id) {
+    var champ = document.getElementById('cpt-' + id), liste = document.getElementById('liste-' + id);
+    var actif = -1, items = [], tape = false;
+    function rendre() {
+      var f = champ.value.trim().toLowerCase();
+      items = COMPTES.filter(function (c) { return !f || !tape || c[1].toLowerCase().indexOf(f) >= 0 || c[0].indexOf(f) === 0; });
+      var html = '', classe = 0;
+      items.forEach(function (c, i) {
+        var k = +c[0][0];
+        if ((!f || !tape) && k !== classe) { classe = k; html += '<li class="groupe" role="presentation">' + CLASSES[k] + '</li>'; }
+        html += '<li role="option" id="opt-' + id + '-' + i + '" aria-selected="' + (i === actif) + '" data-i="' + i + '"><span>' + c[1] + '</span><span class="num">' + c[0] + '</span></li>';
+      });
+      liste.innerHTML = html || '<li class="groupe" role="presentation">Aucun compte ne correspond.</li>';
+      if (actif >= 0) champ.setAttribute('aria-activedescendant', 'opt-' + id + '-' + actif); else champ.removeAttribute('aria-activedescendant');
+      var sel = liste.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: 'nearest' });
+    }
+    function ouvrir() { liste.hidden = false; champ.setAttribute('aria-expanded', 'true'); rendre(); }
+    function fermer() { liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); champ.removeAttribute('aria-activedescendant'); actif = -1; tape = false; }
+    function prendre(i) { champ.value = items[i][1]; fermer(); }
+    champ.addEventListener('focus', function () { tape = false; actif = -1; });
+    champ.addEventListener('click', ouvrir);
+    champ.addEventListener('input', function () { tape = true; actif = 0; ouvrir(); });
+    champ.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (liste.hidden) ouvrir(); actif = Math.min(items.length - 1, actif + 1); rendre(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); actif = Math.max(0, actif - 1); rendre(); }
+      else if ((e.key === 'Enter' || e.key === 'Tab') && !liste.hidden && actif >= 0 && items[actif]) { if (e.key === 'Enter') e.preventDefault(); prendre(actif); }
+      else if (e.key === 'Escape' && !liste.hidden) { e.stopPropagation(); fermer(); }
+    });
+    champ.addEventListener('blur', function () { setTimeout(fermer, 120); });
+    liste.addEventListener('mousedown', function (e) { var o = e.target.closest('[role="option"]'); if (o) { e.preventDefault(); prendre(+o.dataset.i); } });
+  });
+})();
+</script>
+<style>
+/* Avec une pièce (proposition A, point à trancher 3) : en zone large, la pièce prend la colonne de droite et le bilan
+   se replie sous la saisie ; en zone étroite, la pièce reste au-dessus de la grille, comme aujourd'hui. */
+@container zone (min-width: 1140px) {
+  .avec-piece .saisie .plan-saisie { grid-template-columns: minmax(0, 1fr) 300px; }
+  .avec-piece .saisie .zone-piece { order: 2; border-bottom: 0; border-left: 1px solid var(--c-bordure-3); }
+  .avec-piece .journal-grille { grid-template-columns: minmax(0, 1fr); }
+  .avec-piece .journal-grille > .bilan-direct { grid-column: 1; grid-row: auto; position: static; }
+  .avec-piece .ouvre-bilan { display: flex; }
+  .avec-piece .titre-colonne-b { display: none; }
+  .avec-piece .corps-bilan[hidden] { display: none; }
+}
+</style>
+</body>
+</html>

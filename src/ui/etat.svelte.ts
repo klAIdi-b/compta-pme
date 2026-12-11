@@ -130,6 +130,8 @@ interface Preferences {
   saisieRapide?: boolean;
   /** Apparence (direction « Partie double », 08.12.2026) : absente ou 'auto' = comme l'appareil. */
   theme?: 'auto' | 'clair' | 'sombre';
+  /** Menu latéral d'un dossier (11.12.2026) : absent ou 'auto' = en icônes entre 1440 et 1599 px. Lu par `lireMenu`. */
+  menu?: 'auto' | 'replie' | 'deplie';
 }
 
 interface Sauvegarde {
