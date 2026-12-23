@@ -19,13 +19,14 @@ async function controler(page: Page, nom: string) {
 test('accueil, journal, comptes, bilan, théorie et espace enseignant sans défaut grave', async ({ page }) => {
   await page.goto('./');
   await controler(page, 'Accueil');
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
+  await controler(page, 'Exercices');
+  await page.getByLabel('Rechercher un exercice').fill('outils');
+  await page.locator('#choisir-exercice').getByText(/Outils & Cie/).first().click();
+  await controler(page, 'Fenêtre de départ');
   await page.getByLabel('Prénom').fill('Léa');
   await page.getByLabel('Nom', { exact: true }).fill('Martin');
   await page.getByLabel('Classe').fill('2CFC1');
-  await page.getByLabel('Rechercher un exercice').fill('outils');
-  await page.locator('#choisir-exercice').getByText(/Outils & Cie/).first().click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await controler(page, 'Tableau de bord');
   for (const vue of ['journal', 'comptes', 'balance', 'bilan', 'resultat', 'tva', 'theorie']) {

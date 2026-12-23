@@ -6,8 +6,9 @@ import { codeExercice } from '../src/engine/papier';
 
 test('énoncé papier EVAL- : cours fermés pendant l’évaluation, fin après l’export de la copie', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await page.getByRole('button', { name: /Énoncé sur papier/ }).click();
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByRole('button', { name: "J'ai reçu un exercice" }).click();
+  await page.getByRole('button', { name: /Une feuille avec un code/ }).click();
   await page.getByLabel(/Code de l'exercice/).fill(codeExercice(demoCfc1, 'fourni', true));
   await expect(page.getByText(/Pendant l'évaluation, restez sur la page/)).toBeVisible();
   await page.getByLabel('Prénom').fill('Léa');

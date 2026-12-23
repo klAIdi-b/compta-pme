@@ -65,22 +65,34 @@ export function ecranAffiche(x: {
   return 'logiciel';
 }
 
-// 3. Espaces du site (phase V1 de VISION_LOGICIEL.md, maquette validée le 27.11.2026) : la Comptabilité (dossiers de
-//    l'élève, choix d'un exercice, évaluation) et le Cours (Apprendre, Théorie) sont séparés ; l'accueil mène aux deux.
+// 3. Pages du site (navigation simplifiée, maquette navigation-simple.html, validée le 23.12.2026) : Exercices, Cours et
+//    Évaluation dans le bandeau, « Mes dossiers » à droite. Les exercices de facturation et « Comme en entreprise » sont
+//    des blocs de la liste des exercices, et non plus des rubriques.
 
 /** Pages de l'accueil (sans exercice ouvert, ou par-dessus un travail en cours). */
-export type PageAccueil = 'accueil' | 'dossiers' | 'papier' | 'theorie' | 'exercices' | 'evaluation'
-  // « Comme en entreprise » (demande de l'enseignant du 01.12.2026) : la comptabilité telle qu'on la fait au bureau.
-  | 'entreprise'
-  // Espace Facturation (maquette onglet-facturation.html, validée le 30.11.2026).
-  | 'facturation' | 'facturation-documents' | 'facturation-evaluation';
+export type PageAccueil = 'accueil' | 'dossiers' | 'papier' | 'theorie' | 'exercices' | 'evaluation';
 /** Rubriques du bandeau : les pages de l'accueil, plus le parcours Apprendre (écran à part). */
 export type Rubrique = PageAccueil | 'apprendre';
-export type Espace = 'accueil' | 'comptabilite' | 'facturation' | 'cours';
+export type Espace = 'accueil' | 'exercices' | 'cours' | 'evaluation' | 'dossiers';
 
 export function espaceDe(r: Rubrique): Espace {
-  if (r === 'facturation' || r === 'facturation-documents' || r === 'facturation-evaluation') return 'facturation';
   if (r === 'apprendre' || r === 'theorie') return 'cours';
-  if (r === 'dossiers' || r === 'papier' || r === 'exercices' || r === 'evaluation' || r === 'entreprise') return 'comptabilite';
-  return 'accueil';
+  if (r === 'papier') return 'exercices';
+  return r;
+}
+
+const RUBRIQUES: readonly string[] = ['accueil', 'dossiers', 'papier', 'theorie', 'exercices', 'evaluation', 'apprendre'];
+/** Anciennes rubriques, encore présentes dans l'historique d'un navigateur ouvert avant le 23.12.2026. */
+const ANCIENNES: Record<string, Rubrique> = {
+  entreprise: 'exercices',
+  facturation: 'exercices',
+  'facturation-documents': 'dossiers',
+  'facturation-evaluation': 'evaluation',
+};
+
+/** Rubrique mémorisée dans l'historique du navigateur ; l'accueil si elle est inconnue. */
+export function rubriqueMemorisee(x: unknown): Rubrique {
+  if (typeof x !== 'string') return 'accueil';
+  if (Object.hasOwn(ANCIENNES, x)) return ANCIENNES[x]!;
+  return RUBRIQUES.includes(x) ? (x as Rubrique) : 'accueil';
 }

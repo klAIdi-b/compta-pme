@@ -76,7 +76,7 @@
       `Exercice « ${ex.titre} » (${LIBELLES_MODE[mode]}).`,
       '',
       `1. Ouvrez ce lien : ${lien}`,
-      `   ou ouvrez TaCompta, « Comptabilité », « Ouvrir un fichier… », et choisissez le fichier joint au devoir.`,
+      `   ou ouvrez TaCompta, « J'ai reçu un exercice », « Un fichier », et choisissez le fichier joint au devoir.`,
       '2. Indiquez votre prénom, votre nom et votre classe, puis cliquez sur « Commencer ».',
       '3. À la fin, cliquez sur « Exporter ma copie » et rendez le fichier dans ce devoir.',
     ].join('\n'),

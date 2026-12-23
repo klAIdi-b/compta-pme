@@ -18,6 +18,7 @@
   import type { TypeCompte } from '../../engine/plan';
   import { LECONS, exemplesDe } from '../../data/lecons';
   import BandeauRubriques from '../composants/BandeauRubriques.svelte';
+  import PiedSite from '../composants/PiedSite.svelte';
   import TexteMontants from '../composants/TexteMontants.svelte';
   import { enregistrerPalier, enregistrerRevision, enregistrerSerie, lireProgression, reprendreProgression, type Progression } from '../../io/apprendre';
   import { aRevoir, etatNotion, LIBELLES_ETAT_NOTION } from '../../engine/revision';
@@ -924,6 +925,7 @@
       {/if}
     {/if}
   </main>
+  <PiedSite />
 </div>
 
 <style>

@@ -4,13 +4,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function commencer(page: Page) {
   await page.goto('./');
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByLabel('Rechercher un exercice').fill('cycles');
+  await page.locator('#choisir-exercice').getByRole('button', { name: /Cycles du Léman Premier trimestre/ }).click();
   await page.getByLabel('Prénom').fill('Léa');
   await page.getByLabel('Nom', { exact: true }).fill('Martin');
   await page.getByLabel('Classe').fill('1CA');
-  await page.getByLabel('Rechercher un exercice').fill('cycles');
-  await page.locator('#choisir-exercice').getByText(/Cycles du Léman — premier trimestre/).first().click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   await page.goto('./#journal');
   const fermerVisite = page.getByRole('button', { name: /Passer|Fermer la visite|Terminer/ });

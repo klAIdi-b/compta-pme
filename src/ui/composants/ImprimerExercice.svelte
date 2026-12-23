@@ -1,7 +1,7 @@
 <!--
   Imprimer l'énoncé et le corrigé d'un exercice (phase V2, écran V2.5 de la maquette validée le 27.11.2026) : pour
   l'enseignant qui distribue ses énoncés sur papier. L'énoncé porte le code de l'exercice ; l'élève le tape dans
-  « Nouveau dossier, énoncé sur papier », et sa copie se corrige ensuite dans l'onglet « Copies ».
+  « Énoncé sur papier », et sa copie se corrige ensuite dans l'onglet « Copies ».
   Les PDF sont créés dans le navigateur (jsPDF chargé à la demande), rien n'est envoyé en ligne. Depuis la liste des
   exercices (demande de l'enseignant du 02.12.2026), le corrigé n'est proposé qu'à l'enseignant (`avecCorrige`).
 -->

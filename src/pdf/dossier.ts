@@ -250,7 +250,7 @@ function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: 
 export function consignesEnonce(ex: Exercice, papier: VarianteCode | undefined, evaluation: boolean, bilanSeul: boolean, sansJournal: boolean): string[] {
   const consignesPapier = papier
     ? [
-        `Dans TaCompta, ouvrez « Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier », et tapez le code ${codeExercice(ex, papier, evaluation)}.`,
+        `Dans TaCompta, ouvrez « Exercices », puis « J'ai reçu un exercice », « Une feuille avec un code », et tapez le code ${codeExercice(ex, papier, evaluation)}.`,
         ...(evaluation
           ? ["C'est une évaluation : restez sur la page jusqu'à la fin, chaque sortie est notée dans votre copie. La théorie, Apprendre et vos autres dossiers sont fermés jusqu'à ce que vous ayez terminé."]
           : []),

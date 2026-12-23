@@ -1,9 +1,8 @@
 <!--
-  Bandeau de l'accueil et du Cours. Phase V1 de VISION_LOGICIEL.md (maquette public/maquettes/comptabilite-cours.html,
-  validée le 27.11.2026) : espaces Accueil · Comptabilité · Facturation (maquette onglet-facturation.html, validée le
-  30.11.2026) · Cours, puis le guide et l'espace enseignant ; sous
-  l'espace choisi, ses rubriques (Comptabilité : Mes dossiers, Exercices, Comme en entreprise, Évaluation ; Cours : Apprendre, Théorie).
-  Sur téléphone, les espaces passent sur une seconde ligne, sans menu caché.
+  Bandeau de l'accueil et du Cours. Navigation simplifiée (maquette public/maquettes/navigation-simple.html, validée le
+  23.12.2026) : Accueil · Exercices · Cours · Évaluation, puis « Mes dossiers » et l'espace enseignant à droite. Seul le
+  Cours a des rubriques (Apprendre, Théorie). Sur téléphone, les pages passent sur une seconde ligne, sans menu caché, et
+  l'espace enseignant est dans le pied de page (PiedSite.svelte), comme le guide sur tous les écrans.
 -->
 <script lang="ts">
   import { espaceDe, etat, type Espace, type Rubrique } from '../etat.svelte';
@@ -14,28 +13,14 @@
 
   const ESPACES: { id: Espace; libelle: string; rubrique: Rubrique }[] = [
     { id: 'accueil', libelle: 'Accueil', rubrique: 'accueil' },
-    { id: 'comptabilite', libelle: 'Comptabilité', rubrique: 'dossiers' },
-    { id: 'facturation', libelle: 'Facturation', rubrique: 'facturation' },
+    { id: 'exercices', libelle: 'Exercices', rubrique: 'exercices' },
     { id: 'cours', libelle: 'Cours', rubrique: 'apprendre' },
+    { id: 'evaluation', libelle: 'Évaluation', rubrique: 'evaluation' },
   ];
-  const RUBRIQUES: Record<Espace, { id: Rubrique; libelle: string }[]> = {
-    accueil: [],
-    comptabilite: [
-      { id: 'dossiers', libelle: 'Mes dossiers' },
-      { id: 'exercices', libelle: 'Exercices' },
-      { id: 'entreprise', libelle: 'Comme en entreprise' },
-      { id: 'evaluation', libelle: 'Évaluation' },
-    ],
-    facturation: [
-      { id: 'facturation', libelle: 'Exercices' },
-      { id: 'facturation-documents', libelle: 'Mes documents' },
-      { id: 'facturation-evaluation', libelle: 'Évaluation' },
-    ],
-    cours: [
-      { id: 'apprendre', libelle: 'Apprendre' },
-      { id: 'theorie', libelle: 'Théorie' },
-    ],
-  };
+  const RUBRIQUES_COURS: { id: Rubrique; libelle: string }[] = [
+    { id: 'apprendre', libelle: 'Apprendre' },
+    { id: 'theorie', libelle: 'Théorie' },
+  ];
   const espace = $derived(espaceDe(actif));
 
   function ouvrirEnseignant() {
@@ -51,18 +36,18 @@
     </button>
     <nav class="espaces" aria-label="Espaces">
       {#each ESPACES as e (e.id)}
-        <button class:actif={espace === e.id} class:vers-accueil={e.id === 'accueil'} aria-current={espace === e.id ? 'page' : undefined} onclick={() => etat.ouvrirRubrique(e.rubrique)}>{e.libelle}</button>
+        <button class:actif={espace === e.id} aria-current={espace === e.id ? 'page' : undefined} onclick={() => etat.ouvrirRubrique(e.rubrique)}>{e.libelle}</button>
       {/each}
     </nav>
     <nav class="liens" aria-label="Liens utiles">
-      <button class="lien guide" onclick={() => (etat.guide = 'eleve')}>Guide d'utilisation</button>
+      <button class="lien dossiers" class:actif={espace === 'dossiers'} aria-current={espace === 'dossiers' ? 'page' : undefined} onclick={() => etat.ouvrirRubrique('dossiers')}>Mes dossiers</button>
       <button class="lien enseignant" onclick={ouvrirEnseignant}>Espace enseignant</button>
       {#if fermer}<button class="lien fermer" onclick={fermer}>Fermer</button>{/if}
     </nav>
   </div>
-  {#if RUBRIQUES[espace].length}
+  {#if espace === 'cours'}
     <nav class="rubriques" aria-label="Rubriques">
-      {#each RUBRIQUES[espace] as r (r.id)}
+      {#each RUBRIQUES_COURS as r (r.id)}
         <button class:actif={actif === r.id} aria-current={actif === r.id ? 'page' : undefined} onclick={() => etat.ouvrirRubrique(r.id)}>{r.libelle}</button>
       {/each}
     </nav>
@@ -96,21 +81,23 @@
   .lien:hover { background: var(--c-fond-2); }
   /* Espace enseignant : pastille au trait encre (maquette). */
   .lien.enseignant { border: 1.5px solid var(--c-encre); padding: 0 var(--e-4); }
+  .lien.dossiers { font-size: inherit; }
+  .lien.dossiers.actif { background: var(--c-action); color: var(--c-sur-action); }
   .lien.fermer { text-decoration: underline; text-underline-offset: 3px; }
   /* Téléphone et petite tablette : les espaces sur une seconde ligne. */
   @media (max-width: 860px) {
     .ligne { flex-wrap: wrap; padding: 0 var(--e-3); gap: 0 var(--e-3); min-height: 0; }
     .logo { min-height: 52px; }
     .liens { min-height: 52px; }
+    .lien.enseignant { display: none; }
     .espaces { order: 3; flex: 1 1 100%; margin: 0 calc(-1 * var(--e-3)); padding: var(--e-1) var(--e-2); border-top: 1px solid var(--c-bordure-3); }
     .espaces button { min-height: 44px; padding: 0 var(--e-3); flex: 1 0 auto; }
     .rubriques { padding: var(--e-1) var(--e-2); }
     .rubriques button { min-height: 44px; padding: 0 var(--e-3); flex: 1 0 auto; }
   }
   @media (max-width: 420px) {
-    .lien.guide { display: none; }
     .rubriques button { padding: 0 var(--e-2); }
-    /* Quatre espaces depuis l'espace Facturation (30.11.2026) : ils tiennent sur une ligne à 360 px. */
+    /* Quatre pages : elles tiennent sur une ligne à 360 px. */
     .espaces { padding: var(--e-1) var(--e-2); gap: 2px; margin: 0 calc(-1 * var(--e-3)); }
     .espaces button { padding: 0 var(--e-2); font-size: var(--t-14); flex: 1 1 auto; }
   }

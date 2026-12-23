@@ -86,8 +86,8 @@
   <h2 id="titre-imprimer">Imprimer un exercice du logiciel</h2>
   <div class="corps-carte">
     <p class="discret petit">
-      Pour distribuer l'énoncé sur papier : l'élève tape le code imprimé dans « Comptabilité › Nouveau dossier › Énoncé sur
-      papier », et sa copie se corrige dans l'onglet « Copies ».
+      Pour distribuer l'énoncé sur papier : l'élève tape le code imprimé dans « Exercices › J'ai reçu un exercice › Une feuille
+      avec un code », et sa copie se corrige dans l'onglet « Copies ».
     </p>
     <label class="choix-imprimer">
       <span>Exercice</span>

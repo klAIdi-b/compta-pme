@@ -3,13 +3,14 @@
 <script lang="ts">
   import { etat } from '../etat.svelte';
   import { CHAPITRES, CHAPITRES_PLUS_LOIN, chapitresDuNiveau, parcoursChapitre, THEORIE_VALIDEE } from '../../data/theorie';
-  import { estModuleFacturation, etiquetteNiveau, LIBELLES_PARCOURS, type Exercice, type Parcours } from '../../engine/exercice';
+  import { etiquetteNiveau, LIBELLES_PARCOURS, type Exercice, type Parcours } from '../../engine/exercice';
   import ChapitreTheorie from '../composants/ChapitreTheorie.svelte';
   import { plan } from '../../data/plan';
   import { LIBELLES_ANNEE } from '../../engine/exercice';
   import type { Niveau } from '../../engine/plan';
   import { exercicesDemo } from '../../data/demos';
-  import { exercicesDuChapitre, mentionFiche } from '../../data/programme';
+  import { exercicesDuChapitre, LIBELLES_ETAT_CHAPITRE, mentionFiche, programmeDe } from '../../data/programme';
+  import { lireProgression } from '../../io/apprendre';
   import { peutOuvrirAccueil } from '../modes';
 
   let { libre = false }: { libre?: boolean } = $props();
@@ -30,6 +31,10 @@
   const groupesSommaire = $derived(
     ORDRE_PARCOURS.map((p) => ({ parcours: p, chapitres: chapitres.filter((c) => parcoursChapitre(c) === p) })).filter((g) => g.chapitres.length),
   );
+  /** État des notions d'Apprendre par chapitre (déplacé de l'accueil le 23.12.2026) ; seule la maîtrise prouvée compte. */
+  // svelte-ignore state_referenced_locally
+  const progression = libre ? lireProgression() : {};
+  const etats = $derived(new Map(ORDRE_PARCOURS.flatMap((p) => programmeDe(p, [], progression).chapitres.map((c) => [`${p}|${c.id}`, c.etat] as const))));
   const intitules = $derived(new Map((libre ? plan : etat.dossier.plan).map((c) => [c.numero, c.intitule])));
   let choisi = $state<string | null>(etat.chapitreCible);
   etat.chapitreCible = null;
@@ -47,7 +52,7 @@
   const aFaire = $derived(chapitre && peutSExercer ? exercicesDuChapitre(chapitre, exercicesDemo, { niveauLecteur: niveau, exclure: dejaProposes }) : []);
   function sExercer(ex: Exercice) {
     etat.exerciceCible = ex.id;
-    etat.ouvrirRubrique(estModuleFacturation(ex) ? 'facturation' : 'exercices');
+    etat.ouvrirRubrique('exercices');
   }
 
   function ouvrir(id: string | null) {
@@ -87,6 +92,7 @@
         {#each g.chapitres as c}
           <li>
             <button class="lien-chapitre" onclick={() => ouvrir(c.id)}>{c.titre}</button>{#if c.aRelire} <span class="a-relire">À relire</span>{/if}{#if CHAPITRES_PLUS_LOIN.has(c.id)} <span class="plus-loin">Pour aller plus loin</span>{/if}
+            {#if (etats.get(`${g.parcours}|${c.id}`) ?? 'pasCommence') !== 'pasCommence'}<span class="etat-notions">Notions : {LIBELLES_ETAT_CHAPITRE[etats.get(`${g.parcours}|${c.id}`)!].toLowerCase()}</span>{/if}
             <span class="discret">{c.resume}</span>
           </li>
         {/each}
@@ -144,6 +150,7 @@
 {/if}
 
 <style>
+  .etat-notions { font-size: var(--t-13); font-weight: 600; color: var(--c-succes); }
   .a-relire { display: inline-block; font-size: var(--t-12); font-weight: var(--graisse-fort); color: var(--c-avert); background: var(--c-avert-fond); border: 1px solid var(--c-avert-trait); border-radius: var(--r-1); padding: 0 8px; vertical-align: middle; }
   .objectifs { margin: 0 0 12px; }
   .objectifs p { margin: 0 0 4px; }

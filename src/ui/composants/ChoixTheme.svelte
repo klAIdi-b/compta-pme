@@ -27,6 +27,8 @@
 </div>
 
 <style>
+  /* La classe globale .titre (titre de vue) ajoute une marge : le libellé reste aligné sur les boutons. */
+  .choix-theme .titre { margin: 0; }
   .choix-theme { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-2); font-size: var(--t-13); color: var(--c-texte-2); }
   .boutons { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--c-bordure-2); border-radius: var(--r-1); background: var(--c-fond); }
   button {

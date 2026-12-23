@@ -689,7 +689,7 @@
   <div class="corps-carte">
     <ImprimerExercice ex={aImprimer} />
     <p class="discret petit aide-code">
-      Énoncé papier : l'élève tape le code dans « Comptabilité › Nouveau dossier › Énoncé sur papier ». Sa copie se corrige
+      Énoncé papier : l'élève tape le code dans « Exercices › J'ai reçu un exercice › Une feuille avec un code ». Sa copie se corrige
       dans l'onglet « Copies », comme une copie faite dans le logiciel.
     </p>
   </div>

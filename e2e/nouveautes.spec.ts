@@ -54,7 +54,7 @@ test('budget : préparer le budget puis calculer les écarts', async ({ page }) 
 
 test('apprendre pas à pas : un module, son exemple, une question corrigée tout de suite', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: /Ouvrir le cours|Continuer le parcours/ }).click();
+  await page.getByRole('button', { name: /Apprendre une notion/ }).click();
   await expect(page.getByRole('heading', { name: 'Apprendre pas à pas' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Maturité professionnelle' })).toBeVisible();
   // Les années suivantes sont repliées (second audit, 26.11.2026) : on ouvre la 2ème CFC.
@@ -83,7 +83,7 @@ test('apprendre : une notion réussie une seule fois reste « à confirmer »', 
     localStorage.setItem('compta-pme:apprendre:v1', JSON.stringify({ bilan: p(0, demain), comptes: p(2, dans3, 2) }));
   });
   await page.reload();
-  await page.getByRole('button', { name: /Ouvrir le cours|Continuer le parcours/ }).click();
+  await page.getByRole('button', { name: /Apprendre une notion/ }).click();
   await expect(page.locator('.module', { hasText: 'Le bilan : actif ou passif' }).locator('.etat')).toContainText('Réussie une fois · à confirmer le');
   await expect(page.locator('.module', { hasText: 'Débit et crédit : opérations du bilan' }).locator('.etat')).toContainText('Confirmée · prochaine révision le');
   await expect(page.locator('.intro')).toContainText('au moins la moitié des points dans chaque type de question');
@@ -103,7 +103,7 @@ test('formulaire officiel de décompte TVA dans l’écran TVA', async ({ page }
 
 test('classer les pièces : exemple, classeurs et question projetée pour la classe', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: /Ouvrir le cours|Continuer le parcours/ }).click();
+  await page.getByRole('button', { name: /Apprendre une notion/ }).click();
   await page.getByRole('button', { name: 'Classer les pièces', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Exemple travaillé' })).toBeVisible();
   await page.getByRole('button', { name: 'Projeter une question pour la classe' }).click();
@@ -116,16 +116,17 @@ test('classer les pièces : exemple, classeurs et question projetée pour la cla
   await expect(page.getByRole('status')).toContainText(/Juste|Pas tout à fait/);
 });
 
-test('fil rouge sur l’accueil et onglet Progression de l’espace enseignant', async ({ page }) => {
+test('fil rouge Cycles du Léman depuis l’accueil', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('button', { name: /Les factures et les paiements de mars/ })).toHaveCount(0);
-  await page.getByRole('button', { name: /Le budget de la Journée du vélo électrique/ }).click();
-  await expect(page.locator('.choisi-texte')).toContainText('budget de la Journée du vélo électrique');
+  await page.getByRole('button', { name: /Suivre une entreprise, Cycles du Léman/ }).click();
+  await expect(page.getByLabel('Rechercher un exercice')).toHaveValue('Cycles du Léman');
+  await page.getByRole('button', { name: /Budget de la Journée du vélo électrique/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Cycles du Léman' })).toContainText('Budget de la Journée du vélo électrique');
 });
 
 test('leçon d’un module et navigation en bas de page', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: /Ouvrir le cours|Continuer le parcours/ }).click();
+  await page.getByRole('button', { name: /Apprendre une notion/ }).click();
   await page.getByRole('button', { name: 'Charges et produits', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'La leçon' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Charge ou investissement/ })).toBeVisible();
