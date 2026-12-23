@@ -13,6 +13,9 @@ Ce fichier ne contient que les règles valables aujourd'hui. Détail des règles
 fichiers). Histoire du projet, décisions passées, anciennes versions des règles : `docs/historique.md`, à lire
 seulement pour une question sur le passé. Travail en cours et décisions attendues : `TRAVAIL_EN_COURS.md`.
 
+Principes, à lire avant de concevoir une fonction : `docs/PRODUCT.md` (pour qui, comment trancher), `docs/DESIGN.md`
+(esprit et famille de sites), `docs/SECURITY.md` (ce qu'on protège, risques acceptés).
+
 ## Méthode de travail (impératif)
 
 - N'inventer aucune règle comptable, aucun numéro ni intitulé de compte. En cas de doute, ou d'écart entre usage
@@ -187,6 +190,8 @@ seulement pour une question sur le passé. Travail en cours et décisions attend
   `architecte-navigation`, `mobile-dabord`, `redacteur-interface`, `accessibilite-inclusion`,
   `motivation-apprentissage`, `marketing-digital`, `createur-web`. Ils proposent d'abord (maquette ou rapport dans
   `rapports/`) et n'implémentent qu'après accord de l'enseignant.
+- `/verify` (`.claude/skills/verify/`) : après chaque changement, avant de le dire terminé ; parcours d'un élève dans le
+  navigateur (`e2e/parcours-essentiel.spec.ts`), puis les tests de la zone touchée.
 - Commandes (`.claude/skills/`) : `/publier-apercu` et `/fusionner-main` (lancées seulement par l'enseignant),
   `/guide`, `/fin-de-phase`.
 - Garde-fous (`.claude/settings.json`, scripts dans `.claude/hooks/`) : avant un commit, refus sur `main`, refus

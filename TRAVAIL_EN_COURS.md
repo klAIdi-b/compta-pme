@@ -5,6 +5,9 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Apparence claire par défaut (décision de l'enseignant du 11.12.2026), « Comme l'appareil » et « Sombre » au choix,
+  préférence existante gardée ; fusionnée dans `main` (PR 55). Renommage du dépôt en TaCompta écarté pour l'instant
+  par l'enseignant (l'adresse du site changerait ; il faudrait une redirection depuis l'ancienne adresse).
 - Écran d'exercice, nouvelle disposition (proposition A de `exercice-disposition.html`, choisie par Claude sur
   délégation de l'enseignant le 10.12.2026) : bandeau d'opérations en tuiles au-dessus de la saisie, bilan en
   direct en colonne de droite quand la zone atteint 1140 px, barre latérale repliable en icônes (`prefs.menu`,
