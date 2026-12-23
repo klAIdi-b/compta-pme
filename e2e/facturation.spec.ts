@@ -75,6 +75,9 @@ test("l'enseignant ajoute le module Facturation à un exercice et prépare une f
   await page.getByLabel("Montant de l'encaissement 1").blur();
   await expect(page.getByLabel("Facture payée par l'encaissement 1")).toHaveValue('4101');
   await page.getByText('Données brutes').click();
-  const brut = await page.getByLabel('Parties avancées du module, au format JSON').inputValue();
+  // Le champ se remplit à l'ouverture du bloc : attendre son contenu avant de le lire.
+  const champBrut = page.getByLabel('Parties avancées du module, au format JSON');
+  await expect(champBrut).not.toHaveValue('');
+  const brut = await champBrut.inputValue();
   expect(JSON.parse(brut).debiteurs).toMatchObject({ rappels: ['4101'], factures: [{ numero: '4101', total: 54000 }], credits: [{ montant: 52920, facture: '4101' }] });
 });
