@@ -21,7 +21,7 @@ import { dossierDeLEnonce } from '../engine/cloture';
 import { normaliserCode } from '../engine/papier';
 import { reunirSorties, suiviSorties, type SortiePage } from '../engine/sorties';
 import type { Suivi } from '../engine/correction';
-import { aMettreDeCote, ecranAffiche, genreSession, peutOuvrirAccueil, vueEleve, type Ecran, type GenreSession } from './modes';
+import { aMettreDeCote, ecranAffiche, genreSession, peutOuvrirAccueil, rubriqueMemorisee, vueEleve, type Ecran, type GenreSession } from './modes';
 
 export type { PageAccueil, Rubrique, Espace } from './modes';
 export { espaceDe } from './modes';
@@ -218,7 +218,7 @@ class Etat {
     // Bouton Retour du navigateur entre les rubriques de l'accueil (sans effet à l'intérieur d'un exercice).
     window.addEventListener('popstate', (e) => {
       if (!this.apprendre && this.session && !this.accueilOuvert) return;
-      this.ouvrirRubrique((e.state as { rubrique?: Rubrique } | null)?.rubrique ?? 'accueil', false);
+      this.ouvrirRubrique(rubriqueMemorisee((e.state as { rubrique?: unknown } | null)?.rubrique), false);
     });
   }
 

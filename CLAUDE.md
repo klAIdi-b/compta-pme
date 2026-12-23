@@ -159,10 +159,11 @@ Principes, à lire avant de concevoir une fonction : `docs/PRODUCT.md` (pour qui
   et le passif, étiquettes penchées, ombre décalée), Geist et Geist Mono (montants), tailles et rayons par
   variables, exceptions de l'accueil : `.claude/rules/interface.md`. WCAG AA ; ordinateur, tablette, téléphone,
   projecteur. Aucun émoji.
-- Espaces : Comptabilité (Mes dossiers, Exercices, Comme en entreprise, Évaluation ; « Comme en entreprise » : exercices
-  à partir des pièces avec contrôle final, `entreprise: true`, `src/data/exercices-entreprise.ts`, demande du 01.12.2026), Facturation (Exercices, Mes documents, Évaluation ;
-  exercices du module Facturation, visibles pour tous, maquette du 30.11.2026), Cours (Apprendre, Théorie), Espace
-  enseignant.
+- Navigation simplifiée (maquette `navigation-simple.html`, validée le 23.12.2026) : Accueil, Exercices, Cours
+  (Apprendre, Théorie), Évaluation ; à droite, Mes dossiers et Espace enseignant. Une seule liste d'exercices par
+  année ; « Comme en entreprise » (à partir des pièces avec contrôle final, `entreprise: true`,
+  `src/data/exercices-entreprise.ts`) et « Facturation » en sont des blocs. Un clic sur un exercice ouvre la fenêtre de
+  départ (prénom, nom, classe demandés une seule fois).
   Guide d'utilisation : `src/data/guide.ts`, page autonome `public/guide.html`.
 
 ## Où trouver quoi

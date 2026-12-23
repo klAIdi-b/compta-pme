@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aMettreDeCote, ecranAffiche, espaceDe, genreSession, peutOuvrirAccueil, vueEleve, type SessionQualifiable } from '../src/ui/modes';
+import { aMettreDeCote, ecranAffiche, espaceDe, genreSession, peutOuvrirAccueil, rubriqueMemorisee, vueEleve, type SessionQualifiable } from '../src/ui/modes';
 
 type S = SessionQualifiable & { id: string };
 const travail: S = { role: 'eleve', id: 'travail' };
@@ -69,11 +69,19 @@ describe('écran du parcours Apprendre', () => {
 describe('espaces du site (phase V1)', () => {
   it('range chaque rubrique dans la Comptabilité, le Cours ou l’accueil', () => {
     expect(espaceDe('accueil')).toBe('accueil');
-    expect(espaceDe('dossiers')).toBe('comptabilite');
-    expect(espaceDe('papier')).toBe('comptabilite');
-    expect(espaceDe('exercices')).toBe('comptabilite');
-    expect(espaceDe('evaluation')).toBe('comptabilite');
+    expect(espaceDe('dossiers')).toBe('dossiers');
+    expect(espaceDe('papier')).toBe('exercices');
+    expect(espaceDe('exercices')).toBe('exercices');
+    expect(espaceDe('evaluation')).toBe('evaluation');
     expect(espaceDe('apprendre')).toBe('cours');
     expect(espaceDe('theorie')).toBe('cours');
+    // Historique d'un navigateur ouvert avant la navigation simplifiée (23.12.2026).
+    expect(rubriqueMemorisee('facturation')).toBe('exercices');
+    expect(rubriqueMemorisee('entreprise')).toBe('exercices');
+    expect(rubriqueMemorisee('facturation-documents')).toBe('dossiers');
+    expect(rubriqueMemorisee('facturation-evaluation')).toBe('evaluation');
+    expect(rubriqueMemorisee('theorie')).toBe('theorie');
+    expect(rubriqueMemorisee('inconnue')).toBe('accueil');
+    expect(rubriqueMemorisee(undefined)).toBe('accueil');
   });
 });

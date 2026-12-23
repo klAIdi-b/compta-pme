@@ -123,9 +123,9 @@ test('l’élève ouvre sa copie corrigée : note, statuts et commentaires dans 
   const c = appliquerAjustements(corrigerCopie(demoCfc1, copie.dossier), { '14': { points: 1.5, commentaire: 'Bon découpage.' } });
   const retour = exporterRetour(creerRetour(copie, demoCfc1, c, false));
   await page.goto('./');
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
+  await page.getByRole('button', { name: "J'ai reçu un exercice" }).click();
   const choix = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Ouvrir un fichier…' }).click();
+  await page.getByRole('button', { name: /Un fichier/ }).click();
   await (await choix).setFiles({ name: 'Martin_Lea.compta-retour.json', mimeType: 'application/json', buffer: Buffer.from(retour) });
   await expect(page.getByText(/Copie corrigée par votre enseignant/)).toBeVisible();
   await expect(page.getByRole('heading', { name: `Note ${String(c.note).replace('.', ',')}` })).toBeVisible();

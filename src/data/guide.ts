@@ -34,15 +34,14 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'etapes',
             items: [
-              'Le site a deux espaces, en haut de la page : « Comptabilité », où vous tenez la comptabilité d’entreprises, ' +
-                'et « Cours », où vous apprenez les notions (Apprendre, Théorie). La page d’accueil mène à l’un ou à l’autre. ' +
-                'Sous « Votre année », elle montre le programme de votre année, chapitre par chapitre, avec le nombre d’exercices et les notions déjà réussies dans « Apprendre ».',
-              "Dans « Comptabilité », la rubrique « Exercices » présente les exercices du logiciel : choisissez votre formation " +
-                "(CFC ou maturité professionnelle), puis, en CFC, votre année (1ère CFC, 2ème CFC ou option Finances), et choisissez " +
-                "l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +
-                "La recherche trouve un exercice par sujet (« TVA », « salaires »…). Un fichier reçu de votre enseignant " +
-                "s'ouvre avec le bouton « Ouvrir un exercice reçu… ». Les blocs de la liste sont repliés : cliquez sur un bloc pour l'ouvrir.",
-              "La rubrique « Comme en entreprise » montre la comptabilité telle qu'on la fait au bureau : on part des pièces (relevé " +
+              'En haut de la page : « Exercices », pour tenir la comptabilité d’entreprises, « Cours », pour apprendre les ' +
+                'notions (Apprendre, Théorie), et « Évaluation ». À droite, « Mes dossiers » garde ce que vous avez commencé. ' +
+                'La page d’accueil propose un exercice pour commencer, ou celui que vous avez laissé, puis la liste de votre année.',
+              "Dans « Exercices », choisissez votre année (1ère CFC, 2ème CFC, option Finances ou maturité professionnelle), " +
+                "puis cliquez sur l'exercice. Les exercices qui dépassent le programme de l'année (manuel CREME) sont regroupés sous « Pour aller plus loin ». " +
+                "La recherche trouve un exercice par sujet (« TVA », « salaires »…), dans toutes les années. Un fichier reçu de votre enseignant " +
+                "s'ouvre avec « J'ai reçu un exercice ». La liste est rangée en blocs : cliquez sur un bloc pour l'ouvrir.",
+              "Le bloc « Comme en entreprise » de la liste montre la comptabilité telle qu'on la fait au bureau : on part des pièces (relevé " +
                 "de la banque, factures, inventaires), on les comptabilise, puis on contrôle que tout concorde (par exemple le compte " +
                 "Banque avec le solde du relevé). Dans « la boîte de pièces », une fiche « Tri des pièces » vient d'abord : pour " +
                 "chaque pièce, décidez si elle se comptabilise ou pourquoi elle s'écarte (doublon, dépense privée, déjà " +
@@ -53,8 +52,8 @@ export const GUIDE: PartieGuide[] = [
                 "l'année est déjà comptabilisée : comparez chaque document de contrôle au 31.12 (comptage de caisse, relevé, listes) " +
                 "avec le solde du compte, comptabilisez ce qui manque sous le numéro du contrôle, puis bouclez. En 2ème CFC, " +
                 "« les travaux de clôture » partent de documents (inventaire du stock, acte de défaut de biens, liste des clients, " +
-                "assurance, facture de janvier, tableau des amortissements). Côté élève, ces exercices n'apparaissent que dans cette rubrique ; l'enseignant les distribue et les imprime comme les autres.",
-              'Indiquez votre prénom, votre nom et votre classe (« Vos informations »), puis cliquez sur « Commencer ». ' +
+                "assurance, facture de janvier, tableau des amortissements). Ces exercices n'apparaissent que dans ce bloc ; l'enseignant les distribue et les imprime comme les autres.",
+              'Une fenêtre s’ouvre : indiquez votre prénom, votre nom et votre classe (demandés une seule fois), puis cliquez sur « Commencer ». ' +
                 '« Votre mission » présente l’entreprise et ce qui vous est demandé.',
               'Cliquez sur « Commencer la saisie » pour ouvrir le journal.',
             ],
@@ -67,8 +66,8 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'p',
             texte:
-              "Quand vous revenez sur le site, l'accueil affiche « Votre prochaine étape » avec votre avancement. Tous les " +
-              "exercices commencés dans ce navigateur sont dans « Comptabilité › Mes dossiers » : pour chacun, son origine " +
+              "Quand vous revenez sur le site, l'accueil affiche « À reprendre » avec votre avancement. Tous les " +
+              "exercices commencés dans ce navigateur sont dans « Mes dossiers », en haut à droite : pour chacun, son origine " +
               "(exercice du logiciel, dossier de pièces, fichier de l'enseignant), son avancement et la date de votre dernière " +
               "activité ; « Ouvrir » le reprend là où vous l'aviez laissé. Pendant un exercice, « Mes dossiers » en haut de " +
               "l'écran ramène à cette liste.",
@@ -94,7 +93,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'etapes',
             items: [
-              '« Comptabilité », puis « Mes dossiers », « Nouveau dossier », « Énoncé sur papier ».',
+              '« Exercices », « J’ai reçu un exercice », « Une feuille avec un code ».',
               "Tapez le code imprimé en haut de la feuille (majuscules et tirets sans importance). Si le logiciel le reconnaît, " +
                 "l'entreprise se remplit seule, et parfois aussi le bilan d'ouverture. Sans code, recopiez le nom de " +
                 "l'entreprise, sa forme juridique, votre année et les dates de l'exercice. Un code qui commence par EVAL- " +
@@ -350,7 +349,7 @@ export const GUIDE: PartieGuide[] = [
               'En évaluation, aucun retour n’est affiché pendant le travail : votre enseignant corrige votre copie. En ' +
               'évaluation formative, aucun retour non plus pendant la saisie ; quand vous avez fini, « Terminer et voir la ' +
               'correction » (« Votre mission ») ferme la saisie et affiche ce qui est juste ou à revoir, les solutions et une ' +
-              'note indicative. Dans l’espace « Comptabilité », la rubrique « Évaluation » regroupe les évaluations reçues de votre enseignant. ' +
+              'note indicative. La page « Évaluation », en haut, ouvre le fichier de votre enseignant et montre vos évaluations. ' +
               'Pendant une évaluation, restez sur la page : chaque fois que vous la quittez (autre onglet, autre fenêtre, autre ' +
               'application), l’heure et la durée sont notées dans votre copie, un message vous le dit à votre retour et le ' +
               'compteur « Sorties » de l’en-tête les additionne. L’enregistrement de votre copie n’est pas compté. Ouvrez ' +
@@ -394,7 +393,7 @@ export const GUIDE: PartieGuide[] = [
                 'commande (rabais, TVA et escompte arrondis aux 5 centimes, échéance), remplissez les ordres de paiement des ' +
                 'factures reçues (escompte seulement dans le délai) et contrôlez les paiements des clients sur le relevé bancaire. ' +
                 'Comptabilisez ensuite chaque pièce au journal. En évaluation, ces documents rapportent des points.',
-              'Module Facturation (espace « Facturation » du bandeau : Exercices, Mes documents, Évaluation) : « Documents de vente » pour établir une facture ' +
+              'Module Facturation (bloc « Facturation » des exercices de 2ème CFC ; vos factures validées sont dans « Mes dossiers ») : « Documents de vente » pour établir une facture ' +
                 'complète (client, articles, rabais, port, conditions, montants) avec son aperçu et son PDF à section de paiement QR ; ' +
                 '« Débiteurs » pour rattacher les encaissements aux factures, indiquer la situation de chacune et établir les rappels ; ' +
                 '« Créanciers » pour contrôler les factures des fournisseurs (commande, réception, note de crédit), préparer les ordres ' +
@@ -445,9 +444,9 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'p',
             texte:
-              'Pour continuer sur un autre ordinateur : espace « Comptabilité », rubrique « Mes dossiers » ou « Exercices », bouton « Reprendre ma copie… », ' +
+              'Pour continuer sur un autre ordinateur : « Mes dossiers », puis « Reprendre ma copie… », ' +
               'puis choisissez votre fichier .compta-copie.json. Pour un exercice reçu par fichier, ouvrez d’abord ce ' +
-              'fichier avec « Ouvrir un exercice reçu… ». Votre progression d’« Apprendre pas à pas » se reprend de la même ' +
+              'fichier avec « J’ai reçu un exercice ». Votre progression d’« Apprendre pas à pas » se reprend de la même ' +
               'façon : « Envoyer ou reprendre ma progression », puis « Reprendre ma progression… ».',
           },
           {
@@ -460,8 +459,8 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'p',
             texte:
-              'Copie corrigée : votre enseignant peut vous rendre un fichier .compta-retour.json. Ouvrez-le avec « Ouvrir un ' +
-              'fichier… » (espace « Comptabilité ») : « Votre mission » affiche la note, les points et le statut de chaque ' +
+              'Copie corrigée : votre enseignant peut vous rendre un fichier .compta-retour.json. Ouvrez-le avec « J’ai reçu ' +
+              'un exercice », « Un fichier » : « Votre mission » affiche la note, les points et le statut de chaque ' +
               'opération, avec ses commentaires.',
           },
           {
@@ -687,7 +686,7 @@ export const GUIDE: PartieGuide[] = [
                 'commence alors par EVAL- et le dossier de l’élève devient une évaluation notée (sorties de la page notées, ' +
                 'théorie et autres dossiers fermés) ; une copie tapée sans EVAL- est marquée « Non surveillée ». Un exercice de Facturation ou de Budget ' +
                 's’imprime aussi (situation, consignes, données de base) : le travail se fait ensuite dans le logiciel.',
-              'L’élève crée son dossier avec ce code (« Comptabilité › Nouveau dossier › Énoncé sur papier »), saisit les ' +
+              'L’élève crée son dossier avec ce code (« Exercices › J’ai reçu un exercice › Une feuille avec un code »), saisit les ' +
                 'opérations avec les numéros de la feuille, puis rend sa copie dans le devoir Google Classroom.',
               "Onglet « Copies » : choisissez l'exercice (son corrigé doit être saisi), puis importez les copies. Une copie " +
                 "d'énoncé papier est acceptée si son code est celui de l'exercice ; une copie sans code est acceptée et " +
@@ -846,7 +845,7 @@ export const GUIDE: PartieGuide[] = [
               'Corrigé PDF : écritures de chaque pièce, bouclement et états financiers, pour l’enseignant.',
               'Fichier entraînement et fichier évaluation : à distribuer comme un exercice ordinaire. Dans le journal, la pièce ' +
                 's’affiche au-dessus de la grille de saisie.',
-              'Les dossiers figurent aussi dans la liste des exercices de l’espace « Comptabilité », en entraînement.',
+              'Les dossiers figurent aussi dans la liste des exercices, en entraînement.',
             ],
           },
         ],

@@ -63,7 +63,7 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
   par le plugin `espaceStockage` de `vite.config.ts`). Écran seulement ; impression, PDF et projection du simulateur
   restent en clair (classe `.theme-clair`). Toute couleur passe par une variable (aucun `#fff` en dur hors pièces et
   documents à l'aspect papier). Contrastes WCAG AA vérifiés en clair et en sombre.
-- Design system : tailles `--t-12` à `--t-26` (et `--t-titre` pour le grand titre de l'accueil), espacements `--e-1`
+- Design system : tailles `--t-12` à `--t-26` (et `--t-titre` pour les titres de page), espacements `--e-1`
   à `--e-7`, rayons `--r-1` à `--r-4` (10, 12, 14, 16 px), `--r-etiquette` (6 px), `--r-5` (20 px, grandes cartes de
   la maquette), `--r-pilule` ; couleurs d'état `--c-succes`, `--c-erreur`, `--c-avert` ; classes `.message` (succes,
   erreur, avert, information), `.btn-petit`, `.btn-danger`. Écrire toute nouvelle taille, tout rayon et toute couleur
@@ -88,10 +88,17 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 
 ## Navigation
 
-- Espaces dans le bandeau (`BandeauRubriques.svelte`) : Accueil · Comptabilité (Mes dossiers, Exercices, Comme en entreprise,
-  Évaluation) · Facturation (Exercices, Mes documents, Évaluation ; module Facturation seulement, maquette
-  `onglet-facturation.html` validée le 30.11.2026) · Cours (Apprendre, Théorie), puis Guide et Espace enseignant. Pages de l'accueil par
-  `etat.pageAccueil`, historique du navigateur par `history.pushState` sans changer l'adresse.
+- Bandeau (`BandeauRubriques.svelte`, navigation simplifiée, maquette `navigation-simple.html` validée le 23.12.2026, qui
+  remplace les espaces Comptabilité et Facturation) : Accueil · Exercices · Cours (Apprendre, Théorie) · Évaluation, puis
+  Mes dossiers et Espace enseignant ; guide et apparence dans le pied (`PiedSite.svelte`), avec l'espace enseignant sous
+  860 px. Pages de l'accueil par `etat.pageAccueil`, historique du navigateur par `history.pushState` sans changer
+  l'adresse (anciennes rubriques lues par `rubriqueMemorisee`).
+- Accueil court : année, un exercice à commencer ou à reprendre, « Apprendre une notion », « J'ai reçu un exercice », blocs
+  d'exercices de l'année (chacun ouvre ses exercices, jamais la théorie), démonstration et Cycles du Léman en liens.
+- Exercices : une liste par année, premier bloc ouvert, « Comme en entreprise », « Facturation » et « Pour aller plus loin »
+  en blocs ; recherche sur toutes les années. Un clic ouvre la fenêtre de départ (`Fenetre.svelte`) : prénom, nom et classe
+  demandés une seule fois, rappelés ensuite avec « Modifier ». Un lien d'exercice ouvre cette fenêtre à l'arrivée.
+- Évaluation : seulement les évaluations reçues ou commencées. État des notions par chapitre dans le sommaire de la Théorie.
 - Liste des exercices, onglet « 1ère CFC » : quatre étapes numérotées dans l'ordre des cours (`src/data/etapes-cfc1.ts`,
   maquette `exercices-1cfc.html` validée le 01.12.2026), puis « Au programme » pour un exercice sans étape, puis
   « Pour aller plus loin » replié ; la recherche garde l'affichage par année.

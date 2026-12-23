@@ -8,9 +8,10 @@ const CODE_ESSAI = 'essai-e2e-4821';
 
 async function nouveauPapier(page: Page) {
   await page.goto('./');
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await page.getByRole('button', { name: /Énoncé sur papier/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Nouveau dossier, énoncé sur papier' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByRole('button', { name: "J'ai reçu un exercice" }).click();
+  await page.getByRole('button', { name: /Une feuille avec un code/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Énoncé sur papier' })).toBeVisible();
 }
 
 async function saisir(page: Page, libelle: string, debit: string, credit: string, montant: string) {

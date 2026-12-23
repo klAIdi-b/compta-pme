@@ -5,6 +5,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Navigation simplifiée (demande du 23.12.2026 : les élèves ne trouvaient pas les exercices sous « Comptabilité » ; maquette
+  `navigation-simple.html` validée le 23.12.2026) : Accueil, Exercices, Cours, Évaluation, Mes dossiers ; fenêtre de départ ;
+  accueil raccourci ; page Évaluation sans exercice d'entraînement. Faite sur `apercu`, tests d'écran adaptés avec l'accord
+  de l'enseignant ; à essayer sur `/apercu/`, puis fusion dans `main` sur son accord. Les consignes et feuilles déjà
+  distribuées citent encore « Comptabilité » : « J'ai reçu un exercice » est sur l'accueil, Exercices et Mes dossiers.
 - Apparence claire par défaut (décision de l'enseignant du 11.12.2026), « Comme l'appareil » et « Sombre » au choix,
   préférence existante gardée ; fusionnée dans `main` (PR 55). Renommage du dépôt en TaCompta écarté pour l'instant
   par l'enseignant (l'adresse du site changerait ; il faudrait une redirection depuis l'ancienne adresse).

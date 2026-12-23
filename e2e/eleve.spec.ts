@@ -3,13 +3,12 @@ import { expect, test } from '@playwright/test';
 
 async function commencer(page: import('@playwright/test').Page, recherche: string, titre: RegExp) {
   await page.goto('./');
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByLabel('Rechercher un exercice').fill(recherche);
+  await page.locator('#choisir-exercice').getByText(titre).first().click();
   await page.getByLabel('Prénom').fill('Léa');
   await page.getByLabel('Nom', { exact: true }).fill('Martin');
   await page.getByLabel('Classe').fill('2CFC1');
-  await page.getByLabel('Rechercher un exercice').fill(recherche);
-  await page.locator('#choisir-exercice').getByText(titre).first().click();
   await page.getByRole('button', { name: 'Commencer' }).click();
 }
 
@@ -56,9 +55,8 @@ test('un élève comptabilise, voit le retour et son avancement, puis reprend so
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'TaCompta' }).click();
   await expect(page.getByRole('heading', { name: 'Bon retour, Léa' })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Exercices' }).click();
-  // Blocs repliés par défaut (demande de l'enseignant du 01.12.2026) : on ouvre l'étape de l'exercice.
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
+  // Seul le premier bloc est ouvert (navigation simplifiée, 23.12.2026) : on ouvre l'étape de l'exercice.
   await page.locator('#choisir-exercice summary', { hasText: 'Cycle complet et bouclement' }).click();
   await expect(page.locator('#choisir-exercice').getByText(/En cours · 2 \/ 15/)).toBeVisible();
   await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Accueil' }).click();
@@ -102,13 +100,12 @@ test('la liste des comptes se manipule entièrement à la souris', async ({ page
 
 test('Échap ferme le récapitulatif des pièces et rend le focus au bouton', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
+  await page.getByLabel('Rechercher un exercice').fill('outils');
+  await page.locator('#choisir-exercice').getByText(/Outils & Cie/).first().click();
   await page.getByLabel('Prénom').fill('Léa');
   await page.getByLabel('Nom', { exact: true }).fill('Martin');
   await page.getByLabel('Classe').fill('2CFC1');
-  await page.getByLabel('Rechercher un exercice').fill('outils');
-  await page.locator('#choisir-exercice').getByText(/Outils & Cie/).first().click();
   await page.getByRole('button', { name: 'Commencer' }).click();
   const declencheur = page.locator('.avancement .declencheur');
   await declencheur.click();
@@ -252,16 +249,35 @@ test("l'élève modifie une écriture fausse : solution dès la 1re erreur, doub
 
 test("l'accueil sépare l'entraînement et l'évaluation", async ({ page }) => {
   await page.goto('./');
-  const rubriques = page.getByRole('navigation', { name: 'Rubriques' });
-  await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Comptabilité' }).click();
-  await rubriques.getByRole('button', { name: 'Évaluation' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Faire une évaluation' })).toBeVisible();
-  await expect(page.getByText("Aucune évaluation pour l'instant.")).toBeVisible();
-  await rubriques.getByRole('button', { name: 'Exercices' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Choisir un exercice' })).toBeVisible();
+  const espaces = page.getByRole('navigation', { name: 'Espaces' });
+  await espaces.getByRole('button', { name: 'Évaluation' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Évaluation' })).toBeVisible();
+  await expect(page.getByRole('button', { name: "Ouvrir le fichier de l'évaluation" })).toBeVisible();
+  await espaces.getByRole('button', { name: 'Exercices' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Exercices' })).toBeVisible();
   await page.getByLabel('Rechercher un exercice').fill('cycles');
   await page.locator('#choisir-exercice').getByText(/Cycles du Léman/).first().click();
-  await expect(page.locator('.choisi-texte')).toContainText('Cycles du Léman');
+  await expect(page.getByRole('dialog', { name: 'Cycles du Léman' })).toBeVisible();
+  await page.getByLabel('Prénom').fill('Léa');
+  await page.getByLabel('Nom', { exact: true }).fill('Martin');
+  await page.getByLabel('Classe').fill('1CFC1');
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await expect(page.getByRole('heading', { name: /Votre mission/ })).toBeVisible();
+  // Un exercice d'entraînement commencé n'apparaît jamais sur la page « Évaluation » (défaut corrigé le 23.12.2026).
+  await page.getByTitle("Retour à la page d'accueil").click();
+  await espaces.getByRole('button', { name: 'Évaluation' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Évaluation' })).toBeVisible();
+  await expect(page.locator('main').getByText('Cycles du Léman')).toHaveCount(0);
+  // Le nom n'est demandé qu'une fois : il est rappelé dans la fenêtre du prochain exercice.
+  await espaces.getByRole('button', { name: 'Exercices' }).click();
+  await page.locator('#choisir-exercice .exercice').first().click();
+  await expect(page.getByRole('dialog')).toContainText('Léa Martin, 1CFC1');
+  await expect(page.getByLabel('Prénom')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Modifier' }).click();
+  await expect(page.getByLabel('Prénom')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('#choisir-exercice .exercice').first()).toBeFocused();
 });
 
 test('journal : le verdict s’affiche sous la saisie et le bouton grisé dit pourquoi', async ({ page }) => {
@@ -381,8 +397,8 @@ test('téléphone : le menu se ferme avec Échap, rend le focus, et la liste des
   await expect(page.getByLabel('Rechercher un exercice')).toHaveCount(0);
   const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
   expect(hauteur).toBeLessThan(3600);
-  // Un élève qui a déjà commencé : « Tenir une comptabilité » ouvre « Mes dossiers », où son exercice l'attend.
-  await page.getByRole('button', { name: /Tenir une comptabilité/ }).click();
+  // Un élève qui a déjà commencé : « Mes dossiers », en haut, montre son exercice.
+  await page.getByRole('button', { name: 'Mes dossiers' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Mes dossiers' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ouvrir Cycles du Léman' })).toBeVisible();
   // Le bouton Retour du navigateur ramène à l'accueil.
