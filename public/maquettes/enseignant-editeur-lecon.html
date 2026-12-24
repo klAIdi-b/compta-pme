@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TaCompta · espace enseignant, éditeur et leçons (maquette à valider)</title>
+<style>
+/* Maquette cliquable et autonome : aucune requête extérieure (points 7 à 9 de l'audit du 24.12.2026). */
+@font-face { font-family: 'Geist'; font-weight: 100 900; font-display: swap; src: url('polices/geist-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; font-display: swap; src: url('polices/geist-mono-latin-wght-normal.woff2') format('woff2'); }
+:root {
+  --encre: #111014; --texte-2: #5e5966; --corps: #3f3a47; --page: #f5f2ec; --fond: #fff; --pastille: #eeeae2; --segments: #eae5dc;
+  --bordure: #8a8495; --filet: #ddd7cc; --sep: #e8e3da; --vert: #0b6e5f; --vert-pale: #d8f1ec; --jaune: #ffd84d; --succes: #237a3b; --erreur: #c0283a; --avert: #9a5800;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.5 'Geist', system-ui, sans-serif; color: var(--encre); background: var(--page); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--vert); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+h2 { font-size: 22px; letter-spacing: -.02em; line-height: 1.25; }
+.num { font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; }
+.bandeau-maquette { background: var(--jaune); font-size: 13px; padding: 6px 24px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.bandeau-maquette button { border: 1.5px solid var(--encre); background: transparent; border-radius: 99px; min-height: 28px; padding: 0 12px; }
+.bandeau-maquette button[aria-pressed=true] { background: var(--encre); color: #fff; }
+header { background: var(--fond); border-bottom: 1px solid var(--filet); padding: 10px 24px; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+.marque { font-weight: 700; font-size: 20px; border: 0; background: none; padding: 6px 0; letter-spacing: -.02em; }
+.marque i { display: inline-block; font-style: normal; background: var(--vert); color: #fff; border-radius: 6px; padding: 1px 9px; transform: rotate(-3deg); margin-left: 4px; letter-spacing: 0; }
+nav { display: flex; gap: 4px; }
+nav button, .lien-haut { border: 1.5px solid transparent; background: none; border-radius: 99px; min-height: 44px; padding: 0 16px; font-weight: 550; white-space: nowrap; }
+nav button:hover, .lien-haut:hover { background: var(--pastille); }
+nav button[aria-current=page], .lien-haut[aria-current=page] { background: var(--encre); color: #fff; }
+.droite { margin-left: auto; display: flex; gap: 4px; }
+main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+main:focus { outline: none; }
+.sous { color: var(--corps); font-size: 18px; margin-top: 10px; max-width: 60ch; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 99px; border: 1.5px solid var(--encre); background: var(--fond); font-weight: 600; }
+.btn-p { background: var(--encre); color: #fff; }
+.btn-g { min-height: 52px; padding: 0 28px; font-size: 17px; }
+.lien { border: 0; background: none; padding: 4px 0; font-weight: 600; text-decoration: underline; text-decoration-color: var(--vert); text-decoration-thickness: 2px; text-underline-offset: 4px; text-align: left; }
+
+.annees { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--segments); border-radius: 26px; padding: 4px; }
+.annees button { border: 0; background: none; border-radius: 99px; min-height: 44px; padding: 0 16px; font-weight: 550; }
+.annees button[aria-pressed=true] { background: var(--encre); color: #fff; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+main:focus { outline: none; }
+.pourquoi { border-left: 4px solid var(--vert); background: var(--vert-pale); padding: 12px 16px; border-radius: 0 12px 12px 0; font-size: 15px; }
+.tete { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+.tete h1 { font-size: 34px; }
+.sous { color: var(--corps); font-size: 17px; margin-top: 6px; max-width: 62ch; }
+.discret { color: var(--texte-2); font-size: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 99px; border: 1.5px solid var(--encre); background: var(--fond); font-weight: 600; text-decoration: none; color: inherit; }
+.btn-p { background: var(--encre); color: #fff; }
+.lien { border: 0; background: none; padding: 4px 0; min-height: 28px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--vert); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.carte { background: var(--fond); border: 1.5px solid var(--filet); border-radius: 20px; padding: 20px 24px; display: grid; gap: 14px; }
+.trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.trois .carte { align-content: space-between; }
+.menu { position: relative; }
+.menu > div { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; background: var(--fond); border: 1.5px solid var(--filet); border-radius: 16px; box-shadow: 0 12px 32px rgba(17,16,20,.14); padding: 8px; width: min(320px, calc(100vw - 32px)); display: grid; }
+.menu > div button { border: 0; background: none; text-align: left; border-radius: 10px; min-height: 44px; padding: 8px 12px; font-weight: 550; }
+.menu > div button:hover { background: var(--page); }
+.menu > div small { display: block; font-weight: 400; color: var(--texte-2); font-size: 13px; }
+.ex { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.ex + .ex { border-top: 1px solid var(--sep); padding-top: 14px; }
+.grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tout { grid-column: 1 / -1; }
+label.champ { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+input[type=text], select, textarea { font: inherit; font-weight: 400; min-height: 44px; border: 1.5px solid var(--bordure); border-radius: 10px; padding: 8px 12px; width: 100%; background: var(--fond); color: var(--encre); }
+label.case { display: flex; gap: 10px; align-items: center; min-height: 32px; } label.case input { width: 20px; height: 20px; flex: none; accent-color: var(--vert); }
+details.repli { background: var(--fond); border: 1.5px solid var(--filet); border-radius: 20px; }
+details.repli > summary { cursor: pointer; list-style: none; padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; font-weight: 600; font-size: 18px; border-radius: 20px; }
+summary::-webkit-details-marker { display: none; }
+details.repli > summary::after { content: '\203A'; margin-left: auto; font-size: 22px; line-height: 1; } details.repli[open] > summary::after { transform: rotate(90deg); }
+details.repli > summary span { font-weight: 400; font-size: 14px; color: var(--texte-2); }
+details.repli > div { padding: 4px 24px 22px; }
+.pas { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.pas a { display: flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--pastille); color: inherit; text-decoration: none; font-weight: 550; font-size: 15px; }
+.pas a:hover { background: var(--segments); }
+.collee { position: sticky; bottom: 0; z-index: 3; background: var(--fond); border: 1.5px solid var(--filet); border-radius: 20px 20px 0 0; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.vedette { background: var(--fond); border: 2px solid var(--encre); border-radius: 20px; box-shadow: 8px 8px 0 var(--encre); padding: 24px; display: grid; gap: 14px; }
+.sauts { display: grid; gap: 4px; margin: 0; padding-left: 22px; } .sauts a { color: inherit; text-decoration-color: var(--vert); text-underline-offset: 4px; display: inline-block; padding: 2px 0; }
+.lecon p { max-width: 68ch; color: var(--corps); }
+.lecon article { scroll-margin-top: 16px; display: grid; gap: 8px; } .lecon article + article { border-top: 1px solid var(--sep); padding-top: 16px; }
+h3 { font-size: 18px; }
+@media (max-width: 760px) {
+  header, .bandeau-maquette { padding-left: 14px; padding-right: 14px; } main { padding: 24px 14px 64px; }
+  .trois, .grille { grid-template-columns: minmax(0, 1fr); } .carte, .collee { padding-left: 16px; padding-right: 16px; } .menu > div { right: auto; left: 0; }
+  .annees button { padding: 0 13px; }
+}
+</style>
+</head>
+<body>
+<aside class="bandeau-maquette" aria-label="Écrans de la maquette"><b>Maquette à valider</b>
+  <button data-page="prof" aria-pressed="true">1. Espace enseignant</button><button data-page="editeur" aria-pressed="false">2. Éditeur d'exercice</button><button data-page="lecon" aria-pressed="false">3. Leçon</button></aside>
+<header><span class="marque">ta<i>COMPTA</i></span><span class="droite" id="droite"></span></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="dlg" aria-labelledby="dlg-t"><form method="dialog"><h2 id="dlg-t">Dans la maquette</h2><p id="dlg-p"></p><div class="actions"><button class="btn btn-p">Fermer</button></div></form></dialog>
+<script>
+const $ = (s) => document.querySelector(s);
+let onglet = 'Exercices', page = 'prof';
+const PLUS = [['Progression', 'Résultats de la classe au fil des exercices'], ['Simulateur', "Parties du jeu d'entreprise"], ['Relecture', 'Relire les exercices fournis'], ['Paramètres', "Code d'accès et réglages"]];
+const muet = (t) => `data-inerte="${t}"`;
+const onglets = () => `<div class="actions"><div class="annees" role="group" aria-label="Rubriques">${['Exercices', 'Copies', 'Ma classe'].map((o) => `<button data-onglet="${o}" aria-pressed="${o === onglet}">${o}</button>`).join('')}</div>
+  <div class="menu"><button class="btn" id="plus" aria-expanded="false" aria-controls="menu-plus">${PLUS.some((p) => p[0] === onglet) ? onglet : 'Plus'}</button><div id="menu-plus" hidden>${PLUS.map(([t, d]) => `<button data-onglet="${t}">${t}<small>${d}</small></button>`).join('')}</div></div></div>`;
+const EX = [['Cycles du Léman, premier trimestre (copie)', '1ère CFC · Entraînement · 15 opérations, corrigé complet'], ['Papeterie de l\u2019Arve, contrôle de mars', '2ème CFC · Évaluation · 12 opérations, corrigé 9 sur 12']];
+const corps = {
+  Exercices: () => `<div class="trois">
+      <section class="carte"><div><h2>Choisir un exercice prêt</h2><p class="discret">Exercices du logiciel et dossiers de pièces, avec leur corrigé.</p></div><button class="btn btn-p" ${muet("La liste des exercices et des dossiers de pièces s'ouvre, par année, avec pour chacun : Aperçu, Distribuer, Copier pour modifier, Variante d'évaluation, Documents PDF. L'onglet Dossiers actuel y est réuni.")}>Parcourir <span aria-hidden="true">→</span></button></section>
+      <section class="carte"><div><h2>Créer un exercice</h2><p class="discret">Page vide, à remplir dans l'éditeur.</p></div><button class="btn" data-page="editeur">Nouvel exercice</button></section>
+      <section class="carte"><div><h2>Importer</h2><p class="discret">Un exercice TaCompta, ou un énoncé PDF, Word ou texte.</p></div><button class="btn" ${muet('Une seule fenêtre de choix : le logiciel reconnaît le type de fichier.')}>Choisir un fichier</button></section></div>
+    <section class="carte"><div class="tete"><h2>Mes exercices</h2><button class="lien" ${muet('Sauvegarder tous mes exercices, ou restaurer une sauvegarde.')}>Sauvegarde</button></div>
+      ${EX.map(([t, d]) => `<div class="ex"><div><b>${t}</b><p class="discret">${d}</p></div><div class="actions"><button class="btn btn-p" ${muet("Le panneau Distribuer actuel s'ouvre : lien, code QR, fichier, papier.")}>Distribuer</button><button class="btn" data-page="editeur">Modifier</button><button class="lien" ${muet('Aperçu élève, version enseignant, export pour les élèves, supprimer.')} aria-label="Autres actions pour ${t}">Autres actions</button></div></div>`).join('')}</section>`,
+  Copies: () => `<section class="carte"><div><h2>Corriger des copies</h2><p class="discret">Choisissez d'abord les fichiers reçus dans Classroom : le logiciel reconnaît l'exercice. Les boutons d'export apparaissent ensuite.</p></div><div class="actions"><button class="btn btn-p" ${muet("Les copies s'ouvrent, la synthèse s'affiche, avec les exports : résultats, copies corrigées, un PDF par élève, retour aux élèves.")}>Importer des copies</button></div></section>`,
+  'Ma classe': () => `<section class="carte"><h2>Ma classe</h2><p>Écran actuel inchangé.</p></section>`,
+};
+const VUES = {
+  prof: () => `<p class="pourquoi"><b>Ce qui change.</b> Huit onglets deviennent trois, dans l'ordre du travail : préparer, corriger, suivre. « Dossiers » rejoint « Exercices ». Le reste passe sous « Plus ». Aucun bouton grisé avant un choix. Aucune fonction n'est supprimée.</p>
+    <div class="tete"><h1>${onglet}</h1>${onglets()}</div>${(corps[onglet] || (() => `<section class="carte"><h2>${onglet}</h2><p>Écran actuel inchangé.</p></section>`))()}`,
+  editeur: () => `<p class="pourquoi"><b>Ce qui change.</b> L'essentiel reste visible : informations, bilan d'ouverture, opérations. Les réglages rares sont repliés, avec leur valeur écrite à côté du titre. Un bloc replié qui contient une erreur s'ouvre tout seul. Les actions restent en bas de l'écran.</p>
+    <div class="tete"><div><h1>Modifier l'exercice</h1><p class="sous">Papeterie de l'Arve, contrôle de mars</p></div></div>
+    <nav aria-label="Parties de l'exercice"><ul class="pas">${[['e-info', 'Informations'], ['e-bilan', "Bilan d'ouverture"], ['e-ops', 'Opérations et corrigé'], ['e-plus', 'Réglages']].map(([a, b]) => `<li><a href="#${a}">${b}</a></li>`).join('')}</ul></nav>
+    <section class="carte" id="e-info"><h2>Informations</h2><div class="grille">
+      <label class="champ tout">Titre de l'exercice<input type="text" value="Papeterie de l'Arve, contrôle de mars"></label>
+      <label class="champ">Raison sociale<input type="text" value="Papeterie de l'Arve"></label>
+      <label class="champ">Mode<select><option>Entraînement (retour immédiat)</option><option>Évaluation formative</option><option selected>Évaluation (aucun retour)</option></select></label>
+      <label class="champ">Comptes et fonctions<select><option>1ère CFC</option><option selected>2ème CFC</option><option>Maturité professionnelle</option></select></label>
+      <label class="champ">Période<input type="text" value="01.03.2026 au 31.03.2026"></label>
+      <label class="champ tout">Situation de départ, affichée à l'élève<textarea rows="3">Vous tenez la comptabilité d'une papeterie de quartier.</textarea></label></div></section>
+    <section class="carte" id="e-bilan"><h2>Bilan d'ouverture</h2><p class="discret">Tableau actuel inchangé.</p></section>
+    <section class="carte" id="e-ops"><h2>Opérations et corrigé</h2><p class="discret">Chaque opération porte son corrigé juste en dessous : plus besoin de descendre à une autre partie de la page.</p>
+      <div class="ex"><div><b><span class="num">1</span> · Texte de l'opération</b><p class="discret">Corrigé saisi</p></div><button class="btn" ${muet("L'opération s'ouvre : texte, date, points et écriture du corrigé.")}>Modifier</button></div>
+      <div class="ex"><div><b><span class="num">2</span> · Texte de l'opération</b><p class="discret" style="color:var(--avert)">Corrigé à saisir</p></div><button class="btn" ${muet("L'opération s'ouvre : texte, date, points et écriture du corrigé.")}>Modifier</button></div>
+      <div><button class="btn" ${muet('Une nouvelle opération vide est ajoutée à la fin.')}>Ajouter une opération</button></div></section>
+    <div id="e-plus" style="display:grid;gap:12px"><h2>Réglages facultatifs</h2>
+      <details class="repli"><summary>Classement et présentation <span>Niveau 2, trois sujets</span></summary><div class="grille"><label class="champ">Niveau de difficulté<select><option>Niveau 2</option></select></label><label class="champ">Code pour l'énoncé papier<input type="text" placeholder="Code proposé par le logiciel"></label><label class="champ tout">Sujets traités (un par ligne)<textarea rows="2"></textarea></label><label class="champ tout">Introduction de l'énoncé<textarea rows="2"></textarea></label></div></details>
+      <details class="repli"><summary>Journal et comptes <span>Saisie rapide permise, SÀN / SPB, TVA au net</span></summary><div class="grille"><label class="case"><input type="checkbox" checked>Saisie rapide permise</label><label class="case"><input type="checkbox" checked>Modèles d'écritures permis</label><label class="champ">Comptes en T<select><option>SÀN / SPB</option><option>SI / SF</option></select></label><label class="champ">Comptabilisation de la TVA<select><option>Au net</option><option>Au brut</option></select></label></div></details>
+      <details class="repli"><summary>Bouclement <span>Par le compte 9000, non noté</span></summary><div class="grille"><label class="champ">Méthode<select><option>Écritures par le compte 9000</option><option>Intégration à la réouverture</option></select></label><label class="case"><input type="checkbox">Corriger et noter les écritures de bouclement</label></div></details>
+      <details class="repli"><summary>Fiches de l'élève <span>Aucune</span></summary><div class="grille">${["Bilan d'ouverture", 'Marge brute', 'Décompte de salaire', 'Formulaire officiel de décompte TVA', 'Échelle des prix', 'Seuil de rentabilité'].map((f) => `<label class="case"><input type="checkbox">${f}</label>`).join('')}</div></details>
+      <details class="repli"><summary>Plan comptable de l'exercice <span>Comptes du niveau</span></summary><div><p class="discret">Partie « Comptes de l'exercice » actuelle.</p></div></details></div>
+    <div class="collee"><span class="discret">Enregistré dans ce navigateur · 1 corrigé à saisir</span><div class="actions"><button class="btn" ${muet("L'exercice s'ouvre comme pour un élève.")}>Aperçu</button><button class="btn btn-p" ${muet('Le panneau Distribuer actuel s\u2019ouvre.')}>Distribuer</button></div></div>`,
+  lecon: () => `<p class="pourquoi"><b>Ce qui change.</b> La série de questions se lance dès le haut de la page, pour l'élève qui connaît déjà la notion. Le plan de la leçon mène à chaque partie. Le contenu des leçons ne change pas.</p>
+    <div><h1>Le bilan : actif ou passif</h1><p class="sous">Classer chaque compte à l'actif ou au passif et reconnaître les quatre variations du bilan.</p></div>
+    <section class="vedette"><div><h2>Vous connaissez déjà cette notion ?</h2><p class="discret">Répondez tout de suite à 10 questions. Il faut 8 points sur 10 pour la réussir.</p></div>
+      <div class="actions"><button class="btn btn-p" ${muet('La série de 10 questions commence.')}>Commencer la série <span aria-hidden="true">→</span></button><button class="btn" ${muet("Trois questions avec une aide qui diminue : fonction actuelle, proposée quand le module la prévoit.")}>M'entraîner avec aide</button><button class="lien" ${muet('Projection actuelle, réservée à la classe.')}>Projeter une question</button></div></section>
+    <section class="carte lecon"><h2>Sinon, lisez la leçon</h2><nav aria-label="Plan de la leçon"><ol class="sauts"><li><a href="#p1">À quoi sert la comptabilité ?</a></li><li><a href="#p2">Le bilan : une photo à une date précise</a></li><li><a href="#p3">Actif et passif : deux regards sur le même argent</a></li><li><a href="#p4">Ranger l'actif : ce qui tourne et ce qui reste</a></li><li><a href="#p5">Ranger le passif : l'argent des autres et l'argent du propriétaire</a></li><li><a href="#p6">La fortune nette, et le découvert</a></li><li><a href="#p7">Chaque opération fait bouger le bilan, sans jamais le déséquilibrer</a></li></ol></nav><article id="p1"><h3>1. À quoi sert la comptabilité ?</h3><p>Imaginez un commerce sans aucune trace écrite. Le soir, la patronne ne saurait pas combien elle a vendu, ce qu'elle doit à ses fournisseurs, ni si elle a de quoi payer le loyer à la fin du mois. La comptabilité est la mémoire chiffrée de l'entreprise : tout ce qui se compte en francs y est noté, dans l'ordre, pièce après pièce.</p></article><article id="p2"><h3>2. Le bilan : une photo à une date précise</h3><p>Commencez par vous. Léa, apprentie, possède un scooter, un ordinateur et un peu d'argent sur son compte. Elle a aussi une dette : ses parents lui ont avancé de l'argent pour le scooter.</p></article><article id="p3"><h3>3. Actif et passif : deux regards sur le même argent</h3><p>La colonne de gauche s'appelle l'actif : elle dit à quoi l'argent a servi. On parle des emplois. La colonne de droite s'appelle le passif : elle dit d'où l'argent vient. On parle des sources.</p></article><article id="p4"><h3>4. Ranger l'actif : ce qui tourne et ce qui reste</h3><p>On ne présente pas les postes en vrac : on les range en groupes, appelés masses. L'actif en compte deux.</p></article><article id="p5"><h3>5. Ranger le passif : l'argent des autres et l'argent du propriétaire</h3><p>Le passif compte trois masses. Les deux premières sont l'argent des autres, qu'il faudra rendre : ce sont les capitaux étrangers, autrement dit les dettes.</p></article><article id="p6"><h3>6. La fortune nette, et le découvert</h3><p>Le capital n'est pas un chiffre que l'on choisit : il se calcule. C'est ce qui resterait au propriétaire s'il vendait tout et remboursait toutes ses dettes. On l'appelle aussi la fortune nette.</p></article><article id="p7"><h3>7. Chaque opération fait bouger le bilan, sans jamais le déséquilibrer</h3><p>Le bilan n'est pas figé : chaque achat, chaque paiement le modifie. Mais une opération touche toujours au moins deux postes, et l'égalité tient toujours.</p></article></section>
+    <div class="collee"><span class="discret">Leçon terminée ?</span><button class="btn btn-p" ${muet('La série de 10 questions commence.')}>Commencer la série <span aria-hidden="true">→</span></button></div>`,
+};
+function afficher(focus) {
+  $('#main').innerHTML = VUES[page]();
+  $('#droite').innerHTML = page === 'lecon' ? '' : '<span class="btn" style="border:0;background:var(--vert-pale)">Espace enseignant</span>';
+  document.querySelectorAll('.bandeau-maquette [data-page]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.page === page));
+  if (focus) { $('#main').focus({ preventScroll: true }); scrollTo(0, 0); }
+}
+const fermerPlus = () => { const m = $('#menu-plus'); if (m && !m.hidden) { m.hidden = true; $('#plus').setAttribute('aria-expanded', 'false'); return true; } return false; };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && b.id === 'plus') { const m = $('#menu-plus'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); return; }
+  fermerPlus(); if (!b) return;
+  if (b.dataset.onglet) { onglet = b.dataset.onglet; afficher(true); }
+  else if (b.dataset.page) { page = b.dataset.page; afficher(true); }
+  else if (b.dataset.inerte) { $('#dlg-p').textContent = b.dataset.inerte; $('#dlg').showModal(); }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fermerPlus()) $('#plus').focus(); });
+afficher(false);
+</script>
+</body>
+</html>

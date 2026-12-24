@@ -239,6 +239,8 @@ main:focus { outline: none; }
 .montant { text-align: right; white-space: nowrap; }
 .negatif { color: var(--c-negatif); }
 .discret { color: var(--c-texte-2); }
+/* Un texte réservé aux lecteurs d'écran reste dans sa cellule : sinon il élargit la page sur téléphone. */
+th:has(> .sr-only) { position: relative; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 h1, h2 { text-wrap: balance; }
@@ -311,6 +313,9 @@ tr.total td { font-weight: var(--graisse-fort); border-top: 1px solid var(--c-te
   table.empile tr.zebre { background: var(--c-zebra); }
   table.empile td { display: block; padding: 0; border: 0; background: none !important; min-width: 0; font-size: var(--t-14); }
   table.empile td.large { grid-column: 1 / -1; order: -1; font-weight: var(--graisse-moyen); }
+  table.empile td.pleine { grid-column: 1 / -1; }
+  table.empile td .champ { width: 100%; max-width: 100%; }
+  table.empile td:empty { display: none; }
   table.empile td[data-etiquette]::before { content: attr(data-etiquette); display: block; font-size: var(--t-12); color: var(--c-texte-2); font-weight: 400; }
   table.empile tr.total { border-top: 1px solid var(--c-texte); border-bottom: 3px double var(--c-texte); }
 }

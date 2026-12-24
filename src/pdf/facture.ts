@@ -3,6 +3,7 @@
 // de la QR-facture (récépissé de 62 mm et section paiement, 105 mm de haut, code QR de 46 mm avec la croix suisse).
 // Police Helvetica. Bibliothèques chargées au moment de l'export.
 
+import { avecSignesPdf } from './signes';
 import { contenuQr, ibanGroupe, type DonneesQr } from '../engine/qr-facture';
 import { formatMontant as m } from '../engine/money';
 
@@ -35,13 +36,13 @@ const MM_QR = 46;
 
 export async function pdfFacture(f: FactureImprimable): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const doc = avecSignesPdf(new jsPDF({ unit: 'mm', format: 'a4' }));
   doc.setFont('helvetica', 'normal');
   const g = 20;
   const d = 190;
 
   // En-tête
-  doc.setFontSize(12).setFont('helvetica', 'bold').setTextColor(31, 78, 120);
+  doc.setFontSize(12).setFont('helvetica', 'bold').setTextColor(15, 76, 67);
   doc.text(f.emetteur[0] ?? '', g, 20);
   doc.setFontSize(9).setFont('helvetica', 'normal').setTextColor(27, 36, 48);
   f.emetteur.slice(1).forEach((l, i) => doc.text(l, g, 25 + i * 4.2));

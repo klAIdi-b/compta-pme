@@ -2,7 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { exercicesDemo } from '../src/data/demos';
 import { attendusBilanOuverture, bilanOuverture, bilanOuvertureTermine } from '../src/engine/fiches-cfc';
-import { fonctionsExercice } from '../src/engine/exercice';
+import { creerDossier, fonctionsExercice } from '../src/engine/exercice';
+import { champsComparer, champsPreparer } from '../src/engine/budget';
+import type { ChampAttendu } from '../src/engine/champs';
+import { attenduLisible } from '../src/engine/facturation';
+import { champsDebiteurs } from '../src/engine/documents-vente';
+import { operationsPubliques } from '../src/engine/variante';
+import { plan } from '../src/data/plan';
+import { exerciceFini } from '../src/ui/avancement';
+import type { Session } from '../src/ui/etat.svelte';
 import { bilanSeulement, etapesParcours } from '../src/ui/parcours';
 import { anneeDe, exerciceSuivant, groupesDe } from '../src/ui/liste-exercices';
 
@@ -61,5 +69,41 @@ describe('exercice suivant', () => {
   it('chaque exercice d’entraînement figure une seule fois dans la liste de son année', () => {
     for (const e of exercicesDemo.filter((x) => x.mode === 'entrainement'))
       expect(groupesDe(anneeDe(e)).flatMap((g) => g.exercices).filter((x) => x.id === e.id), e.id).toHaveLength(1);
+  });
+});
+
+describe('fiches seules terminées (facturation, budget)', () => {
+  const session = (id: string, fiches: Record<string, unknown>) =>
+    ({ exercice: ex(id), dossier: creerDossier(ex(id), plan), suivi: {}, archives: [], role: 'eleve', fiches, eleve: { prenom: '', nom: '', classe: '' } }) as unknown as Session;
+  const remplir = (champs: () => ChampAttendu[], saisie: Record<string, string>) => {
+    // Certains champs dépendent des réponses précédentes (rappels) : on remplit jusqu'à ce que rien ne change.
+    for (let i = 0; i < 4; i++) for (const c of champs()) saisie[c.cle] = c.type === 'choix' ? String(c.attendu) : attenduLisible(c);
+    return saisie;
+  };
+  it('budget : terminé quand tout est juste, plus dès qu’une réponse change', () => {
+    const id = 'budget-cfc2-cycles-du-leman-journee';
+    const d = ex(id).parametres.budget!;
+    const budget = { preparer: remplir(() => champsPreparer(d), {}), comparer: remplir(() => champsComparer(d), {}) };
+    expect(exerciceFini(session(id, { budget }))).toBe(true);
+    expect(exerciceFini(session(id, { budget: { ...budget, comparer: {} } }))).toBe(false);
+    expect(exerciceFini(session(id, {}))).toBe(false);
+  });
+  it('débiteurs : terminé quand tout est juste', () => {
+    const id = 'facturation-cfc2-animalerie-du-rhone-debiteurs';
+    const mod = ex(id).parametres.facturation!.module!;
+    const controle: Record<string, string> = {};
+    remplir(() => champsDebiteurs(mod.fichiers, mod.debiteurs!, controle), controle);
+    expect(exerciceFini(session(id, { facturation: { factures: {}, paiements: {}, controle } }))).toBe(true);
+    expect(exerciceFini(session(id, { facturation: { factures: {}, paiements: {}, controle: {} } }))).toBe(false);
+  });
+});
+
+describe('évaluation notée : opérations dont le corrigé est public', () => {
+  it('signalées pour une copie, plus une fois réécrites', () => {
+    const copie = structuredClone(ex('demo-cfc1-cycles-du-leman'));
+    const toutes = operationsPubliques(copie, exercicesDemo);
+    expect(toutes.length).toBeGreaterThan(10);
+    copie.operations[0]!.texte = 'Achat à crédit de dix casques chez un nouveau fournisseur, 731.00.';
+    expect(operationsPubliques(copie, exercicesDemo)).not.toContain(copie.operations[0]!.numero);
   });
 });

@@ -107,7 +107,8 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
   (grand livre, clôture, dossiers, cours, apparence ; `prefs.menuPlus`), « Étape suivante » (`parcours.ts`) ; rubriques
   activées seulement ; une seule tâche à la fois. Pas de parcours pour le simulateur. Exercice qui ne touche que des comptes
   de bilan (`bilanSeulement`) : ni compte de résultat ni bouclement dans les étapes.
-- Fin d'exercice (`exerciceFini`, `FinExercice.svelte`) : « Exercice terminé » sur la mission, avec « Exercice suivant »
+- Fin d'exercice (`exerciceFini`, `FinExercice.svelte`) : « Exercice terminé » sur la mission (et, sans journal, sous la fiche,
+  la facturation ou le budget quand tout est juste, en entraînement seulement), avec « Exercice suivant »
   (`src/ui/liste-exercices.ts`) et « Exporter ma copie » ; en évaluation notée, « Saisie terminée » et l'export seulement.
   Fiche « Bilan d'ouverture » avec journal : la mission ouvre d'abord la fiche.
 - Barre latérale repliable en icônes (« Replier le menu », préférence `prefs.menu` lue par `lireMenu`, `src/ui/disposition.ts`) :
@@ -148,7 +149,8 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - WCAG AA, testé avec axe ; lisible au projecteur, sur ordinateur, tablette et téléphone.
 - Sous 900 px : menu repliable (fermé = `visibility: hidden`, Échap, focus rendu, contenu `inert`). Sous 820 px :
   grille de saisie empilée. Sous 700 px : écritures, balance et grand livre en fiches (`table.empile`), bilan et
-  compte de résultat en une colonne.
+  compte de résultat en une colonne ; fiches à remplir et listes de l'enseignant aussi en `table.empile` (`td.pleine` = toute la
+  largeur) : aucun champ ne doit être atteint en défilant de côté.
 - Cibles : 24 px au moins partout, 44 px avec `pointer: coarse` ; cases et boutons radio 20 px.
 - Dialogues du logiciel (`dialogue.demander`, `dialogue.informer`) ; action qui efface = bouton rouge nommé, focus sur
   « Annuler ».

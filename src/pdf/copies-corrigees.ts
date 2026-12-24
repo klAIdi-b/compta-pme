@@ -2,6 +2,7 @@
 // résultat de chaque opération et, pour les opérations fausses, les écritures de l'élève à côté du corrigé.
 // Les bibliothèques sont chargées uniquement au moment de l'export.
 
+import { avecSignesPdf } from './signes';
 import type { Exercice } from '../engine/exercice';
 import { etiquetteNiveau } from '../engine/exercice';
 import type { LigneEcriture } from '../engine/dossier';
@@ -12,8 +13,8 @@ import { formatMontant as m } from '../engine/money';
 import type { Copie } from '../io/fichiers';
 import { marqueADroite } from './marque';
 
-const BLEU: [number, number, number] = [31, 78, 120];
-const GRIS: [number, number, number] = [238, 242, 246];
+const TEINTE: [number, number, number] = [15, 76, 67];
+const GRIS: [number, number, number] = [238, 234, 226];
 const ORANGE: [number, number, number] = [179, 74, 18];
 
 export interface CopieCorrigee {
@@ -38,16 +39,16 @@ export async function genererPdfCopiesCorrigees(
   const avecCorrige = options.corrige ?? true;
   const { jsPDF } = await import('jspdf');
   const { autoTable } = await import('jspdf-autotable');
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const doc = avecSignesPdf(new jsPDF({ unit: 'mm', format: 'a4' }));
   const marge = 15;
   const styles = { font: 'helvetica', fontSize: 8.5, cellPadding: 1.4, textColor: 20 };
-  const entete = { fillColor: BLEU, textColor: 255, fontStyle: 'bold' as const };
+  const entete = { fillColor: TEINTE, textColor: 255, fontStyle: 'bold' as const };
   const texteOp = (p: string) =>
     p === PIECE_BOUCLEMENT ? 'Écritures de bouclement' : (ex.operations.find((o) => o.numero === p)?.texte ?? '');
 
   // Page 1 : résultats de la classe.
   if (avecClasse) {
-  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...BLEU).text('Copies corrigées', marge, marge + 6);
+  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...TEINTE).text('Copies corrigées', marge, marge + 6);
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(60).text(`${ex.titre} · ${etiquetteNiveau(ex)}`, marge, marge + 13);
   const moyenne = copies.length ? copies.reduce((s, c) => s + c.correction.note, 0) / copies.length : 0;
   doc.text(`${copies.length} copie${copies.length > 1 ? 's' : ''} · moyenne ${moyenne.toFixed(2)}`, marge, marge + 19);
@@ -76,7 +77,7 @@ export async function genererPdfCopiesCorrigees(
       lignes.length
         ? lignes.map((l) => [l.debit ? `D ${cpt(l.debit)}` : '', l.credit ? `C ${cpt(l.credit)}` : '', m(l.montant)].filter(Boolean).join(' · ')).join('\n')
         : 'Aucune écriture';
-    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...BLEU);
+    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...TEINTE);
     doc.text(`${c.copie.eleve.nom} ${c.copie.eleve.prenom} · ${c.copie.eleve.classe}`, marge, marge + 6);
     doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(20);
     doc.text(`Points : ${fmt(c.correction.points)} / ${fmt(c.correction.max)} · Note : ${c.correction.note.toFixed(1)}`, marge, marge + 13);

@@ -90,4 +90,9 @@
   .tableau td { border-bottom: none; padding: 4px 8px; vertical-align: top; }
   .faux { font-size: var(--t-12); color: var(--c-erreur); font-weight: bold; text-align: right; }
   .note { margin-top: 0; }
+  @media (max-width: 700px) {
+    .donnees, .tableau { min-width: 0; width: calc(100% - 28px); }
+    .tableau tr { display: block; padding: 6px 0; }
+    .tableau td { display: block; width: auto !important; }
+  }
 </style>

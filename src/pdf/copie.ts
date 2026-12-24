@@ -2,6 +2,7 @@
 // Pied de page : nom du document et numéro de page. Police Helvetica (Arial n'est pas intégrable).
 // Les bibliothèques sont chargées uniquement au moment de l'export.
 
+import { avecSignesPdf } from './signes';
 import type { Dossier } from '../engine/dossier';
 import type { Exercice } from '../engine/exercice';
 import { etiquetteNiveau, LIBELLES_MODE } from '../engine/exercice';
@@ -18,8 +19,8 @@ interface Eleve {
   classe: string;
 }
 
-const BLEU: [number, number, number] = [31, 78, 120];
-const ZEBRE: [number, number, number] = [241, 246, 251];
+const TEINTE: [number, number, number] = [15, 76, 67];
+const ZEBRE: [number, number, number] = [245, 242, 236];
 
 /** Lignes d'un état en forme de compte : [intitulé, montant, sous-total]. */
 export function lignesEtat(groupes: Groupe[], numeros: Map<string, string>): string[][] {
@@ -43,11 +44,11 @@ export function cote(a: string[][], b: string[][]): string[][] {
 export async function genererPdfCopie(eleve: Eleve, ex: Exercice, d: Dossier, nomDocument: string): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
   const { autoTable } = await import('jspdf-autotable');
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const doc = avecSignesPdf(new jsPDF({ unit: 'mm', format: 'a4' }));
   const marge = 15;
   const intitules = new Map(d.plan.map((c) => [c.numero, c.intitule]));
   const styles = { font: 'helvetica', fontSize: 8.5, cellPadding: 1.4, textColor: 20 };
-  const entete = { fillColor: BLEU, textColor: 255, fontStyle: 'bold' as const };
+  const entete = { fillColor: TEINTE, textColor: 255, fontStyle: 'bold' as const };
   let y = marge;
 
   const titre = (t: string) => {
@@ -55,7 +56,7 @@ export async function genererPdfCopie(eleve: Eleve, ex: Exercice, d: Dossier, no
       doc.addPage();
       y = marge;
     }
-    doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...BLEU).text(t, marge, y + 5);
+    doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...TEINTE).text(t, marge, y + 5);
     y += 9;
   };
   const suite = () => {
@@ -63,7 +64,7 @@ export async function genererPdfCopie(eleve: Eleve, ex: Exercice, d: Dossier, no
   };
 
   // En-tête
-  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...BLEU).text(ex.titre, marge, y + 6);
+  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...TEINTE).text(ex.titre, marge, y + 6);
   y += 12;
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(20);
   const infos = [
@@ -119,7 +120,7 @@ export async function genererPdfCopie(eleve: Eleve, ex: Exercice, d: Dossier, no
     foot: [['', 'Totaux', m(b.totalDebit), m(b.totalCredit), m(b.totalSoldesDebiteurs), m(b.totalSoldesCrediteurs)]],
     styles,
     headStyles: entete,
-    footStyles: { fillColor: [214, 228, 240], textColor: 20, fontStyle: 'bold', halign: 'right' },
+    footStyles: { fillColor: [216, 241, 236], textColor: 20, fontStyle: 'bold', halign: 'right' },
     alternateRowStyles: { fillColor: ZEBRE },
     columnStyles: { 0: { cellWidth: 15 }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
   });
@@ -136,7 +137,7 @@ export async function genererPdfCopie(eleve: Eleve, ex: Exercice, d: Dossier, no
       foot: [['Total', '', totalG, 'Total', '', totalD]],
       styles: { ...styles, fontSize: 8 },
       headStyles: entete,
-      footStyles: { fillColor: [214, 228, 240], textColor: 20, fontStyle: 'bold' },
+      footStyles: { fillColor: [216, 241, 236], textColor: 20, fontStyle: 'bold' },
       columnStyles: {
         1: { halign: 'right', cellWidth: 20 },
         2: { halign: 'right', cellWidth: 22 },
@@ -147,7 +148,7 @@ export async function genererPdfCopie(eleve: Eleve, ex: Exercice, d: Dossier, no
         const v = String(h.cell.raw ?? '');
         if (h.section === 'body' && (h.column.index === 0 || h.column.index === 3) && v && !v.startsWith(' ') && !/^\d/.test(v)) {
           h.cell.styles.fontStyle = 'bold';
-          h.cell.styles.textColor = BLEU;
+          h.cell.styles.textColor = TEINTE;
         }
         if (h.section === 'foot' && (h.column.index === 2 || h.column.index === 5)) h.cell.styles.halign = 'right';
       },

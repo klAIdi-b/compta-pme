@@ -203,3 +203,12 @@ export function operationsAReecrire(ex: Pick<Exercice, 'operations'>, n = 3): st
 export function operationsNonReecrites(ex: Pick<Exercice, 'operations' | 'aReecrire'>): string[] {
   return (ex.aReecrire ?? []).filter((r) => ex.operations.find((o) => o.numero === r.numero)?.texte.trim() === r.texte.trim()).map((r) => r.numero);
 }
+
+/**
+ * Numéros des opérations dont le texte est celui d'un exercice fourni avec le logiciel : leur corrigé est public, donc
+ * inutilisable pour une note (audit du 24.12.2026). Les textes très courts sont ignorés, ils peuvent coïncider.
+ */
+export function operationsPubliques(ex: Pick<Exercice, 'operations'>, catalogue: Pick<Exercice, 'operations'>[]): string[] {
+  const publics = new Set(catalogue.flatMap((c) => c.operations.map((o) => o.texte.trim())).filter((t) => t.length >= 25));
+  return ex.operations.filter((o) => publics.has(o.texte.trim())).map((o) => o.numero);
+}

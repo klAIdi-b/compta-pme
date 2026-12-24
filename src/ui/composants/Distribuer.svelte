@@ -9,8 +9,9 @@
   import { untrack } from 'svelte';
   import type { Exercice, Mode } from '../../engine/exercice';
   import { controlerExercice, LIBELLES_MODE } from '../../engine/exercice';
-  import { operationsNonReecrites } from '../../engine/variante';
+  import { operationsNonReecrites, operationsPubliques } from '../../engine/variante';
   import { plan } from '../../data/plan';
+  import { exercicesDemo } from '../../data/demos';
   import { EXT_EXERCICE, exporterExercice, nomFichier } from '../../io/fichiers';
   import { lienExercice, tailleQr } from '../../io/lien-exercice';
   import { telecharger, telechargerBlob } from '../fichiers-navigateur';
@@ -23,6 +24,7 @@
   const aDistribuer = $derived<Exercice>({ ...ex, mode });
   const erreurs = $derived(controlerExercice(aDistribuer, plan).erreurs);
   const nonReecrites = $derived(operationsNonReecrites(ex));
+  const publiques = $derived(mode === 'evaluation' ? operationsPubliques(ex, exercicesDemo) : []);
   const base = `${location.origin}${location.pathname.replace(/index\.html$/, '')}`;
 
   let lien = $state('');
@@ -124,6 +126,12 @@
     {:else}
       {#if nonReecrites.length}
         <p class="message avert">Variante : les opérations {nonReecrites.join(', ')} ont encore le texte de l'exercice public. Un élève qui le connaît retrouvera le corrigé.</p>
+      {:else if publiques.length}
+        <p class="message avert" role="status">
+          {publiques.length === ex.operations.length ? 'Toutes les opérations viennent' : `${publiques.length} opération${publiques.length > 1 ? 's' : ''} sur ${ex.operations.length} ${publiques.length > 1 ? 'viennent' : 'vient'}`}
+          d'un exercice fourni avec le logiciel : leur corrigé est public, un élève peut le retrouver. Pour une note, réécrivez-les
+          dans l'éditeur ; sinon, choisissez « {LIBELLES_MODE.formative} ».
+        </p>
       {/if}
       <div class="options">
         <div class="option">

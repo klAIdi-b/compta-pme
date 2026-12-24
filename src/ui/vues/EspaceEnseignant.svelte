@@ -276,7 +276,7 @@
           {#if enseignant.exercices.length === 0}
             <p class="vide">Aucun exercice pour l'instant. Créez-en un ou partez de l'exemple.</p>
           {:else}
-            <table>
+            <table class="empile liste-exercices" style:--colonnes={2}>
               <thead>
                 <tr>
                   <th>Titre</th>
@@ -291,16 +291,16 @@
                 {#each enseignant.exercices as ex, i (ex.id)}
                   {@const ctrl = controlerExercice(ex, plan)}
                   <tr class:zebre={i % 2 === 1}>
-                    <td>
+                    <td class="large">
                       <b>{ex.titre || 'Sans titre'}</b><br />
                       <span class="discret petit">{ex.raisonSociale}</span>
                       {#if ctrl.erreurs.length}<br /><span class="a-corriger">À compléter</span>{/if}
                     </td>
-                    <td>{etiquetteNiveau(ex)}</td>
-                    <td>{LIBELLES_MODE[ex.mode]}</td>
-                    <td class="num">{ex.operations.length}</td>
-                    <td class="num">{ex.corrige?.length ?? 0} / {ex.operations.length}</td>
-                    <td class="actions">
+                    <td data-etiquette="Niveau">{etiquetteNiveau(ex)}</td>
+                    <td data-etiquette="Mode">{LIBELLES_MODE[ex.mode]}</td>
+                    <td class="num" data-etiquette="Opérations">{ex.operations.length}</td>
+                    <td class="num" data-etiquette="Corrigé">{ex.corrige?.length ?? 0} / {ex.operations.length}</td>
+                    <td class="actions pleine">
                       <button class="btn-lien" onclick={() => (enseignant.edition = ex.id)}>Modifier</button>
                       <button class="btn-lien" onclick={() => apercu(ex)}>Aperçu</button>
                       <button class="btn-lien" onclick={() => { enseignant.distribuer = ex.id; window.scrollTo(0, 0); }}>Distribuer</button>
@@ -368,6 +368,7 @@
   .etroit { max-width: 460px; }
   .actions { text-align: right; margin-top: 12px; display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
   td.actions { margin: 0; }
+  @media (max-width: 700px) { .liste-exercices td.actions { display: flex; justify-content: flex-start; } }
   .barre { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
   .modele { width: 360px; max-width: 100%; }
   .petit { font-size: var(--t-12); }

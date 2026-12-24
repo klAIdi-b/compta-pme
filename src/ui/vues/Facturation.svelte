@@ -5,6 +5,8 @@
 -->
 <script lang="ts">
   import { etat } from '../etat.svelte';
+  import { exerciceFini } from '../avancement';
+  import FinExercice from '../composants/FinExercice.svelte';
   import {
     calculFacture, champsControle, champsFacture, champsPaiement, controlerChamp, ficheFacturationVide,
     LIBELLES_SITUATION, MENTIONS_FACTURE, type ChampAttendu, type Situation,
@@ -323,7 +325,10 @@
 {/if}
 {/if}
 
+{#if etat.exercice.operations.length === 0 && !etat.verrouille && exerciceFini(session)}<div class="fin-fiche"><FinExercice /></div>{/if}
+
 <style>
+  .fin-fiche { margin-top: var(--e-4); }
   .onglets { margin-bottom: 14px; }
   .choix-doc { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .choix-doc .btn[aria-pressed='true'] { background: var(--c-selection); border-color: var(--c-structure); color: var(--c-structure); font-weight: bold; }

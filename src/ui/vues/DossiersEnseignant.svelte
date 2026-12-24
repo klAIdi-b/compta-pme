@@ -77,8 +77,8 @@
 
 <p class="discret aide-haut">
   Un dossier par grand thème, chacun avec une entreprise fictive et 10 à 12 pièces comptables. Distribuez aux élèves le
-  dossier PDF et le fichier d'exercice ; les pièces s'affichent aussi dans le journal. Les dossiers sont déjà proposés
-  à l'accueil en entraînement.
+  dossier PDF et le fichier d'exercice ; les pièces s'affichent aussi dans le journal. Les élèves les trouvent aussi
+  dans « Exercices », en entraînement.
 </p>
 {#if erreur}<div class="alerte" role="alert">{erreur}</div>{/if}
 
@@ -110,16 +110,16 @@
   {#if i === 0 || groupes[i - 1]!.filiere !== g.filiere}<h2 class="filiere">{LIBELLES_FILIERE[g.filiere]}</h2>{/if}
   <section class="carte">
     <h3>Niveau {g.difficulte}{g.titre ? ` · ${g.titre}` : ''}</h3>
-    <table class="tableau">
+    <table class="tableau empile">
       <thead>
         <tr><th>Dossier</th><th class="num">Pièces</th><th>Pour les élèves</th><th>Pour l'enseignant</th></tr>
       </thead>
       <tbody>
         {#each g.exercices as ex (ex.id)}
           <tr>
-            <td>
+            <td class="dossier pleine">
               <strong>{ex.raisonSociale}</strong> <span class="badge niveau">{etiquetteNiveau(ex)}</span>
-              <button class="btn-lien" onclick={() => apercu(ex)}>Aperçu</button>
+              <div class="liens-dossier"><button class="btn-lien" onclick={() => apercu(ex)}>Aperçu</button>
               <BoutonLien exerciceId={ex.id} />
               <button
                 class="btn-lien"
@@ -130,11 +130,11 @@
                     erreur = e instanceof Error ? e.message : String(e);
                   }
                 }}>Variante d'évaluation</button
-              ><br />
+              ></div>
               <span class="discret petit">{(ex.sujets ?? []).join(' · ')}</span>
             </td>
-            <td class="num">{ex.operations.length}</td>
-            <td class="actions">
+            <td class="num pleine" data-etiquette="Pièces">{ex.operations.length}</td>
+            <td class="actions pleine" data-etiquette="Pour les élèves">
               <button class="btn btn-principal" disabled={enCours !== null} onclick={() => paquet(ex, 'eleves')}>
                 {enCours === `${ex.id}:eleves` ? 'Création…' : 'Paquet élèves (ZIP)'}
               </button>
@@ -144,7 +144,7 @@
               <button class="btn" onclick={() => fichier(ex, 'entrainement')}>Fichier entraînement</button>
               <button class="btn" onclick={() => fichier(ex, 'evaluation')}>Fichier évaluation formative</button>
             </td>
-            <td class="actions">
+            <td class="actions pleine" data-etiquette="Pour l'enseignant">
               <button class="btn btn-principal" disabled={enCours !== null} onclick={() => paquet(ex, 'enseignant')}>
                 {enCours === `${ex.id}:enseignant` ? 'Création…' : 'Paquet complet (ZIP)'}
               </button>
@@ -179,7 +179,10 @@
   .carte { margin-bottom: 14px; }
   .carte h3 { margin: 0; padding: 10px 14px; font-size: var(--t-14); border-bottom: 1px solid var(--c-bordure-2); }
   .num { text-align: right; width: 70px; }
-  .actions { white-space: nowrap; }
+  /* Les boutons passent à la ligne dans leur colonne : aucun ne sort de la carte (24.12.2026). */
+  .dossier { width: 34%; }
+  .liens-dossier { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0; }
   .actions .btn { margin: 2px 4px 2px 0; }
   .aide { margin-top: 8px; max-width: 900px; }
+  @media (max-width: 700px) { .num, .dossier { width: auto; text-align: left; } }
 </style>
