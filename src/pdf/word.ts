@@ -35,8 +35,8 @@ export type BlocWord =
   | { type: 'cadre'; blocs: BlocWord[] }
   | { type: 'saut' };
 
-const BLEU = '1F4E78';
-const GRIS = 'EEF2F6';
+const TEINTE = '0F4C43';
+const GRIS = 'EEEAE2';
 /** Largeur utile d'une page A4 avec des marges de 1,6 cm, en vingtièmes de point. */
 const LARGEUR_UTILE = 11906 - 2 * 907;
 
@@ -65,7 +65,7 @@ function tableau(b: Extract<BlocWord, { type: 'tableau' }>, largeur: number): st
   const rel = b.largeurs && b.largeurs.length === n ? b.largeurs : Array.from({ length: n }, () => 1);
   const somme = rel.reduce((s, x) => s + x, 0);
   const larg = rel.map((x) => Math.round((largeur * x) / somme));
-  const bord = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((c) => `<w:${c} w:val="${b.sansBord ? 'nil' : 'single'}" w:sz="4" w:space="0" w:color="A8B3C0"/>`).join('') + '</w:tblBorders>';
+  const bord = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((c) => `<w:${c} w:val="${b.sansBord ? 'nil' : 'single'}" w:sz="4" w:space="0" w:color="B8B2A6"/>`).join('') + '</w:tblBorders>';
   const cellule = (t: string, i: number, s: StyleTexte, fond?: string) =>
     `<w:tc><w:tcPr><w:tcW w:w="${larg[i]}" w:type="dxa"/>${fond ? `<w:shd w:val="clear" w:color="auto" w:fill="${fond}"/>` : ''}</w:tcPr>` +
     paragraphe(t, { ...s, taille: 9.5, aligne: b.droite?.includes(i) ? 'droite' : 'gauche' }, 20, 20) +
@@ -76,7 +76,7 @@ function tableau(b: Extract<BlocWord, { type: 'tableau' }>, largeur: number): st
     `<w:tbl><w:tblPr><w:tblW w:w="${largeur}" w:type="dxa"/>${bord}<w:tblLayout w:type="fixed"/>` +
     '<w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
     `<w:tblGrid>${larg.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>` +
-    (b.entetes ? rangee(b.entetes, { gras: true, couleur: 'FFFFFF' }, BLEU, true) : '') +
+    (b.entetes ? rangee(b.entetes, { gras: true, couleur: 'FFFFFF' }, TEINTE, true) : '') +
     b.lignes.map((l, i) => rangee(l, { gras: b.grasLignes?.includes(i) })).join('') +
     (b.pied ? rangee(b.pied, { gras: true }, GRIS) : '') +
     '</w:tbl>' +
@@ -93,7 +93,7 @@ function blocs(liste: BlocWord[], largeur: number): string {
         case 'titre':
           return b.niveau === 2
             ? paragraphe(b.texte, { gras: true, taille: 11 }, 160, 60, '<w:keepNext/>')
-            : paragraphe(b.texte, { gras: true, taille: 12.5, couleur: BLEU }, 240, 80, '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="1F4E78"/></w:pBdr>');
+            : paragraphe(b.texte, { gras: true, taille: 12.5, couleur: TEINTE }, 240, 80, '<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="0F4C43"/></w:pBdr>');
         case 'puces':
           return b.items.map((t) => paragraphe(t, {}, 0, 60, '', '<w:ind w:left="284" w:hanging="284"/>').replace('<w:r>', '<w:r><w:t>•</w:t><w:tab/></w:r><w:r>')).join('');
         case 'tableau':

@@ -95,7 +95,7 @@
 
 <style>
   .imprimer { display: flex; flex-direction: column; gap: var(--e-3); }
-  .case-evaluation { display: flex; align-items: flex-start; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--c-bordure); border-radius: var(--r-2); font-size: var(--t-14); }
+  .case-evaluation { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: var(--e-2); padding: var(--e-3); border: 1px solid var(--c-bordure); border-radius: var(--r-2); font-size: var(--t-14); }
   .case-evaluation input { margin-top: 3px; }
   fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--e-2); }
   legend { font-weight: var(--graisse-fort); margin-bottom: var(--e-2); }

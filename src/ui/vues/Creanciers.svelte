@@ -69,13 +69,13 @@
       <p class="conditions">
         Conditions : {fa.delaiNet} jours net{#if fa.escompte}, <span class="num">{pc(fa.escompte.taux)}</span> d'escompte à {fa.escompte.jours} jours {DEPART[fa.escompte.depart]}{/if}.
       </p>
-      <table class="controle">
+      <table class="controle empile" style:--colonnes={2}>
         <thead><tr><th>Article</th><th class="montant">Commandé</th><th class="montant">Reçu en bon état</th><th class="montant">Facturé</th><th class="montant">Prix HT</th></tr></thead>
         <tbody>
           {#each fa.lignes as l}
-            <tr><td>{l.designation}</td><td class="montant num">{l.commande}</td><td class="montant num">{l.livre}</td><td class="montant num">{l.facture}</td><td class="montant num">{m(l.prix)}</td></tr>
+            <tr><td class="large">{l.designation}</td><td class="montant num" data-etiquette="Commandé">{l.commande}</td><td class="montant num" data-etiquette="Reçu en bon état">{l.livre}</td><td class="montant num" data-etiquette="Facturé">{l.facture}</td><td class="montant num" data-etiquette="Prix HT">{m(l.prix)}</td></tr>
           {/each}
-          <tr class="total"><td colspan="4">Total facturé : {m(tot.ht)} + TVA {pc(fa.tauxTva)} {m(tot.tva)}</td><td class="montant num">{m(tot.ttc)}</td></tr>
+          <tr class="total"><td colspan="4" class="pleine">Total facturé : {m(tot.ht)} + TVA {pc(fa.tauxTva)} {m(tot.tva)}</td><td class="montant num pleine">{m(tot.ttc)}</td></tr>
         </tbody>
       </table>
       {#if fa.remarque}<p class="remarque">{fa.remarque}</p>{/if}
@@ -122,24 +122,24 @@
 
 <section class="carte">
   <h2>Factures des fournisseurs ouvertes au {dt(c.date)}</h2>
-  <table>
+  <table class="empile" style:--colonnes={2}>
     <thead><tr><th>Facture</th><th>Fournisseur</th><th>Conditions</th><th>Situation</th><th class="montant">Reste à payer</th></tr></thead>
     <tbody>
       {#each c.factures as fa, i (fa.numero)}
         {@const es = etatDe(champsOuv, ouvertes, `s:${fa.numero}`)}
         {@const er = etatDe(champsOuv, ouvertes, `r:${fa.numero}`)}
         <tr class:zebre={i % 2 === 1}>
-          <td class="nowrap num">{fa.numero}</td>
-          <td>{fournisseur(fa.fournisseur)?.nom}</td>
-          <td class="nowrap">{fa.delaiNet} jours net</td>
-          <td class:faux={es === 'faux'} class:juste={es === 'juste'}>
+          <td class="nowrap num" data-etiquette="Facture">{fa.numero}</td>
+          <td class="large">{fournisseur(fa.fournisseur)?.nom}</td>
+          <td class="nowrap" data-etiquette="Conditions">{fa.delaiNet} jours net</td>
+          <td class="pleine" data-etiquette="Situation" class:faux={es === 'faux'} class:juste={es === 'juste'}>
             <select class="champ" aria-label={`Situation de la facture ${fa.numero}`} aria-invalid={es === 'faux'} disabled={ferme} bind:value={ouvertes[`s:${fa.numero}`]}>
               <option value="">Choisir…</option>
               {#each SITUATIONS as s}<option value={s}>{LIBELLES_SITUATION_CREANCIER[s]}</option>{/each}
             </select>
             <span class="mention">{mention(es)}</span>
           </td>
-          <td class:faux={er === 'faux'} class:juste={er === 'juste'}>
+          <td data-etiquette="Reste à payer" class:faux={er === 'faux'} class:juste={er === 'juste'}>
             <input class="champ num montant" inputmode="decimal" aria-label={`Reste à payer, facture ${fa.numero}`} aria-invalid={er === 'faux'} disabled={ferme} bind:value={ouvertes[`r:${fa.numero}`]} />
             <span class="mention">{mention(er)}</span>
           </td>

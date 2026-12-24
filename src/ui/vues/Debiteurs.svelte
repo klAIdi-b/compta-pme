@@ -101,15 +101,15 @@
 <div class="deux">
   <section class="carte">
     <h2>Encaissements de la période</h2>
-    <table>
+    <table class="empile" style:--colonnes={2}>
       <thead><tr><th>Date</th><th>Donneur d'ordre</th><th class="montant">Montant</th><th>Facture payée</th></tr></thead>
       <tbody>
         {#each c.credits as cr, i (cr.id)}
           <tr class:zebre={i % 2 === 1}>
-            <td class="nowrap">{dt(cr.date)}</td>
-            <td>{cr.donneur}{#if cr.source === 'caisse'}<span class="discret petit"> · ticket de caisse</span>{/if}</td>
-            <td class="montant num">{m(cr.montant)}</td>
-            <td class:faux={etatDe(`c:${cr.id}`) === 'faux'} class:juste={etatDe(`c:${cr.id}`) === 'juste'}>
+            <td class="nowrap" data-etiquette="Date">{dt(cr.date)}</td>
+            <td class="large">{cr.donneur}{#if cr.source === 'caisse'}<span class="discret petit"> · ticket de caisse</span>{/if}</td>
+            <td class="montant num" data-etiquette="Montant">{m(cr.montant)}</td>
+            <td class="pleine" data-etiquette="Facture payée" class:faux={etatDe(`c:${cr.id}`) === 'faux'} class:juste={etatDe(`c:${cr.id}`) === 'juste'}>
               <select class="champ" aria-label={`Facture payée par ${cr.donneur} le ${dt(cr.date)}`} aria-invalid={etatDe(`c:${cr.id}`) === 'faux'} disabled={ferme} bind:value={saisie[`c:${cr.id}`]}>
                 <option value="">Choisir…</option>
                 {#each c.factures as fa}<option value={fa.numero}>{fa.numero} · {nomClient(fa.client)}</option>{/each}
@@ -125,28 +125,28 @@
 
   <section class="carte">
     <h2>Factures à contrôler</h2>
-    <table>
+    <table class="empile factures" style:--colonnes={2}>
       <thead><tr><th>N°</th><th>Client</th><th>Date</th><th>Conditions</th><th class="montant">Montant dû</th><th>Situation au {dt(c.date)}</th><th class="montant">Reste à encaisser</th><th>Rappel</th></tr></thead>
       <tbody>
         {#each c.factures as fa, i (fa.numero)}
           <tr class:zebre={i % 2 === 1}>
-            <td class="nowrap num">{fa.numero}</td>
-            <td>{nomClient(fa.client)}</td>
-            <td class="nowrap">{dt(fa.date)}</td>
-            <td>{conditions(fa.conditions)}</td>
-            <td class="montant num">{m(montantDu(fa))}{#if fa.noteCredit}<span class="discret petit"><br />{m(fa.total)} − {fa.noteCredit.numero}</span>{/if}</td>
-            <td class:faux={etatDe(`s:${fa.numero}`) === 'faux'} class:juste={etatDe(`s:${fa.numero}`) === 'juste'}>
+            <td class="nowrap num" data-etiquette="N°">{fa.numero}</td>
+            <td class="large">{nomClient(fa.client)}</td>
+            <td class="nowrap" data-etiquette="Date">{dt(fa.date)}</td>
+            <td data-etiquette="Conditions">{conditions(fa.conditions)}</td>
+            <td class="montant num" data-etiquette="Montant dû">{m(montantDu(fa))}{#if fa.noteCredit}<span class="discret petit"><br />{m(fa.total)} − {fa.noteCredit.numero}</span>{/if}</td>
+            <td class="pleine" data-etiquette={`Situation au ${dt(c.date)}`} class:faux={etatDe(`s:${fa.numero}`) === 'faux'} class:juste={etatDe(`s:${fa.numero}`) === 'juste'}>
               <select class="champ" aria-label={`Situation de la facture ${fa.numero}`} aria-invalid={etatDe(`s:${fa.numero}`) === 'faux'} disabled={ferme} bind:value={saisie[`s:${fa.numero}`]}>
                 <option value="">Choisir…</option>
                 {#each SITUATIONS as s}<option value={s}>{LIBELLES_SITUATION_DEBITEUR[s]}</option>{/each}
               </select>
               <span class="mention">{mention(`s:${fa.numero}`)}</span>
             </td>
-            <td class:faux={etatDe(`r:${fa.numero}`) === 'faux'} class:juste={etatDe(`r:${fa.numero}`) === 'juste'}>
+            <td data-etiquette="Reste à encaisser" class:faux={etatDe(`r:${fa.numero}`) === 'faux'} class:juste={etatDe(`r:${fa.numero}`) === 'juste'}>
               <input class="champ montant num" inputmode="decimal" aria-label={`Reste à encaisser, facture ${fa.numero}`} aria-invalid={etatDe(`r:${fa.numero}`) === 'faux'} disabled={ferme} bind:value={saisie[`r:${fa.numero}`]} />
               <span class="mention">{mention(`r:${fa.numero}`)}</span>
             </td>
-            <td>
+            <td data-etiquette="Rappel">
               <button class="btn btn-petit" aria-label={`Rappel de la facture ${fa.numero}`} aria-pressed={saisie[`rp:${fa.numero}`] === '1'} disabled={ferme} onclick={() => basculerRappel(fa.numero)}>Rappel</button>
               <span class="mention" class:faux={etatDe(`rp:${fa.numero}`) === 'faux'} class:juste={etatDe(`rp:${fa.numero}`) === 'juste'}>{mention(`rp:${fa.numero}`)}</span>
             </td>
@@ -212,7 +212,8 @@
 <style>
   .consigne { margin: 0 0 var(--e-3); }
   .deux { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: var(--e-4); align-items: start; margin-bottom: var(--e-4); }
-  @media (max-width: 1250px) { .deux { grid-template-columns: 1fr; } }
+  /* Côte à côte seulement si les deux tableaux tiennent sans défiler ; sinon l'un sous l'autre (24.12.2026). */
+  @media (max-width: 1799px) { .deux { grid-template-columns: minmax(0, 1fr); } }
   .carte { margin-bottom: var(--e-4); overflow-x: auto; }
   .carte h2 { font-size: var(--t-15); }
   td .champ { max-width: 260px; }
@@ -229,6 +230,13 @@
   .mesure textarea { font: inherit; font-weight: normal; padding: var(--e-2); border: 1px solid var(--c-bordure); border-radius: var(--r-2); }
   .actions { display: flex; gap: var(--e-3); align-items: center; flex-wrap: wrap; }
   .actions .message { margin: 0; }
+  @media (min-width: 701px) and (max-width: 1250px) {
+    .factures :is(td, th) { padding-inline: 5px; letter-spacing: normal; font-size: var(--t-13); }
+    .factures th { white-space: normal; }
+    .factures td .champ { max-width: 112px; padding-inline: 8px; }
+    .factures td .champ.montant { width: 82px; }
+    .factures :global(.btn-petit) { padding-inline: 8px; }
+  }
   .petit { font-size: var(--t-12); }
   .nowrap { white-space: nowrap; }
   .note { margin-top: var(--e-2); }

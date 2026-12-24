@@ -40,14 +40,14 @@
 
 <section class="carte">
   <h2>Articles</h2>
-  <table>
+  <table class="empile">
     <thead><tr><th>Code</th><th>Désignation</th><th class="montant">Prix d'achat HT</th><th class="montant">Prix de vente HT</th><th>TVA</th><th class="montant">Stock au début</th><th class="montant">Minimum</th></tr></thead>
     <tbody>
       {#each articles as a, i (a.code)}
         <tr class:zebre={i % 2 === 1}>
-          <td class="nowrap">{a.code}</td><td>{a.designation}</td>
-          <td class="montant num">{m(a.prixAchat ?? 0)}</td><td class="montant num">{m(a.prix)}</td><td>{pc(a.tauxTva)}</td>
-          <td class="montant num">{a.stock}</td><td class="montant num">{a.minimum ?? '—'}</td>
+          <td class="nowrap" data-etiquette="Code">{a.code}</td><td class="large">{a.designation}</td>
+          <td class="montant num" data-etiquette="Achat HT">{m(a.prixAchat ?? 0)}</td><td class="montant num" data-etiquette="Vente HT">{m(a.prix)}</td><td data-etiquette="TVA">{pc(a.tauxTva)}</td>
+          <td class="montant num" data-etiquette="Au début">{a.stock}</td><td class="montant num" data-etiquette="Minimum">{a.minimum ?? '—'}</td>
         </tr>
       {/each}
     </tbody>
@@ -56,13 +56,13 @@
 
 <section class="carte">
   <h2>Mouvements de stock</h2>
-  <table>
+  <table class="empile" style:--colonnes={2}>
     <thead><tr><th>Date</th><th>Article</th><th>Mouvement</th><th class="montant">Quantité</th></tr></thead>
     <tbody>
       {#each s.mouvements as mv, i}
         <tr class:zebre={i % 2 === 1}>
-          <td class="nowrap">{dt(mv.date)}</td><td>{designation(mv.article)}</td><td>{mv.libelle}</td>
-          <td class="montant num">{mv.quantite > 0 ? `+ ${mv.quantite}` : `− ${-mv.quantite}`}</td>
+          <td class="nowrap" data-etiquette="Date">{dt(mv.date)}</td><td class="large">{designation(mv.article)}</td><td class="pleine">{mv.libelle}</td>
+          <td class="montant num" data-etiquette="Quantité">{mv.quantite > 0 ? `+ ${mv.quantite}` : `− ${-mv.quantite}`}</td>
         </tr>
       {/each}
     </tbody>
@@ -71,7 +71,7 @@
 
 <section class="carte">
   <h2>État du stock au {dt(s.date)}</h2>
-  <table>
+  <table class="empile" style:--colonnes={2}>
     <thead><tr><th>Article</th><th class="montant">Stock final</th><th class="montant">Valeur au prix d'achat</th><th>À recommander ?</th></tr></thead>
     <tbody>
       {#each articles as a, i (a.code)}
@@ -79,16 +79,16 @@
         {@const ev = etatDe(`va:${a.code}`)}
         {@const ec = etatDe(`cmd:${a.code}`)}
         <tr class:zebre={i % 2 === 1}>
-          <td>{a.designation}</td>
-          <td class="montant" class:faux={es === 'faux'} class:juste={es === 'juste'}>
+          <td class="large">{a.designation}</td>
+          <td class="montant" data-etiquette="Stock final" class:faux={es === 'faux'} class:juste={es === 'juste'}>
             <input class="champ num court" inputmode="numeric" aria-label={`Stock final : ${a.designation}`} aria-invalid={es === 'faux'} disabled={ferme} bind:value={saisie[`st:${a.code}`]} />
             <span class="mention">{mention(es)}</span>
           </td>
-          <td class="montant" class:faux={ev === 'faux'} class:juste={ev === 'juste'}>
+          <td class="montant" data-etiquette="Valeur au prix d'achat" class:faux={ev === 'faux'} class:juste={ev === 'juste'}>
             <input class="champ num montant-champ" inputmode="decimal" aria-label={`Valeur du stock : ${a.designation}`} aria-invalid={ev === 'faux'} disabled={ferme} bind:value={saisie[`va:${a.code}`]} />
             <span class="mention">{mention(ev)}</span>
           </td>
-          <td class:faux={ec === 'faux'} class:juste={ec === 'juste'}>
+          <td class="pleine" data-etiquette="À recommander ?" class:faux={ec === 'faux'} class:juste={ec === 'juste'}>
             <select class="champ" aria-label={`À recommander : ${a.designation}`} aria-invalid={ec === 'faux'} disabled={ferme} bind:value={saisie[`cmd:${a.code}`]}>
               <option value="">Choisir…</option><option value="oui">Oui, sous le minimum</option><option value="non">Non</option>
             </select>
@@ -99,7 +99,7 @@
       {#if true}
         {@const et = etatDe('total')}
         <tr class="total">
-          <td>Valeur totale du stock</td><td></td>
+          <td class="large">Valeur totale du stock</td><td></td>
           <td class="montant" class:faux={et === 'faux'} class:juste={et === 'juste'}>
             <input class="champ num montant-champ" inputmode="decimal" aria-label="Valeur totale du stock" aria-invalid={et === 'faux'} disabled={ferme} bind:value={saisie.total} />
             <span class="mention">{mention(et)}</span>

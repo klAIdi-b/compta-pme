@@ -439,8 +439,8 @@
         <button class="btn" onclick={() => etat.allerAccueil()}><span aria-hidden="true">←</span> Retour à la page d'accueil</button>
       </nav>
       <p class="discret petit">
-        Votre progression reste dans ce navigateur. Les exercices complets (journal, bilan, bouclement) se trouvent sur
-        la page d'accueil.
+        Votre progression reste dans ce navigateur. Les exercices complets (journal, bilan, bouclement) se trouvent dans
+        « Exercices ».
       </p>
     {:else if etape === 'decouvrir'}
       <nav class="fil"><button class="btn-lien" onclick={() => ouvrir(null)}>Tous les modules</button><span class="discret">Module {indexModule + 1} sur {MODULES.length}</span></nav>

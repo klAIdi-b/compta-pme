@@ -60,8 +60,8 @@ export function genererWordDossier(ex: Exercice, planCours: Compte[], nomDocumen
   const nom = new Map(plan.map((c) => [c.numero, c.intitule]));
   const b: BlocWord[] = [];
 
-  if (papier) b.push({ type: 'p', texte: `Code de l'exercice : ${codeExercice(ex, papier, evaluation)}`, style: { gras: true, couleur: '1F4E78', taille: 12, aligne: 'droite' } });
-  b.push({ type: 'p', texte: ex.raisonSociale, style: { gras: true, couleur: '1F4E78', taille: 16 }, apres: 40 });
+  if (papier) b.push({ type: 'p', texte: `Code de l'exercice : ${codeExercice(ex, papier, evaluation)}`, style: { gras: true, couleur: '0F4C43', taille: 12, aligne: 'droite' } });
+  b.push({ type: 'p', texte: ex.raisonSociale, style: { gras: true, couleur: '0F4C43', taille: 16 }, apres: 40 });
   b.push({
     type: 'p',
     texte: `${papier && evaluation ? 'Évaluation' : estDossier(ex) ? "Dossier d'exercices" : 'Exercice'} · ${etiquetteNiveau(ex)} · exercice du ${dt(ex.debut)} au ${dt(ex.fin)}`,
@@ -165,7 +165,7 @@ export function genererWordDossier(ex: Exercice, planCours: Compte[], nomDocumen
   for (const op of pages) {
     if (!op.piece) continue;
     b.push({ type: 'saut' });
-    b.push({ type: 'p', texte: `Pièce ${op.numero}`, style: { gras: true, couleur: '1F4E78', taille: 13 } });
+    b.push({ type: 'p', texte: `Pièce ${op.numero}`, style: { gras: true, couleur: '0F4C43', taille: 13 } });
     b.push({ type: 'cadre', blocs: piece(op.piece) });
   }
   return documentWord(b, `${nomDocument} · TaCompta`);

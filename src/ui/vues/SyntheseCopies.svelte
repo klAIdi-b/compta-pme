@@ -329,9 +329,9 @@
     <button class="btn" disabled={!lignes.length} onclick={exporterCsv}>Exporter les résultats (CSV)</button>
     <button class="btn" disabled={!lignes.length || pdfEnCours} onclick={exporterPdf}>{pdfEnCours ? 'Création du PDF…' : 'Copies corrigées (PDF)'}</button>
     <button class="btn" disabled={!lignes.length || zipEnCours} onclick={exporterPdfEleves}>{zipEnCours ? 'Création des PDF…' : 'Un PDF par élève (ZIP)'}</button>
-    <label class="petit"><input type="checkbox" bind:checked={avecCorrigeEleves} /> avec le corrigé</label>
+    <label class="petit case"><input type="checkbox" bind:checked={avecCorrigeEleves} /> avec le corrigé</label>
     <button class="btn" disabled={!lignes.length || retourEnCours} onclick={rendreCopies}>{retourEnCours ? 'Création…' : 'Rendre les copies (ZIP)'}</button>
-    <label class="petit"><input type="checkbox" bind:checked={avecSolutionsRetour} /> avec les solutions</label>
+    <label class="petit case"><input type="checkbox" bind:checked={avecSolutionsRetour} /> avec les solutions</label>
   </div>
   <p class="discret petit aide">
     Les copies importées restent dans cette page : elles ne sont ni enregistrées ni envoyées en ligne. Seuls les exercices
@@ -582,7 +582,8 @@
 <style>
   section { margin-bottom: 16px; }
   .barre { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-  .barre label { display: flex; flex-direction: column; gap: 4px; min-width: 360px; }
+  .barre label { display: flex; flex-direction: column; gap: 4px; min-width: min(360px, 100%); }
+  .barre label.case { flex-direction: row; align-items: center; min-width: 0; min-height: var(--h-cible); }
   .petit { font-size: var(--t-12); }
   .aide { padding: 0 14px 12px; margin: 0; }
   .ligne-ajustement { display: flex; gap: var(--e-3); align-items: flex-end; flex-wrap: wrap; }

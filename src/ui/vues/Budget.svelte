@@ -6,6 +6,8 @@
 <script lang="ts">
   import { dialogue } from '../dialogue.svelte';
   import { etat } from '../etat.svelte';
+  import { exerciceFini } from '../avancement';
+  import FinExercice from '../composants/FinExercice.svelte';
   import {
     calculBudget, champsComparer, champsPreparer, ficheBudgetVide, ID_RESULTAT, ID_TOTAL_CHARGES, ID_TOTAL_PRODUITS,
     LIBELLES_APPRECIATION, type Appreciation,
@@ -99,27 +101,27 @@
       <div class="corps-carte">
         {#if budgetFige}<p class="discret">Vous avez ouvert la comparaison : votre budget n'est plus modifiable.</p>{/if}
         {#each [{ titre: 'Produits', postes: produits, total: ID_TOTAL_PRODUITS, libTotal: 'Total des produits' }, { titre: 'Charges', postes: charges, total: ID_TOTAL_CHARGES, libTotal: 'Total des charges' }] as bloc (bloc.titre)}
-          <table class="formulaire">
+          <table class="formulaire empile" style:--colonnes={2}>
             <thead><tr><th>{bloc.titre}</th><th class="montant">Budget</th>{#if entrainement}<th class="controle">Contrôle</th>{/if}</tr></thead>
             <tbody>
               {#each [...bloc.postes.map((p) => ({ cle: p.id, libelle: p.libelle, total: false })), { cle: bloc.total, libelle: bloc.libTotal, total: true }] as l, i (l.cle)}
                 {@const e = etatChamp(champsP.get(l.cle), fiche.preparer)}
                 <tr class:zebre={i % 2 === 1} class:total={l.total}>
-                  <td>{l.libelle}</td>
-                  <td class="saisie-cell"><input class="champ montant num" inputmode="decimal" placeholder="0.00" aria-label={`Budget, ${l.libelle}`} disabled={ferme || budgetFige} bind:value={fiche.preparer[l.cle]} /></td>
+                  <td class="large">{l.libelle}</td>
+                  <td class="saisie-cell" data-etiquette="Budget"><input class="champ montant num" inputmode="decimal" placeholder="0.00" aria-label={`Budget, ${l.libelle}`} disabled={ferme || budgetFige} bind:value={fiche.preparer[l.cle]} /></td>
                   {#if entrainement}<td class="controle" class:juste={e === 'juste'} class:faux={e === 'faux'}>{libelleEtat(e)}</td>{/if}
                 </tr>
               {/each}
             </tbody>
           </table>
         {/each}
-        <table class="formulaire">
+        <table class="formulaire empile" style:--colonnes={2}>
           <tbody>
             {#each [{ cle: ID_RESULTAT, libelle: 'Résultat prévu (bénéfice, ou perte avec un signe moins)', nombre: false }, ...(donnees.seuil ? [{ cle: 'seuil', libelle: donnees.seuil.question, nombre: true }] : [])] as l (l.cle)}
               {@const e = etatChamp(champsP.get(l.cle), fiche.preparer)}
               <tr class="total">
-                <td>{l.libelle}</td>
-                <td class="saisie-cell"><input class="champ montant num" inputmode="decimal" placeholder={l.nombre ? '0' : '0.00'} aria-label={l.libelle} disabled={ferme || budgetFige} bind:value={fiche.preparer[l.cle]} /></td>
+                <td class="large">{l.libelle}</td>
+                <td class="saisie-cell" data-etiquette="Votre réponse"><input class="champ montant num" inputmode="decimal" placeholder={l.nombre ? '0' : '0.00'} aria-label={l.libelle} disabled={ferme || budgetFige} bind:value={fiche.preparer[l.cle]} /></td>
                 {#if entrainement}<td class="controle" class:juste={e === 'juste'} class:faux={e === 'faux'}>{libelleEtat(e)}</td>{/if}
               </tr>
             {/each}
@@ -134,7 +136,7 @@
   <section class="carte">
     <h2>{donnees.preparer ? 'Budget validé par la direction et' : 'Budget et'} chiffres effectifs</h2>
     <div class="defile">
-      <table>
+      <table class="empile" style:--colonnes={2}>
         <thead>
           <tr>
             <th>Poste</th><th class="montant">Budget</th><th class="montant">Effectif</th>
@@ -150,14 +152,14 @@
             {@const etats = [etatChamp(chE, fiche.comparer), etatChamp(chP, fiche.comparer), etatChamp(chA, fiche.comparer)].filter((x) => x !== null)}
             {@const e = etats.length === 0 ? null : etats.includes('faux') ? 'faux' : etats.length === (chP ? 3 : 2) ? 'juste' : null}
             <tr class:zebre={i % 2 === 1} class:total={l.total}>
-              <td>{l.libelle}</td>
-              <td class="montant num">{m(l.budget)}</td>
-              <td class="montant num">{m(l.effectif)}</td>
-              <td><input class="champ montant num" inputmode="decimal" placeholder="0.00" aria-label={`Écart, ${l.libelle}`} disabled={ferme} bind:value={fiche.comparer[`e:${l.id}`]} /></td>
-              <td>
+              <td class="large">{l.libelle}</td>
+              <td class="montant num" data-etiquette="Budget">{m(l.budget)}</td>
+              <td class="montant num" data-etiquette="Effectif">{m(l.effectif)}</td>
+              <td data-etiquette="Écart"><input class="champ montant num" inputmode="decimal" placeholder="0.00" aria-label={`Écart, ${l.libelle}`} disabled={ferme} bind:value={fiche.comparer[`e:${l.id}`]} /></td>
+              <td data-etiquette="Écart en %">
                 {#if chP}<input class="champ montant num pc" inputmode="decimal" placeholder="0.0" aria-label={`Écart en %, ${l.libelle}`} disabled={ferme} bind:value={fiche.comparer[`p:${l.id}`]} />{:else}<span class="discret">—</span>{/if}
               </td>
-              <td>
+              <td data-etiquette="Appréciation">
                 <select class="champ" aria-label={`Appréciation, ${l.libelle}`} disabled={ferme} bind:value={fiche.comparer[`a:${l.id}`]}>
                   <option value="">Choisir…</option>
                   {#each APPRECIATIONS as a}<option value={a}>{LIBELLES_APPRECIATION[a]}</option>{/each}
@@ -193,7 +195,10 @@
   {/if}
 {/if}
 
+{#if etat.exercice.operations.length === 0 && !etat.verrouille && exerciceFini(session)}<div class="fin-fiche"><FinExercice /></div>{/if}
+
 <style>
+  .fin-fiche { margin-top: var(--e-4); }
   .onglets { margin-bottom: 14px; }
   .deux { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 16px; align-items: start; }
   @media (max-width: 1100px) { .deux { grid-template-columns: 1fr; } }
@@ -213,6 +218,7 @@
   .interpretation { display: grid; gap: 12px; }
   .interpretation label { display: flex; flex-direction: column; gap: 6px; font-weight: bold; }
   .ligne-champ { display: flex; gap: 12px; align-items: center; font-weight: normal; }
-  .interpretation select { min-width: 320px; }
+  .interpretation select { min-width: min(320px, 100%); max-width: 100%; }
+  @media (max-width: 700px) { .saisie-cell { width: auto; } .deux :global(.montant) { text-align: left; } }
   .interpretation textarea { font: inherit; font-weight: normal; padding: 6px 8px; border: 1px solid var(--c-bordure); border-radius: var(--r-2); }
 </style>

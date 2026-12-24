@@ -1,6 +1,9 @@
 // Avancement de l'élève dans la session en cours (accueil et en-tête).
 import { avancement, contexteCorrection, type Avancement } from '../engine/correction';
 import { estBoucle } from '../engine/closing';
+import { noterBudget } from '../engine/budget';
+import { noterFacturation } from '../engine/facturation';
+import { soldeDe } from '../engine/ledger';
 import { bilanOuverture, bilanOuvertureTermine } from '../engine/fiches-cfc';
 import { fonctionsExercice } from '../engine/exercice';
 import { avecParcours, etapesParcours, etatJournal } from './parcours';
@@ -29,12 +32,25 @@ export function ficheOuvertureFaite(s: Session): boolean {
 
 /**
  * Exercice terminé : journal complet (juste en entraînement, saisi en évaluation) et bouclement passé s'il est demandé ;
- * ou, sans journal, fiche « Bilan d'ouverture » juste. Les autres fiches seules (budget, facturation) ne le disent pas.
+ * ou, sans journal, fiche « Bilan d'ouverture », documents de facturation ou budget justes.
  */
 export function exerciceFini(s: Session): boolean {
   const ex = s.exercice;
   if (!vueEleve(genreSession(s)) || s.dossier.debut !== ex.debut) return false;
-  if (ex.operations.length === 0) return !ex.papier && !ex.parametres.budget && !ex.parametres.facturation && !!ex.parametres.ficheBilanOuverture && ficheOuvertureFaite(s);
+  if (ex.operations.length === 0) {
+    if (ex.papier) return false;
+    const { facturation, budget } = ex.parametres;
+    // Facturation et budget sans journal : tout doit être juste, en entraînement seulement (jamais de verdict en évaluation).
+    if (facturation || budget) {
+      if (ex.mode !== 'entrainement') return false;
+      const parties = [
+        ...(facturation ? noterFacturation(facturation, s.fiches.facturation) : []),
+        ...(budget ? noterBudget(budget, s.fiches.budget, {}, (c) => soldeDe(s.dossier, c)) : []),
+      ];
+      return parties.length > 0 && parties.every((x) => x.justes === x.total);
+    }
+    return !!ex.parametres.ficheBilanOuverture && ficheOuvertureFaite(s);
+  }
   const a = avancementSession(s);
   if (!a || !avecParcours(ex) || !etatJournal(a, avecCorrection(s)).termine) return false;
   return !etapesParcours(ex, fonctionsExercice(ex)).some((e) => e.vue === 'bouclement') || estBoucle(s.dossier);

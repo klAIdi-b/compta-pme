@@ -74,15 +74,15 @@
       prestations (prestations × taux). Comme au cours, les prélèvements privés, les intérêts, les dividendes et les
       pertes sur créances restent hors du formulaire.
     </p>
-    <table>
+    <table class="empile" style:--colonnes={2}>
       <thead><tr><th style="width:70px">Chiffre</th><th>Libellé</th><th class="montant" style="width:170px">Montant</th>{#if entrainement}<th style="width:90px">Contrôle</th>{/if}</tr></thead>
       <tbody>
         {#each champsF as c, i (c.cle)}
           {@const e = etatF(c.cle)}
           <tr class:zebre={i % 2 === 1} class:total={['299', '399', '479', '500', '510'].includes(c.cle)}>
-            <td class="num">{c.cle.replace(/[bi]$/, '')}</td>
-            <td>{c.libelle}</td>
-            <td><input class="champ montant num" inputmode="decimal" placeholder="0.00" aria-label={`Chiffre ${c.cle.replace(/[bi]$/, '')}, ${c.libelle}`} disabled={etat.verrouille} bind:value={saisiesF[c.cle]} /></td>
+            <td class="num pleine" data-etiquette="Chiffre">{c.cle.replace(/[bi]$/, '')}</td>
+            <td class="pleine">{c.libelle}</td>
+            <td data-etiquette="Montant"><input class="champ montant num" inputmode="decimal" placeholder="0.00" aria-label={`Chiffre ${c.cle.replace(/[bi]$/, '')}, ${c.libelle}`} disabled={etat.verrouille} bind:value={saisiesF[c.cle]} /></td>
             {#if entrainement}<td class:juste={e === 'juste'} class:faux={e === 'faux'}>{e === 'juste' ? 'Juste' : e === 'faux' ? 'À revoir' : ''}</td>{/if}
           </tr>
         {/each}
@@ -153,4 +153,5 @@
   .formulaire-tva .juste { color: var(--c-ok); font-weight: bold; }
   .formulaire-tva .faux { color: var(--c-erreur); font-weight: bold; }
   .consigne-f { padding: 0 14px; }
+  @media (max-width: 700px) { .decompte { min-width: 0; width: calc(100% - 28px); } }
 </style>

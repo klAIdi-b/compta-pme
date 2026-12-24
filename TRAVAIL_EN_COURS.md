@@ -5,8 +5,15 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
-- Écran d'exercice, audit du 24.12.2026 (« Corrige tout ») : dix points faits sur `apercu`, à essayer sur `/apercu/`, puis
-  fusion dans `main` sur accord de l'enseignant. Défauts : écriture fausse gardée dans la grille, fiche « Bilan d'ouverture »
+- Audit du reste du site du 24.12.2026 (« Corrige tout ») : sur `apercu`, à fusionner sur accord. Faits : boutons de l'onglet
+  « Dossiers » dans leur carte ; fiches (répartition, analyse, TVA, budget, stock, débiteurs, créanciers) et listes de l'enseignant
+  lisibles sur téléphone ; débiteurs sans défilement de côté dès 701 px ; premier rang lisible à la projection du simulateur ; sujets
+  des dossiers PDF à la ligne, totaux sur la dernière page seulement, PDF et Word aux couleurs de la charte ; avertissement
+  « corrigé public » en évaluation (`operationsPubliques`) ; fin marquée pour la facturation et le budget sans journal.
+  À VALIDER : maquette `enseignant-editeur-lecon.html` (espace enseignant en trois onglets et « Plus », éditeur aux réglages
+  repliés, série accessible en haut d'une leçon). Rien n'est programmé avant l'accord de l'enseignant.
+- Écran d'exercice, audit du 24.12.2026 (« Corrige tout ») : dix points faits, fusionnés
+  dans `main` le 24.12.2026 sur accord de l'enseignant (PR 58). À observer en classe. Défauts : écriture fausse gardée dans la grille, fiche « Bilan d'ouverture »
   ouverte en premier, barre « Étape suivante » et fiches lisibles sur téléphone, libellé réclamé avant « Valider », en-tête
   qui ne sort plus de l'écran. Simplifications (sans maquette séparée : `/apercu/` en tient lieu) : « Valider » visible sans défiler sur un portable, menu
   en étapes et « Plus », fin marquée avec « Exercice suivant », étapes vides retirées, visite qui commence par la première

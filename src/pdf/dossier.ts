@@ -2,6 +2,7 @@
 // et corrigé de l'enseignant (écritures pièce par pièce, bouclement, bilan et compte de résultat).
 // Fonctionne dans le navigateur (export à la demande) et dans Node (script de génération des fichiers).
 
+import { avecSignesPdf } from './signes';
 import type { Exercice } from '../engine/exercice';
 import { creerDossier, difficulteDe, estBilanSeul, estSansJournal, etiquetteNiveau, planSelonForme } from '../engine/exercice';
 import type { Compte } from '../engine/plan';
@@ -28,15 +29,15 @@ export const estDossier = (ex: Exercice) => ex.operations.length > 0 && ex.opera
 type JsPDF = import('jspdf').jsPDF;
 type AutoTable = (typeof import('jspdf-autotable'))['autoTable'];
 
-const BLEU: [number, number, number] = [31, 78, 120];
-const GRIS: [number, number, number] = [238, 242, 246];
+const TEINTE: [number, number, number] = [15, 76, 67];
+const GRIS: [number, number, number] = [238, 234, 226];
 const MARGE = 16;
 const LARGEUR = 210 - 2 * MARGE;
 
 async function outils(): Promise<{ doc: JsPDF; autoTable: AutoTable }> {
   const { jsPDF } = await import('jspdf');
   const { autoTable } = await import('jspdf-autotable');
-  return { doc: new jsPDF({ unit: 'mm', format: 'a4' }), autoTable };
+  return { doc: avecSignesPdf(new jsPDF({ unit: 'mm', format: 'a4' })), autoTable };
 }
 
 function finY(doc: JsPDF, defaut: number): number {
@@ -76,7 +77,7 @@ function titreSection(doc: JsPDF, texte: string, y: number): number {
     doc.addPage();
     y = MARGE + 4;
   }
-  doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...BLEU).text(texte, MARGE, y);
+  doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...TEINTE).text(texte, MARGE, y);
   return y + 6;
 }
 
@@ -191,7 +192,7 @@ function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: 
         head: [d.entetes],
         body: d.lignes,
         styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
-        headStyles: { fillColor: BLEU, textColor: 255 },
+        headStyles: { fillColor: TEINTE, textColor: 255 },
         // Colonnes de nombres alignées à droite (montants, quantités), le texte à gauche.
         columnStyles: Object.fromEntries(
           d.entetes.map((_, i) => i).filter((i) => d.lignes.every((l) => (l[i] ?? '').trim() === '' || /^[−-]?[\d'’]+(\.\d+)?$/.test((l[i] ?? '').trim())) && d.lignes.some((l) => (l[i] ?? '').trim() !== '')).map((i) => [i, { halign: 'right' }]),
@@ -210,7 +211,7 @@ function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: 
       head: [['Élément', 'CHF']],
       body: elements,
       styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       columnStyles: { 1: { halign: 'right', cellWidth: 32 } },
     });
     y = finY(doc, y) + 6;
@@ -238,8 +239,9 @@ function inventaireABilan(doc: JsPDF, autoTable: AutoTable, ex: Exercice, plan: 
     head: [['Actif', 'CHF', 'Passif', 'CHF']],
     body: corps,
     foot: [['Total', '', 'Total', '']],
+    showFoot: 'lastPage',
     styles: { font: 'helvetica', fontSize: 9, cellPadding: 2.2, minCellHeight: 7 },
-    headStyles: { fillColor: BLEU, textColor: 255 },
+    headStyles: { fillColor: TEINTE, textColor: 255 },
     footStyles: { fillColor: GRIS, textColor: 20, fontStyle: 'bold' },
     columnStyles: { 1: { halign: 'right', cellWidth: 28 }, 3: { halign: 'right', cellWidth: 28 } },
   });
@@ -314,15 +316,17 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
     doc.setFont('helvetica', 'bold').setFontSize(12);
     const l = doc.getTextWidth(code) + 8;
     const x = doc.internal.pageSize.getWidth() - MARGE - l;
-    doc.setDrawColor(...BLEU).setLineWidth(0.5).rect(x, y - 2, l, 9);
-    doc.setTextColor(...BLEU).text(code, x + 4, y + 4.2);
+    doc.setDrawColor(...TEINTE).setLineWidth(0.5).rect(x, y - 2, l, 9);
+    doc.setTextColor(...TEINTE).text(code, x + 4, y + 4.2);
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(90).text("Code de l'exercice", x, y + 11);
   }
-  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...BLEU).text(ex.raisonSociale, MARGE, y + 4);
+  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...TEINTE).text(ex.raisonSociale, MARGE, y + 4);
   doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(60);
   doc.text(`${papier && evaluation ? 'Évaluation' : estDossier(ex) ? "Dossier d'exercices" : 'Exercice'} · ${etiquetteNiveau(ex)} · exercice du ${dt(ex.debut)} au ${dt(ex.fin)}`, MARGE, y + 11);
-  if (ex.sujets?.length) doc.text(`Sujets traités : ${ex.sujets.join(' · ')}`, MARGE, y + 17);
-  y += 26;
+  // Les sujets passent à la ligne : une longue liste sortait de la page (24.12.2026).
+  const sujets = ex.sujets?.length ? (doc.splitTextToSize(`Sujets traités : ${ex.sujets.join(' · ')}`, LARGEUR) as string[]) : [];
+  sujets.forEach((l, i) => doc.text(l, MARGE, y + 17 + i * 5));
+  y += 26 + Math.max(0, sujets.length - 1) * 5;
 
   y = titreSection(doc, 'Votre situation', y);
   for (const par of (ex.situation ?? '').split(/\n\s*\n/).filter(Boolean)) y = paragraphe(doc, par.trim(), y + 1);
@@ -343,7 +347,7 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
           head: [t.entetes],
           body: t.lignes,
           styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
-          headStyles: { fillColor: BLEU, textColor: 255 },
+          headStyles: { fillColor: TEINTE, textColor: 255 },
           columnStyles: Object.fromEntries(t.nombres.map((i) => [i, { halign: 'right' as const }])),
         });
         y = finY(doc, y) + 2;
@@ -356,7 +360,7 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
           head: [['N°', 'Document', 'Consigne']],
           body: mod.documents.map((d) => [d.attendu.numero, d.attendu.type === 'note-credit' ? 'Note de crédit' : 'Facture', d.consigne]),
           styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
-          headStyles: { fillColor: BLEU, textColor: 255 },
+          headStyles: { fillColor: TEINTE, textColor: 255 },
           columnStyles: { 0: { cellWidth: 22 }, 1: { cellWidth: 28 } },
         });
       }
@@ -376,8 +380,9 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
       head: [['Actif', 'CHF', 'Passif', 'CHF']],
       body: Array.from({ length: n }, (_, i) => [...(o.actif[i] ?? ['', '']), ...(o.passif[i] ?? ['', ''])]),
       foot: [['Total', o.total, 'Total', o.total]],
+      showFoot: 'lastPage',
       styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       footStyles: { fillColor: GRIS, textColor: 20, fontStyle: 'bold' },
       columnStyles: { 1: { halign: 'right', cellWidth: 28 }, 3: { halign: 'right', cellWidth: 28 } },
     });
@@ -396,7 +401,7 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
       head: [['Pièce', 'Date', 'Libellé', 'Débit', 'Crédit', 'CHF']],
       body: deja.flatMap((e) => e.lignes.map((l, i) => [i === 0 ? e.piece : '', i === 0 ? dt(e.date) : '', i === 0 ? e.libelle : '', compte(l.debit), compte(l.credit), m(l.montant)])),
       styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 20 }, 5: { halign: 'right', cellWidth: 24 } },
     });
     y = finY(doc, y) + 6;
@@ -406,21 +411,29 @@ export async function genererPdfDossier(ex: Exercice, planCours: Compte[], nomDo
   const tri = ex.parametres.tri ?? [];
   const pages = tri.length ? piecesImprimees(tri, ex.operations) : ex.operations;
   const dossierPieces = tri.length > 0 || estDossier(ex);
+  // La liste des pièces reste d'un seul tenant : lignes serrées si cela suffit à finir la page, sinon page suivante
+  // (deux lignes seules sur une page presque vide, 24.12.2026). Une ligne : environ 6,6 mm, ou 5,2 mm serrée.
+  const place = 279 - (y + 8);
+  const serree = dossierPieces && (pages.length + 1) * 6.6 > place && (pages.length + 1) * 5.2 <= place;
+  if (!bilanSeul && dossierPieces && !serree && (pages.length + 1) * 6.6 > place && (pages.length + 1) * 6.6 < 240) {
+    doc.addPage();
+    y = MARGE + 2;
+  }
   if (!bilanSeul) y = titreSection(doc, tri.length ? (ex.parametres.genreTri === 'factures' ? 'Factures et documents' : 'Pièces de la boîte') : dossierPieces ? 'Liste des pièces' : 'Opérations (numéro = numéro de pièce)', y + 2);
   if (!bilanSeul) autoTable(doc, {
     startY: y,
     margin: { left: MARGE, right: MARGE },
     head: [[dossierPieces ? 'Pièce' : 'N°', 'Date', dossierPieces ? 'Document' : 'Opération']],
     body: pages.map((op) => [op.numero, dt(op.date), op.texte]),
-    styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
-    headStyles: { fillColor: BLEU, textColor: 255 },
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: serree ? 0.7 : 1.4 },
+    headStyles: { fillColor: TEINTE, textColor: 255 },
     columnStyles: { 0: { cellWidth: 16 }, 1: { cellWidth: 24 } },
   });
 
   for (const op of pages) {
     if (!op.piece) continue;
     doc.addPage();
-    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...BLEU).text(`Pièce ${op.numero}`, MARGE, MARGE + 4);
+    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...TEINTE).text(`Pièce ${op.numero}`, MARGE, MARGE + 4);
     dessinerPiece(doc, autoTable, op.piece, MARGE + 9);
   }
   piedDePage(doc, nomDocument);
@@ -459,9 +472,11 @@ export async function genererPdfCorrige(
   const lignesCorrige = (lignes: LigneEcriture[]) => lignes.map((l) => [compte(l.debit), compte(l.credit), m(l.montant)]);
 
   let y = MARGE + 4;
-  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...BLEU).text(`Corrigé — ${ex.raisonSociale}`, MARGE, y + 4);
-  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(60).text(`${ex.titre} · ${etiquetteNiveau(ex)} · document pour l'enseignant`, MARGE, y + 11);
-  y += 18;
+  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...TEINTE).text(`Corrigé — ${ex.raisonSociale}`, MARGE, y + 4);
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(60);
+  const sousTitre = doc.splitTextToSize(`${ex.titre} · ${etiquetteNiveau(ex)} · document pour l'enseignant`, LARGEUR) as string[];
+  sousTitre.forEach((l, i) => doc.text(l, MARGE, y + 11 + i * 5));
+  y += 20 + (sousTitre.length - 1) * 5;
 
   if (ex.parametres.tri?.length) {
     y = titreSection(doc, ex.parametres.genreTri === 'factures' ? 'Contrôle des factures' : 'Tri des pièces', y);
@@ -471,7 +486,7 @@ export async function genererPdfCorrige(
       head: [['Pièce', 'Document', 'Décision', 'Raison']],
       body: ex.parametres.tri.map((p) => [p.numero, `${p.piece.titre} · ${p.piece.emetteur.nom}`, libelleTri(ex.parametres.genreTri ?? 'boite', p.attendu), p.explication]),
       styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.2 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       columnStyles: { 0: { cellWidth: 12 }, 1: { cellWidth: 46 }, 2: { cellWidth: 40 } },
     });
     y = finY(doc, y) + 6;
@@ -505,7 +520,7 @@ export async function genererPdfCorrige(
       head: [['Débit', 'Crédit', 'Montant CHF']],
       body: corps,
       styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       columnStyles: { 2: { halign: 'right', cellWidth: 30 } },
     });
     y = finY(doc, y) + 8;
@@ -519,7 +534,7 @@ export async function genererPdfCorrige(
       head: [t.entetes],
       body: t.lignes,
       styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.4 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       columnStyles: Object.fromEntries(t.entetes.slice(1).map((_, i) => [i + 1, { halign: 'right' }])),
     });
     y = finY(doc, y) + 8;
@@ -558,7 +573,7 @@ export async function genererPdfCorrige(
       head: [['Ratio', 'Formule', 'Résultat']],
       body: RATIOS.map((x) => [x.libelle, x.formule, r[x.cle] === null ? '—' : `${r[x.cle]!.toFixed(1)} %`]),
       styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.3 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       columnStyles: { 2: { halign: 'right', cellWidth: 24 } },
     });
     y = finY(doc, y) + 8;
@@ -690,12 +705,18 @@ export async function genererPdfCorrige(
   ] as const;
   // Bilan seul : pas de compte de résultat.
   for (const [titre, g, dr, tg, td] of estBilanSeul(ex) ? etats.slice(0, 1) : etats) {
+    // Un état financier tient sur une seule page quand c'est possible (environ 6 mm par ligne).
+    if (y > MARGE + 4 && y + 14 + Math.max(g.length, dr.length) * 6 > 279) {
+      doc.addPage();
+      y = MARGE + 4;
+    }
     y = titreSection(doc, titre, y);
     autoTable(doc, {
       startY: y,
       margin: { left: MARGE, right: MARGE, bottom: 18 },
       body: cote(g as string[][], dr as string[][]),
       foot: [['Total', '', tg, 'Total', '', td]],
+      showFoot: 'lastPage',
       styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.2 },
       footStyles: { fillColor: GRIS, textColor: 20, fontStyle: 'bold' },
       columnStyles: { 1: { halign: 'right', cellWidth: 20 }, 2: { halign: 'right', cellWidth: 22 }, 4: { halign: 'right', cellWidth: 20 }, 5: { halign: 'right', cellWidth: 22 } },

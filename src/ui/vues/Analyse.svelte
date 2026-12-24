@@ -23,7 +23,7 @@
 </div>
 
 <section class="carte">
-  <table>
+  <table class="empile" style:--colonnes={2}>
     <thead>
       <tr>
         <th>Ratio</th>
@@ -36,9 +36,9 @@
       {#each RATIOS as r, i}
         {@const e = etatRatio(r.cle)}
         <tr class:zebre={i % 2 === 1}>
-          <td><b>{r.libelle}</b></td>
-          <td class="discret">{r.formule}</td>
-          <td><input class="champ montant num" inputmode="decimal" aria-label={r.libelle} bind:value={saisies[r.cle]} /></td>
+          <td class="pleine"><b>{r.libelle}</b></td>
+          <td class="discret pleine">{r.formule}</td>
+          <td data-etiquette="Votre calcul (%)"><input class="champ montant num" inputmode="decimal" aria-label={r.libelle} bind:value={saisies[r.cle]} /></td>
           {#if entrainement}
             <td class:juste={e === 'juste'} class:faux={e === 'faux'}>{e === 'juste' ? 'Juste' : e === 'faux' ? 'À revoir' : ''}</td>
           {/if}

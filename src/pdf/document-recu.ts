@@ -2,6 +2,7 @@
 // pratique) : bon de commande du client et bulletin de livraison, comme une pièce jointe d'e-mail ; et données de base
 // (clients, articles, conditions) comme l'impression d'un logiciel de gestion. Police Helvetica, jsPDF chargé à la
 // demande.
+import { avecSignesPdf } from './signes';
 import type { TableDonnees } from '../engine/donnees-base';
 
 export interface DocumentRecu {
@@ -17,12 +18,12 @@ export interface DocumentRecu {
   signature?: boolean;
 }
 
-const BLEU: [number, number, number] = [31, 78, 120];
+const TEINTE: [number, number, number] = [15, 76, 67];
 
 async function outils() {
   const { jsPDF } = await import('jspdf');
   const { autoTable } = await import('jspdf-autotable');
-  return { doc: new jsPDF({ unit: 'mm', format: 'a4' }), autoTable };
+  return { doc: avecSignesPdf(new jsPDF({ unit: 'mm', format: 'a4' })), autoTable };
 }
 
 export async function pdfDocumentRecu(d: DocumentRecu): Promise<Blob> {
@@ -32,7 +33,7 @@ export async function pdfDocumentRecu(d: DocumentRecu): Promise<Blob> {
   d.emetteur.forEach((l, i) => doc.setFont('helvetica', i === 0 ? 'bold' : 'normal').text(l, g, 22 + i * 5));
   doc.setFont('helvetica', 'normal').setFontSize(10);
   d.destinataire.forEach((l, i) => doc.text(l, 120, 50 + i * 5));
-  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...BLEU).text(d.titre, g, 85);
+  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...TEINTE).text(d.titre, g, 85);
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(60).text(d.numero ? `N° ${d.numero} · ${d.dateTexte}` : d.dateTexte, g, 92);
   autoTable(doc, {
     startY: 100,
@@ -40,7 +41,7 @@ export async function pdfDocumentRecu(d: DocumentRecu): Promise<Blob> {
     head: [['Code', 'Désignation', 'Quantité']],
     body: d.lignes.map((l) => [l.code, l.designation, l.quantite]),
     styles: { font: 'helvetica', fontSize: 10, cellPadding: 2 },
-    headStyles: { fillColor: BLEU, textColor: 255 },
+    headStyles: { fillColor: TEINTE, textColor: 255 },
     columnStyles: { 0: { cellWidth: 28 }, 2: { halign: 'right', cellWidth: 28 } },
   });
   let y = ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 120) + 10;
@@ -63,7 +64,7 @@ export async function pdfDocumentRecu(d: DocumentRecu): Promise<Blob> {
 /** Données de base imprimées : une table par fichier (clients, articles, conditions). */
 export async function pdfDonneesBase(entreprise: string, tables: readonly TableDonnees[]): Promise<Blob> {
   const { doc, autoTable } = await outils();
-  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...BLEU).text(`Données de base · ${entreprise}`, 20, 22);
+  doc.setFont('helvetica', 'bold').setFontSize(15).setTextColor(...TEINTE).text(`Données de base · ${entreprise}`, 20, 22);
   let y = 30;
   for (const t of tables) {
     doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(20).text(t.titre, 20, y + 4);
@@ -73,7 +74,7 @@ export async function pdfDonneesBase(entreprise: string, tables: readonly TableD
       head: [t.entetes],
       body: t.lignes,
       styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.6 },
-      headStyles: { fillColor: BLEU, textColor: 255 },
+      headStyles: { fillColor: TEINTE, textColor: 255 },
       columnStyles: Object.fromEntries(t.nombres.map((i) => [i, { halign: 'right' }])),
     });
     y = ((doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y) + 8;

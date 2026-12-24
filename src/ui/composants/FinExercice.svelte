@@ -13,7 +13,7 @@
   const travail = $derived(etat.genre === 'travail');
   const a = $derived(avancementSession(s));
   const bilan = $derived.by(() => {
-    if (!a) return 'Votre fiche est juste.';
+    if (!a) return s.exercice.parametres.facturation ? 'Tous vos documents sont justes.' : s.exercice.parametres.budget ? 'Votre budget et sa comparaison sont justes.' : 'Votre fiche est juste.';
     if (!avecCorrection(s)) return `Les ${a.total} opérations sont saisies.`;
     const sans = a.justes - a.avecSolution;
     return `${a.justes} opération${a.justes > 1 ? 's' : ''} juste${a.justes > 1 ? 's' : ''} sur ${a.total}${a.avecSolution ? `, dont ${sans} trouvée${sans > 1 ? 's' : ''} sans la solution` : ''}.`;
