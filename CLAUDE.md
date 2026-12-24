@@ -165,6 +165,7 @@ Principes, à lire avant de concevoir une fonction : `docs/PRODUCT.md` (pour qui
   `src/data/exercices-entreprise.ts`) et « Facturation » en sont des blocs. Un clic sur un exercice ouvre la fenêtre de
   départ (prénom, nom, classe demandés une seule fois).
   Écran d'exercice allégé le 24.12.2026 (menu en étapes et « Plus », écriture fausse gardée dans la grille, fin marquée).
+  Espace enseignant à trois rubriques et « Plus », éditeur aux réglages repliés, série en haut de la leçon (24.12.2026).
   Guide d'utilisation : `src/data/guide.ts`, page autonome `public/guide.html`.
 
 ## Où trouver quoi

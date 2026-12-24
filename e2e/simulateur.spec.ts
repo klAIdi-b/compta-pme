@@ -22,6 +22,7 @@ test("l'enseignant crée une partie, saisit les décisions, calcule un tour et p
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   await expect(page.getByText('Aucune partie pour l\'instant.', { exact: false })).toBeVisible();
 
@@ -78,6 +79,7 @@ test("l'enseignant crée une partie, saisit les décisions, calcule un tour et p
   await page.getByRole('button', { name: 'Espace enseignant' }).click();
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   await expect(page.getByText('Tour 2 sur 3')).toBeVisible();
 });
@@ -88,6 +90,7 @@ test('partie CFC 2 : employés et véhicule dans les décisions, tour calculé a
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   await page.getByRole('button', { name: 'Nouvelle partie' }).click();
   await page.getByRole('button', { name: '2ème CFC', exact: true }).click();
@@ -122,6 +125,7 @@ test('comptabilité mixte : les tours non saisis sont au journal comme écriture
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   await page.getByRole('button', { name: 'Nouvelle partie' }).click();
   await page.getByLabel('Nom de la partie').fill('Mixte essai');
@@ -158,6 +162,7 @@ test('partie MP : emprunt bancaire dans les décisions, rentabilité des fonds p
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   await page.getByRole('button', { name: 'Nouvelle partie' }).click();
   await page.getByRole('button', { name: 'MP', exact: true }).click();
@@ -187,6 +192,7 @@ test('imprévu annoncé aux groupes et projeté ; fiches AFP à imprimer', async
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   await page.getByRole('button', { name: 'Nouvelle partie' }).click();
   await page.getByRole('button', { name: 'AFP', exact: true }).click();
@@ -223,6 +229,7 @@ test('échange par fichier : le groupe ouvre sa situation, enregistre ses décis
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   await page.getByRole('button', { name: 'Nouvelle partie' }).click();
   await page.getByLabel('Nom de la partie').fill('Fichiers essai');
@@ -262,6 +269,7 @@ test('échange par fichier : le groupe ouvre sa situation, enregistre ses décis
   await page.getByRole('button', { name: 'Espace enseignant' }).click();
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   // L'onglet revient sur la partie ouverte avant (sinon, on l'ouvre depuis la liste).
   if (!(await page.getByRole('heading', { name: 'Fichiers essai' }).isVisible())) await page.getByRole('button', { name: 'Ouvrir' }).first().click();

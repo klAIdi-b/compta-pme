@@ -89,6 +89,7 @@ test("partie en ligne : l'enseignant met la partie en ligne, un groupe décide d
     await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
     if (await confirmer.isVisible()) await confirmer.fill(CODE_ESSAI);
     await page.getByRole('button', { name: 'Entrer' }).click();
+    await page.getByRole('button', { name: /^Plus/ }).click();
     await page.getByRole('button', { name: 'Simulateur', exact: true }).click();
   };
 

@@ -12,16 +12,21 @@
   import { operationsNonReecrites, operationsPubliques } from '../../engine/variante';
   import { plan } from '../../data/plan';
   import { exercicesDemo } from '../../data/demos';
+  import { COMPLEMENTS_CORRIGE, DOSSIERS, versionEvaluation } from '../../data/dossiers';
+  import { lienEleves } from '../lien';
   import { EXT_EXERCICE, exporterExercice, nomFichier } from '../../io/fichiers';
   import { lienExercice, tailleQr } from '../../io/lien-exercice';
   import { telecharger, telechargerBlob } from '../fichiers-navigateur';
   import ImprimerExercice from './ImprimerExercice.svelte';
 
-  let { ex, fermer }: { ex: Exercice; fermer: () => void } = $props();
+  /** `catalogue` : exercice fourni avec le logiciel ; lien court du site, jamais en évaluation notée (corrigé public). */
+  let { ex, fermer, catalogue = false }: { ex: Exercice; fermer: () => void; catalogue?: boolean } = $props();
 
   // Mode proposé : celui de l'exercice à l'ouverture du panneau (le panneau est recréé pour un autre exercice).
   let mode = $state<Mode>(untrack(() => ex.mode));
-  const aDistribuer = $derived<Exercice>({ ...ex, mode });
+  const modes = $derived<Mode[]>(!catalogue ? ['entrainement', 'formative', 'evaluation'] : DOSSIERS.some((d) => d.id === ex.id) ? ['entrainement', 'formative'] : ['entrainement']);
+  const aDistribuer = $derived<Exercice>(catalogue && mode === 'formative' ? versionEvaluation(ex) : { ...ex, mode });
+  const lienCourt = $derived(catalogue && mode === 'entrainement');
   const erreurs = $derived(controlerExercice(aDistribuer, plan).erreurs);
   const nonReecrites = $derived(operationsNonReecrites(ex));
   const publiques = $derived(mode === 'evaluation' ? operationsPubliques(ex, exercicesDemo) : []);
@@ -36,12 +41,13 @@
   // Lien et code QR recalculés quand le mode change (le corrigé n'est pas dans le lien en évaluation).
   $effect(() => {
     const e = aDistribuer;
+    const court = lienCourt;
     let annule = false;
     lien = '';
     qr = null;
     qrImpossible = false;
     (async () => {
-      const l = await lienExercice(base, $state.snapshot(e) as Exercice);
+      const l = court ? lienEleves(e.id) : await lienExercice(base, $state.snapshot(e) as Exercice);
       if (annule) return;
       lien = l;
       const t = tailleQr(l);
@@ -110,7 +116,7 @@
   </header>
   <div class="corps-carte">
     <div class="ligne-mode" role="group" aria-label="Mode">
-      {#each ['entrainement', 'formative', 'evaluation'] as const as m}
+      {#each modes as m (m)}
         <button class="seg" aria-pressed={mode === m} onclick={() => (mode = m)}>{LIBELLES_MODE[m]}</button>
       {/each}
     </div>
@@ -121,6 +127,7 @@
           ? "Évaluation formative : correction montrée à l'élève quand il termine ; corrigé encodé."
           : 'Entraînement : correction à chaque écriture ; corrigé encodé.'}
     </p>
+    {#if catalogue}<p class="message information">Exercice fourni avec le logiciel : son corrigé est public. Pour une évaluation notée, fermez ce panneau et choisissez « Copier pour modifier » ou « Variante d'évaluation ».</p>{/if}
     {#if erreurs.length}
       <div class="alerte" role="alert">L'exercice contient des erreurs : ouvrez-le pour les corriger avant de le distribuer.<ul>{#each erreurs as e}<li>{e}</li>{/each}</ul></div>
     {:else}
@@ -139,7 +146,7 @@
           <input class="champ lien" readonly value={lien || 'Préparation du lien…'} aria-label="Lien de l'exercice" onfocus={(e) => (e.currentTarget as HTMLInputElement).select()} />
           <div class="boutons"><button class="btn btn-principal" disabled={!lien} onclick={copierLien}>Copier le lien</button></div>
           {#if copie}<p class="petit" role="status">{copie}</p>{/if}
-          <p class="discret petit">L'exercice est dans le lien ({lien ? `${(new TextEncoder().encode(lien).length / 1000).toFixed(1)} ko` : '…'}) : rien n'est envoyé à un serveur.</p>
+          <p class="discret petit">{#if lienCourt}Le lien ouvre directement l'exercice sur le site.{:else}L'exercice est dans le lien ({lien ? `${(new TextEncoder().encode(lien).length / 1000).toFixed(1)} ko` : '…'}) : rien n'est envoyé à un serveur.{/if}</p>
         </div>
         <div class="option">
           <h3>2 · Code QR à projeter</h3>
@@ -171,7 +178,7 @@
         </div>
         <div class="option">
           <h3>4 · Énoncé sur papier</h3>
-          <ImprimerExercice ex={aDistribuer} />
+          <ImprimerExercice ex={catalogue ? ex : aDistribuer} complements={catalogue ? COMPLEMENTS_CORRIGE[ex.id] : undefined} />
         </div>
       </div>
     {/if}

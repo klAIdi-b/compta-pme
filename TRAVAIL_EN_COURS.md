@@ -5,7 +5,10 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
-- Audit du reste du site du 24.12.2026 (« Corrige tout ») : sur `apercu`, à fusionner sur accord. Faits : boutons de l'onglet
+- Espace enseignant, éditeur et leçon (points 7 à 9 du second audit, maquette `enseignant-editeur-lecon.html` validée le
+  24.12.2026) : programmés et publiés sur `apercu`, fusion sur accord. Tests d'écran `enseignant`, `partage`, `distribution`,
+  `simulateur` et `simulateur-en-ligne` adaptés à la nouvelle navigation (accord de l'enseignant du 24.12.2026).
+- Audit du reste du site du 24.12.2026 (« Corrige tout ») : fusionné dans `main` le 24.12.2026 sur accord de l'enseignant (PR 59). Faits : boutons de l'onglet
   « Dossiers » dans leur carte ; fiches (répartition, analyse, TVA, budget, stock, débiteurs, créanciers) et listes de l'enseignant
   lisibles sur téléphone ; débiteurs sans défilement de côté dès 701 px ; premier rang lisible à la projection du simulateur ; sujets
   des dossiers PDF à la ligne, totaux sur la dernière page seulement, PDF et Word aux couleurs de la charte ; avertissement

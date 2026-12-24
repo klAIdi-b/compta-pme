@@ -56,8 +56,9 @@ test('l’élève ouvre le lien autonome : l’exercice est reçu sans fichier n
 test('l’enseignant distribue : lien, code QR, fichier, énoncé papier', async ({ page }) => {
   await espaceEnseignant(page);
   // Exercice court (2,1 ko dans un lien) : il tient dans un code QR.
-  await page.locator('select').first().selectOption('exercice-cfc3-imprimerie-delices-amortissements');
-  await page.getByRole('button', { name: 'Copier cet exemple' }).click();
+  await page.getByRole('button', { name: 'Parcourir' }).click();
+  await page.getByRole('searchbox', { name: 'Rechercher un exercice' }).fill('Imprimerie des Délices');
+  await page.getByRole('button', { name: /^Copier pour modifier/ }).first().click();
   // L'éditeur s'ouvre sur la copie : on le ferme pour revenir à la liste des exercices.
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).locator('xpath=preceding-sibling::button[1]').click();
   await page.getByRole('button', { name: 'Distribuer' }).first().click();

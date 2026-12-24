@@ -15,6 +15,13 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 
 ## Charte
 
+- Espace enseignant, éditeur et leçon (maquette `enseignant-editeur-lecon.html`, validée le 24.12.2026) : trois rubriques
+  (Exercices, Copies, Ma classe) et « Plus » (Progression, Simulateur, Relecture, Paramètres) ; « Exercices prêts »
+  (`DossiersEnseignant.svelte`, valeur d'onglet `dossiers`) réunit le catalogue et les dossiers, par année, avec recherche ;
+  un seul « Choisir un fichier » (type reconnu) ; copies : exercice reconnu, exports visibles une fois les copies lues ;
+  exercice du catalogue jamais distribué en évaluation notée. Éditeur : essentiel visible, corrigé affiché sous chaque
+  opération (saisi dans le journal), réglages facultatifs repliés avec leur valeur, bloc en erreur ouvert, barre en bas.
+  Leçon : série proposée en haut et dans la barre du bas.
 - Identité TaCompta (validée par l'enseignant le 10.12.2026, commune à ses sites Espace cours et Œconomia ; maquettes
   de référence `docs/identite-geist/accueil.dc.html` et `exercice.dc.html`). Elle remplace la charte « Partie double » du
   08.12.2026 (résumé dans `docs/historique.md`). Esprit : la rigueur des logiciels comptables suisses (Banana, Abacus,

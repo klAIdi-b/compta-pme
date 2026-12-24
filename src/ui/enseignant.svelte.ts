@@ -1,6 +1,6 @@
 // Espace enseignant : code d'accès simple (sans prétention de sécurité) et exercices en préparation.
 
-import type { Exercice } from '../engine/exercice';
+import type { Exercice, Parcours } from '../engine/exercice';
 import { CLE_ENSEIGNANT, ecrire, lire } from '../io/stockage';
 import type { Relecture } from '../io/relecture';
 import { varianteSure } from '../engine/variante';
@@ -23,8 +23,13 @@ class Enseignant {
   /** Espace affiché à la place de l'accueil élève. */
   ouvert = $state(false);
   deverrouille = $state(false);
-  /** Onglet affiché ; gardé en mémoire pour revenir au même endroit après un aperçu. */
+  /**
+   * Onglet affiché ; gardé en mémoire pour revenir au même endroit après un aperçu. « dossiers » : exercices prêts
+   * (catalogue et dossiers de pièces), ouverts depuis « Exercices » (maquette validée le 24.12.2026).
+   */
   onglet = $state<'exercices' | 'dossiers' | 'copies' | 'classe' | 'progression' | 'simulateur' | 'relecture' | 'parametres'>('exercices');
+  /** Année affichée dans les exercices prêts. */
+  annee = $state<Parcours>('cfc1');
   /** Exercice dont le panneau « Distribuer » est ouvert (phase V3). */
   distribuer = $state<string | null>(null);
   /**
@@ -34,6 +39,8 @@ class Enseignant {
   classe = $state<Classe | null>(null);
   /** Le fichier de classe a changé depuis son dernier enregistrement. */
   classeModifiee = $state(false);
+  /** Message affiché en haut de l'espace (création d'une variante, import…). */
+  message = $state('');
   /** Exercice en cours d'édition (identifiant). */
   edition = $state<string | null>(null);
 

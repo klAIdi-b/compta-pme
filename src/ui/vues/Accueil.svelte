@@ -884,7 +884,7 @@
           <button type="button" class="btn btn-petit" onclick={fermerImpression}>Fermer</button>
         </div>
         <Differe charger={() => import('../composants/ImprimerExercice.svelte')} props={{ ex, avecCorrige: enseignant.deverrouille && duCatalogue, sansCode: !duCatalogue }} />
-        {#if !enseignant.deverrouille}<p class="discret petit">Enseignants : le corrigé s'imprime dans l'espace enseignant, onglet « Dossiers ».</p>{/if}
+        {#if !enseignant.deverrouille}<p class="discret petit">Enseignants : le corrigé s'imprime dans l'espace enseignant : exercices prêts, « Distribuer ».</p>{/if}
       </section>
     {/if}
   </Fenetre>

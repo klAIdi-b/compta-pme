@@ -9,18 +9,19 @@ test("l'enseignant ouvre son espace, regarde un dossier en aperçu et revient su
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
-  for (const o of ['Exercices', 'Dossiers', 'Copies', 'Relecture', 'Paramètres']) {
+  for (const o of ['Exercices', 'Copies', 'Ma classe', 'Plus']) {
     await expect(page.getByRole('button', { name: o, exact: true })).toBeVisible();
   }
-  await page.getByRole('button', { name: 'Dossiers', exact: true }).click();
+  await page.getByRole('button', { name: 'Parcourir' }).click();
   await page.getByRole('button', { name: 'Aperçu' }).first().click();
   await expect(page.getByText('Aperçu enseignant.')).toBeVisible();
   // L'aperçu ne mène pas à l'accueil élève : nom du site non cliquable, pas de « Changer d'exercice ».
   await expect(page.getByRole('button', { name: 'TaCompta' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: "Changer d'exercice" })).toHaveCount(0);
   await page.locator('.bandeau-apercu').getByRole('button', { name: "Fermer l'aperçu" }).click();
-  await expect(page.getByRole('heading', { name: 'Dossiers de pièces comptables' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Exercices prêts' })).toBeVisible();
 
+  await page.getByRole('button', { name: /^Plus/ }).click();
   await page.getByRole('button', { name: 'Relecture', exact: true }).click();
   await expect(page.getByText(/0 \/ \d+ éléments validés/)).toBeVisible();
 });
@@ -66,7 +67,7 @@ test("évaluation formative : aucun retour pendant la saisie, correction et note
   await page.getByLabel('Code', { exact: true }).fill(CODE_ESSAI);
   await page.getByLabel('Confirmer le code').fill(CODE_ESSAI);
   await page.getByRole('button', { name: 'Entrer' }).click();
-  await page.getByRole('button', { name: 'Dossiers', exact: true }).click();
+  await page.getByRole('button', { name: 'Parcourir' }).click();
   await page.getByRole('button', { name: "Variante d'évaluation" }).first().click();
   await page.locator('#ex-mode').selectOption('formative');
   await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
