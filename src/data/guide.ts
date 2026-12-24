@@ -55,7 +55,7 @@ export const GUIDE: PartieGuide[] = [
                 "assurance, facture de janvier, tableau des amortissements). Ces exercices n'apparaissent que dans ce bloc ; l'enseignant les distribue et les imprime comme les autres.",
               'Une fenêtre s’ouvre : indiquez votre prénom, votre nom et votre classe (demandés une seule fois), puis cliquez sur « Commencer ». ' +
                 '« Votre mission » présente l’entreprise et ce qui vous est demandé.',
-              'Cliquez sur « Commencer la saisie » pour ouvrir le journal.',
+              'Cliquez sur « Commencer la saisie » pour ouvrir le journal. Si l’exercice commence par la fiche « Bilan d’ouverture », le bouton ouvre d’abord cette fiche, qui mène ensuite au journal.',
             ],
           },
           {
@@ -148,11 +148,10 @@ export const GUIDE: PartieGuide[] = [
             type: 'liste',
             items: [
               "En haut : l'entreprise, la formation et le niveau, le mode (entraînement ou évaluation) et votre avancement.",
-              'À gauche, les rubriques rangées comme dans un logiciel comptable : « Votre mission », puis « Saisie » ' +
-                '(journal), « Comptes » (comptes en T, grand livre, balance), « États financiers » (compte de résultat, ' +
-                'bilan), « Clôture » (bouclement), « Fiches » (les fiches demandées par l’exercice) et « Outils » (TVA, ' +
-                'salaire, facturation, budget, théorie). Les étapes de l’exercice sont cochées une fois faites ; en bas de ' +
-                'chaque écran, « Étape suivante » indique toujours la suite, dans l’ordre du cours.',
+              'À gauche, « Votre mission », puis les étapes de l’exercice dans l’ordre du cours (journal, balance, compte de ' +
+                'résultat, bilan, bouclement et fiches demandées), cochées une fois faites. « Consulter » contient les comptes en T, ' +
+                'la théorie et les outils de l’exercice (TVA, salaire, facturation, budget). « Plus » déplie le reste : grand livre, ' +
+                'clôture de l’exercice, vos dossiers, le cours et l’apparence. En bas de chaque écran, « Étape suivante » indique la suite.',
               'Sur téléphone ou petite tablette, ce menu s’ouvre avec le bouton à trois traits en haut à gauche. Sur ' +
                 'ordinateur, « Replier le menu » le réduit à ses icônes (le nom de chaque rubrique s’affiche au survol) ; ' +
                 'le logiciel s’en souvient. Sur un écran de 1440 à 1599 pixels, il est replié d’emblée.',
@@ -201,8 +200,14 @@ export const GUIDE: PartieGuide[] = [
                 "toujours le numéro de l'opération.",
               'Écrivez un libellé court (par exemple « Achat de marchandises à crédit »).',
               'Choisissez le compte au débit, puis le compte au crédit, puis tapez le montant.',
-              "Appuyez sur Entrée : si l'écriture est équilibrée, elle est validée.",
+              "Appuyez sur Entrée : si l'écriture est équilibrée, elle est validée. Si « Valider l'écriture » reste gris, la raison est écrite à côté (par exemple un libellé manquant).",
             ],
+          },
+          {
+            type: 'p',
+            texte:
+              'En entraînement, une écriture à revoir reste dans la grille : corrigez-la, puis cliquez sur « Enregistrer la modification ». ' +
+              '« Passer à la suivante » la laisse pour plus tard ; sa tuile reste marquée « à revoir ».',
           },
           {
             type: 'p',
@@ -419,7 +424,9 @@ export const GUIDE: PartieGuide[] = [
             texte:
               'Après le journal, le logiciel vous guide : dès la dernière opération juste (entraînement) ou saisie (évaluation), ' +
               'la balance s’ouvre, puis une barre en bas de l’écran donne la consigne de chaque étape et le bouton « Étape suivante » : ' +
-              'balance, compte de résultat, bilan, bouclement, puis les fiches demandées.',
+              'balance, compte de résultat, bilan, bouclement, puis les fiches demandées. Un exercice qui ne touche que des comptes de ' +
+              'bilan passe directement de la balance au bilan. À la fin, « Votre mission » affiche « Exercice terminé », avec ' +
+              '« Exercice suivant » et « Exporter ma copie ».',
           },
         ],
       },

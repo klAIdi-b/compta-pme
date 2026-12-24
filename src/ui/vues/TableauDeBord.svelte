@@ -11,7 +11,8 @@
   import { formatMontant } from '../../engine/money';
   import { dateHeure } from '../format';
   import { triTermine } from '../../engine/tri';
-  import { avecCorrection } from '../avancement';
+  import { avecCorrection, exerciceFini, ficheOuvertureFaite } from '../avancement';
+  import FinExercice from '../composants/FinExercice.svelte';
   import { sortiesSuivies } from '../sorties';
 
   const s = $derived(etat.session!);
@@ -25,6 +26,10 @@
   );
   /** Boîte de pièces (« Comme en entreprise ») : on trie d'abord, on comptabilise ensuite. */
   const triAFaire = $derived(vueEleve(etat.genre) && !!s.exercice.parametres.tri?.length && !triTermine(s.exercice.parametres.tri, s.fiches.tri, avecCorrection(s) && !etat.verrouille));
+  /** Fiche « Bilan d'ouverture » demandée avant le journal : tant que rien n'est saisi, le bouton principal l'ouvre. */
+  const ficheAvantJournal = $derived(total > 0 && !!s.exercice.parametres.ficheBilanOuverture && saisies === 0 && !ficheOuvertureFaite(s));
+  /** Fin de l'exercice ; la formative a sa propre fin (« Terminer et voir la correction »), une copie rendue aussi. */
+  const fini = $derived(s.exercice.mode !== 'formative' && !etat.verrouille && exerciceFini(s));
   const paragraphes = $derived(
     (s.exercice.situation ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
   );
@@ -68,7 +73,8 @@
 <section class="mission">
   <h1><span class="surtitre etiquette etiquette-jaune">Votre mission</span>{s.dossier.raisonSociale}</h1>
   <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}${s.exercice.mode === 'evaluation' ? ' · Évaluation' : ''}` : `${s.exercice.titre} · ${LIBELLES_PARCOURS[parcoursDe(s.exercice)]} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
-  {#if paragraphes.length}
+  <!-- Exercice terminé : la suite d'abord ; la situation reste dans « Énoncé complet » du journal. -->
+  {#if paragraphes.length && !fini}
     <p class="accroche">{paragraphes[0]}</p>
     {#if paragraphes.length > 1}
       <details class="suite">
@@ -158,6 +164,8 @@
   </section>
 {/if}
 
+{#if fini}<FinExercice />{/if}
+
 <section class="carte demarrer">
   <div class="demarrer-corps">
     <div class="demarrer-texte">
@@ -179,7 +187,9 @@
       {/if}
     </div>
     <div class="demarrer-action">
-      {#if s.exercice.papier}
+      {#if fini}
+        <!-- La suite est proposée par « Exercice terminé », juste au-dessus. -->
+      {:else if s.exercice.papier}
         {#if Object.keys(s.exercice.ouvertureActif).length === 0}
           <button class="btn btn-principal btn-grand" onclick={() => etat.aller('ouverture')}>Saisir le bilan d'ouverture<span class="fleche" aria-hidden="true">→</span></button>
         {:else}
@@ -189,6 +199,8 @@
         {/if}
       {:else if triAFaire}
         <button class="btn btn-principal btn-grand" onclick={() => etat.aller('tri')}>{s.exercice.parametres.genreTri === 'factures' ? 'Contrôler les factures' : 'Trier les pièces'}<span class="fleche" aria-hidden="true">→</span></button>
+      {:else if ficheAvantJournal}
+        <button class="btn btn-principal btn-grand" onclick={() => etat.aller('bilanOuverture')}>Commencer par le bilan d'ouverture<span class="fleche" aria-hidden="true">→</span></button>
       {:else if total > 0}
         <button class="btn btn-principal btn-grand" onclick={() => etat.commencerSaisie()}>
           {s.dossier.ecritures.some((e) => !e.automatique) ? 'Continuer la saisie' : 'Commencer la saisie'}

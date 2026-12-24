@@ -153,7 +153,7 @@
    */
   let solutionRevue = $state<string | null>(null);
   function solutionMasquee(kc: string): boolean {
-    return kc !== PIECE_BOUCLEMENT && cle(piece) === kc && utiles.length > 0 && solutionRevue !== kc;
+    return kc !== PIECE_BOUCLEMENT && cle(piece) === kc && utiles.length > 0 && solutionRevue !== kc && !(maintenue && !retouchee);
   }
   function revoirSolution(kc: string) {
     solutionRevue = kc;
@@ -199,6 +199,11 @@
   }
 
   let editionId = $state<string | null>(null);
+  /**
+   * Entraînement : après une écriture à revoir, la grille reste sur elle (24.12.2026). Avant, elle passait à l'opération
+   * suivante, et l'élève qui retapait la bonne écriture l'enregistrait sous le mauvais numéro.
+   */
+  let maintenue = $state(false);
   let voirPiece = $state(true);
   /** Dernière pièce validée : son verdict s'affiche sous la saisie jusqu'à la validation suivante. */
   let verdict = $state<{ cle: string; piece: string } | null>(null);
@@ -231,6 +236,20 @@
   const ecart = $derived(totalDebit - totalCredit);
   const incomplete = $derived(utiles.some((l) => (!l.debit && !l.credit) || l.montant === null));
   const equilibree = $derived(utiles.length > 0 && !incomplete && ecart === 0 && totalDebit > 0);
+  /** L'écriture maintenue dans la grille a-t-elle été retouchée ? Tant que non, sa solution peut se lire. */
+  const retouchee = $derived.by(() => {
+    const e = editionId ? d.ecritures.find((x) => x.id === editionId) : undefined;
+    const contenu = (ls: { debit: string | null; credit: string | null; montant: Centimes | null }[]) => JSON.stringify(ls.map((l) => [l.debit, l.credit, l.montant]));
+    return !!e && contenu(utiles) !== contenu(e.lignes);
+  });
+
+  /** Écriture à revoir laissée telle quelle : « Enregistrer » (ou un double clic sur « Valider ») ne compte pas un essai de plus. */
+  const inchangee = $derived.by(() => {
+    const e = maintenue && !retouchee ? d.ecritures.find((x) => x.id === editionId) : undefined;
+    return !!e && e.piece === piece.trim() && e.libelle === libelle.trim() && dt(e.date) === date.trim();
+  });
+  /** Le libellé est obligatoire : il est réclamé avant « Valider », pas après. */
+  const prete = $derived(equilibree && libelle.trim() !== '' && !inchangee);
   const operationCourante = $derived(operations.find((o) => o.numero === piece.trim()));
 
   // Ouverture depuis le récapitulatif de l'avancement : sélectionne l'opération demandée.
@@ -269,6 +288,7 @@
 
   function reinitialiser() {
     editionId = null;
+    maintenue = false;
     solutionRevue = null;
     // Pendant le bouclement, la grille propose l'étape suivante (B2 après B1…).
     const etape = etapeCourante;
@@ -325,6 +345,11 @@
     // Saisie rapide : le verdict s'affiche sur la ligne de la pièce, dans le journal au-dessus de la grille.
     verdict = rapide ? null : { cle: cle(p), piece: p };
     reinitialiser();
+    const st = statut(cle(p));
+    if (!rapide && enregistree && cle(p) !== PIECE_BOUCLEMENT && st && st !== 'juste' && st !== 'manquante' && modifiable(enregistree)) {
+      reprendreEcriture(enregistree);
+      maintenue = true;
+    }
     await tick();
     if (rapide) {
       defilementJournal?.scrollTo({ top: defilementJournal.scrollHeight });
@@ -333,6 +358,14 @@
       document.getElementById('saisie-libelle')?.focus({ preventScroll: true });
       montrerVerdict();
     }
+  }
+
+  /** « Passer à la suivante » : l'opération reste à revoir (sa tuile le dit), la grille propose la suivante. */
+  async function passerALaSuivante() {
+    verdict = null;
+    reinitialiser();
+    await tick();
+    document.getElementById('saisie-libelle')?.focus();
   }
 
   function champs(): HTMLElement[] {
@@ -350,7 +383,8 @@
     }
     if (e.key === 'Enter' && !e.defaultPrevented) {
       e.preventDefault();
-      if (equilibree) return valider();
+      if (prete) return valider();
+      if (equilibree) return void document.getElementById('saisie-libelle')?.focus();
       const l = lignes[i];
       const ligneComplete = l && (l.debit || l.credit) && l.montant !== null;
       if (ligneComplete && i === lignes.length - 1) {
@@ -428,6 +462,7 @@
   /** Dupliquer : l'écriture revient dans la grille, avec le numéro de pièce suivant, à vérifier et compléter. */
   async function dupliquer(e: Ecriture) {
     editionId = null;
+    maintenue = false;
     actionsOuvertes = null;
     date = dt(e.date);
     piece = prochaineOperation()?.numero ?? piecePapier();
@@ -441,7 +476,7 @@
   /** Modèle d'écriture : remet ses comptes (et son montant, son libellé s'ils ont été gardés) dans la grille. */
   async function insererModele(mo: ModeleEcriture) {
     modelesOuverts = false;
-    editionId = null;
+    if (!maintenue) editionId = null;
     if (mo.libelle) libelle = mo.libelle;
     lignes = mo.lignes.map((l) => ({ cle: ++compteur, debit: l.debit, credit: l.credit, montant: l.montant }));
     await tick();
@@ -455,13 +490,19 @@
     nouveauModele = null;
   }
 
-  async function modifier(e: Ecriture) {
+  /** Remet une écriture validée dans la grille. */
+  function reprendreEcriture(e: Ecriture) {
     editionId = e.id;
     date = dt(e.date);
     piece = e.piece;
     libelle = e.libelle;
     lignes = e.lignes.map((l) => ({ cle: ++compteur, debit: l.debit, credit: l.credit, montant: l.montant }));
     erreurs = [];
+  }
+
+  async function modifier(e: Ecriture) {
+    maintenue = false;
+    reprendreEcriture(e);
     await tick();
     document.querySelector('.saisie')?.scrollIntoView({ block: 'nearest' });
     document.getElementById('saisie-libelle')?.focus();
@@ -558,7 +599,9 @@
 
   /** Pourquoi l'écriture ne peut pas encore être validée (le bouton est alors grisé). */
   const raison = $derived.by(() => {
-    if (equilibree) return '';
+    if (prete) return '';
+    if (inchangee) return "Corrigez l'écriture, puis enregistrez la modification.";
+    if (equilibree) return "Il manque le libellé : décrivez l'opération en quelques mots.";
     if (utiles.length === 0) return 'Choisissez les comptes et indiquez le montant.';
     const n = (l: LigneSaisie) => (lignes.length > 1 ? ` de la ligne ${lignes.indexOf(l) + 1}` : '');
     const sansCompte = utiles.find((l) => !l.debit && !l.credit);
@@ -707,20 +750,20 @@
   </section>
 {/snippet}
 
-<div class="titre">
+<div class="titre tete-journal">
   <h1>Journal</h1>
   <span class="sous">
     {nbValidees} écriture{nbValidees > 1 ? 's' : ''} validée{nbValidees > 1 ? 's' : ''}
     {#if operations.length}· {saisies.size} opération{saisies.size > 1 ? 's' : ''} sur {operations.length} saisie{saisies.size > 1 ? 's' : ''}{/if}
   </span>
+  {#if rapidePermise}
+    <div class="interrupteur" role="group" aria-label="Façon de saisir">
+      <button class="seg" aria-pressed={!rapide} onclick={() => (etat.prefs.saisieRapide = false)}>Saisie guidée</button>
+      <button class="seg" aria-pressed={rapide} onclick={() => (etat.prefs.saisieRapide = true)}>Saisie rapide</button>
+    </div>
+  {/if}
 </div>
 
-{#if rapidePermise}
-  <div class="interrupteur" role="group" aria-label="Façon de saisir">
-    <button class="seg" aria-pressed={!rapide} onclick={() => (etat.prefs.saisieRapide = false)}>Saisie guidée</button>
-    <button class="seg" aria-pressed={rapide} onclick={() => (etat.prefs.saisieRapide = true)}>Saisie rapide</button>
-  </div>
-{/if}
 {#if papier}
   <p class="message information bandeau-papier">
     Énoncé sur papier : le logiciel ne corrige pas pendant la saisie. Saisissez chaque opération de la feuille avec son
@@ -759,7 +802,11 @@
             {@render picto('avert')}
             <div>
               <b>{nomV} : incomplète.</b><p>{INDICES.incomplete}</p>
-              <div class="actions-message">{@render liensAide(kc, st)}</div>
+              <div class="actions-message">
+                {#if eV && modifiable(eV)}<button class="btn btn-petit" onclick={() => modifier(eV)}>Compléter l'écriture</button>{/if}
+                {#if maintenue && prochaineOperation()}<button class="btn btn-petit btn-discret" onclick={passerALaSuivante}>Passer à la suivante</button>{/if}
+                {@render liensAide(kc, st)}
+              </div>
               {@render solutionDetail(kc)}
             </div>
           </div>
@@ -774,6 +821,7 @@
               {#if typique}<p class="pourquoi-verdict"><b>Pourquoi ?</b> {typique.explication}</p>{/if}
               <div class="actions-message">
                 {#if eV && modifiable(eV)}<button class="btn btn-petit" onclick={() => modifier(eV)}>Corriger l'écriture</button>{/if}
+                {#if maintenue && prochaineOperation()}<button class="btn btn-petit btn-discret" onclick={passerALaSuivante}>Passer à la suivante</button>{/if}
                 {@render liensAide(kc, st)}
               </div>
               {@render solutionDetail(kc)}
@@ -803,7 +851,7 @@
       </section>
     {:else}
     <section class="carte saisie manipulable" aria-label="Nouvelle écriture" data-visite="saisie">
-      <h2>{editionId ? `Modification de la pièce ${piece}` : 'Nouvelle écriture'}</h2>
+      <h2 class:sr-only={!editionId && !!(operationCourante || etapeCourante)}>{editionId ? `Modification de la pièce ${piece}` : 'Nouvelle écriture'}</h2>
       {#if etapeCourante}
         {@const rang = etapes.indexOf(etapeCourante) + 1}
         <div class="operation-courante etape-bouclement">
@@ -852,7 +900,7 @@
           {/if}
         </div>
       {:else if operationCourante}
-        <div class="operation-courante">
+        <div class="operation-courante" data-visite="operation">
           <span class="etiquette etiquette-jaune">{operationCourante.piece ? 'Pièce' : 'Opération'} <span class="num">{operationCourante.numero}</span><span class="sr-only">.</span></span>
           <span class="texte-operation"><TexteMontants texte={operationCourante.texte} /></span>
           {#if operationCourante.piece}
@@ -869,7 +917,7 @@
         <div class="zone-piece" tabindex="0" role="region" aria-label="Pièce comptable"><PieceVue piece={operationCourante.piece} /></div>
       {/if}
       <div class="grille-saisie">
-      <table>
+      <table data-visite="grille">
         <thead>
           <tr>
             <th class="c-date">Date</th>
@@ -907,7 +955,7 @@
       </table>
       <div class="ajout-ligne">
         <button type="button" class="btn-ajout" onclick={ajouterLigne}><span aria-hidden="true">+</span> Ajouter une ligne</button>
-        <span class="discret">Écriture composée : une ligne par compte, au débit ou au crédit.</span>
+        <span class="discret aide-composee">Écriture composée : une ligne par compte, au débit ou au crédit.</span>
         {#if modelesPermis}
           <span class="modeles">
             <button type="button" class="btn-ajout" aria-expanded={modelesOuverts} onclick={() => (modelesOuverts = !modelesOuverts)}>Insérer un modèle</button>
@@ -958,10 +1006,10 @@
         </div>
         <div class="boutons">
           <button class="btn btn-discret" onclick={reinitialiser}>Annuler</button>
-          <button class="btn btn-principal btn-valider" disabled={!equilibree} aria-describedby="raison-validation" onclick={valider}>{editionId ? 'Enregistrer la modification' : "Valider l'écriture"}<span class="fleche" aria-hidden="true">→</span></button>
+          <button class="btn btn-principal btn-valider" disabled={!prete} aria-describedby="raison-validation" onclick={valider}>{editionId ? 'Enregistrer la modification' : "Valider l'écriture"}<span class="fleche" aria-hidden="true">→</span></button>
         </div>
         <div class="etat-equilibre" aria-live="polite" id="raison-validation">
-          {#if equilibree}
+          {#if prete}
             <span class="sr-only">L'écriture est équilibrée, vous pouvez la valider.</span>
           {:else}
             <span class="raison-texte">{raison}</span>
@@ -1171,7 +1219,7 @@
   .zone-journal.compacte .c-montant { width: 92px; }
 
   /* Bandeau des opérations : tuiles numérotées (vrais boutons), état par la forme et un mot. */
-  .bandeau-ops { padding: 14px 16px; margin-bottom: 16px; }
+  .bandeau-ops { padding: 10px 16px; margin-bottom: 12px; }
   .tete-ops { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
   .titre-ops { font-size: var(--t-15); margin: 0; letter-spacing: var(--interlettrage-titre-petit); }
   .resume { font-size: var(--t-13); color: var(--c-texte-2); }
@@ -1179,9 +1227,9 @@
   .vide-ops { margin: 6px 0 0; color: var(--c-texte-2); font-size: var(--t-14); }
   .ouvre-ops { display: none; }
   .enonce-telephone { display: none; }
-  .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 52px)); gap: 12px 6px; list-style: none; padding: 0; margin: 12px 0 4px; }
+  .tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 52px)); gap: 10px 6px; list-style: none; padding: 0; margin: 10px 0 2px; }
   .tuile {
-    position: relative; display: grid; place-items: center; width: 100%; height: 40px; padding: 0; cursor: pointer;
+    position: relative; display: grid; place-items: center; width: 100%; height: 34px; padding: 0; cursor: pointer;
     font: inherit; font-family: var(--police-mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--t-14);
     border-radius: var(--r-1); border: 1.5px solid var(--c-bordure); background: var(--c-fond); color: var(--c-encre);
   }
@@ -1236,9 +1284,11 @@
   .colonne-principale.rapide .ecritures-validees .defilement { max-height: 52vh; overflow-y: auto; }
   .colonne-principale.rapide :global(.message.hors-enonce) { order: -2; }
   .colonne-principale.rapide .bandeau-ops { order: -3; }
-  .interrupteur { display: flex; gap: var(--e-1); margin: 0 0 var(--e-3); }
-  .interrupteur { display: inline-flex; padding: 4px; background: var(--c-segments); border-radius: var(--r-pilule); }
-  .seg { font: inherit; font-size: var(--t-14); font-weight: 600; padding: 0 var(--e-4); min-height: 36px; border: 0; border-radius: var(--r-pilule); background: transparent; color: var(--c-encre); cursor: pointer; }
+  /* Tête du journal sur une ligne (24.12.2026) : « Valider » doit se voir sans défiler sur un portable. */
+  .tete-journal { align-items: center; justify-content: flex-start; gap: 6px 16px; margin-bottom: var(--e-3); }
+  .tete-journal .interrupteur { margin-left: auto; }
+  .interrupteur { display: inline-flex; gap: var(--e-1); padding: 3px; background: var(--c-segments); border-radius: var(--r-pilule); }
+  .seg { font: inherit; font-size: var(--t-14); font-weight: 600; padding: 0 var(--e-4); min-height: 32px; border: 0; border-radius: var(--r-pilule); background: transparent; color: var(--c-encre); cursor: pointer; }
   .seg[aria-pressed='true'] { background: var(--c-action); color: var(--c-sur-action); border-color: var(--c-action); }
   @media (max-width: 820px) { .interrupteur { display: none; } }
   .filtres-journal { display: flex; gap: var(--e-2); flex-wrap: wrap; align-items: center; padding: 0 16px 12px; }
@@ -1261,7 +1311,7 @@
   .saisie td { padding: 5px 6px; border-bottom: none; }
   .saisie tbody tr:hover td { background: none; }
   /* Énoncé de l'opération (maquette) : étiquette jaune penchée, puis le texte en grand, à l'encre. */
-  .operation-courante { padding: 16px 22px 14px; background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-3); line-height: 1.45; }
+  .operation-courante { padding: 12px 22px 10px; background: var(--c-fond); border-bottom: 1px solid var(--c-bordure-3); line-height: 1.45; }
   .operation-courante > .etiquette { margin-right: 10px; vertical-align: 2px; }
   .texte-operation { font-size: var(--t-17); font-weight: 600; letter-spacing: -0.01em; color: var(--c-encre); }
   .operation-courante.etape-bouclement { background: var(--c-zebra); }
@@ -1417,6 +1467,7 @@
   .aide-clavier:not([open]) { padding-bottom: 2px; }
   /* Téléphone et tablette en portrait : la grille de saisie s'empile, chaque champ porte son étiquette ; les tableaux défilent. */
   @media (max-width: 820px) {
+    .aide-composee { display: none; }
     .grille-saisie thead { display: none; }
     .grille-saisie table, .grille-saisie tbody { display: block; }
     .grille-saisie tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; padding: 12px 18px; border-bottom: 1px solid var(--c-bordure-3); }

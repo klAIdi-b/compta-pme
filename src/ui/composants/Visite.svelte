@@ -3,33 +3,33 @@
   import { tick } from 'svelte';
   import { etat } from '../etat.svelte';
 
+  // La première écriture d'abord, le menu en dernier (audit de l'écran d'exercice, 24.12.2026).
   const etapes = [
     {
-      cible: 'navigation',
-      titre: 'Navigation',
-      texte: 'La barre latérale donne accès aux parties du dossier : journal, comptes, états financiers et bouclement.',
+      cible: 'operation',
+      titre: "Lisez l'opération",
+      texte: "Voici la première opération à comptabiliser. Demandez-vous quels comptes elle touche, et s'ils augmentent ou diminuent.",
     },
     {
-      cible: 'entete',
-      titre: 'En-tête',
-      texte: "L'en-tête rappelle en permanence l'entreprise, l'exercice, votre niveau et le mode de travail.",
-    },
-    {
-      cible: 'enonce',
-      titre: 'Opérations',
-      texte: "Les tuiles numérotées sont les opérations à comptabiliser, avec leur état. Cliquez sur une tuile pour la sélectionner ; « Énoncé complet » affiche le texte de toutes les opérations.",
-    },
-    {
-      cible: 'saisie',
-      titre: 'Saisie des écritures',
+      cible: 'grille',
+      titre: "Passez l'écriture",
       texte:
-        'Indiquez la date, le numéro de pièce (numéro de l\'opération), le libellé, les comptes et le montant. Cliquez dans un champ compte pour ouvrir la liste. Tab passe au champ suivant, Entrée à la ligne suivante.',
+        'La date et le numéro de pièce sont déjà remplis. Écrivez un libellé, choisissez le compte au débit et le compte au crédit dans les listes, puis tapez le montant. Tab passe au champ suivant.',
     },
     {
       cible: 'equilibre',
-      titre: 'Équilibre débit / crédit',
-      texte:
-        "Tant que le total débit et le total crédit diffèrent, l'écart s'affiche ici. L'écriture ne peut être validée qu'une fois équilibrée.",
+      titre: 'Validez',
+      texte: "Le bouton s'active quand le total au débit est égal au total au crédit. S'il reste gris, la raison est écrite à côté.",
+    },
+    {
+      cible: 'enonce',
+      titre: 'Suivez vos opérations',
+      texte: "Chaque tuile est une opération, avec son état. Cliquez sur une tuile pour y revenir ; « Énoncé complet » affiche le texte de toutes les opérations.",
+    },
+    {
+      cible: 'navigation',
+      titre: 'Puis, la suite',
+      texte: "Le menu montre les étapes de l'exercice dans l'ordre. Quand le journal est terminé, le logiciel vous propose l'étape suivante.",
     },
   ];
 
@@ -37,12 +37,23 @@
   let nePlusAfficher = $state(true);
   let rect = $state<DOMRect | null>(null);
   let bulle: HTMLDivElement | undefined = $state();
+  /** Hauteur réelle de la bulle : elle doit toujours tenir dans la fenêtre, même basse. */
+  let hauteur = $state(260);
 
   async function mesurer() {
     if (etat.vue !== 'journal') etat.aller('journal');
     await tick();
-    const el = document.querySelector<HTMLElement>(`[data-visite="${etapes[i]!.cible}"]`);
-    el?.scrollIntoView({ block: 'nearest' });
+    const trouver = () => document.querySelector<HTMLElement>(`[data-visite="${etapes[i]!.cible}"]`);
+    let el = trouver();
+    // Le journal est chargé à la demande : on l'attend un peu avant de le montrer.
+    for (let essai = 0; !el && essai < 20; essai++) {
+      await new Promise((r) => setTimeout(r, 50));
+      el = trouver();
+    }
+    // Téléphone : le menu est fermé, on montre le bouton qui l'ouvre.
+    if (el && getComputedStyle(el).visibility === 'hidden') el = document.querySelector<HTMLElement>('.bouton-menu');
+    // Fenêtre étroite : la cible en haut, pour que la bulle tienne dessous sans la couvrir.
+    el?.scrollIntoView({ block: window.innerWidth <= 900 ? 'start' : 'nearest' });
     rect = el ? el.getBoundingClientRect() : null;
     await tick();
     bulle?.querySelector<HTMLElement>('button.btn-principal')?.focus();
@@ -67,14 +78,16 @@
 
   const position = $derived.by(() => {
     if (!rect) return 'top:50%;left:50%;transform:translate(-50%,-50%)';
-    const largeur = 340;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    // À droite de la cible si la place le permet, sinon dessous, sinon dessus.
-    if (rect.right + largeur + 24 < vw) return `top:${Math.max(12, Math.min(rect.top, vh - 260))}px;left:${rect.right + 16}px`;
+    const largeur = Math.min(372, vw - 24);
+    const dedans = (y: number) => Math.max(12, Math.min(y, vh - hauteur - 12));
+    // À droite de la cible si la place le permet, sinon dessous, sinon dessus, sinon au bas de la fenêtre.
+    if (rect.right + largeur + 24 < vw) return `top:${dedans(rect.top)}px;left:${rect.right + 16}px`;
     const left = Math.max(12, Math.min(rect.left, vw - largeur - 12));
-    if (rect.bottom + 230 < vh) return `top:${rect.bottom + 12}px;left:${left}px`;
-    return `top:${Math.max(12, rect.top - 230)}px;left:${left}px`;
+    if (rect.bottom + hauteur + 24 < vh) return `top:${rect.bottom + 12}px;left:${left}px`;
+    if (rect.top - hauteur - 12 >= 12) return `top:${rect.top - hauteur - 12}px;left:${left}px`;
+    return `top:${dedans(vh)}px;left:${left}px`;
   });
 </script>
 
@@ -86,7 +99,7 @@
   {/if}
 </div>
 
-<div class="bulle" role="dialog" aria-modal="true" aria-labelledby="visite-titre" style={position} bind:this={bulle}>
+<div class="bulle" role="dialog" aria-modal="true" aria-labelledby="visite-titre" style={position} bind:this={bulle} bind:offsetHeight={hauteur}>
   <div class="etape etiquette etiquette-jaune">Étape <span class="num">{i + 1}</span> sur <span class="num">{etapes.length}</span></div>
   <h2 id="visite-titre">{etapes[i]!.titre}</h2>
   <p>{etapes[i]!.texte}</p>
@@ -111,13 +124,15 @@
     box-shadow: 0 0 0 9999px var(--c-voile);
   }
   .bulle {
-    position: fixed; z-index: 101; width: 340px; background: var(--c-fond); border-radius: var(--r-5);
+    position: fixed; z-index: 101; width: min(372px, calc(100vw - 24px)); background: var(--c-fond); border-radius: var(--r-5);
     border: 1.5px solid var(--c-bordure-2); box-shadow: var(--ombre-haute); padding: 16px 18px;
   }
   .etape { margin-bottom: 6px; }
   h2 { font-size: var(--t-17); margin: 4px 0 8px; }
   p { margin: 0 0 12px; line-height: 1.45; }
   .case { font-size: var(--t-13); color: var(--c-texte-2); display: block; margin-bottom: 12px; }
-  .boutons { display: flex; align-items: center; gap: 8px; }
+  .boutons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .btn-lien { white-space: nowrap; }
+  .boutons .btn { padding: 0 14px; }
   .espace { flex: 1; }
 </style>

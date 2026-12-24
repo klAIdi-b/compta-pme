@@ -132,6 +132,8 @@ interface Preferences {
   theme?: 'auto' | 'clair' | 'sombre';
   /** Menu latéral d'un dossier (11.12.2026) : absent ou 'auto' = en icônes entre 1440 et 1599 px. Lu par `lireMenu`. */
   menu?: 'auto' | 'replie' | 'deplie';
+  /** Menu d'un dossier : rubriques sous « Plus » dépliées (24.12.2026). */
+  menuPlus?: boolean;
 }
 
 interface Sauvegarde {

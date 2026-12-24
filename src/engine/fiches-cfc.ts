@@ -4,7 +4,7 @@
 // - échelle des prix : du prix d'achat brut au prix de vente brut, et nombres clés.
 // Montants en centimes. Pourcentages en nombres (5 = 5 %).
 
-import type { Centimes } from './money';
+import { lireMontant, type Centimes } from './money';
 import type { Dossier } from './dossier';
 import { soldes } from './ledger';
 
@@ -70,6 +70,39 @@ export function bilanOuverture(actif: Record<string, Centimes>, passif: Record<s
   const fortuneNette = totalActifs - capitauxEtrangers;
   totaux.capitauxPropres = fortuneNette;
   return { postes, totaux, totalActifs, capitauxEtrangers, fortuneNette };
+}
+
+/**
+ * Totaux attendus de la fiche. Avec des inventaires, ils suivent les montants trouvés par l'élève (montant illisible ou
+ * vide : celui du corrigé) : une erreur de lecture n'est comptée qu'une fois, pas à chaque total (01.12.2026).
+ */
+export function attendusBilanOuverture(b: BilanOuverture, saisies: Record<string, string>, avecInventaires: boolean): Record<string, Centimes> {
+  const retenu = (p: PosteOuverture) => (avecInventaires ? (lireMontant(saisies[`montant:${p.numero}`] ?? '') ?? p.montant) : p.montant);
+  const total = (m: Masse) => b.postes.filter((p) => p.masse === m).reduce((t, p) => t + retenu(p), 0);
+  const totalActifs = total('actifsCirculants') + total('actifsImmobilises');
+  const capitauxEtrangers = total('ceCourtTerme') + total('ceLongTerme');
+  return {
+    ...(avecInventaires ? Object.fromEntries(b.postes.map((p) => [`montant:${p.numero}`, p.montant])) : {}),
+    'total:actifsCirculants': total('actifsCirculants'),
+    'total:actifsImmobilises': total('actifsImmobilises'),
+    'total:ceCourtTerme': total('ceCourtTerme'),
+    'total:ceLongTerme': total('ceLongTerme'),
+    totalActifs,
+    capitauxEtrangers,
+    fortuneNette: totalActifs - capitauxEtrangers,
+  };
+}
+
+/** Fiche terminée : avec la correction, tout est juste (à 5 centimes près) ; sans elle (évaluation), tout est rempli. */
+export function bilanOuvertureTermine(b: BilanOuverture, saisies: Record<string, string> | undefined, avecInventaires: boolean, correction: boolean): boolean {
+  if (!saisies || b.postes.length === 0) return false;
+  const classes = b.postes.every((p) => (correction ? saisies[`masse:${p.numero}`] === p.masse : !!saisies[`masse:${p.numero}`]));
+  return classes && Object.entries(attendusBilanOuverture(b, saisies, avecInventaires)).every(([cle, attendu]) => {
+    const brut = (saisies[cle] ?? '').trim();
+    if (!correction) return brut !== '';
+    const x = lireMontant(brut);
+    return x !== null && Math.abs(x - attendu) <= 5;
+  });
 }
 
 // ---------- Marge brute (entreprise commerciale) ----------

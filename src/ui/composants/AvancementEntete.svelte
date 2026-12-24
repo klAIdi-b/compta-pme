@@ -94,8 +94,8 @@
     font-size: var(--t-14); font-weight: 600; white-space: nowrap;
   }
   /* Téléphone : l'en-tête garde le menu et l'avancement ; le compteur se lit dans le récapitulatif. */
+  @media (max-width: 767px) { .serie { display: none; } }
   @media (max-width: 600px) {
-    .serie { display: none; }
     .declencheur { font-size: var(--t-13); padding: 4px 6px; gap: 8px; }
     .declencheur :global(.barre) { max-width: 22vw; }
   }

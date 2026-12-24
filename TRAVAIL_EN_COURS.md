@@ -5,10 +5,16 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Écran d'exercice, audit du 24.12.2026 (« Corrige tout ») : dix points faits sur `apercu`, à essayer sur `/apercu/`, puis
+  fusion dans `main` sur accord de l'enseignant. Défauts : écriture fausse gardée dans la grille, fiche « Bilan d'ouverture »
+  ouverte en premier, barre « Étape suivante » et fiches lisibles sur téléphone, libellé réclamé avant « Valider », en-tête
+  qui ne sort plus de l'écran. Simplifications (sans maquette séparée : `/apercu/` en tient lieu) : « Valider » visible sans défiler sur un portable, menu
+  en étapes et « Plus », fin marquée avec « Exercice suivant », étapes vides retirées, visite qui commence par la première
+  écriture. Limite : en évaluation, sans corrigé, les étapes vides restent. Tests : `e2e/ecran-exercice.spec.ts`, `tests/fin-exercice.test.ts`.
 - Navigation simplifiée (demande du 23.12.2026 : les élèves ne trouvaient pas les exercices sous « Comptabilité » ; maquette
   `navigation-simple.html` validée le 23.12.2026) : Accueil, Exercices, Cours, Évaluation, Mes dossiers ; fenêtre de départ ;
-  accueil raccourci ; page Évaluation sans exercice d'entraînement. Faite sur `apercu`, tests d'écran adaptés avec l'accord
-  de l'enseignant ; à essayer sur `/apercu/`, puis fusion dans `main` sur son accord. Les consignes et feuilles déjà
+  accueil raccourci ; page Évaluation sans exercice d'entraînement. Tests d'écran adaptés avec l'accord
+  de l'enseignant ; fusionnée dans `main` le 23.12.2026 sur son accord (PR 57). À observer en classe. Les consignes et feuilles déjà
   distribuées citent encore « Comptabilité » : « J'ai reçu un exercice » est sur l'accueil, Exercices et Mes dossiers.
 - Apparence claire par défaut (décision de l'enseignant du 11.12.2026), « Comme l'appareil » et « Sombre » au choix,
   préférence existante gardée ; fusionnée dans `main` (PR 55). Renommage du dépôt en TaCompta écarté pour l'instant

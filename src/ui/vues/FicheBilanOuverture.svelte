@@ -5,9 +5,11 @@
 -->
 <script lang="ts">
   import { etat } from '../etat.svelte';
-  import { bilanOuverture, MASSES } from '../../engine/fiches-cfc';
+  import { vueEleve } from '../modes';
+  import FinExercice from '../composants/FinExercice.svelte';
+  import { attendusBilanOuverture, bilanOuverture, bilanOuvertureTermine, MASSES } from '../../engine/fiches-cfc';
   import { indexPlan } from '../../engine/dossier';
-  import { formatMontant as m, lireMontant } from '../../engine/money';
+  import { formatMontant as m } from '../../engine/money';
   import FicheCalcul, { type SectionCalcul } from '../composants/FicheCalcul.svelte';
 
   const b = $derived(bilanOuverture(etat.exercice.ouvertureActif, etat.exercice.ouverturePassif));
@@ -22,16 +24,12 @@
   /** Colonne de nombres d'un document : toutes ses cellules sont des montants ou des quantités (alignée à droite). */
   const colonneNombre = (lignes: string[][], i: number) => lignes.every((l) => (l[i] ?? '').trim() === '' || /^[−-]?[\d'’]+(\.\d+)?$/.test((l[i] ?? '').trim())) && lignes.some((l) => (l[i] ?? '').trim() !== '');
 
-  /**
-   * Avec des inventaires, les totaux attendus suivent les montants trouvés par l'élève (montant illisible ou vide : celui
-   * du corrigé) : une erreur de lecture n'est comptée qu'une fois, pas à chaque total (01.12.2026).
-   */
-  const montantRetenu = (p: { numero: string; montant: number }) => (avecInventaires ? (lireMontant(saisies[`montant:${p.numero}`] ?? '') ?? p.montant) : p.montant);
-  const totalMasse = (cle: string) => b.postes.filter((p) => p.masse === cle).reduce((t, p) => t + montantRetenu(p), 0);
-  const totalActifs = $derived(totalMasse('actifsCirculants') + totalMasse('actifsImmobilises'));
-  const totalEtrangers = $derived(totalMasse('ceCourtTerme') + totalMasse('ceLongTerme'));
+  const attendus = $derived(attendusBilanOuverture(b, saisies, avecInventaires));
 
   const classes = $derived(b.postes.filter((p) => saisies[`masse:${p.numero}`]).length);
+  /** Fiche faite : l'élève passe au journal, ou l'exercice est terminé s'il n'a pas de journal. */
+  const termine = $derived(vueEleve(etat.genre) && bilanOuvertureTermine(b, saisies, avecInventaires, entrainement));
+  const avecJournal = $derived(etat.exercice.operations.length > 0);
   const justes = $derived(b.postes.filter((p) => saisies[`masse:${p.numero}`] === p.masse).length);
 
   const sections = $derived<SectionCalcul[]>([
@@ -55,16 +53,16 @@
           libelle: x.titre,
           formule: 'somme des comptes classés dans cette masse',
           type: 'chf' as const,
-          attendu: totalMasse(x.cle),
+          attendu: attendus[`total:${x.cle}`]!,
         })),
-        { cle: 'totalActifs', libelle: 'Total des actifs', formule: 'actifs circulants + actifs immobilisés', type: 'chf', attendu: totalActifs, fort: true },
-        { cle: 'capitauxEtrangers', libelle: 'Total des capitaux étrangers', formule: 'court terme + long terme', type: 'chf', attendu: totalEtrangers, fort: true },
+        { cle: 'totalActifs', libelle: 'Total des actifs', formule: 'actifs circulants + actifs immobilisés', type: 'chf', attendu: attendus.totalActifs!, fort: true },
+        { cle: 'capitauxEtrangers', libelle: 'Total des capitaux étrangers', formule: 'court terme + long terme', type: 'chf', attendu: attendus.capitauxEtrangers!, fort: true },
         {
           cle: 'fortuneNette',
           libelle: 'Capitaux propres (fortune nette)',
           formule: 'actifs − capitaux étrangers ; un découvert s\'écrit avec un signe moins',
           type: 'chf',
-          attendu: totalActifs - totalEtrangers,
+          attendu: attendus.fortuneNette!,
           fort: true,
         },
       ],
@@ -97,7 +95,7 @@
 
 <section class="carte">
   <h2>Classer les comptes</h2>
-  <table>
+  <table class="empile fiche">
     <thead>
       <tr>
         <th>Compte</th>
@@ -110,9 +108,9 @@
       {#each b.postes as p, i (p.numero)}
         {@const choix = saisies[`masse:${p.numero}`] ?? ''}
         <tr class:zebre={i % 2 === 1}>
-          <td>{nom(p.numero)}{#if etat.prefs.numerosComptes}<span class="discret petit numero">{p.numero}</span>{/if}</td>
-          {#if !avecInventaires}<td class="montant">{m(p.montant)}</td>{/if}
-          <td>
+          <td class="large">{nom(p.numero)}{#if etat.prefs.numerosComptes}<span class="discret petit numero">{p.numero}</span>{/if}</td>
+          {#if !avecInventaires}<td class="montant cellule-montant">{m(p.montant)}</td>{/if}
+          <td class="cellule-choix">
             <select class="champ" aria-label={`Masse du compte ${nom(p.numero)}`} bind:value={saisies[`masse:${p.numero}`]}>
               <option value="">Choisir…</option>
               {#each MASSES.filter((x) => x.cle !== 'capitauxPropres') as x (x.cle)}<option value={x.cle}>{x.titre}</option>{/each}
@@ -135,6 +133,15 @@
 
 <FicheCalcul {sections} {saisies} {entrainement} />
 
+{#if avecJournal && vueEleve(etat.genre)}
+  <section class="carte suite">
+    <p role="status">{#if termine}<b>Fiche terminée.</b> Passez maintenant les opérations au journal.{:else}Complétez la fiche, puis passez au journal.{/if}</p>
+    <button class="btn" class:btn-principal={termine} onclick={() => etat.commencerSaisie()}>Passer au journal<span class="fleche" aria-hidden="true">→</span></button>
+  </section>
+{:else if termine}
+  <FinExercice />
+{/if}
+
 <style>
   section { margin-bottom: 16px; }
   h2 { padding: 10px 14px; border-bottom: 1px solid var(--c-bordure-2); }
@@ -143,7 +150,16 @@
   .document { margin: 0; overflow-x: auto; }
   .document h3 { font-size: var(--t-15); padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--c-bordure-2); margin: 0; }
   select { width: 100%; }
+  .suite { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--e-3); padding: var(--e-4); }
+  .suite p { margin: 0; }
   .pied { padding: 8px 14px; margin: 0; }
+  @media (max-width: 700px) {
+    .fiche tr { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    .fiche .large { grid-column: 1; }
+    .fiche .cellule-montant { grid-column: 2; order: -1; }
+    .fiche .cellule-choix { grid-column: 1 / -1; }
+    .suite .btn { width: 100%; }
+  }
   .petit { font-size: var(--t-12); }
   .numero { margin-left: 6px; }
   .juste { color: var(--c-ok); font-weight: bold; }
