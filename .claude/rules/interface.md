@@ -79,7 +79,7 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - Compteur « N sans-faute d'affilée » dans l'en-tête de l'exercice (`AvancementEntete.svelte`, `src/engine/serie.ts`) :
   entraînement seulement (ni évaluation, ni aperçu, ni saisie du corrigé), opérations trouvées justes sans voir la
   solution ; retour à zéro sans message après une écriture fausse ou une solution vue ; calculé d'après l'historique et
-  le suivi déjà enregistrés, sans effet sur la note ni la copie ; pas de zone live. Masqué sous 600 px (il reste dans le
+  le suivi déjà enregistrés, sans effet sur la note ni la copie ; pas de zone live. Masqué sous 768 px (il reste dans le
   récapitulatif des pièces).
 - Animations courtes et qui ont un sens seulement, coupées par `prefers-reduced-motion`. Interdits partout : émojis,
   points, badges à collectionner, classement individuel (seul le simulateur classe des groupes), mascotte, dégradés
@@ -102,9 +102,14 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - Liste des exercices, onglet « 1ère CFC » : quatre étapes numérotées dans l'ordre des cours (`src/data/etapes-cfc1.ts`,
   maquette `exercices-1cfc.html` validée le 01.12.2026), puis « Au programme » pour un exercice sans étape, puis
   « Pour aller plus loin » replié ; la recherche garde l'affichage par année.
-- Dans un dossier : en-tête avec dossier, exercice, niveau et mode ; barre latérale groupée (Votre mission, Saisie,
-  Comptes, États financiers, Clôture, Fiches, Outils), étapes cochées, « Étape suivante » (`parcours.ts`) ; rubriques
-  activées seulement ; une seule tâche à la fois. Pas de parcours pour le simulateur.
+- Dans un dossier (allégé le 24.12.2026) : en-tête avec dossier, niveau et mode ; barre latérale en Votre mission,
+  « Étapes » (fiches et états dans l'ordre du cours, cochés), « Consulter » (comptes en T, théorie, outils) et « Plus »
+  (grand livre, clôture, dossiers, cours, apparence ; `prefs.menuPlus`), « Étape suivante » (`parcours.ts`) ; rubriques
+  activées seulement ; une seule tâche à la fois. Pas de parcours pour le simulateur. Exercice qui ne touche que des comptes
+  de bilan (`bilanSeulement`) : ni compte de résultat ni bouclement dans les étapes.
+- Fin d'exercice (`exerciceFini`, `FinExercice.svelte`) : « Exercice terminé » sur la mission, avec « Exercice suivant »
+  (`src/ui/liste-exercices.ts`) et « Exporter ma copie » ; en évaluation notée, « Saisie terminée » et l'export seulement.
+  Fiche « Bilan d'ouverture » avec journal : la mission ouvre d'abord la fiche.
 - Barre latérale repliable en icônes (« Replier le menu », préférence `prefs.menu` lue par `lireMenu`, `src/ui/disposition.ts`) :
   repliée par défaut entre 1440 et 1599 px ; dépliée par-dessus le contenu (Échap, focus rendu, contenu `inert`) ; libellés
   masqués visuellement mais lus, infobulle au survol et au focus (proposition A de `exercice-disposition.html`, 11.12.2026).
@@ -122,6 +127,9 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - Champ compte = liste déroulante complète, groupée par classe, filtrée par la frappe (nom d'abord, numéro accepté) ;
   le nom avant le numéro. Tab choisit le compte en surbrillance comme Entrée dès que l'élève a tapé ou désigné un
   compte ; champ vide sans désignation : Tab passe au champ suivant.
+- Écriture fausse en entraînement (saisie guidée) : elle reste dans la grille (`maintenue`), avec « Passer à la
+  suivante » ; laissée telle quelle, elle ne peut pas être enregistrée à nouveau (un double clic ne compte qu'un essai).
+  Libellé réclamé avant « Valider ». « Valider » visible sans défiler à 1366 × 650 à l'ouverture du journal.
 - Verdict de la dernière écriture au-dessus de la saisie, ramené à l'écran après « Valider » ; raison affichée quand
   « Valider » est grisé ; Extourner et Supprimer derrière « ⋯ ». La solution se masque dès que l'élève saisit une
   ligne de la pièce (« Revoir la solution » la rouvre).

@@ -35,6 +35,7 @@
     guide: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM10 9.5a2 2 0 1 1 2.5 2c-.5.2-.5.8-.5 1.5M12 16v.5',
     enseignant: 'M4 8l8-4 8 4-8 4zM7 10v5c3 2 7 2 10 0v-5',
     enregistrer: 'M5 12.5l4.5 4.5L19 7',
+    plus: 'M5 12h.01M12 12h.01M19 12h.01',
     fermer: 'M6 6l12 12M18 6L6 18',
     plier: 'M15 6l-6 6 6 6',
     deplier: 'M9 6l6 6-6 6',

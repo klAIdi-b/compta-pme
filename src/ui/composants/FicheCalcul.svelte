@@ -49,7 +49,7 @@
 {#each sections as s, k (k)}
   <section class="carte">
     {#if s.titre}<h2>{s.titre}</h2>{/if}
-    <table>
+    <table class="empile fiche">
       <thead>
         <tr>
           <th>Élément</th>
@@ -62,8 +62,8 @@
         {#each s.lignes as l, i (l.cle)}
           {@const e = controle(l)}
           <tr class:zebre={i % 2 === 1} class:fort={l.fort}>
-            <td>{l.libelle}</td>
-            <td class="discret">{l.formule ?? ''}</td>
+            <td class="large">{l.libelle}</td>
+            <td class="discret large formule">{l.formule ?? ''}</td>
             <td>
               <span class="saisie">
                 <input class="champ montant num" inputmode="decimal" aria-label={l.libelle} bind:value={saisies[l.cle]} />
@@ -85,6 +85,11 @@
   h2 { padding: 10px 14px; border-bottom: 1px solid var(--c-bordure-2); }
   .fort td:first-child { font-weight: bold; }
   .saisie { display: flex; align-items: center; gap: 6px; }
+  @media (max-width: 700px) {
+    .fiche tr { grid-template-columns: minmax(0, 1fr) 74px; align-items: center; }
+    .fiche .formule { font-weight: 400; font-size: var(--t-13); }
+    .fiche .formule:empty { display: none; }
+  }
   .unite { width: 28px; color: var(--c-texte-2); font-size: var(--t-12); }
   .juste { color: var(--c-ok); font-weight: bold; }
   .faux { color: var(--c-erreur); font-weight: bold; }

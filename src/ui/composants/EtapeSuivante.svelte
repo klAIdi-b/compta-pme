@@ -61,15 +61,14 @@
       </div>
       {#if !bloque}
         <button class="btn btn-principal" onclick={continuer}>
-          {suivante ? `Étape suivante : ${suivante.libelle}` : 'Exercice terminé : tableau de bord'}
+          {suivante ? `Étape suivante : ${suivante.libelle}` : "Terminer l'exercice"}
         <span class="fleche" aria-hidden="true">→</span></button>
       {/if}
     </div>
   {:else if rang === 0 && journal.manquantes === 0}
     <div class="parcours attente" role="status">
       <div class="texte">
-        <b>Encore {journal.aRevoir} opération{journal.aRevoir > 1 ? 's' : ''} à revoir</b> avant de passer à la balance,
-        au compte de résultat et au bilan.
+        <b>Encore {journal.aRevoir} opération{journal.aRevoir > 1 ? 's' : ''} à revoir</b> avant de passer à la suite : {etapes.map((e) => e.libelle.toLowerCase()).join(', ')}.
       </div>
     </div>
   {/if}
@@ -78,9 +77,9 @@
 <style>
   .parcours {
     position: sticky;
-    bottom: -48px;
-    margin: 24px -28px -48px;
-    padding: 14px 28px;
+    bottom: -56px;
+    margin: 24px -32px -56px;
+    padding: 14px 32px;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -93,6 +92,12 @@
   .texte { flex: 1; min-width: 0; }
   .btn { flex: none; font-size: var(--t-15); padding: 10px 18px; }
   @media (max-width: 1100px) {
-    .parcours { margin: 16px -16px -16px; padding: 12px 16px; bottom: -16px; flex-wrap: wrap; }
+    .parcours { margin: 16px -18px -18px; padding: 12px 18px; bottom: -18px; }
+  }
+  /* Téléphone : la consigne sur toute la largeur, le bouton dessous ; jamais plus qu'un petit bandeau. */
+  @media (max-width: 700px) {
+    .parcours { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 14px; margin: 16px -14px -40px; bottom: -40px; font-size: var(--t-14); }
+    .texte { flex: none; }
+    .btn { width: 100%; white-space: normal; padding: 8px 14px; }
   }
 </style>

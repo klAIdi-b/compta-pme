@@ -1,0 +1,84 @@
+// Écran d'exercice (audit du 24.12.2026) : l'écriture fausse reste dans la grille, le libellé est réclamé avant la
+// validation, la fiche « Bilan d'ouverture » s'ouvre en premier, « Valider » se voit sur un portable, la fin est marquée.
+import { expect, test, type Page } from '@playwright/test';
+
+async function commencer(page: Page, id: string) {
+  await page.goto(`./?exercice=${id}`);
+  await page.getByLabel('Prénom').fill('Léa');
+  await page.getByLabel('Nom', { exact: true }).fill('Martin');
+  await page.getByLabel('Classe').fill('1CFC1');
+  await page.getByRole('button', { name: 'Commencer' }).click();
+  await expect(page.getByRole('heading', { name: /Votre mission/ })).toBeVisible();
+}
+
+async function comptes(page: Page, debit: string, credit: string, montant: string) {
+  for (const [cote, compte] of [['débit', debit], ['crédit', credit]]) {
+    const champ = page.getByLabel(`Compte au ${cote}, ligne 1`);
+    await champ.fill(compte!);
+    await champ.press('Tab');
+  }
+  await page.getByLabel('Montant, ligne 1').fill(montant);
+}
+
+async function ouvrirJournal(page: Page) {
+  await page.getByRole('button', { name: 'Commencer la saisie' }).click();
+  await page.getByRole('button', { name: 'Passer la visite' }).click();
+}
+
+test('une écriture fausse reste dans la grille ; la corriger ou passer à la suivante', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await commencer(page, 'demo-cfc1-cycles-du-leman');
+  await ouvrirJournal(page);
+  const valider = page.locator('.btn-valider');
+  // « Valider » est visible sans défiler, l'en-tête aussi.
+  expect((await valider.boundingBox())!.y + (await valider.boundingBox())!.height).toBeLessThanOrEqual(650);
+
+  // Libellé vide : le bouton est gris et dit pourquoi.
+  await comptes(page, '2000', '4200', '4800');
+  await expect(valider).toBeDisabled();
+  await expect(page.locator('#raison-validation')).toContainText('Il manque le libellé');
+  await page.locator('#saisie-libelle').fill('Achat');
+  await valider.dblclick();
+
+  // La grille reste sur l'opération 1 ; un double clic ne compte qu'un essai (l'indice du 2e essai n'apparaît pas).
+  await expect(page.locator('.verdict')).toContainText('Opération 1 : à revoir');
+  await expect(page.locator('#saisie-piece')).toHaveValue('1');
+  await expect(valider).toBeDisabled();
+  await expect(page.locator('.verdict').getByText('Indice :')).toHaveCount(0);
+  expect((await page.locator('header.entete').boundingBox())!.y).toBe(0);
+
+  // Passer à la suivante, revenir par la tuile, corriger : une seule écriture au journal, juste.
+  await page.getByRole('button', { name: 'Passer à la suivante' }).click();
+  await expect(page.locator('#saisie-piece')).toHaveValue('2');
+  await page.getByRole('button', { name: 'Opération 1, à revoir' }).click();
+  await comptes(page, '4200', '2000', '4800');
+  await page.getByRole('button', { name: 'Enregistrer la modification' }).click();
+  await expect(page.locator('.verdict')).toContainText('Juste');
+  await expect(page.locator('#saisie-piece')).toHaveValue('2');
+  await expect(page.locator('.sous')).toContainText('1 écriture validée');
+});
+
+test('menu : les étapes d’abord, le reste sous « Plus »', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await commencer(page, 'demo-cfc1-cycles-du-leman');
+  const nav = page.getByRole('navigation', { name: 'Navigation' });
+  await expect(nav.getByRole('link', { name: 'Bouclement' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Grand livre' })).toBeHidden();
+  await nav.getByRole('button', { name: 'Plus' }).click();
+  await nav.getByRole('link', { name: 'Grand livre' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Grand livre' })).toBeVisible();
+  // Le choix est retenu.
+  await page.reload();
+  await expect(nav.getByRole('button', { name: 'Plus' })).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('exercice sur les comptes de bilan : la fiche d’abord, ni résultat ni bouclement, puis la fin', async ({ page }) => {
+  await commencer(page, 'exercice-cfc1-droguerie-vernet-comptes-bilan');
+  const nav = page.getByRole('navigation', { name: 'Navigation' });
+  await expect(nav.getByRole('link', { name: 'Compte de résultat' })).toBeHidden();
+  await expect(nav.getByRole('link', { name: 'Bouclement' })).toBeHidden();
+  await page.getByRole('button', { name: "Commencer par le bilan d'ouverture" }).click();
+  await expect(page.getByRole('heading', { level: 1, name: "Bilan d'ouverture" })).toBeVisible();
+  await page.getByRole('button', { name: 'Passer au journal' }).click();
+  await expect(page.getByRole('dialog')).toContainText("Lisez l'opération");
+});

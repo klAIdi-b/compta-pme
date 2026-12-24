@@ -6,8 +6,9 @@
   import { etat, type Vue } from './etat.svelte';
   import { difficulteDe, LIBELLES_MODE, LIBELLES_PARCOURS, parcoursDe } from '../engine/exercice';
   import { enseignant } from './enseignant.svelte';
-  import { EXT_COPIE, empreinteTravail, exporterCopie, nomFichier, statutExport } from '../io/fichiers';
-  import { telecharger, telechargerBlob } from './fichiers-navigateur';
+  import { nomFichier, statutExport } from '../io/fichiers';
+  import { exporterMaCopie } from './export-copie.svelte';
+  import { telechargerBlob } from './fichiers-navigateur';
   import Differe from './composants/Differe.svelte';
   import { simulationEleve } from './simulation-eleve.svelte';
   import AvancementEntete from './composants/AvancementEntete.svelte';
@@ -16,7 +17,7 @@
   import Marque from './composants/Marque.svelte';
   import { vueEleve } from './modes';
   import { avecParcours, etapesParcours, etatJournal, rangParcours } from './parcours';
-  import { avancementSession, avecCorrection } from './avancement';
+  import { avancementSession, avecCorrection, ficheOuvertureFaite } from './avancement';
   import { lireMenu, menuEnIcones } from './disposition';
   import { estBoucle } from '../engine/closing';
   import { dossierDeLEnonce } from '../engine/cloture';
@@ -24,7 +25,7 @@
   import SuiviSorties from './composants/SuiviSorties.svelte';
   import AlerteSorties from './composants/AlerteSorties.svelte';
   import { marquerExport, sortiesSuivies } from './sorties';
-  import { dureeLisible, resumeSorties, suiviSorties, totalSecondes } from '../engine/sorties';
+  import { dureeLisible, resumeSorties, totalSecondes } from '../engine/sorties';
   import Accueil from './vues/Accueil.svelte';
 
   // Rubriques du logiciel chargées à la demande (24.11.2026) : la page d'accueil n'a pas à télécharger le journal et
@@ -54,32 +55,6 @@
 
   /** Palette de commandes (phase V4) : Ctrl + K ou Cmd + K dans un dossier, loupe de l'en-tête sur téléphone. */
   let paletteOuverte = $state(false);
-
-  function exporterMaCopie() {
-    const s = etat.session!;
-    // Phase V5 : la copie rend toujours l'exercice de l'énoncé, même après l'ouverture de l'année suivante.
-    const { dossier, suivants } = dossierDeLEnonce(s.exercice, s.dossier, s.archives);
-    const texte = exporterCopie({
-      eleve: s.eleve,
-      exerciceId: s.exercice.id,
-      exerciceTitre: s.exercice.titre,
-      mode: s.exercice.mode,
-      dossier,
-      suivi: s.suivi,
-      ...(suivants.length ? { annees: $state.snapshot(suivants) } : {}),
-      fiches: s.fiches,
-      formativeTerminee: s.formativeTerminee || undefined,
-      // Énoncé papier : l'exercice créé par l'élève voyage avec la copie (reprise, rattachement au corrigé).
-      ...(s.exercice.papier ? { papier: { exercice: $state.snapshot(s.exercice) } } : {}),
-      ...(s.historique?.length ? { historique: $state.snapshot(s.historique) } : {}),
-      // Évaluation : les sorties de la page, même aucune (une copie plus ancienne n'en a pas : « Non enregistré »).
-      ...(suiviSorties(s.exercice.mode) ? { sorties: $state.snapshot(s.sorties ?? []) } : {}),
-      ...(suiviSorties(s.exercice.mode) && s.suiviPartiel ? { suiviPartiel: true } : {}),
-    });
-    if (sortiesSuivies(s, etat.genre)) marquerExport();
-    telecharger(nomFichier([s.eleve.nom, s.eleve.prenom, s.eleve.classe, s.exercice.titre], EXT_COPIE), texte);
-    s.dernierExport = { le: new Date().toISOString(), empreinte: empreinteTravail(dossier, $state.snapshot(s.fiches)) };
-  }
 
   const statut = $derived(
     etat.genre === 'travail' && etat.session
@@ -129,12 +104,12 @@
   const ecran = $derived(etat.ecran(enseignant.ouvert));
 
   type Entree = { vue: Vue; libelle: string; fait?: boolean; compte?: string };
-  type Rubrique = { titre: string | null; entrees: Entree[] };
+  /** `plus` : rubrique repliée sous le bouton « Plus » (allègement du 24.12.2026). */
+  type Rubrique = { titre: string | null; entrees: Entree[]; plus?: boolean };
 
   /**
-   * Barre latérale rangée comme celle d'un logiciel comptable (phase V1 de VISION_LOGICIEL.md, maquette validée le
-   * 27.11.2026) : Saisie, Comptes, États financiers, Clôture, puis les fiches de l'exercice et les outils. Les étapes du
-   * parcours restent cochées une fois faites, et la barre « Étape suivante » garde l'ordre du cours.
+   * Barre latérale allégée (audit de l'écran d'exercice, 24.12.2026) : la mission, les étapes de l'exercice dans l'ordre
+   * du cours, ce qu'on consulte pendant le travail, et le reste sous « Plus ». Les étapes sont cochées une fois faites.
    */
   const journalTermine = $derived.by(() => {
     const s = etat.session;
@@ -181,16 +156,19 @@
       // Évaluation en cours : la théorie est fermée (02.12.2026).
       ...(etat.coursBloque ? [] : [{ vue: 'theorie' as Vue, libelle: 'Théorie' }]),
     ];
+    const comptesT: Entree = { vue: 'comptes', libelle: 'Comptes en T' };
+    const cloture: Entree = { vue: 'cloture', libelle: "Clôture de l'exercice" };
+    const grandLivre: Entree = { vue: 'grandlivre', libelle: 'Grand livre' };
+    /** Une année est clôturée : la clôture sert (consulter, annuler l'ouverture), elle sort de « Plus ». */
+    const anneeCloturee = !!etat.session?.archives.length;
     // Énoncé papier : le bilan d'ouverture puis le journal, sans parcours (pas d'opérations dans le logiciel).
     if (etat.session && etat.exercice.papier) {
       const ouvertureFaite = Object.keys(etat.exercice.ouvertureActif).length > 0;
       return [
         { titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission' }] },
-        { titre: 'Saisie', entrees: [{ vue: 'ouverture', libelle: "Bilan d'ouverture", fait: ouvertureFaite }, { vue: 'journal', libelle: 'Journal', compte: saisies ? `${new Set(etat.dossier.ecritures.map((e) => e.piece)).size} pièces` : undefined }] },
-        { titre: 'Comptes', entrees: [{ vue: 'comptes', libelle: 'Comptes en T' }, { vue: 'grandlivre', libelle: 'Grand livre' }, { vue: 'balance', libelle: 'Balance' }] },
-        { titre: 'États financiers', entrees: [{ vue: 'resultat', libelle: 'Compte de résultat' }, { vue: 'bilan', libelle: 'Bilan' }] },
-        { titre: 'Clôture', entrees: [{ vue: 'bouclement', libelle: 'Bouclement' }, { vue: 'cloture', libelle: "Clôture de l'exercice" }] },
-        { titre: 'Outils', entrees: outils },
+        { titre: 'Étapes', entrees: [{ vue: 'ouverture', libelle: "Bilan d'ouverture", fait: ouvertureFaite }, { vue: 'journal', libelle: 'Journal', compte: saisies ? `${new Set(etat.dossier.ecritures.map((e) => e.piece)).size} pièces` : undefined }, { vue: 'balance', libelle: 'Balance' }, { vue: 'resultat', libelle: 'Compte de résultat' }, { vue: 'bilan', libelle: 'Bilan' }, { vue: 'bouclement', libelle: 'Bouclement' }, ...(anneeCloturee ? [cloture] : [])] },
+        { titre: 'Consulter', entrees: [comptesT, ...outils] },
+        { titre: null, plus: true, entrees: [grandLivre, ...(anneeCloturee ? [] : [cloture])] },
       ];
     }
     // Pièces à trier d'abord : la mission, la fiche de tri et les outils seulement.
@@ -202,20 +180,37 @@
       const fiches: Entree[] = f.has('bilanOuverture') ? [{ vue: 'bilanOuverture', libelle: "Bilan d'ouverture" }] : [];
       return [{ titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission' }] }, ...(fiches.length ? [{ titre: 'Fiches', entrees: fiches }] : []), { titre: 'Outils', entrees: outils }];
     }
-    const fichesParcours = etapesApres.filter((e) => !['balance', 'resultat', 'bilan', 'bouclement'].includes(e.vue)).map((e) => entree(e.vue, e.libelle));
     const a = avancementJournal;
+    const horsParcours: Entree[] = [];
+    if (!etapesApres.some((e) => e.vue === 'resultat')) horsParcours.push({ vue: 'resultat', libelle: 'Compte de résultat' });
+    if (!etapesApres.some((e) => e.vue === 'bouclement')) horsParcours.push({ vue: 'bouclement', libelle: 'Bouclement' });
     return [
       { titre: null, entrees: [{ vue: 'tableau', libelle: 'Votre mission', fait: saisies }] },
-      { titre: 'Saisie', entrees: [{ vue: 'journal', libelle: 'Journal', fait: journalTermine, compte: a && !journalTermine ? `${a.saisies} / ${a.total}` : undefined }] },
-      { titre: 'Comptes', entrees: [{ vue: 'comptes', libelle: 'Comptes en T' }, { vue: 'grandlivre', libelle: 'Grand livre' }, entree('balance', 'Balance')] },
-      { titre: 'États financiers', entrees: [entree('resultat', 'Compte de résultat'), entree('bilan', 'Bilan')] },
-      { titre: 'Clôture', entrees: [entree('bouclement', 'Bouclement'), { vue: 'cloture', libelle: "Clôture de l'exercice" }] },
-      ...(fichesParcours.length || f.has('bilanOuverture') || f.has('tri')
-        ? [{ titre: 'Fiches', entrees: [...(f.has('tri') ? [{ vue: 'tri' as Vue, libelle: libelleFicheTri, fait: true }] : []), ...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture" }] : []), ...fichesParcours] }]
-        : []),
-      { titre: 'Outils', entrees: outils },
+      {
+        titre: 'Étapes',
+        entrees: [
+          ...(f.has('tri') ? [{ vue: 'tri' as Vue, libelle: libelleFicheTri, fait: true }] : []),
+          ...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture", fait: ficheOuvertureFaite(etat.session!) }] : []),
+          { vue: 'journal', libelle: 'Journal', fait: journalTermine, compte: a && !journalTermine ? `${a.saisies} / ${a.total}` : undefined },
+          ...etapesApres.map((e) => entree(e.vue, e.libelle)),
+          ...(anneeCloturee ? [cloture] : []),
+        ],
+      },
+      { titre: 'Consulter', entrees: [comptesT, ...outils] },
+      { titre: null, plus: true, entrees: [grandLivre, ...horsParcours, ...(anneeCloturee ? [] : [cloture])] },
     ];
   });
+  /** « Plus » : le choix de l'élève est retenu ; ouvert d'office quand la rubrique affichée s'y trouve. */
+  let plusOuvert = $state(etat.prefs.menuPlus === true);
+  const vueDansPlus = $derived(rubriques.some((r) => r.plus && r.entrees.some((e) => e.vue === etat.vue)));
+  $effect(() => {
+    if (vueDansPlus) plusOuvert = true;
+  });
+  const avecPlus = $derived(rubriques.some((r) => r.plus));
+  function basculerPlus() {
+    plusOuvert = !plusOuvert;
+    etat.prefs.menuPlus = plusOuvert;
+  }
   /** Menu de navigation sur téléphone et petite tablette : ouvert par le bouton « Menu », refermé après un choix. */
   let menuOuvert = $state(false);
   let boutonMenu = $state<HTMLButtonElement | null>(null);
@@ -280,7 +275,7 @@
   /** Un choix fait dans le menu déplié par-dessus le referme (sans reprendre le focus). */
   function choixDansMenu(ev: MouseEvent) {
     if (!railOuvert) return;
-    const el = (ev.target as HTMLElement | null)?.closest('a, .bas button');
+    const el = (ev.target as HTMLElement | null)?.closest('a, .action-lateral');
     if (el && !el.closest('.choix-theme')) basculerRail(false, false);
   }
   function toucheGlobale(e: KeyboardEvent) {
@@ -307,11 +302,12 @@
   });
   /** Libellé de la rubrique affichée, pour le fil d'Ariane de l'en-tête. */
   const libelleVue = $derived(rubriques.flatMap((r) => r.entrees).find((e) => e.vue === etat.vue)?.libelle ?? '');
-  /** Surtitre de la vue (charte du 10.12.2026) : la rubrique de la barre latérale, en étiquette penchée ; pas pour les outils. */
-  const surtitre = $derived.by(() => {
-    const t = rubriques.find((r) => r.entrees.some((e) => e.vue === etat.vue))?.titre;
-    return t && t !== 'Outils' ? t : null;
-  });
+  /** Surtitre de la vue (charte du 10.12.2026), en étiquette penchée ; ni pour la mission, ni pour le journal (place à la saisie), ni pour les outils. */
+  const SURTITRES: Partial<Record<Vue, string>> = {
+    comptes: 'Comptes', grandlivre: 'Comptes', balance: 'Comptes', resultat: 'États financiers', bilan: 'États financiers', bouclement: 'Clôture', cloture: 'Clôture',
+    tri: 'Fiches', bilanOuverture: 'Fiches', ouverture: 'Saisie', margeBrute: 'Fiches', echelle: 'Fiches', degres: 'Fiches', repartition: 'Fiches', flux: 'Fiches', analyse: 'Fiches', seuil: 'Fiches',
+  };
+  const surtitre = $derived(SURTITRES[etat.vue] ?? null);
 </script>
 
 <svelte:window onkeydown={toucheGlobale} />
@@ -407,9 +403,7 @@
           </select>
         </label>
       {/if}
-      {#each rubriques as r}
-        {#if r.titre}<div class="rubrique">{r.titre}</div>{/if}
-        {#each r.entrees as e}
+      {#snippet lien(e: Entree)}
           <a
             href={`#${e.vue}`}
             class:actif={etat.vue === e.vue}
@@ -423,7 +417,23 @@
             data-bulle={`${e.libelle}${e.compte ? `, ${e.compte}` : ''}${e.fait ? ' (fait)' : ''}`}
             ><Icone nom={e.vue} /><span class="libelle">{e.libelle}</span>{#if e.compte}<span class="compte num">{e.compte}</span><span class="pastille num" aria-hidden="true">{e.compte.split(/[ /]/)[0]}</span>{/if}{#if e.fait}<span class="coche" aria-hidden="true">✓</span><span class="sr-only"> (fait)</span>{/if}</a
           >
-        {/each}
+      {/snippet}
+      {#each rubriques as r}
+        {#if r.plus}
+          <button type="button" class="ouvre-plus" aria-expanded={plusOuvert} aria-controls="menu-plus" data-bulle="Plus" onclick={basculerPlus}
+            ><Icone nom="plus" /><span class="txt">Plus</span><svg class="chevron-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></button>
+          <div id="menu-plus" class="menu-plus" hidden={!plusOuvert}>
+            {#each r.entrees as e}{@render lien(e)}{/each}
+            {#if genre === 'travail'}
+              <button class="action-lateral discrete" data-bulle="Mes dossiers" onclick={() => { basculerMenu(false, false); etat.ouvrirRubrique('dossiers'); }}><Icone nom="dossiers" /><span class="txt">Mes dossiers</span></button>
+              {#if !etat.coursBloque}<button class="action-lateral discrete" data-bulle="Cours : apprendre pas à pas" onclick={() => etat.ouvrirRubrique('apprendre')}><Icone nom="cours" /><span class="txt">Cours : apprendre pas à pas</span></button>{/if}
+            {/if}
+            <ChoixTheme surEncre />
+          </div>
+        {:else}
+          {#if r.titre}<div class="rubrique">{r.titre}</div>{/if}
+          {#each r.entrees as e}{@render lien(e)}{/each}
+        {/if}
       {/each}
       <div class="bas">
         {#if genre === 'corrige'}
@@ -448,13 +458,13 @@
             </p>
           {/if}
           <button class="action-lateral" data-bulle="Exporter en PDF" onclick={exporterPdf} disabled={pdfEnCours}><Icone nom="pdf" /><span class="txt">{pdfEnCours ? 'Création du PDF…' : 'Exporter en PDF'}</span></button>
-          <button class="action-lateral discrete" data-bulle="Mes dossiers" onclick={() => { basculerMenu(false, false); etat.ouvrirRubrique('dossiers'); }}><Icone nom="dossiers" /><span class="txt">Mes dossiers</span></button>
+          {#if !avecPlus}<button class="action-lateral discrete" data-bulle="Mes dossiers" onclick={() => { basculerMenu(false, false); etat.ouvrirRubrique('dossiers'); }}><Icone nom="dossiers" /><span class="txt">Mes dossiers</span></button>{/if}
           <button class="action-lateral discrete recherche-menu" onclick={() => { basculerMenu(false, false); paletteOuverte = true; }}><Icone nom="recherche" /><span class="txt">Rechercher (rubrique, compte, pièce)</span></button>
-          {#if !etat.coursBloque}<button class="action-lateral discrete" data-bulle="Cours : apprendre pas à pas" onclick={() => etat.ouvrirRubrique('apprendre')}><Icone nom="cours" /><span class="txt">Cours : apprendre pas à pas</span></button>{/if}
+          {#if !etat.coursBloque && !avecPlus}<button class="action-lateral discrete" data-bulle="Cours : apprendre pas à pas" onclick={() => etat.ouvrirRubrique('apprendre')}><Icone nom="cours" /><span class="txt">Cours : apprendre pas à pas</span></button>{/if}
           <button class="action-lateral discrete" data-bulle="Guide d'utilisation" onclick={() => (etat.guide = 'eleve')}><Icone nom="guide" /><span class="txt">Guide d'utilisation</span></button>
           <button class="action-lateral discrete" data-bulle="Espace enseignant" onclick={() => (enseignant.ouvert = true)}><Icone nom="enseignant" /><span class="txt">Espace enseignant</span></button>
         {/if}
-        <ChoixTheme surEncre />
+        {#if !avecPlus}<ChoixTheme surEncre />{/if}
       </div>
     </nav>
 
@@ -532,7 +542,7 @@
   }
   .logo { color: var(--c-texte); font-size: var(--t-15); width: 192px; flex: none; display: flex; align-items: center; gap: 10px; }
   .fil { color: var(--c-texte-2); white-space: nowrap; }
-  .dossier { display: flex; align-items: baseline; gap: 16px; flex: 1; min-width: 0; }
+  .dossier { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; }
   .dossier strong { font-size: var(--t-17); font-weight: 700; letter-spacing: var(--interlettrage-titre-petit); color: var(--c-encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 6ch; }
   .meta { display: none; }
   .badge-niveau { background: var(--c-action); color: var(--c-sur-action); }
@@ -565,6 +575,16 @@
   @media (pointer: coarse) { .loupe { width: 44px; height: 44px; } }
   .voile-menu { display: none; }
   .lateral { display: flex; flex-direction: column; }
+  .ouvre-plus {
+    font: inherit; font-weight: 500; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 12px; margin-top: 8px; flex: none;
+    border: 0; border-radius: var(--r-pilule); background: none; color: var(--c-lateral-lien); cursor: pointer; text-align: left; position: relative;
+  }
+  .ouvre-plus:hover { background: color-mix(in srgb, var(--c-lateral-texte) 7%, transparent); color: var(--c-lateral-texte); }
+  .ouvre-plus .txt { flex: 1; }
+  .chevron-plus { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+  .ouvre-plus[aria-expanded='true'] .chevron-plus { transform: rotate(180deg); }
+  .menu-plus { display: flex; flex-direction: column; gap: 2px; }
+  .menu-plus[hidden] { display: none; }
   .annee-lateral { display: flex; flex-direction: column; gap: 4px; padding: 4px 10px 12px; font-size: var(--t-12); color: var(--c-lateral-2); }
   .annee-lateral select { font: inherit; font-size: var(--t-14); padding: 6px 12px; border-radius: var(--r-pilule); border: 1px solid color-mix(in srgb, var(--c-lateral-texte) 35%, transparent); background: color-mix(in srgb, var(--c-lateral-texte) 6%, transparent); color: var(--c-lateral-texte); min-height: 36px; }
   .annee-lateral option { color: var(--c-texte); background: var(--c-fond); }
@@ -581,16 +601,20 @@
   .rappel-export { margin: 0 2px 4px; font-size: var(--t-12); line-height: 1.35; color: var(--c-lateral-2); }
   .rappel-export.a-faire { color: var(--c-lateral-texte); border-left: 3px solid var(--c-lateral-alerte); padding-left: 7px; }
   .action-lateral.discrete { border: none; color: var(--c-lateral-lien); font-size: var(--t-13); font-weight: 500; padding: 4px 12px; min-height: 28px; text-align: left; border-radius: var(--r-pilule); }
-  @media (pointer: coarse) { .lateral a, .action-lateral, .action-lateral.discrete { min-height: 44px; } }
+  @media (pointer: coarse) { .lateral a, .ouvre-plus, .action-lateral, .action-lateral.discrete { min-height: 44px; } }
   .badge-mode.corrige { background: var(--c-credit); border-color: var(--c-credit); color: var(--c-sur-credit); }
   .bandeau-apercu {
     display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -4px 0 16px; padding: 10px 14px;
     background: var(--c-alerte-fond); border: 1px solid var(--c-avert-trait); border-radius: var(--r-4);
   }
-  .principal { overflow: auto; padding: 28px 32px 56px; min-width: 0; }
+  /* position: relative : les textes masqués (.sr-only) restent dans la zone qui défile ; sans elle, ils allongent la page
+     et l'en-tête sort de l'écran après « Valider ». */
+  .principal { overflow: auto; padding: 24px 32px 56px; min-width: 0; position: relative; }
+  /* Portable : le fil et le nom de l'élève laissent la place au nom de l'entreprise et à la loupe. */
+  @media (max-width: 1599px) { .fil, .nom-eleve { display: none; } }
+  /* Tablette : « Mes dossiers » reste dans le menu, sous « Plus ». */
+  @media (max-width: 1279px) { .vers-dossiers { display: none; } .logo { width: auto; } }
   @media (max-width: 1280px) {
-    .nom-eleve { display: none; }
-    .fil { display: none; }
     /* Tablette : le nom de l'entreprise reste lisible ; forme juridique et période sont au tableau de bord. */
     .dossier .meta { display: none; }
     .entete { gap: 14px; }
@@ -664,6 +688,10 @@
   }
   .app.rail:not(.rail-ouvert) .bouton-plier { width: 52px; justify-content: center; padding: 0; min-height: 40px; }
   .app.rail:not(.rail-ouvert) .plier-actions { justify-content: center; }
+  .app.rail:not(.rail-ouvert) .ouvre-plus { width: 52px; justify-content: center; padding: 6px 0; min-height: 40px; }
+  .app.rail:not(.rail-ouvert) .chevron-plus { display: none; }
+  .app.rail:not(.rail-ouvert) .menu-plus { align-items: center; }
+  .app.rail:not(.rail-ouvert) .menu-plus :global(.choix-theme) { display: none; }
   .app.rail:not(.rail-ouvert) .bas { align-items: center; }
   .app.rail:not(.rail-ouvert) .action-lateral { width: 52px; padding: 0; min-height: 40px; display: grid; place-items: center; position: relative; }
   .app.rail:not(.rail-ouvert) .action-lateral :global(.icone) { display: block; }
