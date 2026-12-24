@@ -26,7 +26,7 @@ test("l'enseignant crée une variante d'évaluation d'un dossier", async ({ page
   await page.getByLabel('Code', { exact: true }).fill('essai-e2e-7720');
   await page.getByLabel('Confirmer le code').fill('essai-e2e-7720');
   await page.getByRole('button', { name: 'Entrer' }).click();
-  await page.getByRole('button', { name: 'Dossiers', exact: true }).click();
+  await page.getByRole('button', { name: 'Parcourir' }).click();
   await expect(page.getByText('Entraînement ou évaluation ?')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copier le lien pour les élèves' }).first()).toBeVisible();
   await page.getByRole('button', { name: "Variante d'évaluation" }).first().click();
