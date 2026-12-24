@@ -445,16 +445,21 @@
     {:else if etape === 'decouvrir'}
       <nav class="fil"><button class="btn-lien" onclick={() => ouvrir(null)}>Tous les modules</button><span class="discret">Module {indexModule + 1} sur {MODULES.length}</span></nav>
       <div class="titre"><h1>{module.titre}</h1></div>
-      <section class="carte">
-        <h2>Objectif</h2>
-        <div class="corps-carte">
-          <p>{module.objectif}</p>
-          {#if module.plan?.length}<p class="discret petit">Plan d'études : {module.plan.join(' · ')}</p>{/if}
+      <p class="objectif">{module.objectif}</p>
+      {#if module.plan?.length}<p class="discret petit plan-etudes">Plan d'études : {module.plan.join(' · ')}</p>{/if}
+      <!-- Série accessible dès le haut de la page (maquette enseignant-editeur-lecon.html, validée le 24.12.2026). -->
+      <section class="carte manipulable deja" aria-labelledby="titre-deja">
+        <h2 id="titre-deja">Vous connaissez déjà cette notion ?</h2>
+        <p class="discret">Répondez tout de suite à {NB} questions. Il faut {seuilMaitrise(NB)} points sur {NB} pour la réussir, et au moins la moitié des points dans chaque type de question.</p>
+        <div class="actions-bas">
+          <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série<span class="fleche" aria-hidden="true">→</span></button>
+          {#if guidePossible}<button class="btn" onclick={commencerGuide}>S'entraîner avec aide (3 questions)</button>{/if}
+          <button class="btn-lien" onclick={projeter}>Projeter une question pour la classe</button>
         </div>
       </section>
       {#if lecon}
         <section class="carte lecon">
-          <h2>La leçon</h2>
+          <h2>Sinon, lisez la leçon</h2>
           <div class="corps-carte">
             {#if lecon.length > 3}
               <nav class="sommaire-lecon" aria-label="Plan de la leçon">
@@ -582,10 +587,9 @@
           </div>
         </section>
       {/if}
-      <div class="actions-bas">
-        {#if guidePossible}<button class="btn" onclick={commencerGuide}>S'entraîner avec aide (3 questions)</button>{/if}
-        <button class="btn" onclick={projeter}>Projeter une question pour la classe</button>
-        <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série de {NB} questions<span class="fleche" aria-hidden="true">→</span></button>
+      <div class="barre-serie">
+        <span class="discret">{lecon ? 'Leçon terminée ?' : 'Prêt ?'}</span>
+        <button class="btn btn-principal" onclick={() => commencerSerie()}>Passer aux {NB} questions<span class="fleche" aria-hidden="true">→</span></button>
       </div>
       {@render navigationModules()}
     {:else if etape === 'serie' && q}
@@ -1059,7 +1063,13 @@
   .raisonnement { margin: 8px 0; padding-left: 22px; }
   .ecriture-ex, .liste-erreurs { width: 100%; }
   .montant { text-align: right; white-space: nowrap; }
-  .actions-bas { display: flex; gap: 10px; flex-wrap: wrap; }
+  .actions-bas { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .objectif { font-size: var(--t-17); color: var(--c-texte-corps); margin: 0 0 6px; max-width: 70ch; }
+  .plan-etudes { margin: 0 0 12px; }
+  .deja { padding: 18px 20px; margin: 14px 8px 24px 0; }
+  .deja h2 { padding: 0; border: 0; margin: 0; }
+  .deja p { margin: 4px 0 14px; max-width: 70ch; }
+  .barre-serie { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 10px 18px; background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5) var(--r-5) 0 0; }
   .barre { height: 6px; background: var(--c-bordure-3); border-radius: var(--r-1); margin-bottom: 12px; overflow: hidden; }
   .barre span { display: block; height: 100%; background: var(--c-structure); }
   .choix-ligne { display: flex; gap: 8px; flex-wrap: wrap; }

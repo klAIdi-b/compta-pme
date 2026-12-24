@@ -152,9 +152,19 @@
     }
   }
 
+  /** Exercice auquel appartient une copie, d'après son identifiant ou son code papier ; undefined si aucun ne correspond. */
+  function exerciceReconnu(texte: string): Exercice | undefined {
+    try {
+      const c = importerCopie(texte);
+      if (c.papier) return disponibles.find((e) => copiePapierPour(e, c.papier!.exercice.papier ?? {}) === 'oui');
+      return disponibles.find((e) => e.id === c.exerciceId) ?? disponibles.find((e) => e.id === ANCIENS_IDS[c.exerciceId.replace(/-evaluation$/, '')]);
+    } catch {
+      return undefined;
+    }
+  }
+
   async function importer() {
     messages = [];
-    if (!exercice) return;
     const bruts = await choisirFichiersBruts(`${EXT_COPIE},.json,.zip`, true);
     const fichiers: { nom: string; texte: string }[] = [];
     const dec = new TextDecoder();
@@ -176,12 +186,25 @@
         messages.push(`${b.nom} : ${e instanceof Error ? e.message : 'archive illisible.'}`);
       }
     }
+    if (!fichiers.length) return;
+    // Aucun exercice choisi : il est reconnu d'après la première copie lisible (maquette validée le 24.12.2026).
+    if (!exercice) {
+      const lus = messages;
+      const trouve = fichiers.map((f) => exerciceReconnu(f.texte)).find(Boolean);
+      if (trouve) {
+        exerciceId = trouve.id;
+        changerExercice();
+      }
+      messages = [...lus, ...messages, trouve ? `Exercice reconnu : ${trouve.titre}.` : "Aucun exercice avec corrigé ne correspond à ces fichiers. Importez d'abord la « Version enseignant » de l'exercice, ou choisissez l'exercice ci-dessus."];
+    }
+    const cible = exercice;
+    if (!cible) return;
     const nouvelles: Copie[] = [];
     for (const f of fichiers) {
       try {
         const c = importerCopie(f.texte);
         const base = c.exerciceId.replace(/-evaluation$/, '');
-        if (ANCIENS_IDS[base] && exercice.id.replace(/-evaluation$/, '') === ANCIENS_IDS[base]) {
+        if (ANCIENS_IDS[base] && cible.id.replace(/-evaluation$/, '') === ANCIENS_IDS[base]) {
           messages.push(
             `${f.nom} : copie faite sur l'ancienne version de cet exercice (avant le changement des noms et des montants du 27.11.2026) : elle ne peut pas être corrigée avec le corrigé actuel.`,
           );
@@ -189,11 +212,11 @@
         }
         if (c.papier) {
           const code = c.papier.exercice.papier?.code;
-          if (copiePapierPour(exercice, c.papier.exercice.papier ?? {}) === 'non') {
-            messages.push(`${f.nom} : copie d'énoncé papier avec le code « ${code ?? ''} », qui n'est pas celui de cet exercice (${codeExercice(exercice, 'fourni')} ou ${codeExercice(exercice, 'saisi')}).`);
+          if (copiePapierPour(cible, c.papier.exercice.papier ?? {}) === 'non') {
+            messages.push(`${f.nom} : copie d'énoncé papier avec le code « ${code ?? ''} », qui n'est pas celui de cet exercice (${codeExercice(cible, 'fourni')} ou ${codeExercice(cible, 'saisi')}).`);
             continue;
           }
-        } else if (c.exerciceId !== exercice.id) {
+        } else if (c.exerciceId !== cible.id) {
           messages.push(`${f.nom} : cette copie concerne l'exercice « ${c.exerciceTitre} », pas celui-ci.`);
           continue;
         }
@@ -214,7 +237,7 @@
     if (nouvelles.length) messages.push(`${nouvelles.length} copie${nouvelles.length > 1 ? 's' : ''} importée${nouvelles.length > 1 ? 's' : ''}.`);
     // Fichier de classe ouvert : les copies le rejoignent (décision de l'enseignant du 27.11.2026).
     if (enseignant.classe && nouvelles.length) {
-      enseignant.classe = ajouterCopies(enseignant.classe, nouvelles, exercice.id);
+      enseignant.classe = ajouterCopies(enseignant.classe, nouvelles, cible.id);
       enseignant.classeModifiee = true;
     }
     signalerSansCopie();
@@ -318,24 +341,28 @@
 <section class="carte">
   <h2>Correction des copies</h2>
   <div class="corps-carte barre">
+    <button class="btn btn-principal" onclick={importer}>Importer des copies…</button>
     <label>
-      <span class="discret">Exercice</span>
+      <span class="discret">Exercice (reconnu d'après les copies)</span>
       <select class="champ" bind:value={exerciceId} onchange={changerExercice}>
         <option value="">Choisissez un exercice…</option>
         {#each disponibles as e}<option value={e.id}>{e.titre}</option>{/each}
       </select>
     </label>
-    <button class="btn btn-principal" disabled={!exercice} onclick={importer}>Importer des copies…</button>
-    <button class="btn" disabled={!lignes.length} onclick={exporterCsv}>Exporter les résultats (CSV)</button>
-    <button class="btn" disabled={!lignes.length || pdfEnCours} onclick={exporterPdf}>{pdfEnCours ? 'Création du PDF…' : 'Copies corrigées (PDF)'}</button>
-    <button class="btn" disabled={!lignes.length || zipEnCours} onclick={exporterPdfEleves}>{zipEnCours ? 'Création des PDF…' : 'Un PDF par élève (ZIP)'}</button>
-    <label class="petit case"><input type="checkbox" bind:checked={avecCorrigeEleves} /> avec le corrigé</label>
-    <button class="btn" disabled={!lignes.length || retourEnCours} onclick={rendreCopies}>{retourEnCours ? 'Création…' : 'Rendre les copies (ZIP)'}</button>
-    <label class="petit case"><input type="checkbox" bind:checked={avecSolutionsRetour} /> avec les solutions</label>
   </div>
+  {#if lignes.length}
+    <div class="corps-carte barre exports" role="group" aria-label="Résultats et retours">
+      <button class="btn" onclick={exporterCsv}>Exporter les résultats (CSV)</button>
+      <button class="btn" disabled={pdfEnCours} onclick={exporterPdf}>{pdfEnCours ? 'Création du PDF…' : 'Copies corrigées (PDF)'}</button>
+      <button class="btn" disabled={zipEnCours} onclick={exporterPdfEleves}>{zipEnCours ? 'Création des PDF…' : 'Un PDF par élève (ZIP)'}</button>
+      <label class="petit case"><input type="checkbox" bind:checked={avecCorrigeEleves} /> avec le corrigé</label>
+      <button class="btn" disabled={retourEnCours} onclick={rendreCopies}>{retourEnCours ? 'Création…' : 'Rendre les copies (ZIP)'}</button>
+      <label class="petit case"><input type="checkbox" bind:checked={avecSolutionsRetour} /> avec les solutions</label>
+    </div>
+  {/if}
   <p class="discret petit aide">
-    Les copies importées restent dans cette page : elles ne sont ni enregistrées ni envoyées en ligne. Seuls les exercices
-    dont le corrigé est saisi apparaissent dans la liste.
+    Choisissez les fichiers reçus, ou l'archive ZIP du devoir Classroom : l'exercice est reconnu et les copies sont corrigées.
+    Elles restent dans cette page, ni enregistrées ni envoyées en ligne.
   </p>
   {#if exercice}
     <p class="petit aide codes-papier">

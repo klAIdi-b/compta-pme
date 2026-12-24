@@ -5,7 +5,7 @@
   crée l'exercice, qui s'ouvre dans l'éditeur (le corrigé se saisit dans le journal). Tout reste dans ce navigateur.
 -->
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { enseignant, nouvelIdentifiant } from '../enseignant.svelte';
   import { plan } from '../../data/plan';
   import { analyserEnonce, montantsDans, rattacherCompte, type EnonceReconnu } from '../../engine/import-enonce';
@@ -20,7 +20,11 @@
   import ChampMontant from '../composants/ChampMontant.svelte';
   import { dt, m } from '../format';
 
-  let { fermer }: { fermer: () => void } = $props();
+  /** `depart` : document déjà choisi dans l'espace enseignant (« Importer », « Choisir un fichier »). */
+  let { fermer, depart }: { fermer: () => void; depart?: { nom: string; octets: Uint8Array } } = $props();
+  onMount(() => {
+    if (depart) lireFichier(depart.nom, depart.octets);
+  });
 
   type Etape = 'depot' | 'relecture' | 'bilan';
   let etape = $state<Etape>('depot');

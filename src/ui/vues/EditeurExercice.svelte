@@ -296,7 +296,7 @@
     operations.push({ cle: ++n, numero: suivant, date: dernier?.date ?? debut, texte: '', points: 1 });
   }
 
-  function saisirCorrige() {
+  function saisirCorrige(piece?: string) {
     const ex = construire();
     enseignant.enregistrer(ex);
     // Le journal a besoin de dates valides et d'un bilan d'ouverture équilibré ; le reste peut attendre.
@@ -308,8 +308,71 @@
       return;
     }
     etat.ouvrirCorrige(ex);
+    if (piece) etat.pieceCiblee = piece;
     enseignant.ouvert = false;
   }
+
+  /** Vue élève de l'exercice ; « Fermer l'aperçu » ramène à l'éditeur. */
+  function apercu() {
+    if (!enregistrer()) return;
+    etat.ouvrirApercu(construire());
+    enseignant.ouvert = false;
+  }
+  function distribuer() {
+    if (!enregistrer()) return;
+    enseignant.onglet = 'exercices';
+    enseignant.distribuer = id;
+    enseignant.edition = null;
+    window.scrollTo(0, 0);
+  }
+
+  // ---- Parties de la page et réglages repliés (maquette enseignant-editeur-lecon.html, validée le 24.12.2026) ----
+  const PARTIES = [['e-info', 'Informations'], ['e-bilan', "Bilan d'ouverture"], ['e-ops', 'Opérations et corrigé'], ['e-plus', 'Réglages']] as const;
+  function allerPartie(cible: string) {
+    const e = document.getElementById(cible);
+    e?.scrollIntoView({ block: 'start' });
+    e?.focus({ preventScroll: true });
+  }
+  const ouverts = $state({ classement: false, comptes: false });
+  const listeSujets = $derived(sujets.split(SAUT).filter((x) => x.trim()));
+  /** Valeurs en vigueur, écrites à côté du titre de chaque bloc replié. */
+  const resumes = $derived({
+    classement: [`Niveau ${difficulte}`, listeSujets.length ? `${listeSujets.length} sujet${listeSujets.length > 1 ? 's' : ''}` : 'aucun sujet', code.trim() ? `code ${code.trim()}` : ''].filter(Boolean).join(' · '),
+    journal: [saisieRapide ? 'saisie rapide permise' : 'saisie guidée imposée', modeles ? 'modèles permis' : 'sans modèles', libellesT === 'San/Spb' ? 'SÀN / SPB' : 'SI / SF', niveau === 'CFC1' ? '' : `TVA au ${tvaMethode}`].filter(Boolean).join(' · '),
+    bouclement: modeBouclement !== 'compteDeResultat' ? 'à la réouverture' : bouclementAutomatique ? 'automatique, non noté' : corrigerBouclement ? 'par le compte 9000, noté' : 'par le compte 9000, non noté',
+    fiches:
+      [
+        ficheBilanOuverture && "bilan d'ouverture",
+        ficheMargeBrute && 'marge brute',
+        niveau !== 'CFC1' && ficheSalaire && 'décompte de salaire',
+        niveau !== 'CFC1' && formulaireTva && 'décompte TVA',
+        echPab && 'échelle des prix',
+        niveau === 'MP' && formeJuridique !== 'raison individuelle' && repBenefice !== null && 'répartition du bénéfice',
+        niveau === 'MP' && seuilUnite.trim() && 'seuil de rentabilité',
+      ]
+        .filter(Boolean)
+        .join(' · ') || 'aucune',
+    comptes: `${choisis.size} comptes${comptesAjoutes.length || comptesMasques.length ? ', liste modifiée' : ' du niveau'}`,
+  });
+  // Un bloc replié qui contient une erreur s'ouvre de lui-même.
+  $effect(() => {
+    if (estCodeEvaluation(code)) ouverts.classement = true;
+  });
+  $effect(() => {
+    if (controle.erreurs.some((e) => e.includes("n'est pas disponible"))) ouverts.comptes = true;
+  });
+
+  /** Corrigé enregistré, en clair, par numéro d'opération. */
+  const intitules = new Map(plan.map((c) => [c.numero, c.intitule]));
+  const corriges = $derived(
+    new Map(
+      (enseignant.trouver(id)?.corrige ?? []).map((c) => [
+        c.piece,
+        c.lignes.map((l) => [l.debit ? `Débit ${intitules.get(l.debit) ?? l.debit}` : '', l.credit ? `Crédit ${intitules.get(l.credit) ?? l.credit}` : '', m(l.montant)].filter(Boolean).join(' · ')),
+      ]),
+    ),
+  );
+  const sansCorrige = $derived(operations.filter((o) => !corrigeSaisi.has(o.numero.trim())).length);
 
   const corrigeSaisi = $derived(new Set((enseignant.trouver(id)?.corrige ?? []).map((c) => c.piece)));
   /** Variante d'évaluation : opérations à réécrire, et celles dont le texte n'a pas encore changé (assistant, 26.11.2026). */
@@ -373,7 +436,11 @@
   </section>
 {/if}
 
-<section class="carte">
+<nav class="parties" aria-label="Parties de l'exercice">
+  {#each PARTIES as [cible, nom] (cible)}<a class="btn btn-petit" href={`#${cible}`} onclick={(e) => { e.preventDefault(); allerPartie(cible); }}>{nom}</a>{/each}
+</nav>
+
+<section class="carte" id="e-info" tabindex="-1">
   <h2>Informations générales</h2>
   <div class="corps-carte grille">
     <div class="large">
@@ -387,25 +454,6 @@
       </select>
     </div>
     <div>
-      <label class="bloc" for="ex-filiere">Formation</label>
-      <select id="ex-filiere" class="champ" bind:value={filiere}>
-        <option value="CFC">CFC</option>
-        <option value="MP">Maturité professionnelle</option>
-      </select>
-    </div>
-    <div>
-      <label class="bloc" for="ex-difficulte">Niveau de difficulté</label>
-      <select id="ex-difficulte" class="champ" bind:value={difficulte}>
-        {#each [1, 2, 3, 4, 5] as n}
-          <option value={n}>Niveau {n}{TITRES_DIFFICULTE[filiere][n] ? ` · ${TITRES_DIFFICULTE[filiere][n]}` : ''}</option>
-        {/each}
-      </select>
-    </div>
-    <div class="large">
-      <label class="bloc" for="ex-sujets">Sujets traités (un par ligne, affichés aux élèves)</label>
-      <textarea id="ex-sujets" class="champ" rows="2" bind:value={sujets} placeholder="TVA"></textarea>
-    </div>
-    <div>
       <label class="bloc" for="ex-mode">Mode</label>
       <select id="ex-mode" class="champ" bind:value={mode}>
         <option value="entrainement">Entraînement (retour immédiat)</option>
@@ -416,12 +464,6 @@
     <div class="large">
       <label class="bloc" for="ex-rs">Raison sociale</label>
       <input id="ex-rs" class="champ" bind:value={raisonSociale} />
-    </div>
-    <div>
-      <label class="bloc" for="ex-code">Code pour l'énoncé papier</label>
-      <input id="ex-code" class="champ" bind:value={code} placeholder={codeExercice({ id, raisonSociale, code: undefined })} aria-describedby="aide-ex-code" />
-      <p id="aide-ex-code" class="discret petit aide-code">Facultatif : sinon le code proposé. EVAL- est ajouté à l'impression d'un énoncé d'évaluation.</p>
-      {#if estCodeEvaluation(code)}<p class="message erreur petit" role="alert">Un code ne peut pas commencer par EVAL : ce préfixe est réservé aux énoncés d'évaluation.</p>{/if}
     </div>
     <div>
       <label class="bloc" for="ex-forme">Forme juridique</label>
@@ -445,10 +487,6 @@
       </div>
     </div>
     <div class="tout">
-      <label class="bloc" for="ex-intro">Introduction de l'énoncé</label>
-      <textarea id="ex-intro" class="champ" rows="3" bind:value={introduction}></textarea>
-    </div>
-    <div class="tout">
       <label class="bloc" for="ex-situation">Situation de départ (affichée à l'élève dans « Votre situation »)</label>
       <textarea
         id="ex-situation"
@@ -459,152 +497,10 @@
       ></textarea>
       <span class="discret petit">Une ligne vide sépare deux paragraphes.</span>
     </div>
-    <div>
-      <label class="bloc" for="ex-t">Comptes en T</label>
-      <select id="ex-t" class="champ" bind:value={libellesT}>
-        <option value="San/Spb">SÀN / SPB (manuel CREME)</option>
-        <option value="SI/SF">SI / SF</option>
-      </select>
-    </div>
-    <div>
-      <label class="bloc" for="ex-b">Bouclement</label>
-      <select id="ex-b" class="champ" bind:value={modeBouclement}>
-        <option value="compteDeResultat">Écritures par le compte 9000</option>
-        <option value="aLaReouverture">Intégration à la réouverture</option>
-      </select>
-    </div>
-    {#if modeBouclement === 'compteDeResultat'}
-      <label class="case">
-        <input type="checkbox" bind:checked={bouclementAutomatique} /> Bouclement automatique (le logiciel passe les écritures ; non noté)
-      </label>
-    {/if}
-    {#if modeBouclement === 'compteDeResultat' && !bouclementAutomatique}
-      <label class="case">
-        <input type="checkbox" bind:checked={corrigerBouclement} /> Corriger et noter les écritures de bouclement
-      </label>
-      {#if corrigerBouclement}
-        <label class="case">
-          Points du bouclement
-          <input class="champ num points-b" type="number" min="0" step="0.5" bind:value={pointsBouclement} />
-        </label>
-      {/if}
-    {/if}
-    {#if niveau !== 'CFC1'}
-      <div>
-        <label class="bloc" for="ex-tva">Comptabilisation de la TVA</label>
-        <select id="ex-tva" class="champ" bind:value={tvaMethode}>
-          <option value="net">Au net</option>
-          <option value="brut">Au brut</option>
-        </select>
-      </div>
-      <label class="case"><input type="checkbox" bind:checked={ficheSalaire} /> Fiche « Décompte de salaire »</label>
-      <label class="case large"><input type="checkbox" bind:checked={calculatriceTva} /> Calculatrice de TVA (aide au calcul)</label>
-      <label class="case large"><input type="checkbox" bind:checked={formulaireTva} /> Formulaire officiel de décompte TVA</label>
-    {/if}
-    <label class="case"><input type="checkbox" bind:checked={ficheBilanOuverture} /> Fiche « Bilan d'ouverture »</label>
-    <label class="case"><input type="checkbox" bind:checked={ficheMargeBrute} /> Fiche « Marge brute »</label>
-    <label class="case large"><input type="checkbox" bind:checked={saisieRapide} /> Journal : saisie rapide permise (sinon saisie guidée imposée)</label>
-    <label class="case large"><input type="checkbox" bind:checked={modeles} /> Journal : modèles d'écritures permis</label>
   </div>
 </section>
 
-<EditeurFacturation bind:module={moduleFacturation} {raisonSociale} debut={lireDate(debut) ?? source.debut} />
-
-<section class="carte">
-  <h2>Échelle des prix (fiche de l'élève, facultative)</h2>
-  <div class="corps-carte grille">
-    <div><label class="bloc" for="ech-a">Article (« une machine à café »)</label><input id="ech-a" class="champ" bind:value={echArticle} /></div>
-    <div><label class="bloc" for="ech-pab">Prix d'achat brut (PAB)</label><ChampMontant id="ech-pab" libelle="Prix d'achat brut" bind:valeur={echPab} /></div>
-    <div><label class="bloc" for="ech-r">Rabais obtenu, % du PAB</label><input id="ech-r" class="champ montant num" inputmode="decimal" bind:value={echRabais} /></div>
-    <div><label class="bloc" for="ech-e">Escompte obtenu, % du PAC</label><input id="ech-e" class="champ montant num" inputmode="decimal" bind:value={echEscompte} /></div>
-    <div>
-      <label class="bloc" for="ech-ft">Frais d'achat</label>
-      <select id="ech-ft" class="champ" bind:value={echFraisType}>
-        <option value="chf">Montant en CHF</option>
-        <option value="pc">En % du PAN</option>
-      </select>
-    </div>
-    {#if echFraisType === 'chf'}
-      <div><label class="bloc" for="ech-fc">Frais d'achat, CHF</label><ChampMontant id="ech-fc" libelle="Frais d'achat" bind:valeur={echFraisChf} /></div>
-    {:else}
-      <div><label class="bloc" for="ech-fp">Frais d'achat, % du PAN</label><input id="ech-fp" class="champ montant num" inputmode="decimal" bind:value={echFraisPc} /></div>
-    {/if}
-    <div><label class="bloc" for="ech-fg">Frais généraux, % du PRA</label><input id="ech-fg" class="champ montant num" inputmode="decimal" bind:value={echFg} /></div>
-    <div><label class="bloc" for="ech-bn">Bénéfice net, % du PR</label><input id="ech-bn" class="champ montant num" inputmode="decimal" bind:value={echBn} /></div>
-    <div><label class="bloc" for="ech-ea">Escompte accordé, % du PVC</label><input id="ech-ea" class="champ montant num" inputmode="decimal" bind:value={echEscompteAcc} /></div>
-    <div><label class="bloc" for="ech-ra">Rabais accordé, % du PVB</label><input id="ech-ra" class="champ montant num" inputmode="decimal" bind:value={echRabaisAcc} /></div>
-  </div>
-  <p class="petit discret aide-seuil">Laissez le prix d'achat brut vide pour ne pas proposer la fiche aux élèves. Un taux vide vaut 0 %.</p>
-</section>
-
-{#if niveau === 'MP' && formeJuridique !== 'raison individuelle'}
-  <section class="carte">
-    <h2>Répartition du bénéfice (fiche de l'élève)</h2>
-    <div class="corps-carte grille">
-      <div><label class="bloc" for="rep-b">Bénéfice de l'exercice</label><ChampMontant id="rep-b" libelle="Bénéfice de l'exercice" bind:valeur={repBenefice} /></div>
-      <div>
-        <label class="bloc" for="rep-r">Report de l'exercice précédent</label>
-        <ChampMontant id="rep-r" libelle="Report" bind:valeur={repReporte} />
-        <label class="case petit"><input type="checkbox" bind:checked={repPerte} /> Il s'agit d'une perte reportée</label>
-      </div>
-      <div><label class="bloc" for="rep-c">Capital inscrit au RC</label><ChampMontant id="rep-c" libelle="Capital" bind:valeur={repCapital} /></div>
-      <div><label class="bloc" for="rep-t">Dividende (% du capital)</label><input id="rep-t" class="champ montant num" bind:value={repTaux} inputmode="decimal" /></div>
-      <div><label class="bloc" for="rep-rc">Réserve légale issue du capital</label><ChampMontant id="rep-rc" libelle="Réserve légale issue du capital" bind:valeur={repResCapital} /></div>
-      <div><label class="bloc" for="rep-rb">Réserve légale issue du bénéfice</label><ChampMontant id="rep-rb" libelle="Réserve légale issue du bénéfice" bind:valeur={repResBenefice} /></div>
-      <div><label class="bloc" for="rep-ta">Tantièmes</label><ChampMontant id="rep-ta" libelle="Tantièmes" bind:valeur={repTantiemes} /></div>
-      <div><label class="bloc" for="rep-l">Réserves libres</label><ChampMontant id="rep-l" libelle="Réserves libres" bind:valeur={repLibres} /></div>
-      <label class="case large"><input type="checkbox" bind:checked={repHolding} /> Société holding (plafond de 20 %)</label>
-    </div>
-  </section>
-{/if}
-
-{#if niveau === 'MP'}
-  <section class="carte">
-    <h2>Seuil de rentabilité (fiche de l'élève, facultative)</h2>
-    <div class="corps-carte grille">
-      <div><label class="bloc" for="seuil-u">Unité vendue (au singulier)</label><input id="seuil-u" class="champ" bind:value={seuilUnite} placeholder="vélo" /></div>
-      <div><label class="bloc" for="seuil-p">Prix de vente par unité</label><ChampMontant id="seuil-p" libelle="Prix de vente par unité" bind:valeur={seuilPrix} /></div>
-      <div><label class="bloc" for="seuil-c">Coût variable par unité</label><ChampMontant id="seuil-c" libelle="Coût variable par unité" bind:valeur={seuilCout} /></div>
-      <div><label class="bloc" for="seuil-f">Charges fixes de la période</label><ChampMontant id="seuil-f" libelle="Charges fixes" bind:valeur={seuilFixes} /></div>
-      <div><label class="bloc" for="seuil-q">Quantité vendue prévue</label><input id="seuil-q" class="champ montant num" inputmode="numeric" bind:value={seuilQuantite} /></div>
-    </div>
-    <p class="petit discret aide-seuil">Laissez l'unité vide pour ne pas proposer la fiche aux élèves.</p>
-  </section>
-{/if}
-
-<section class="carte">
-  <h2>Comptes de l'exercice</h2>
-  <div class="corps-carte">
-    <p class="petit discret">
-      Cochés par défaut : les comptes du niveau {LIBELLES_NIVEAU[niveau]}. Cochez un compte pour l'ajouter, décochez-le
-      pour le retirer de la liste proposée aux élèves. {choisis.size} comptes choisis.
-    </p>
-    <div class="outils-comptes">
-      <label class="sr-only" for="ex-filtre-comptes">Rechercher un compte</label>
-      <input id="ex-filtre-comptes" class="champ" type="search" placeholder="Rechercher par nom ou numéro…" bind:value={filtreComptes} />
-      {#if comptesAjoutes.length || comptesMasques.length}
-        <button class="btn-lien" onclick={retablirNiveau}>Revenir aux comptes du niveau</button>
-      {/if}
-    </div>
-    {#if groupesComptes.length === 0}<p class="vide">Aucun compte ne correspond à « {filtreComptes} ».</p>{/if}
-    <div class="classes">
-      {#each groupesComptes as g (g.classe)}
-        <fieldset>
-          <legend>{TITRES_CLASSES[g.classe] ?? `Classe ${g.classe}`}</legend>
-          {#each g.comptes as c (c.numero)}
-            <label class="compte" class:hors={!duNiveau.has(c.numero)}>
-              <input type="checkbox" checked={choisis.has(c.numero)} onchange={(e) => basculer(c.numero, e.currentTarget.checked)} />
-              <span>{c.intitule}</span> <span class="numero">{c.numero}</span>
-            </label>
-          {/each}
-        </fieldset>
-      {/each}
-    </div>
-    <p class="petit discret">En italique : comptes hors du niveau (ajout facultatif).</p>
-  </div>
-</section>
-
-<section class="carte">
+<section class="carte" id="e-bilan" tabindex="-1">
   <h2>Bilan d'ouverture</h2>
   <div class="corps-carte deux">
     {#each [{ titre: 'Actif', lignes: actif, total: totalActif, cote: 'actif' }, { titre: 'Passif', lignes: passif, total: totalPassif, cote: 'passif' }] as col}
@@ -635,19 +531,19 @@
   {/if}
 </section>
 
-<section class="carte">
-  <h2>Opérations de l'énoncé</h2>
+<section class="carte" id="e-ops" tabindex="-1">
+  <h2>Opérations et corrigé</h2>
   <div class="corps-carte">
+    <p class="discret petit aide-ops">Le corrigé de chaque opération s'affiche sous son texte. Il se saisit dans le journal, comme le ferait un élève.</p>
     {#if operations.length === 0}<p class="vide">Aucune opération. Ajoutez la première.</p>{/if}
     <table class="ops">
       {#if operations.length}
         <thead>
           <tr>
             <th style="width:70px">N°</th>
-            <th style="width:120px">Date</th>
+            <th style="width:132px">Date</th>
             <th>Texte de l'opération</th>
             <th style="width:80px">Points</th>
-            <th style="width:110px">Corrigé</th>
             <th style="width:30px"><span class="sr-only">Retirer</span></th>
           </tr>
         </thead>
@@ -657,9 +553,12 @@
           <tr>
             <td><input class="champ num" aria-label="Numéro" bind:value={o.numero} /></td>
             <td><input class="champ num" aria-label="Date" bind:value={o.date} /></td>
-            <td><textarea class="champ" aria-label="Texte" rows="2" bind:value={o.texte}></textarea></td>
+            <td><textarea class="champ" aria-label="Texte" rows="2" bind:value={o.texte}></textarea>
+              <div class="corrige-op">
+                {#each corriges.get(o.numero.trim()) ?? [] as l}<span>{l}</span>{:else}<span class="manque">Corrigé à saisir</span>{/each}
+                <button class="btn-lien" onclick={() => saisirCorrige(o.numero.trim())}>{corrigeSaisi.has(o.numero.trim()) ? 'Revoir dans le journal' : 'Saisir'}<span class="sr-only"> : corrigé de l'opération {o.numero}</span></button>
+              </div></td>
             <td><input class="champ num points" type="number" min="0" step="0.5" aria-label="Points" bind:value={o.points} /></td>
-            <td class="petit">{corrigeSaisi.has(o.numero.trim()) ? 'Saisi' : 'À saisir'}</td>
             <td class="cellule-retirer"><BoutonRetirer libelle={`Retirer l'opération ${o.numero}`} direct={!o.texte.trim()} onretirer={() => operations.splice(i, 1)} /></td>
           </tr>
         {/each}
@@ -667,22 +566,207 @@
     </table>
     <div class="pied-ops">
       <button class="btn" onclick={ajouterOperation}>Ajouter une opération</button>
+      <button class="btn" onclick={() => saisirCorrige()}>Saisir le corrigé dans le journal</button>
       <label class="case"><input type="checkbox" bind:checked={pointsPartiels} /> Points partiels pour les écritures multiples</label>
       <span>Total du barème : <b class="num">{totalPoints + (modeBouclement === 'compteDeResultat' && !bouclementAutomatique && corrigerBouclement ? Number(pointsBouclement) || 0 : 0)}</b> points</span>
     </div>
   </div>
 </section>
 
-<section class="carte">
-  <h2>Corrigé</h2>
-  <div class="corps-carte">
-    <p>
-      Le corrigé se saisit dans le journal de l'exercice, exactement comme un élève, en indiquant le numéro de
-      l'opération comme numéro de pièce. Les écritures existantes du corrigé y sont reprises.
-    </p>
-    <button class="btn btn-principal" onclick={saisirCorrige}>Saisir le corrigé dans le journal</button>
+<div id="e-plus" class="reglages" tabindex="-1">
+  <h2>Réglages facultatifs</h2>
+  <details class="carte" bind:open={ouverts.classement}>
+    <summary>Classement et présentation <span class="discret">{resumes.classement}</span></summary>
+    <div class="corps-carte grille">
+    <div>
+      <label class="bloc" for="ex-filiere">Formation</label>
+      <select id="ex-filiere" class="champ" bind:value={filiere}>
+        <option value="CFC">CFC</option>
+        <option value="MP">Maturité professionnelle</option>
+      </select>
+    </div>
+    <div>
+      <label class="bloc" for="ex-difficulte">Niveau de difficulté</label>
+      <select id="ex-difficulte" class="champ" bind:value={difficulte}>
+        {#each [1, 2, 3, 4, 5] as n}
+          <option value={n}>Niveau {n}{TITRES_DIFFICULTE[filiere][n] ? ` · ${TITRES_DIFFICULTE[filiere][n]}` : ''}</option>
+        {/each}
+      </select>
+    </div>
+    <div>
+      <label class="bloc" for="ex-code">Code pour l'énoncé papier</label>
+      <input id="ex-code" class="champ" bind:value={code} placeholder={codeExercice({ id, raisonSociale, code: undefined })} aria-describedby="aide-ex-code" />
+      <p id="aide-ex-code" class="discret petit aide-code">Facultatif : sinon le code proposé. EVAL- est ajouté à l'impression d'un énoncé d'évaluation.</p>
+      {#if estCodeEvaluation(code)}<p class="message erreur petit" role="alert">Un code ne peut pas commencer par EVAL : ce préfixe est réservé aux énoncés d'évaluation.</p>{/if}
+    </div>
+    <div class="large">
+      <label class="bloc" for="ex-sujets">Sujets traités (un par ligne, affichés aux élèves)</label>
+      <textarea id="ex-sujets" class="champ" rows="2" bind:value={sujets} placeholder="TVA"></textarea>
+    </div>
+    <div class="tout">
+      <label class="bloc" for="ex-intro">Introduction de l'énoncé</label>
+      <textarea id="ex-intro" class="champ" rows="3" bind:value={introduction}></textarea>
+    </div>
+    </div>
+  </details>
+  <details class="carte">
+    <summary>Journal et comptes en T <span class="discret">{resumes.journal}</span></summary>
+    <div class="corps-carte grille">
+    <label class="case large"><input type="checkbox" bind:checked={saisieRapide} /> Journal : saisie rapide permise (sinon saisie guidée imposée)</label>
+    <label class="case large"><input type="checkbox" bind:checked={modeles} /> Journal : modèles d'écritures permis</label>
+    <div>
+      <label class="bloc" for="ex-t">Comptes en T</label>
+      <select id="ex-t" class="champ" bind:value={libellesT}>
+        <option value="San/Spb">SÀN / SPB (manuel CREME)</option>
+        <option value="SI/SF">SI / SF</option>
+      </select>
+    </div>
+    {#if niveau !== 'CFC1'}
+      <div>
+        <label class="bloc" for="ex-tva">Comptabilisation de la TVA</label>
+        <select id="ex-tva" class="champ" bind:value={tvaMethode}>
+          <option value="net">Au net</option>
+          <option value="brut">Au brut</option>
+        </select>
+      </div>
+      <label class="case large"><input type="checkbox" bind:checked={calculatriceTva} /> Calculatrice de TVA (aide au calcul)</label>
+    {/if}
+    </div>
+  </details>
+  <details class="carte">
+    <summary>Bouclement <span class="discret">{resumes.bouclement}</span></summary>
+    <div class="corps-carte grille">
+    <div>
+      <label class="bloc" for="ex-b">Bouclement</label>
+      <select id="ex-b" class="champ" bind:value={modeBouclement}>
+        <option value="compteDeResultat">Écritures par le compte 9000</option>
+        <option value="aLaReouverture">Intégration à la réouverture</option>
+      </select>
+    </div>
+    {#if modeBouclement === 'compteDeResultat'}
+      <label class="case">
+        <input type="checkbox" bind:checked={bouclementAutomatique} /> Bouclement automatique (le logiciel passe les écritures ; non noté)
+      </label>
+    {/if}
+    {#if modeBouclement === 'compteDeResultat' && !bouclementAutomatique}
+      <label class="case">
+        <input type="checkbox" bind:checked={corrigerBouclement} /> Corriger et noter les écritures de bouclement
+      </label>
+      {#if corrigerBouclement}
+        <label class="case">
+          Points du bouclement
+          <input class="champ num points-b" type="number" min="0" step="0.5" bind:value={pointsBouclement} />
+        </label>
+      {/if}
+    {/if}
+    </div>
+  </details>
+  <details class="carte">
+    <summary>Fiches de l'élève <span class="discret">{resumes.fiches}</span></summary>
+    <div class="corps-carte grille">
+    <label class="case"><input type="checkbox" bind:checked={ficheBilanOuverture} /> Fiche « Bilan d'ouverture »</label>
+    <label class="case"><input type="checkbox" bind:checked={ficheMargeBrute} /> Fiche « Marge brute »</label>
+    {#if niveau !== 'CFC1'}
+      <label class="case"><input type="checkbox" bind:checked={ficheSalaire} /> Fiche « Décompte de salaire »</label>
+      <label class="case large"><input type="checkbox" bind:checked={formulaireTva} /> Formulaire officiel de décompte TVA</label>
+    {/if}
+    </div>
+<div class="fiche">
+  <h3>Échelle des prix (fiche de l'élève, facultative)</h3>
+  <div class="corps-carte grille">
+    <div><label class="bloc" for="ech-a">Article (« une machine à café »)</label><input id="ech-a" class="champ" bind:value={echArticle} /></div>
+    <div><label class="bloc" for="ech-pab">Prix d'achat brut (PAB)</label><ChampMontant id="ech-pab" libelle="Prix d'achat brut" bind:valeur={echPab} /></div>
+    <div><label class="bloc" for="ech-r">Rabais obtenu, % du PAB</label><input id="ech-r" class="champ montant num" inputmode="decimal" bind:value={echRabais} /></div>
+    <div><label class="bloc" for="ech-e">Escompte obtenu, % du PAC</label><input id="ech-e" class="champ montant num" inputmode="decimal" bind:value={echEscompte} /></div>
+    <div>
+      <label class="bloc" for="ech-ft">Frais d'achat</label>
+      <select id="ech-ft" class="champ" bind:value={echFraisType}>
+        <option value="chf">Montant en CHF</option>
+        <option value="pc">En % du PAN</option>
+      </select>
+    </div>
+    {#if echFraisType === 'chf'}
+      <div><label class="bloc" for="ech-fc">Frais d'achat, CHF</label><ChampMontant id="ech-fc" libelle="Frais d'achat" bind:valeur={echFraisChf} /></div>
+    {:else}
+      <div><label class="bloc" for="ech-fp">Frais d'achat, % du PAN</label><input id="ech-fp" class="champ montant num" inputmode="decimal" bind:value={echFraisPc} /></div>
+    {/if}
+    <div><label class="bloc" for="ech-fg">Frais généraux, % du PRA</label><input id="ech-fg" class="champ montant num" inputmode="decimal" bind:value={echFg} /></div>
+    <div><label class="bloc" for="ech-bn">Bénéfice net, % du PR</label><input id="ech-bn" class="champ montant num" inputmode="decimal" bind:value={echBn} /></div>
+    <div><label class="bloc" for="ech-ea">Escompte accordé, % du PVC</label><input id="ech-ea" class="champ montant num" inputmode="decimal" bind:value={echEscompteAcc} /></div>
+    <div><label class="bloc" for="ech-ra">Rabais accordé, % du PVB</label><input id="ech-ra" class="champ montant num" inputmode="decimal" bind:value={echRabaisAcc} /></div>
   </div>
-</section>
+  <p class="petit discret aide-seuil">Laissez le prix d'achat brut vide pour ne pas proposer la fiche aux élèves. Un taux vide vaut 0 %.</p>
+</div>
+
+{#if niveau === 'MP' && formeJuridique !== 'raison individuelle'}
+  <div class="fiche">
+    <h3>Répartition du bénéfice (fiche de l'élève)</h3>
+    <div class="corps-carte grille">
+      <div><label class="bloc" for="rep-b">Bénéfice de l'exercice</label><ChampMontant id="rep-b" libelle="Bénéfice de l'exercice" bind:valeur={repBenefice} /></div>
+      <div>
+        <label class="bloc" for="rep-r">Report de l'exercice précédent</label>
+        <ChampMontant id="rep-r" libelle="Report" bind:valeur={repReporte} />
+        <label class="case petit"><input type="checkbox" bind:checked={repPerte} /> Il s'agit d'une perte reportée</label>
+      </div>
+      <div><label class="bloc" for="rep-c">Capital inscrit au RC</label><ChampMontant id="rep-c" libelle="Capital" bind:valeur={repCapital} /></div>
+      <div><label class="bloc" for="rep-t">Dividende (% du capital)</label><input id="rep-t" class="champ montant num" bind:value={repTaux} inputmode="decimal" /></div>
+      <div><label class="bloc" for="rep-rc">Réserve légale issue du capital</label><ChampMontant id="rep-rc" libelle="Réserve légale issue du capital" bind:valeur={repResCapital} /></div>
+      <div><label class="bloc" for="rep-rb">Réserve légale issue du bénéfice</label><ChampMontant id="rep-rb" libelle="Réserve légale issue du bénéfice" bind:valeur={repResBenefice} /></div>
+      <div><label class="bloc" for="rep-ta">Tantièmes</label><ChampMontant id="rep-ta" libelle="Tantièmes" bind:valeur={repTantiemes} /></div>
+      <div><label class="bloc" for="rep-l">Réserves libres</label><ChampMontant id="rep-l" libelle="Réserves libres" bind:valeur={repLibres} /></div>
+      <label class="case large"><input type="checkbox" bind:checked={repHolding} /> Société holding (plafond de 20 %)</label>
+    </div>
+  </div>
+{/if}
+
+{#if niveau === 'MP'}
+  <div class="fiche">
+    <h3>Seuil de rentabilité (fiche de l'élève, facultative)</h3>
+    <div class="corps-carte grille">
+      <div><label class="bloc" for="seuil-u">Unité vendue (au singulier)</label><input id="seuil-u" class="champ" bind:value={seuilUnite} placeholder="vélo" /></div>
+      <div><label class="bloc" for="seuil-p">Prix de vente par unité</label><ChampMontant id="seuil-p" libelle="Prix de vente par unité" bind:valeur={seuilPrix} /></div>
+      <div><label class="bloc" for="seuil-c">Coût variable par unité</label><ChampMontant id="seuil-c" libelle="Coût variable par unité" bind:valeur={seuilCout} /></div>
+      <div><label class="bloc" for="seuil-f">Charges fixes de la période</label><ChampMontant id="seuil-f" libelle="Charges fixes" bind:valeur={seuilFixes} /></div>
+      <div><label class="bloc" for="seuil-q">Quantité vendue prévue</label><input id="seuil-q" class="champ montant num" inputmode="numeric" bind:value={seuilQuantite} /></div>
+    </div>
+    <p class="petit discret aide-seuil">Laissez l'unité vide pour ne pas proposer la fiche aux élèves.</p>
+  </div>
+{/if}
+
+  </details>
+  <details class="carte" bind:open={ouverts.comptes}>
+    <summary>Comptes de l'exercice <span class="discret">{resumes.comptes}</span></summary>
+  <div class="corps-carte">
+    <p class="petit discret">
+      Cochés par défaut : les comptes du niveau {LIBELLES_NIVEAU[niveau]}. Cochez un compte pour l'ajouter, décochez-le
+      pour le retirer de la liste proposée aux élèves. {choisis.size} comptes choisis.
+    </p>
+    <div class="outils-comptes">
+      <label class="sr-only" for="ex-filtre-comptes">Rechercher un compte</label>
+      <input id="ex-filtre-comptes" class="champ" type="search" placeholder="Rechercher par nom ou numéro…" bind:value={filtreComptes} />
+      {#if comptesAjoutes.length || comptesMasques.length}
+        <button class="btn-lien" onclick={retablirNiveau}>Revenir aux comptes du niveau</button>
+      {/if}
+    </div>
+    {#if groupesComptes.length === 0}<p class="vide">Aucun compte ne correspond à « {filtreComptes} ».</p>{/if}
+    <div class="classes">
+      {#each groupesComptes as g (g.classe)}
+        <fieldset>
+          <legend>{TITRES_CLASSES[g.classe] ?? `Classe ${g.classe}`}</legend>
+          {#each g.comptes as c (c.numero)}
+            <label class="compte" class:hors={!duNiveau.has(c.numero)}>
+              <input type="checkbox" checked={choisis.has(c.numero)} onchange={(e) => basculer(c.numero, e.currentTarget.checked)} />
+              <span>{c.intitule}</span> <span class="numero">{c.numero}</span>
+            </label>
+          {/each}
+        </fieldset>
+      {/each}
+    </div>
+    <p class="petit discret">En italique : comptes hors du niveau (ajout facultatif).</p>
+  </div>
+  </details>
+  <EditeurFacturation bind:module={moduleFacturation} {raisonSociale} debut={lireDate(debut) ?? source.debut} />
+</div>
 
 <section class="carte">
   <h2>Imprimer l'énoncé et le corrigé</h2>
@@ -711,7 +795,34 @@
   <p class="ok">L'exercice est complet et peut être distribué.</p>
 {/if}
 
+<div class="barre-bas">
+  <span class="discret petit">{sansCorrige ? `${sansCorrige} corrigé${sansCorrige > 1 ? 's' : ''} à saisir` : operations.length ? 'Corrigé complet' : 'Aucune opération'}{controle.erreurs.length ? ` · ${controle.erreurs.length} point${controle.erreurs.length > 1 ? 's' : ''} à corriger` : ''} · enregistré aussi quand vous quittez l'éditeur</span>
+  <div class="boutons">
+    <button class="btn" onclick={apercu}>Aperçu</button>
+    <button class="btn btn-principal" onclick={distribuer}>Distribuer</button>
+  </div>
+</div>
+
 <style>
+  .parties { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .parties a { text-decoration: none; }
+  [id^='e-'] { scroll-margin-top: 12px; }
+  [id^='e-']:focus { outline: none; }
+  .reglages { display: grid; gap: 10px; margin-bottom: 16px; }
+  .reglages > h2 { margin: 8px 0 0; }
+  .reglages > :global(section) { margin: 0; }
+  details.carte { margin: 0; }
+  details.carte > summary { cursor: pointer; padding: 14px 18px; font-weight: 600; }
+  details.carte > summary .discret { font-weight: 400; font-size: var(--t-13); margin-left: 8px; }
+  details.carte[open] > summary { border-bottom: 1px solid var(--c-bordure-3); }
+  .fiche { border-top: 1px solid var(--c-bordure-3); }
+  .fiche h3 { padding: 12px 18px 0; font-size: var(--t-15); margin: 0; }
+  .fiche > .grille { padding: 10px 18px; }
+  .fiche > p { padding: 0 18px 14px; margin: 0; }
+  .aide-ops { margin: 0 0 8px; }
+  .corrige-op { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: baseline; font-size: var(--t-13); color: var(--c-texte-2); padding: 2px 2px 8px; }
+  .corrige-op .manque { color: var(--c-avert); }
+  .barre-bas { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; padding: 10px 18px; background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5) var(--r-5) 0 0; }
   .importe h2 { margin: var(--e-3) 0 var(--e-1); }
   .a-verifier { list-style: none; margin: 0; padding: 0; }
   .a-verifier li { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); padding: var(--e-2) 0; border-bottom: 1px solid var(--c-bordure-3); }
@@ -746,6 +857,16 @@
   .compte { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; cursor: pointer; }
   .compte.hors span:first-of-type { font-style: italic; color: var(--c-texte-2); }
   .numero { font-size: var(--t-12); color: var(--c-texte-2); font-variant-numeric: tabular-nums; }
+  @media (max-width: 700px) {
+    .grille { grid-template-columns: minmax(0, 1fr) !important; }
+    .large, .dates { grid-column: 1 / -1; }
+    /* Bilan : le nom du compte sur sa ligne, le montant dessous. */
+    .bilan tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .bilan tbody td:first-child { grid-column: 1 / -1; }
+    .ops thead { display: none; }
+    .ops tr { display: grid; grid-template-columns: 50px minmax(0, 1fr) 58px auto; gap: 0 4px; padding: 6px 0; border-bottom: 1px solid var(--c-bordure-3); }
+    .ops td:nth-child(3) { grid-column: 1 / -1; order: 5; }
+  }
   @media (max-width: 1100px) { .grille { grid-template-columns: 1fr 1fr; } .deux { grid-template-columns: 1fr; } }
   .reecrire { border-left: 4px solid var(--c-avert-trait); }
   .reecrire h2 { margin: 0 0 6px; font-size: var(--t-15); }

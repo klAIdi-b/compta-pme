@@ -496,7 +496,7 @@ export const GUIDE: PartieGuide[] = [
             type: 'etapes',
             items: [
               'Ouvrez l’espace enseignant et choisissez votre propre code (aucun compte, rien à installer).',
-              'Entraînement : onglet « Dossiers » ou « Partir d’un exemple… », puis « Copier le lien pour les élèves ». Collez ' +
+              'Entraînement : onglet « Exercices », « Parcourir » les exercices prêts, puis « Copier le lien pour les élèves ». Collez ' +
                 'le lien sur la plateforme de la classe : les élèves arrivent directement sur l’exercice.',
               'Les élèves indiquent leur nom et leur classe, travaillent, puis cliquent sur « Exporter ma copie » et vous ' +
                 'remettent le fichier.',
@@ -528,7 +528,7 @@ export const GUIDE: PartieGuide[] = [
               "Cliquez sur « Espace enseignant » (en haut à droite de la page d'accueil, ou en bas de la barre latérale).",
               'À la première visite dans un navigateur, choisissez vous-même un code d’au moins 4 caractères et confirmez-le. ' +
                 'Il n’existe pas de code par défaut.',
-              'Le code est ensuite demandé à chaque ouverture. Il se modifie dans l’onglet « Paramètres ».',
+              'Le code est ensuite demandé à chaque ouverture. Il se modifie dans « Plus », « Paramètres ».',
             ],
           },
           {
@@ -541,19 +541,21 @@ export const GUIDE: PartieGuide[] = [
       },
       {
         id: 'onglets',
-        titre: 'Les onglets',
+        titre: 'Les rubriques',
         blocs: [
           {
             type: 'liste',
             items: [
-              'Exercices : vos exercices (création, modification, import, export) et « Distribuer » (lien, code QR, fichier, papier).',
-              'Dossiers : les dossiers de pièces comptables prêts à distribuer (PDF élève, corrigé PDF, fichiers d’exercice).',
+              'Exercices : trois départs (« Parcourir » les exercices prêts, « Nouvel exercice », « Choisir un fichier »), puis vos ' +
+                'exercices, chacun avec « Distribuer » (lien, code QR, fichier, papier), « Modifier », « Aperçu » et « Autres actions ».',
+              'Exercices prêts (« Parcourir ») : tous les exercices et dossiers de pièces du logiciel, par année, avec une recherche. ' +
+                'Pour chacun : distribuer, copier pour modifier, aperçu, variante d’évaluation ; pour un dossier de pièces, ses documents PDF et ZIP.',
               'Copies : correction automatique des copies rendues par les élèves, notes et statistiques de la classe.',
               'Ma classe : suivi d’une classe dans un fichier de classe (copies rendues, notes, notions d’Apprendre).',
-              'Progression : tableau des notions d’Apprendre, d’après les fichiers de progression rendus par les élèves.',
-              'Simulateur : préparer et animer une partie du simulateur d’entreprise (voir « Le simulateur d’entreprise »).',
-              'Relecture : liste de tout le contenu (théorie, exercices, dossiers, niveaux des comptes) à commenter.',
-              'Paramètres : changement du code d’accès.',
+              'Plus, Progression : tableau des notions d’Apprendre, d’après les fichiers de progression rendus par les élèves.',
+              'Plus, Simulateur : préparer et animer une partie du simulateur d’entreprise (voir « Le simulateur d’entreprise »).',
+              'Plus, Relecture : liste de tout le contenu (théorie, exercices, dossiers, niveaux des comptes) à commenter.',
+              'Plus, Paramètres : changement du code d’accès.',
             ],
           },
         ],
@@ -565,30 +567,30 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'p',
             texte:
-              "Le plus rapide est de partir d'un exemple proche de ce que vous voulez : choisissez-le dans « Partir d'un " +
-              "exemple… », cliquez sur « Copier cet exemple », puis adaptez l'entreprise, le bilan et les opérations. Pour " +
+              "Le plus rapide est de partir d'un exemple proche de ce que vous voulez : cherchez-le dans les exercices " +
+              "prêts (« Parcourir »), cliquez sur « Copier pour modifier », puis adaptez l'entreprise, le bilan et les opérations. Pour " +
               'partir de zéro, cliquez sur « Nouvel exercice ».',
           },
           {
             type: 'etapes',
             items: [
-              'Informations générales : titre, raison sociale, forme juridique, dates de l’exercice, formation (CFC ou ' +
-                'maturité), niveau de difficulté, mode (entraînement ou évaluation), sujets traités (un par ligne), ' +
-                'introduction et situation de départ présentée à l’élève.',
+              'Informations générales : titre, raison sociale, forme juridique, dates de l’exercice, mode (entraînement ou ' +
+                'évaluation) et situation de départ présentée à l’élève.',
               '« Comptes et fonctions » (1ère CFC, 2ème CFC, maturité) fixe les comptes et les fonctions disponibles (TVA, fiches…). ' +
-                'Dans « Comptes de l’exercice », cochez ou décochez ensuite les comptes proposés aux élèves.',
+                'Dans « Réglages facultatifs », « Comptes de l’exercice », cochez ou décochez ensuite les comptes proposés aux élèves.',
               "Bilan d'ouverture : choisissez les comptes et tapez les montants ; l'équilibre actif = passif est contrôlé.",
-              "Opérations de l'énoncé : pour chacune, un numéro, une date, le texte et les points en évaluation. Le numéro " +
-                "de l'opération est le numéro de pièce que l'élève inscrit dans le journal.",
-              'Options : SÀN / SPB (par défaut) ou SI / SF dans les comptes en T, bouclement par le compte 9000 ou intégration à la ' +
+              "Opérations et corrigé : pour chacune, un numéro, une date, le texte et les points en évaluation. Le numéro " +
+                "de l'opération est le numéro de pièce que l'élève inscrit dans le journal. Le corrigé enregistré s'affiche sous le texte.",
+              'Réglages facultatifs, repliés, avec le réglage en vigueur à côté de chaque titre : niveau de difficulté, sujets, introduction, ' +
+                'code d’énoncé papier, SÀN / SPB (par défaut) ou SI / SF dans les comptes en T, bouclement par le compte 9000 ou intégration à la ' +
                 'réouverture, correction des écritures de bouclement, TVA au net ou au brut, fiche « Décompte de salaire », ' +
                 'calculatrice de TVA, répartition du bénéfice (sociétés), saisie rapide et modèles d’écritures permis ' +
                 '(décochez pour imposer la saisie guidée ou masquer les modèles, par exemple en 1ère CFC ou pour une évaluation).',
-              '« Saisir le corrigé dans le journal » : passez les écritures exactement comme un élève, puis enregistrez le ' +
+              '« Saisir » sous une opération, ou « Saisir le corrigé dans le journal » : passez les écritures exactement comme un élève, puis enregistrez le ' +
                 'corrigé. Votre éventuel travail d’élève est mis de côté puis restauré.',
               'Vérifiez le cadre « Contrôle de l’exercice » en bas de page : il liste ce qui manque. Quand il indique ' +
                 '« L’exercice est complet et peut être distribué », l’exercice est prêt.',
-              "« Aperçu » (dans la liste de vos exercices, à côté des exemples et dans l'onglet « Dossiers ») ouvre " +
+              "« Aperçu » (dans la liste de vos exercices, dans les exercices prêts et en bas de l'éditeur) ouvre " +
                 "l'exercice exactement comme vos élèves le verront, avec le retour en entraînement. « Fermer l'aperçu » vous " +
                 "ramène dans l'espace enseignant ; ce que vous avez saisi pendant l'aperçu n'est conservé nulle part.",
             ],
@@ -685,8 +687,8 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'etapes',
             items: [
-              "Imprimez l'énoncé : dans la liste des exercices, choisissez l'exercice puis « Imprimer l'énoncé » en bas de la " +
-                "liste ; ou onglet « Dossiers », « Imprimer un exercice du logiciel » (énoncé et corrigé), ou " +
+              "Imprimez l'énoncé : dans l'espace enseignant, « Distribuer » sur un exercice prêt ou sur l'un des vôtres, " +
+                "puis « Énoncé sur papier » (énoncé et corrigé), ou " +
                 "section « Imprimer l'énoncé et le corrigé » de l'éditeur pour vos exercices. Choisissez « bilan d'ouverture " +
                 "fourni » (le code le remplit chez l'élève) ou « à saisir » (l'élève le recopie). Le code est imprimé en haut de " +
                 'la feuille ; dans l’éditeur, vous pouvez choisir votre propre code. « Énoncé modifiable (Word) » donne le même énoncé en .docx, à retoucher avant de l’imprimer. Cochez « Énoncé d’évaluation » : le code ' +
@@ -733,8 +735,8 @@ export const GUIDE: PartieGuide[] = [
             items: [
               'Préparer : choisissez « évaluation » (notée, aucun retour pendant le travail) ou « formative » (aucun retour ' +
                 'non plus, mais l’élève voit sa correction et une note indicative à la fin). Les corrigés des exercices fournis ' +
-                'sont publics : pour une note, prenez votre propre exercice (onglet « Exercices », « Créer » ou « Importer un ' +
-                'énoncé ») ou une « Variante d’évaluation » d’un exercice fourni, relue et réécrite. Gardez la « Version ' +
+                'sont publics : pour une note, prenez votre propre exercice (onglet « Exercices », « Nouvel exercice » ou « Choisir un ' +
+                'fichier ») ou une « Variante d’évaluation » d’un exercice fourni, relue et réécrite. Gardez la « Version ' +
                 'enseignant » : elle sert à corriger.',
               'Distribuer à l’écran : onglet « Exercices », « Distribuer », mode « évaluation » ou « formative », puis le lien, ' +
                 'le code QR ou le fichier, déposé dans le devoir Google Classroom.',
@@ -750,7 +752,7 @@ export const GUIDE: PartieGuide[] = [
               'Terminer : en évaluation notée, l’élève clique sur « Exporter ma copie », la rend dans le devoir Classroom, ' +
                 'puis « Terminer l’évaluation » : la saisie est verrouillée et le reste se rouvre. Le logiciel refuse de ' +
                 'terminer tant que la copie à jour n’est pas exportée. En formative, « Terminer et voir la correction ».',
-              'Corriger : onglet « Copies », choisissez l’exercice, puis « Importer des copies… » (tous les fichiers, ou ' +
+              'Corriger : onglet « Copies », « Importer des copies… » : l’exercice est reconnu d’après les copies (tous les fichiers, ou ' +
                 'l’archive ZIP des travaux rendus de Classroom). Voir « Corriger les copies » pour la note, le détail et les ' +
                 'retours aux élèves.',
             ],
@@ -790,7 +792,7 @@ export const GUIDE: PartieGuide[] = [
             type: 'etapes',
             items: [
               "L'auteur exporte la « Version enseignant » de l'exercice et la transmet à son collègue.",
-              'Le collègue ouvre l’espace enseignant, onglet « Exercices », clique sur « Importer un exercice… » et choisit ' +
+              'Le collègue ouvre l’espace enseignant, onglet « Exercices », clique sur « Choisir un fichier » et choisit ' +
                 'le fichier.',
               "L'exercice apparaît dans sa liste : il peut le modifier, l'exporter pour ses élèves et corriger les copies.",
             ],
@@ -903,7 +905,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'liste',
             items: [
-              'Onglet « Progression » : importez les fichiers de progression rendus par les élèves. Le tableau montre, pour ' +
+              '« Plus », « Progression » : importez les fichiers de progression rendus par les élèves. Le tableau montre, pour ' +
                 'chaque élève et chaque notion, « C » (confirmée), « R » (réussie une fois), « À » (à raviver), le meilleur ' +
                 'score ou « – » (pas commencé). Ce fichier est rempli par l’élève : il renseigne sur son travail, il ne ' +
                 'prouve pas la maîtrise et ne doit pas servir à noter.',
@@ -994,7 +996,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'p',
             texte:
-              "La théorie, les exercices et les dossiers fournis avec le logiciel sont des propositions à relire. L'onglet " +
+              "La théorie, les exercices et les dossiers fournis avec le logiciel sont des propositions à relire. « Plus », " +
               "« Relecture » les liste tous, avec l'avancement de votre relecture.",
           },
           {
@@ -1029,7 +1031,7 @@ export const GUIDE: PartieGuide[] = [
           {
             type: 'etapes',
             items: [
-              'Onglet « Simulateur » : créez une partie (niveau, nombre de tours, durée d’un tour, secteurs, groupes).',
+              '« Plus », « Simulateur » : créez une partie (niveau, nombre de tours, durée d’un tour, secteurs, groupes).',
               'Sans connexion : chaque groupe vous remet son fichier de décisions ; vous l’importez, puis vous jouez le tour ' +
                 'et rendez à chaque groupe le fichier de sa situation.',
               'En ligne (facultatif) : il faut un projet Supabase à vous ; les étapes sont décrites dans le document ' +

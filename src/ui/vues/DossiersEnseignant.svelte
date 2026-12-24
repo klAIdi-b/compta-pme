@@ -1,22 +1,56 @@
-<!-- Espace enseignant, onglet « Dossiers » : dossiers de pièces comptables à distribuer (PDF et fichiers d'exercice). -->
+<!-- Espace enseignant, « Exercices prêts » : exercices du logiciel et dossiers de pièces, par année, à distribuer ou à copier
+     (maquette enseignant-editeur-lecon.html, validée le 24.12.2026 ; réunit l'ancien onglet « Dossiers » et la liste d'exemples). -->
 <script lang="ts">
   import { COMPLEMENTS_CORRIGE, DOSSIERS, versionEvaluation } from '../../data/dossiers';
   import { plan } from '../../data/plan';
-  import { classerExercices, etiquetteNiveau, LIBELLES_FILIERE, type Exercice } from '../../engine/exercice';
+  import { LIBELLES_PARCOURS, type Exercice, type Parcours } from '../../engine/exercice';
   import { EXT_EXERCICE, exporterExercice, nomFichier } from '../../io/fichiers';
   import { telecharger, telechargerBlob } from '../fichiers-navigateur';
   import { etat } from '../etat.svelte';
-  import { enseignant } from '../enseignant.svelte';
+  import { enseignant, nouvelIdentifiant } from '../enseignant.svelte';
+  import { groupesDe } from '../liste-exercices';
+  import { normaliser } from '../format';
   import BoutonLien from '../composants/BoutonLien.svelte';
-  import ImprimerExercice from '../composants/ImprimerExercice.svelte';
-  import { exercicesDemo } from '../../data/demos';
+  import Distribuer from '../composants/Distribuer.svelte';
 
-  /** Impression d'un exercice du logiciel (phase V2) : tous les exercices du catalogue, journal et dossiers de pièces. */
-  const imprimables = classerExercices(exercicesDemo);
-  let aImprimerId = $state('');
-  const aImprimer = $derived(exercicesDemo.find((e) => e.id === aImprimerId));
+  const ANNEES: Parcours[] = ['cfc1', 'cfc2', 'finances', 'mp'];
+  const dossiers = new Set(DOSSIERS.map((d) => d.id));
+  let recherche = $state('');
+  /** Exercice dont le panneau « Distribuer » est ouvert. */
+  let distribue = $state<Exercice | null>(null);
+  const cherche = $derived(normaliser(recherche.trim()));
+  /** Sans recherche, l'année choisie ; avec une recherche, toutes les années. */
+  const listes = $derived(
+    (cherche ? ANNEES : [enseignant.annee])
+      .map((p) => ({
+        annee: p,
+        groupes: groupesDe(p)
+          .map((g) => ({ ...g, exercices: cherche ? g.exercices.filter((e) => normaliser(`${e.titre} ${e.raisonSociale} ${(e.sujets ?? []).join(' ')}`).includes(cherche)) : g.exercices }))
+          .filter((g) => g.exercices.length),
+      }))
+      .filter((l) => l.groupes.length),
+  );
 
-  const groupes = classerExercices(DOSSIERS);
+  function copier(ex: Exercice) {
+    const copie: Exercice = { ...structuredClone(ex), id: nouvelIdentifiant(), titre: `${ex.titre} (copie)` };
+    enseignant.enregistrer(copie);
+    enseignant.onglet = 'exercices';
+    enseignant.edition = copie.id;
+  }
+
+  function variante(ex: Exercice) {
+    try {
+      const { exercice: v, avertissements } = enseignant.creerVariante($state.snapshot(ex) as Exercice);
+      enseignant.message = [
+        ...avertissements,
+        `Variante d'évaluation « ${v.titre} » créée dans vos exercices : relisez-la, puis distribuez-la.`,
+        "Elle garde les opérations et les comptes de l'exercice public, montants multipliés par un même nombre : réservez-la à une épreuve surveillée et modifiez plusieurs opérations.",
+      ].join(' ');
+    } catch (e) {
+      erreur = e instanceof Error ? e.message : String(e);
+    }
+  }
+
   let enCours = $state<string | null>(null);
   let erreur = $state('');
 
@@ -75,114 +109,90 @@
   passer en classe, sous surveillance.
 </div>
 
-<p class="discret aide-haut">
-  Un dossier par grand thème, chacun avec une entreprise fictive et 10 à 12 pièces comptables. Distribuez aux élèves le
-  dossier PDF et le fichier d'exercice ; les pièces s'affichent aussi dans le journal. Les élèves les trouvent aussi
-  dans « Exercices », en entraînement.
-</p>
 {#if erreur}<div class="alerte" role="alert">{erreur}</div>{/if}
 
-<section class="carte imprimer-catalogue" aria-labelledby="titre-imprimer">
-  <h2 id="titre-imprimer">Imprimer un exercice du logiciel</h2>
-  <div class="corps-carte">
-    <p class="discret petit">
-      Pour distribuer l'énoncé sur papier : l'élève tape le code imprimé dans « Exercices › J'ai reçu un exercice › Une feuille
-      avec un code », et sa copie se corrige dans l'onglet « Copies ».
-    </p>
-    <label class="choix-imprimer">
-      <span>Exercice</span>
-      <select class="champ" bind:value={aImprimerId}>
-        <option value="">Choisissez un exercice…</option>
-        {#each imprimables as g (`${g.filiere}-${g.difficulte}`)}
-          <optgroup label={`${LIBELLES_FILIERE[g.filiere]} · niveau ${g.difficulte}${g.titre ? ` · ${g.titre}` : ''}`}>
-            {#each g.exercices as e (e.id)}<option value={e.id}>{e.titre}</option>{/each}
-          </optgroup>
-        {/each}
-      </select>
-    </label>
-    {#if aImprimer}
-      {#key aImprimer.id}<ImprimerExercice ex={aImprimer} complements={COMPLEMENTS_CORRIGE[aImprimer.id]} />{/key}
-    {/if}
-  </div>
-</section>
+{#if distribue}
+  {#key distribue.id}<Distribuer ex={distribue} catalogue fermer={() => (distribue = null)} />{/key}
+{/if}
 
-{#each groupes as g, i}
-  {#if i === 0 || groupes[i - 1]!.filiere !== g.filiere}<h2 class="filiere">{LIBELLES_FILIERE[g.filiere]}</h2>{/if}
-  <section class="carte">
-    <h3>Niveau {g.difficulte}{g.titre ? ` · ${g.titre}` : ''}</h3>
-    <table class="tableau empile">
-      <thead>
-        <tr><th>Dossier</th><th class="num">Pièces</th><th>Pour les élèves</th><th>Pour l'enseignant</th></tr>
-      </thead>
-      <tbody>
+<div class="outils">
+  <div class="segments" role="group" aria-label="Année">
+    {#each ANNEES as p (p)}<button aria-pressed={!cherche && enseignant.annee === p} onclick={() => { recherche = ''; enseignant.annee = p; }}>{LIBELLES_PARCOURS[p]}</button>{/each}
+  </div>
+  <input class="champ recherche" type="search" aria-label="Rechercher un exercice" placeholder="Rechercher dans toutes les années…" bind:value={recherche} />
+</div>
+{#if listes.length === 0}<p class="vide carte">Aucun exercice ne correspond à « {recherche} ».</p>{/if}
+
+{#each listes as l (l.annee)}
+  {#if cherche}<h2 class="filiere">{LIBELLES_PARCOURS[l.annee]}</h2>{/if}
+  {#each l.groupes as g (g.cle)}
+    <section class="carte" aria-label={g.titre}>
+      <h3>{g.titre}</h3>
+      <ul>
         {#each g.exercices as ex (ex.id)}
-          <tr>
-            <td class="dossier pleine">
-              <strong>{ex.raisonSociale}</strong> <span class="badge niveau">{etiquetteNiveau(ex)}</span>
-              <div class="liens-dossier"><button class="btn-lien" onclick={() => apercu(ex)}>Aperçu</button>
-              <BoutonLien exerciceId={ex.id} />
-              <button
-                class="btn-lien"
-                onclick={() => {
-                  try {
-                    erreur = enseignant.creerVariante($state.snapshot(ex) as Exercice).avertissements.join(' ');
-                  } catch (e) {
-                    erreur = e instanceof Error ? e.message : String(e);
-                  }
-                }}>Variante d'évaluation</button
-              ></div>
-              <span class="discret petit">{(ex.sujets ?? []).join(' · ')}</span>
-            </td>
-            <td class="num pleine" data-etiquette="Pièces">{ex.operations.length}</td>
-            <td class="actions pleine" data-etiquette="Pour les élèves">
-              <button class="btn btn-principal" disabled={enCours !== null} onclick={() => paquet(ex, 'eleves')}>
-                {enCours === `${ex.id}:eleves` ? 'Création…' : 'Paquet élèves (ZIP)'}
-              </button>
-              <button class="btn" disabled={enCours !== null} onclick={() => pdf(ex, 'dossier')}>
-                {enCours === `${ex.id}:dossier` ? 'Création…' : 'Dossier PDF'}
-              </button>
-              <button class="btn" onclick={() => fichier(ex, 'entrainement')}>Fichier entraînement</button>
-              <button class="btn" onclick={() => fichier(ex, 'evaluation')}>Fichier évaluation formative</button>
-            </td>
-            <td class="actions pleine" data-etiquette="Pour l'enseignant">
-              <button class="btn btn-principal" disabled={enCours !== null} onclick={() => paquet(ex, 'enseignant')}>
-                {enCours === `${ex.id}:enseignant` ? 'Création…' : 'Paquet complet (ZIP)'}
-              </button>
-              <button class="btn" disabled={enCours !== null} onclick={() => pdf(ex, 'corrige')}>
-                {enCours === `${ex.id}:corrige` ? 'Création…' : 'Corrigé PDF'}
-              </button>
-            </td>
-          </tr>
+          <li>
+            <div class="texte">
+              <strong>{ex.titre}</strong>
+              <span class="discret petit">{[dossiers.has(ex.id) ? `Dossier de ${ex.operations.length} pièces` : ex.operations.length ? `${ex.operations.length} opérations` : 'Fiche', ...(ex.sujets ?? [])].join(' · ')}</span>
+              <div class="liens-dossier">
+                <button class="btn-lien" onclick={() => apercu(ex)}>Aperçu</button>
+                <BoutonLien exerciceId={ex.id} />
+                {#if ex.operations.length}<button class="btn-lien" onclick={() => variante(ex)}>Variante d'évaluation</button>{/if}
+              </div>
+              {#if dossiers.has(ex.id)}
+                <details>
+                  <summary>Documents du dossier (PDF, ZIP)</summary>
+                  <div class="documents">
+                    <b>Pour les élèves</b>
+                    <span>
+                      <button class="btn btn-petit" disabled={enCours !== null} onclick={() => paquet(ex, 'eleves')}>{enCours === `${ex.id}:eleves` ? 'Création…' : 'Paquet élèves (ZIP)'}</button>
+                      <button class="btn btn-petit" disabled={enCours !== null} onclick={() => pdf(ex, 'dossier')}>{enCours === `${ex.id}:dossier` ? 'Création…' : 'Dossier PDF'}</button>
+                      <button class="btn btn-petit" onclick={() => fichier(ex, 'entrainement')}>Fichier entraînement</button>
+                      <button class="btn btn-petit" onclick={() => fichier(ex, 'evaluation')}>Fichier évaluation formative</button>
+                    </span>
+                    <b>Pour l'enseignant</b>
+                    <span>
+                      <button class="btn btn-petit" disabled={enCours !== null} onclick={() => paquet(ex, 'enseignant')}>{enCours === `${ex.id}:enseignant` ? 'Création…' : 'Paquet complet (ZIP)'}</button>
+                      <button class="btn btn-petit" disabled={enCours !== null} onclick={() => pdf(ex, 'corrige')}>{enCours === `${ex.id}:corrige` ? 'Création…' : 'Corrigé PDF'}</button>
+                    </span>
+                  </div>
+                </details>
+              {/if}
+            </div>
+            <div class="boutons">
+              <button class="btn btn-principal" aria-label={`Distribuer ${ex.titre}`} onclick={() => { distribue = ex; window.scrollTo(0, 0); }}>Distribuer</button>
+              <button class="btn" aria-label={`Copier pour modifier ${ex.titre}`} onclick={() => copier(ex)}>Copier pour modifier</button>
+            </div>
+          </li>
         {/each}
-      </tbody>
-    </table>
-  </section>
+      </ul>
+    </section>
+  {/each}
 {/each}
 
 <p class="discret petit aide">
   Paquet élèves : dossier PDF et fichier d'entraînement, à déposer tel quel pour la classe. Paquet complet : en plus, le
-  corrigé PDF, le fichier d'évaluation et sa version enseignant ; il contient les corrigés, à garder pour vous.
-  Fichier entraînement : corrigé encodé, retour immédiat. Fichier évaluation formative : aucun retour pendant la
-  saisie, correction affichée quand l'élève termine ; les copies se corrigent aussi dans l'onglet « Copies » (le corrigé
-  y est déjà connu). Le corrigé PDF contient les
-  écritures de chaque pièce, le bouclement s'il est demandé et les états financiers.
+  corrigé PDF, le fichier d'évaluation et sa version enseignant, à garder pour vous. Fichier évaluation formative : aucun
+  retour pendant la saisie, correction affichée quand l'élève termine ; les copies se corrigent dans « Copies ».
 </p>
 
 <style>
-  .imprimer-catalogue .corps-carte { display: flex; flex-direction: column; gap: var(--e-3); }
-  .imprimer-catalogue h2 { padding: 14px 18px; border-bottom: 1px solid var(--c-bordure-3); }
-  .choix-imprimer { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
-  .imprimer-catalogue p { margin: 0; }
-  .avis-public { background: var(--c-alerte-fond); border-left: 4px solid var(--c-avert-trait); padding: 10px 14px; margin-bottom: 12px; max-width: 900px; }
-  .aide-haut { margin: 0 0 12px; max-width: 900px; }
-  h2.filiere { font-size: var(--t-17); color: var(--c-structure); margin: 18px 0 8px; }
+  .avis-public { background: var(--c-alerte-fond); border-left: 4px solid var(--c-avert-trait); padding: 10px 14px; margin-bottom: 14px; }
+  .outils { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .recherche { width: min(340px, 100%); }
+  h2.filiere { font-size: var(--t-17); margin: 18px 0 8px; }
   .carte { margin-bottom: 14px; }
-  .carte h3 { margin: 0; padding: 10px 14px; font-size: var(--t-14); border-bottom: 1px solid var(--c-bordure-2); }
-  .num { text-align: right; width: 70px; }
-  /* Les boutons passent à la ligne dans leur colonne : aucun ne sort de la carte (24.12.2026). */
-  .dossier { width: 34%; }
-  .liens-dossier { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0; }
-  .actions .btn { margin: 2px 4px 2px 0; }
+  .carte h3 { margin: 0; padding: 12px 18px; font-size: var(--t-15); border-bottom: 1px solid var(--c-bordure-2); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; justify-content: space-between; padding: 14px 18px; }
+  li + li { border-top: 1px solid var(--c-bordure-3); }
+  .texte { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .liens-dossier { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 4px; }
+  summary { cursor: pointer; min-height: 28px; display: list-item; padding-top: 4px; font-size: var(--t-14); }
+  .documents { display: grid; gap: 6px; padding: 8px 0 4px; font-size: var(--t-14); }
+  .documents span { display: flex; flex-wrap: wrap; gap: 6px; }
+  .petit { font-size: var(--t-13); }
   .aide { margin-top: 8px; max-width: 900px; }
-  @media (max-width: 700px) { .num, .dossier { width: auto; text-align: left; } }
+  @media (max-width: 700px) { .texte { flex-basis: 100%; } }
 </style>
