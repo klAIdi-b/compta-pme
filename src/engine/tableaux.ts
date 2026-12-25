@@ -1,6 +1,6 @@
 // Tableaux d'analyse du cours MP (manuel F&C, profil M), validés par l'enseignant le 06.11.2026 :
 // - compte de résultat à plusieurs degrés selon le plan comptable PME (ch. 56) ;
-// - tableau des flux de trésorerie, cash flow d'exploitation par la méthode indirecte (ch. 57) ;
+// - tableau des flux de trésorerie, cash-flow d'exploitation par la méthode indirecte (ch. 57) ;
 // - seuil de rentabilité et marge contributive (ch. 44).
 // Tous les montants sont en centimes ; les tableaux se calculent sur les comptes avant bouclement.
 

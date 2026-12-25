@@ -1,4 +1,4 @@
-<!-- Tableau des flux de trésorerie, cash flow par la méthode indirecte : l'élève calcule chaque flux. -->
+<!-- Tableau des flux de trésorerie, cash-flow par la méthode indirecte : l'élève calcule chaque flux. -->
 <script lang="ts">
   import { etat } from '../etat.svelte';
   import { fluxTresorerie } from '../../engine/tableaux';
@@ -12,14 +12,14 @@
 
   const sections = $derived<SectionCalcul[]>([
     {
-      titre: 'Flux de trésorerie liés à l’exploitation (cash flow, méthode indirecte)',
+      titre: 'Flux de trésorerie liés à l’exploitation (cash-flow, méthode indirecte)',
       lignes: [
         { cle: 'benefice', libelle: "Bénéfice de l'exercice", type: 'chf', attendu: f.benefice },
         { cle: 'amortissements', libelle: '+ Amortissements', formule: 'charges sans effet monétaire', type: 'chf', attendu: f.amortissements },
         { cle: 'provisions', libelle: '± Variation des provisions', formule: 'augmentation + / diminution −', type: 'chf', attendu: f.variationProvisions },
         { cle: 'actifsCirculants', libelle: '∓ Variation des créances, stocks et actifs transitoires', formule: 'augmentation − / diminution +', type: 'chf', attendu: -f.variationActifsCirculants },
         { cle: 'dettes', libelle: '± Variation des dettes d’exploitation et passifs transitoires', formule: 'augmentation + / diminution −', type: 'chf', attendu: f.variationDettesExploitation },
-        { cle: 'exploitation', libelle: '= Cash flow d’exploitation', type: 'chf', attendu: f.exploitation, fort: true },
+        { cle: 'exploitation', libelle: '= Cash-flow d’exploitation', type: 'chf', attendu: f.exploitation, fort: true },
       ],
     },
     {
