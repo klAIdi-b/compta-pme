@@ -607,7 +607,7 @@ export async function genererPdfCorrige(
       ['+/- Variation des provisions', m(fl.variationProvisions)],
       ['-/+ Variation des créances, stocks et actifs transitoires', m(-fl.variationActifsCirculants)],
       ["+/- Variation des dettes d'exploitation et passifs transitoires", m(fl.variationDettesExploitation)],
-      ["= Cash flow d'exploitation", m(fl.exploitation)],
+      ["= Cash-flow d'exploitation", m(fl.exploitation)],
       ["Flux d'investissement", m(fl.investissement)],
       ['Flux de financement', m(fl.financement)],
       ['Variation des liquidités', m(fl.variationLiquidites)],

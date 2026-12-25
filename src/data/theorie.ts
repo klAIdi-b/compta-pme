@@ -136,9 +136,20 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Pour établir les comptes annuels, le Code des obligations ajoute plusieurs principes (CO art. 958c), dont : " +
-              "la clarté, l'intégralité, la fiabilité, l'importance relative, la prudence, la permanence des méthodes " +
-              "d'une année à l'autre et l'interdiction de compenser des actifs avec des passifs ou des charges avec des produits.",
+              "Pour établir les comptes annuels, le Code des obligations ajoute plusieurs principes (CO art. 958c), dont :",
+          },
+          {
+            type: 'tableau',
+            entetes: ['Principe', 'En clair'],
+            lignes: [
+              ['Clarté', 'Les comptes sont présentés de façon compréhensible.'],
+              ['Intégralité', "Rien d'important ne manque."],
+              ['Fiabilité', 'On peut se fier aux montants : ils sont justifiés et sans erreur importante.'],
+              ['Importance relative', "On montre ce qui compte pour juger l'entreprise ; les détails sans importance peuvent être regroupés."],
+              ['Prudence', "On ne se montre pas plus riche qu'on ne l'est."],
+              ['Permanence des méthodes', "On garde la même méthode et la même présentation d'une année à l'autre, pour pouvoir comparer."],
+              ['Interdiction de compenser', "On montre séparément un actif et un passif, une charge et un produit : on n'inscrit pas seulement leur différence."],
+            ],
           },
           {
             type: 'retenir',
@@ -182,13 +193,6 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
               "et apport du propriétaire (capitaux propres).",
           },
           { type: 'retenir', texte: "Le total de l'actif est toujours égal au total du passif." },
-          {
-            type: 'p',
-            texte:
-              "Une entreprise individuelle ou une société de personnes dont le chiffre d'affaires dépasse 500'000 francs " +
-              "doit tenir une comptabilité complète et établir un bilan (CO art. 957). En dessous de ce seuil, une " +
-              'comptabilité des recettes et des dépenses ainsi que du patrimoine suffit.',
-          },
         ],
       },
       {
@@ -250,26 +254,23 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Selon CO art. 959a, le bilan se range en cinq grands groupes, appelés masses. À l'actif : les actifs " +
-              "circulants (liquidités, créances, stocks ; en 2ème CFC, actifs transitoires), qui se transforment rapidement en argent, " +
-              "puis les actifs immobilisés (machines, mobilier, véhicules, immeubles), qui servent durablement, plus " +
-              "d'un an. Au passif : les capitaux étrangers à court terme (dettes à payer dans les douze mois), les " +
-              "capitaux étrangers à long terme (dettes à plus d'un an, comme un emprunt ou une hypothèque) et les " +
-              "capitaux propres (apports du propriétaire et résultats laissés dans l'entreprise).",
-          },
-          {
-            type: 'retenir',
-            texte:
-              "Actifs : du plus liquide au moins liquide. Dettes : de la plus exigible (à payer le plus tôt) à la moins exigible.",
+              "Le bilan se range en cinq grands groupes, appelés masses (CO art. 959a). À l'actif : ce qui se transforme vite en " +
+              "argent, puis ce qui sert plus d'un an. Au passif : les dettes à payer dans les douze mois, les dettes à plus long " +
+              'terme, puis les capitaux propres.',
           },
           {
             type: 'tableau',
             entetes: ['Actif', 'Passif'],
             lignes: [
-              ['Actifs circulants : Caisse, Poste, Banque, Créances clients, Stock de marchandises', 'Capitaux étrangers à court terme : Dettes fournisseurs, Autres dettes, Banque (n/dette)'],
+              ['Actifs circulants : Caisse, Poste, Banque, Créances clients, Stock de marchandises (et, en 2ème CFC, Actifs transitoires)', 'Capitaux étrangers à court terme : Dettes fournisseurs, Autres dettes, Banque (n/dette)'],
               ['Actifs immobilisés : Machines et appareils, Mobilier et installations, Véhicules, Immeubles', 'Capitaux étrangers à long terme : Emprunt bancaire à long terme, Dettes hypothécaires'],
               ['', 'Capitaux propres : Capital (et Privé pour la raison individuelle)'],
             ],
+          },
+          {
+            type: 'retenir',
+            texte:
+              "Actifs : du plus liquide au moins liquide. Dettes : de la plus exigible (à payer le plus tôt) à la moins exigible.",
           },
         ],
       },
@@ -358,6 +359,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
+              "Le bouclement, ce sont les écritures de fin d'année : vous le verrez au chapitre Compte privé. " +
               "Si le bilan est établi avant le bouclement, le résultat de l'exercice y figure sur une ligne séparée. " +
               "Un bénéfice augmente les capitaux propres : il apparaît au passif. Une perte, dans cette application, " +
               "figure du côté de l'actif, sur sa propre ligne, pour que le bilan reste équilibré.",
@@ -605,7 +607,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
               "réalise un bénéfice ; dans le cas contraire, elle subit une perte. Il est présenté ici en forme de compte, " +
               'les charges à gauche, les produits à droite (CO art. 959b, adapté au niveau).',
           },
-          { type: 'retenir', texte: 'Le bénéfice du compte de résultat est le même que la différence qui apparaît au bilan.' },
+          { type: 'retenir', texte: "Le bénéfice se lit à deux endroits : dans le compte de résultat (produits − charges) et au bilan (actif − passif avant résultat). C'est le même montant." },
           {
             type: 'p',
             texte:
@@ -646,7 +648,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             entetes: ['Opération', 'Résultat', 'Bilan'],
             lignes: [
               ['Achat de marchandises payé en espèces', 'bénéfice diminue', 'actif diminue'],
-              ['Amortissement des machines', 'bénéfice diminue', 'actif diminue'],
+              ['Loyer payé par la banque', 'bénéfice diminue', 'actif diminue'],
               ['Vente de marchandises à crédit', 'bénéfice augmente', 'actif augmente'],
               ['Intérêts reçus sur le compte bancaire', 'bénéfice augmente', 'actif augmente'],
               ["Paiement d'une facture de fournisseur déjà comptabilisée", 'aucun effet', 'actif et passif diminuent'],
@@ -1015,6 +1017,12 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             ],
           },
           {
+            type: 'p',
+            texte:
+              "On divise, parce que la base est le prix que l'on cherche. PVC : 2'940.00 ÷ 98 % = 3'000.00. " +
+              "PVB : 3'000.00 ÷ 96 % = 3'125.00.",
+          },
+          {
             type: 'retenir',
             texte:
               "Chaque pourcentage se rapporte à une base (le 100 %). Repérez-la avant de calculer : rabais et escompte " +
@@ -1205,8 +1213,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'tableau',
             entetes: ['Méthode', 'Base de calcul', "Conséquence"],
             lignes: [
-              ['Linéaire', "valeur d'acquisition × taux", 'même montant chaque année'],
-              ['Dégressif', 'valeur comptable au début de l\'exercice × taux', 'montant qui diminue chaque année'],
+              ['Linéaire (ou constant)', "valeur d'acquisition × taux", 'même montant chaque année'],
+              ['Dégressif (ou décroissant)', 'valeur comptable au début de l\'exercice × taux', 'montant qui diminue chaque année'],
             ],
           },
           {
@@ -1231,7 +1239,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "Méthode indirecte : le compte de l'immobilisation garde la valeur d'acquisition ; les amortissements " +
               "s'accumulent dans un compte correctif d'actif, le fonds d'amortissements cumulés (FAC), dont le numéro se " +
-              "termine par 9. Valeur comptable = valeur d'acquisition − FAC.",
+              "termine par 9. Ce fonds ne contient pas d'argent : il compte la valeur déjà perdue. " +
+              "Valeur comptable = valeur d'acquisition − FAC.",
           },
           {
             type: 'ecritures',
@@ -1370,8 +1379,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'p',
             texte:
               "Lorsqu'une créance est définitivement perdue (faillite du client, acte de défaut de biens), on la sort " +
-              'des créances clients et on enregistre une charge au compte 3805 Pertes s/créances. Dans ce cours, on ne ' +
-              'corrige pas la TVA sur les pertes sur créances.',
+              "des créances clients et on l'inscrit au débit du compte 3805 Pertes s/créances. Ce compte diminue le chiffre " +
+              "d'affaires ; il augmente au débit, comme une charge. Dans ce cours, on ne corrige pas la TVA sur les pertes sur créances.",
           },
           {
             type: 'ecritures',
@@ -1734,7 +1743,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
                 cas: "Souscription de 100 actions de 1'000.00 émises à 1'150.00",
                 lignes: [D('1850', 115000), C('2800', 100000), C('2900', 15000)],
               },
-              { cas: 'Libération de 60 % du nominal et de la totalité de l’agio à la banque', lignes: s('1020', '1850', 75000) },
+              { cas: "Libération à la banque de 60 % du nominal et de la totalité de l'agio : 100'000.00 × 60 % + 15'000.00 = 75'000.00", lignes: s('1020', '1850', 75000) },
               { cas: "Frais de l'augmentation de capital payés par la banque, 3'200.00", lignes: s('6550', '1020', 3200) },
             ],
           },
@@ -2100,7 +2109,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'retenir',
             texte:
-              'Bénéfice réel = bénéfice publié + constitution de réserves latentes − dissolution de réserves latentes.',
+              'Bénéfice réel = bénéfice comptable + variation des réserves latentes ; une dissolution est une variation ' +
+              'négative.',
           },
         ],
       },
@@ -2122,12 +2132,6 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
               { cas: "Provision pour réparations devenue trop élevée, réduite de 3'000.00", lignes: s('2600', '6100', 3000) },
               { cas: "Stock porté de 40'000.00 à sa valeur réelle de 52'000.00", lignes: s('1200', '4280', 12000) },
             ],
-          },
-          {
-            type: 'retenir',
-            texte:
-              'Bénéfice réel = bénéfice comptable + variation des réserves latentes ; une dissolution est une variation ' +
-              'négative.',
           },
         ],
       },
@@ -2202,7 +2206,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'liste',
             items: [
-              "Exploitation : l'argent produit par l'activité ; positif, on parle de cash flow, négatif de cash drain.",
+              "Exploitation : l'argent produit par l'activité ; positif, on parle de cash-flow, négatif de cash drain.",
               'Investissement : achats d’immobilisations (sorties) et ventes d’immobilisations (entrées).',
               'Financement : emprunts reçus ou remboursés, augmentations de capital, dividendes versés.',
             ],
@@ -2214,7 +2218,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
         ],
       },
       {
-        titre: 'Cash flow par la méthode indirecte',
+        titre: 'Cash-flow par la méthode indirecte',
         blocs: [
           {
             type: 'p',
@@ -2233,7 +2237,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
               ['+ Augmentation des provisions', "3'000.00"],
               ['− Augmentation des créances clients', "−8'000.00"],
               ['+ Augmentation des dettes fournisseurs', "5'000.00"],
-              ['= Cash flow d’exploitation', "52'000.00"],
+              ['= Cash-flow d’exploitation', "52'000.00"],
             ],
           },
         ],
@@ -2307,18 +2311,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Pour l'analyse, on présente le compte de résultat en cascade : chaque degré retire une catégorie de charges.",
-          },
-          {
-            type: 'tableau',
-            entetes: ['Degré', 'Calcul'],
-            lignes: [
-              ["Chiffre d'affaires net", "Ventes + prestations propres − déductions accordées − frais de ventes − pertes sur créances"],
-              ['Marge brute', "Chiffre d'affaires net − charges de marchandises"],
-              ['EBITDA', 'Marge brute − charges de personnel − autres charges d’exploitation'],
-              ['EBIT (résultat d’exploitation)', 'EBITDA − amortissements'],
-              ['Bénéfice net', 'EBIT ± résultat financier ± résultats hors exploitation et exceptionnels − impôts'],
-            ],
+              "Pour l'analyse, on présente le compte de résultat en cascade : chaque degré retire une catégorie de charges. " +
+              "La marge brute, l'EBITDA, l'EBIT et le résultat de l'exercice sont expliqués au chapitre Compte de résultat à " +
+              'plusieurs degrés.',
           },
         ],
       },
@@ -2369,8 +2364,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'p',
             texte:
               "Le cash-flow mesure l'argent dégagé par l'exploitation. Certaines charges ne provoquent aucune sortie " +
-              "d'argent (amortissements, constitution de provisions) : on les ajoute donc au bénéfice. En version " +
-              'simplifiée : cash-flow = bénéfice net + amortissements + constitution de provisions − dissolution de provisions.',
+              "d'argent (amortissements, constitution de provisions) : on les ajoute donc au bénéfice. Version simplifiée, sans les " +
+              'variations de créances, de stocks et de dettes : cash-flow = bénéfice net + amortissements + constitution de ' +
+              'provisions − dissolution de provisions. Le calcul complet est au chapitre Tableau des flux de trésorerie.',
           },
           {
             type: 'p',

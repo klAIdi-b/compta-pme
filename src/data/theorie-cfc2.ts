@@ -51,7 +51,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
               type: 'contraste',
               cas: [
                 { titre: 'Vous connaissez le hors taxe', texte: ['TVA = hors taxe × taux.', "1'000.00 × 8,1 % = 81.00."] },
-                { titre: 'Vous connaissez le montant TVA comprise', texte: ['TVA = TTC × taux ÷ (100 + taux).', "1'081.00 × 8,1 ÷ 108,1 = 81.00."] },
+                { titre: 'Vous connaissez le montant TVA comprise', texte: ['Le prix TVA comprise vaut 108,1 % du prix hors taxe : 100 % de prix et 8,1 % de TVA.', 'TVA = TTC × taux ÷ (100 + taux).', "1'081.00 × 8,1 ÷ 108,1 = 81.00."] },
               ],
             },
             {
@@ -175,7 +175,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
               {
                 type: 'contraste',
                 cas: [
-                  { titre: 'Rabais, remise, retour', texte: ['La TVA se corrige toujours.', "On reprend la ligne de TVA de la facture, de l'autre côté, pour la part réduite."] },
+                  { titre: 'Rabais, remise, retour', texte: ['La TVA se corrige toujours.', "On inscrit la TVA du rabais du côté opposé à celui de la facture."] },
                   { titre: 'Escompte', texte: ["La TVA se corrige aussi, au moment du paiement.", "En 2ème CFC, les écritures d'escompte se passent sans TVA."] },
                 ],
               },
@@ -339,6 +339,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                 lignes: s('6000', '2300', 2800),
               },
             },
+            { type: 'compteT', compte: '6300', debit: [P('Prime payée le 1er octobre', 1560)], credit: [P("Part de l'exercice suivant", 1170), P("Charge de l'exercice", 390)] },
             // Avis pédagogique, action 9 (29.11.2026) : les quatre cas, d'après le manuel CREME, vol. 3, ch. 23.
             {
               type: 'contraste',
@@ -364,8 +365,8 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             },
           ],
           'Extourne au 1er janvier': [
-            p("L'extourne remet la charge dans le nouvel exercice. Quand le loyer de décembre sera payé en janvier, il s'inscrira au débit du compte Loyers, où l'extourne a laissé le même montant au crédit : les deux s'annulent."),
-            { type: 'compteT', compte: '6300', debit: [P('Prime payée le 1er octobre', 1560)], credit: [P("Part de l'exercice suivant", 1170), P("Charge de l'exercice", 390)] },
+            p("L'extourne d'une charge à payer évite de compter la charge deux fois. Quand le loyer de décembre sera payé en janvier, il s'inscrira au débit du compte Loyers, où l'extourne a laissé le même montant au crédit : les deux s'annulent."),
+            { type: 'compteT', compte: '6000', debit: [P('Loyer de décembre, payé en janvier', 2800)], credit: [P('Extourne au 1er janvier', 2800)] },
           ],
         },
         erreurs: [
@@ -430,7 +431,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             // Taux admis par le fisc : manuel E&S 2022, vol. 3, ch. 24, § 1.3 ; formulation nuancée par l'expert-comptable (01.12.2026).
             p("Le taux du ducroire dépend du risque. En pratique, les administrations fiscales admettent souvent un ducroire forfaitaire d'environ 5 % des créances sur les clients suisses et 10 % sur les clients étrangers (le manuel cite 15 % pour les créances en monnaie étrangère) ; ces taux varient selon les cantons. Un ducroire plus élevé diminue le bénéfice imposable : il doit être justifié."),
             // Décision de l'enseignant du 30.11.2026 : la méthode du manuel (utilisation de la provision) est admise.
-            p("Pendant l'année, une perte de 1'200.00 survient. Deux façons de faire sont admises ; elles donnent le même ducroire et la même charge au 31 décembre."),
+            p("Pendant l'année, une perte de 1'200.00 survient. Deux façons de faire sont admises ; elles donnent le même ducroire et la même perte au 31 décembre."),
             {
               type: 'contraste',
               cas: [
@@ -440,6 +441,22 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             },
           ],
         },
+        sections: [
+          {
+            titre: 'Perte, créance douteuse ou ducroire ?',
+            blocs: [
+              {
+                type: 'tableau',
+                entetes: ['Situation', 'Écriture'],
+                lignes: [
+                  ['La perte est certaine.', '3805 Pertes s/créances / 1100 Créances clients (ou 1108, si la créance était déjà douteuse)'],
+                  ["Le paiement d'un client connu devient incertain (pour aller plus loin).", '1108 Créances douteuses / 1100 Créances clients'],
+                  ["Au 31 décembre, on estime les pertes probables sur l'ensemble des clients : ici, le ducroire augmente.", '3805 Pertes s/créances / 1109 Ducroire'],
+                ],
+              },
+            ],
+          },
+        ],
         erreurs: [
           { erreur: 'Repasser le ducroire entier chaque année.', correction: "On ne comptabilise que la différence entre le ducroire nécessaire et le ducroire existant." },
           { erreur: 'Traiter une créance douteuse comme une perte.', correction: "Le virement en Créances douteuses est un reclassement à l'actif : le résultat ne change pas." },

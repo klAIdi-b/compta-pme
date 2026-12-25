@@ -149,6 +149,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           { terme: 'Agio', definition: "prime d'émission : ce que l'actionnaire paie en plus de la valeur nominale." },
           { terme: 'Réserve', definition: 'bénéfice non distribué, ou agio, conservé dans la société.' },
           { terme: 'Dividende', definition: 'part du bénéfice distribuée aux actionnaires.' },
+          { terme: 'Tantièmes', definition: "part du bénéfice versée aux membres du conseil d'administration." },
           { terme: 'Impôt anticipé', definition: "impôt de 35 % retenu sur le dividende et versé à l'AFC." },
         ],
         apres: {
@@ -251,7 +252,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
               type: 'contraste',
               cas: [
                 { titre: 'Une dette', texte: ['Le montant et le créancier sont connus.', 'Exemple : la facture reçue du garagiste.'] },
-                { titre: 'Une provision', texte: ["La dépense est probable, mais son montant ou sa date sont incertains.", 'Exemple : une réparation décidée, pas encore devisée.'] },
+                { titre: 'Une provision', texte: ["La dépense est probable, mais son montant ou sa date sont incertains.", 'Exemple : une réparation décidée, dont le prix n’est pas encore connu.'] },
               ],
             },
             p("La charge est ainsi comptée dans l'exercice où naît sa cause, et non dans celui où elle est payée."),
@@ -302,6 +303,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           { terme: 'Obligation', definition: 'part d’un emprunt ; elle rapporte un intérêt fixe.' },
           { terme: 'Cours', definition: "prix du titre en bourse ; en pour cent de la valeur nominale pour une obligation." },
           { terme: 'Courtage', definition: "commission de la banque pour l'achat ou la vente." },
+          { terme: 'Droit de timbre', definition: "impôt fédéral sur l'achat et la vente de titres." },
           { terme: 'Intérêt couru', definition: "intérêt de l'obligation depuis le dernier coupon, que l'acheteur paie au vendeur." },
           { terme: 'Rendement', definition: 'ce que le placement rapporte en un an, en pour cent du capital investi.' },
         ],
@@ -697,15 +699,16 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
       enrichir(de('flux'), {
         objectifs: [
           'Classer un mouvement de liquidités dans son secteur.',
-          'Calculer le cash flow par la méthode indirecte et par la méthode directe.',
+          'Calculer le cash-flow par la méthode indirecte et par la méthode directe.',
           'Calculer le free cash-flow.',
         ],
         termes: [
           { terme: 'Liquidités', definition: 'caisse, poste et banque.' },
-          { terme: 'Cash flow', definition: "liquidités dégagées par l'exploitation." },
-          { terme: 'Cash drain', definition: "liquidités absorbées par l'exploitation : un cash flow négatif." },
+          { terme: 'Cash-flow', definition: "liquidités dégagées par l'exploitation." },
+          { terme: 'Cash drain', definition: "liquidités absorbées par l'exploitation : un cash-flow négatif." },
+          { terme: 'Fonds de roulement', definition: 'actifs circulants moins capitaux étrangers à court terme.' },
           { terme: 'Désinvestissement', definition: "vente d'une immobilisation." },
-          { terme: 'Free cash-flow', definition: 'ce qui reste du cash flow une fois les investissements payés.' },
+          { terme: 'Free cash-flow', definition: 'ce qui reste du cash-flow une fois les investissements payés.' },
         ],
         apres: {
           'Trois secteurs': [
@@ -716,7 +719,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
               conclusion: "Le contrôle est toujours le même : la variation calculée doit expliquer l'écart entre les liquidités du début et celles de la fin.",
             },
           ],
-          'Cash flow par la méthode indirecte': [
+          'Cash-flow par la méthode indirecte': [
             {
               type: 'contraste',
               cas: [
@@ -730,14 +733,14 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           {
             titre: 'La méthode directe et le free cash-flow',
             blocs: [
-              p("La méthode directe arrive au même cash flow par un autre chemin : elle additionne les encaissements de l'exploitation et en soustrait les paiements."),
+              p("La méthode directe arrive au même cash-flow par un autre chemin : elle additionne les encaissements de l'exploitation et en soustrait les paiements."),
               {
                 type: 'exemple',
                 enonce: "Encaissements des clients 500'000.00 ; paiements aux fournisseurs 260'000.00, au personnel 110'000.00, autres 40'000.00. Investissements payés 50'000.00 ; vente d'une machine 8'000.00.",
-                calcul: ["Cash flow d'exploitation : 500'000.00 − 260'000.00 − 110'000.00 − 40'000.00 = 90'000.00.", "Free cash-flow : 90'000.00 − 50'000.00 + 8'000.00 = 48'000.00."],
+                calcul: ["Cash-flow d'exploitation : 500'000.00 − 260'000.00 − 110'000.00 − 40'000.00 = 90'000.00.", "Free cash-flow : 90'000.00 − 50'000.00 + 8'000.00 = 48'000.00."],
                 conclusion: "Ces 48'000.00 sont disponibles pour rembourser des dettes ou verser un dividende.",
               },
-              { type: 'retenir', texte: "Free cash-flow = cash flow d'exploitation − investissements + désinvestissements." },
+              { type: 'retenir', texte: "Free cash-flow = cash-flow d'exploitation − investissements + désinvestissements." },
             ],
           },
         ],
@@ -748,9 +751,9 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           { erreur: "Classer l'achat d'une machine dans l'exploitation.", correction: "C'est un flux d'investissement." },
         ],
         questions: [
-          { question: "Bénéfice 30'000.00, amortissements 10'000.00, hausse des stocks 4'000.00. Cash flow ?", reponse: "30'000.00 + 10'000.00 − 4'000.00 = 36'000.00." },
+          { question: "Bénéfice 30'000.00, amortissements 10'000.00, hausse des stocks 4'000.00. Cash-flow ?", reponse: "30'000.00 + 10'000.00 − 4'000.00 = 36'000.00." },
           { question: 'Le versement du dividende : quel secteur ?', reponse: 'Financement.' },
-          { question: "Cash flow 70'000.00, investissements 55'000.00, aucune vente d'immobilisation. Free cash-flow ?", reponse: "15'000.00." },
+          { question: "Cash-flow 70'000.00, investissements 55'000.00, aucune vente d'immobilisation. Free cash-flow ?", reponse: "15'000.00." },
           { question: "Flux d'exploitation + 40'000.00, investissement − 60'000.00, financement + 15'000.00. Variation des liquidités ?", reponse: "− 5'000.00." },
         ],
         liens: { module: 'flux-direct', exercices: ['dossier-mp5-rhone-mobilite-tableaux'] },
@@ -878,7 +881,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
                 p("Le coût de production d'une commande réunit ses charges directes et les heures-machine qu'elle a consommées. On y ajoute les frais d'administration et de vente, en pour cent du coût de production."),
                 {
                   type: 'exemple',
-                  enonce: "Commande : matières 1'200.00, salaires directs 800.00, 10 heures-machine. Frais d'administration et de vente imputés sur une base de 2'000'000.00.",
+                  enonce: "Commande : matières 1'200.00, salaires directs 800.00, 10 heures-machine. Frais d'administration et de vente de l'année : 100'000.00. Coût de production de toutes les commandes de l'année : 2'000'000.00.",
                   calcul: [
                     "Coût de production : 1'200.00 + 800.00 + 10 × 58.00 = 2'580.00.",
                     "Taux d'administration et de vente : 100'000.00 ÷ 2'000'000.00 × 100 = 5 %.",
@@ -994,6 +997,16 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
                 { titre: 'Levier défavorable', texte: ['Les capitaux investis rapportent 3 % ; la dette coûte 4 %.', 'La dette coûte plus qu’elle ne rapporte : la rentabilité des fonds propres baisse.'] },
               ],
             },
+            // Relecture du 24.12.2026, n° 33 : exemple chiffré, avant impôts.
+            p("Exemple, avant impôts. Deux entreprises investissent 500'000.00. A n'a aucune dette. B emprunte la moitié, 250'000.00 à 4 %, soit 10'000.00 d'intérêts."),
+            {
+              type: 'contraste',
+              cas: [
+                { titre: "Les capitaux rapportent 12,5 %, soit 62'500.00", texte: ["A, sans dette : 62'500.00 ÷ 500'000.00 = 12,5 %.", "B, avec dette : (62'500.00 − 10'000.00) ÷ 250'000.00 = 21,0 %."] },
+                { titre: "Les capitaux rapportent 3 %, soit 15'000.00", texte: ["A, sans dette : 15'000.00 ÷ 500'000.00 = 3,0 %.", "B, avec dette : (15'000.00 − 10'000.00) ÷ 250'000.00 = 2,0 %."] },
+              ],
+            },
+            p('La dette augmente la rentabilité des fonds propres quand les affaires vont bien, et la diminue quand elles vont mal.'),
           ],
           'Le modèle DuPont': [
             {

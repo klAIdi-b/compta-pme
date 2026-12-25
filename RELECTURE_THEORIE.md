@@ -1,8 +1,8 @@
 # Relecture de la théorie : clarté (24.12.2026)
 
 Demande de l'enseignant. Ce document propose, l'enseignant tranche. **Points 1 à 10 appliqués le 25.12.2026 sur son accord**,
-sauf le n° 5 (constat faux, voir plus bas) ; chapitre Marchandises séparé en deux le même jour. Les points 11 à 34 attendent
-son accord. Ce document ne porte que sur la
+sauf le n° 5 (constat faux, voir plus bas) ; chapitre Marchandises séparé en deux le même jour. **Points 11 à 34
+appliqués le 25.12.2026 sur son accord.** Ce document ne porte que sur la
 clarté ; l'exactitude comptable est dans `AUDIT_THEORIE.md`.
 
 ## Bilan
@@ -39,6 +39,13 @@ Rectification du 25.12.2026 :
 - N° 5 : constat faux. Le titre de l'exemple annonce déjà « bénéfice 9'000.00, prélèvements privés 6'000.00 ». Rien n'a changé.
 - N° 6 : le salaire de 6'000.00 était annoncé dans le titre du tableau. Le défaut réel était le passage de 6'200.00 à
   6'000.00, puis de nouveau à 6'200.00. Les écritures portent maintenant toutes sur 6'200.00.
+
+Précisions sur les points 11 à 34 :
+
+- N° 17 : les autres charges d'exploitation (24'000.00) ont été ajoutées à l'exemple de la Librairie du Molard, pour montrer le
+  second degré. La section « CAB, CAN… » passe avant « Le compte de résultat à deux degrés », qui en utilise les chiffres.
+- N° 30 : la formule gardée est placée à sa première utilisation (« Les réserves latentes »).
+- N° 31 : écriture « cash-flow » dans tout le site, comme dans les leçons et Apprendre.
 
 ### Textes proposés
 

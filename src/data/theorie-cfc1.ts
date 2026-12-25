@@ -67,8 +67,8 @@ export const section = (base: Chapitre, titre: string): Section => {
 /** Sections du chapitre Marchandises validé qui forment le chapitre « Marchandises : stock et marge brute » (25.12.2026). */
 const SECTIONS_STOCK = [
   "Variation du stock en fin d'exercice",
-  'Le compte de résultat à deux degrés',
   'CAB, CAN, PRAMA, PRAMV et marge brute',
+  'Le compte de résultat à deux degrés',
   'Inventaire intermittent ou permanent',
 ];
 
@@ -696,6 +696,22 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
                 effets: { actif: "Stock + 2'500.00", resultat: "Charges − 2'500.00 : le bénéfice augmente" },
                 variante: { enonce: "Si l'inventaire donnait 10'800.00.", texte: ["Diminution de 1'200.00 : on a vendu plus qu'on a acheté, la charge augmente."], lignes: s('4280', '1200', 1200) },
               },
+            ],
+            // Relecture du 24.12.2026, n° 17 : chiffres de la Librairie du Molard, calculés dans la section qui précède ;
+            // seules les autres charges (24'000.00) sont ajoutées, pour montrer le second degré.
+            'Le compte de résultat à deux degrés': [
+              p("Avec les chiffres de la Librairie du Molard, et 24'000.00 d'autres charges d'exploitation :"),
+              {
+                type: 'tableau',
+                entetes: ['Charges', 'CHF', 'Produits', 'CHF'],
+                lignes: [
+                  ['1er degré : PRAMV', "47'200.00", 'CAN', "76'500.00"],
+                  ['1er degré : marge brute', "29'300.00", '', ''],
+                  ["2e degré : autres charges d'exploitation", "24'000.00", 'Marge brute', "29'300.00"],
+                  ['2e degré : bénéfice net', "5'300.00", '', ''],
+                ],
+              },
+              p("Au 1er degré : 76'500.00 − 47'200.00 = 29'300.00. Au 2e degré : 29'300.00 − 24'000.00 = 5'300.00."),
             ],
           },
           erreurs: [
