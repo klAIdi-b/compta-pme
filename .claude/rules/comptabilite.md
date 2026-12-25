@@ -46,7 +46,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   données par l'énoncé ; taux AVS/AI/APG 5,3 % + 5,3 %, AC 1,1 % + 1,1 % (donnés). LPP d'après les paramètres de
   2022, dits comme tels. Non repris dans les exercices du site : LAA AANP, allocations familiales versées avec le
   salaire. Option Finances, comme les corrigés CREME de l'enseignant (décision du 03.12.2026) : allocation familiale
-  versée avec le salaire au débit de 2172, solde de la caisse réglé dans un sens ou dans l'autre ; retenue LAA (AANP)
+  versée avec le salaire au débit de 2172, solde de la caisse réglé dans un sens ou dans l'autre (à Genève, la caisse la
+  verse en principe directement à l'employé, art. 11A RAF, J 5 10.01 : l'énoncé dit qui la verse) ; retenue LAA (AANP)
   au crédit de 5270, prime payée 5270/1020 ; frais d'administration AVS dans la part de l'employeur ; LPP sur le
   salaire coordonné ; frais non soumis compris dans le débit de 5200.
 - Abonnements : 6500 et 6700 admis tous les deux (`EcritureCorrigee.variantes`).

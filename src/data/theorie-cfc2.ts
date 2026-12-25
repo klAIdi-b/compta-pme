@@ -520,10 +520,54 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         },
         sections: [
           {
+            // Texte accepté par l'enseignant le 25.12.2026 (convention du 03.12.2026, corrigés CREME).
+            // Genève : versement direct par la caisse, art. 11A RAF (J 5 10.01), état au 01.01.2026.
+            titre: 'Les allocations familiales',
+            blocs: [
+              p("Un employé qui a des enfants à charge a droit à une allocation chaque mois. C'est la caisse d'allocations familiales qui la finance, pas directement l'entreprise. Deux cas existent :"),
+              {
+                type: 'liste',
+                items: [
+                  "À Genève, en principe, la caisse la verse directement à l'employé. L'entreprise ne comptabilise que sa cotisation.",
+                  "Ailleurs en Suisse, en général, l'employeur la verse avec le salaire. Il l'avance pour la caisse : c'est le cas de l'exemple ci-dessous.",
+                ],
+              },
+              p("Dans les deux cas, l'employeur paie à la caisse une cotisation calculée sur les salaires bruts, même si aucun employé n'a d'enfant. À Genève, l'employé ne paie rien : aucune retenue n'apparaît sur sa fiche de salaire."),
+              p('Un seul compte suit les deux opérations, 2172 Dette ALFA : la cotisation due au crédit, les allocations avancées au débit.'),
+              {
+                type: 'exemple',
+                enonce: "Le salaire brut de 6'200.00 vu plus haut, avec une allocation de 300.00 pour un enfant, versée par l'employeur. Cotisation de l'employeur : 2,4 % (montant et taux donnés par l'énoncé).",
+                calcul: [
+                  "Les retenues se calculent sur le salaire brut, sans l'allocation : 396.80 et 310.00.",
+                  "Montant versé : 5'493.20 + 300.00 = 5'793.20.",
+                  "Cotisation de l'employeur : 6'200.00 × 2,4 % = 148.80.",
+                  "Coût total de l'employé pour le mois, avec cette cotisation : 6'906.80 + 148.80 = 7'055.60.",
+                ],
+              },
+              {
+                type: 'ecritures',
+                exemples: [
+                  { cas: 'Salaire et allocation versés par la banque', lignes: [D('5200', 6200), D('2172', 300), C('2170', 396.8), C('2171', 310), C('1020', 5793.2)] },
+                  { cas: "Cotisation de l'employeur", lignes: s('5270', '2172', 148.8) },
+                ],
+              },
+              p('Le règlement avec la caisse : on compare les deux côtés du compte 2172.'),
+              {
+                type: 'tableau',
+                entetes: ['Salaires bruts du mois', 'Cotisation due', 'Allocations avancées', 'Solde', 'Écriture'],
+                lignes: [
+                  ["6'200.00", '148.80', '300.00', '151.20 à recevoir', '1020 / 2172'],
+                  ["20'000.00", '480.00', '300.00', '180.00 à payer', '2172 / 1020'],
+                ],
+              },
+              { type: 'retenir', texte: "L'allocation n'est pas une charge de l'entreprise. Sa charge est la cotisation (5270)." },
+            ],
+          },
+          {
             titre: 'La déclaration annuelle des salaires',
             blocs: [
               p("Pendant l'année, l'employeur verse des acomptes à la caisse de compensation. À la fin de l'année, il déclare les salaires réellement versés : la caisse calcule ce qui est dû et réclame la différence, ou la rembourse."),
-              p("Les cotisations se calculent sur la masse salariale. Elles sont payées pour moitié par l'employé et pour moitié par l'employeur."),
+              p("Les cotisations AVS/AI/APG et AC se calculent sur la masse salariale. Elles sont payées pour moitié par l'employé et pour moitié par l'employeur."),
               {
                 type: 'exemple',
                 enonce: "Deux employés à 5'500.00 et 4'200.00 par mois, douze salaires ; taux donnés : AVS/AI/APG 5,3 % + 5,3 %, AC 1,1 % + 1,1 % ; acomptes versés 14'400.00.",
@@ -540,6 +584,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         erreurs: [
           { erreur: 'Passer en charge le salaire net seulement.', correction: 'Le compte Salaires est débité du brut : les retenues font partie du coût du salaire.' },
           { erreur: "Oublier la part de l'employeur.", correction: "L'employeur paie ses propres cotisations, en Charges sociales, en plus du salaire." },
+          { erreur: "Passer l'allocation familiale en Salaires.", correction: "L'entreprise l'avance pour la caisse : elle va au débit de 2172 Dette ALFA." },
           { erreur: 'Passer une avance en charge.', correction: 'Une avance est un prêt à l’employé : Avances de salaire, à l’actif.' },
           { erreur: 'Utiliser des taux appris par cœur.', correction: "Les taux changent : on prend ceux de l'énoncé ou de la fiche de salaire." },
         ],
@@ -547,6 +592,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           { question: "Salaire brut 6'000.00, retenues AVS 384.00 et LPP 300.00. Quel est le net ?", reponse: "6'000.00 − 684.00 = 5'316.00." },
           { question: 'Pourquoi la dette envers la caisse AVS est-elle le double de la retenue ?', reponse: "Parce qu'elle réunit la retenue de l'employé et la cotisation de l'employeur, du même montant." },
           { question: "Masse salariale 84'000.00, taux total AVS/AI/APG 10,6 %. Quelle est la part retenue aux employés ?", reponse: "84'000.00 × 5,3 % = 4'452.00." },
+          { question: "Salaires bruts 40'000.00, cotisation d'allocations familiales 2,4 %, allocations versées par l'entreprise 600.00. Que règle l'entreprise à la caisse ?", reponse: "960.00 − 600.00 = 360.00, écriture 2172 / 1020." },
           { question: "Le paiement à la caisse AVS est-il une charge ?", reponse: 'Non : la charge a été comptée avec le salaire. Le paiement éteint la dette.' },
         ],
         liens: { module: 'salaires-ecritures', exercices: ['prop-cfc2-jardins-morel-salaires', 'dossier-cfc3-boulangerie-au-bon-grain-salaires'] },
