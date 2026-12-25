@@ -389,7 +389,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           { terme: 'Loyer interne', definition: 'loyer calculé, sans paiement, pour des locaux utilisés par leur propriétaire.' },
           { terme: 'Dette hypothécaire', definition: "emprunt garanti par l'immeuble." },
           { terme: 'Annuité', definition: "paiement périodique qui réunit l'intérêt et le remboursement." },
-          { terme: 'Plus-value', definition: "dépense qui augmente durablement la valeur de l'immeuble." },
+          { terme: 'Dépense à plus-value', definition: "dépense qui augmente durablement la valeur de l'immeuble." },
         ],
         apres: {
           'Trois situations': [
@@ -446,7 +446,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           { question: "Loyer interne des bureaux de l'entreprise, 30'000.00, immeuble à usage mixte. Quelle écriture ?", reponse: "Loyers / Produits d'immeubles, 30'000.00." },
           { question: 'Ce loyer interne change-t-il le bénéfice ?', reponse: "Non : la charge d'exploitation et le produit d'immeubles se compensent." },
           { question: "Dette de 400'000.00 à 1,5 %, remboursement de 8'000.00. Montant de l'annuité ?", reponse: "Intérêt 6'000.00 + remboursement 8'000.00 = 14'000.00." },
-          { question: "Remplacement d'une fenêtre cassée : charge ou plus-value ?", reponse: "Charge : c'est de l'entretien, la valeur de l'immeuble n'augmente pas." },
+          { question: "Remplacement d'une fenêtre cassée : charge ou dépense à plus-value ?", reponse: "Charge : c'est de l'entretien, la valeur de l'immeuble n'augmente pas." },
         ],
         liens: { module: 'titres-immeubles', exercices: ['dossier-mp4-carrosserie-du-saleve-immeuble'] },
       }),
@@ -489,7 +489,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
             },
           ],
         },
-        sections: [
+        avant: [
           {
             titre: "Calculer un intérêt : l'année commerciale",
             blocs: [
@@ -567,7 +567,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           'Passer du bénéfice comptable au bénéfice réel.',
         ],
         termes: [
-          { terme: "Valeur d'acquisition", definition: "ce que l'actif a coûté ; c'est la valeur la plus haute qu'il peut avoir au bilan." },
+          { terme: "Valeur d'acquisition", definition: "ce que l'actif a coûté ; c'est la valeur la plus haute qu'il peut avoir au bilan, sauf pour les titres cotés." },
           { terme: 'Principe de prudence', definition: "ne pas présenter l'entreprise plus riche qu'elle ne l'est." },
           { terme: 'Réserve latente', definition: 'différence entre la valeur réelle et la valeur comptable, plus prudente.' },
           { terme: 'Bilan externe', definition: 'bilan publié, avec ses valeurs prudentes.' },
@@ -611,7 +611,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
                 type: 'tableau',
                 entetes: ['Normes', 'Origine et usage'],
                 lignes: [
-                  ['Swiss GAAP RPC', 'Recommandations suisses, notamment pour les PME et les groupes non cotés à l’étranger'],
+                  ['Swiss GAAP RPC', 'Recommandations suisses, pour les PME et les groupes suisses'],
                   ['IFRS', "Normes internationales publiées par l'IASB, utilisées par de nombreux groupes cotés"],
                   ['US GAAP', 'Normes comptables des États-Unis'],
                 ],
@@ -959,6 +959,20 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
                 "Degré de couverture des immobilisations 2 : (150'000.00 + 250'000.00) ÷ 280'000.00 = 142,9 %.",
                 "Rentabilité des capitaux investis : 60'000.00 ÷ 480'000.00 = 12,5 %.",
                 "Rentabilité des fonds propres : 45'000.00 ÷ 240'000.00 = 18,8 %.",
+              ],
+            },
+            // Lecture des ratios (relecture du 24.12.2026) : aucune valeur de référence, le cours n'en donne pas ici.
+            p('Ce que ces résultats veulent dire :'),
+            {
+              type: 'liste',
+              items: [
+                "Liquidités 1, 40,0 % : pour 100 francs à payer dans l'année, l'entreprise a 40 francs en caisse, à la poste ou à la banque.",
+                "Liquidités 2, 120,0 % : avec ce que les clients doivent, elle a 120 francs pour 100 francs à payer dans l'année.",
+                "Degré d'endettement, 50,0 % : la moitié de ce que possède l'entreprise est financée par des dettes.",
+                "Degré de financement propre, 50,0 % : l'autre moitié est financée par les propriétaires.",
+                'Couverture des immobilisations 2, 142,9 % : les capitaux à long terme financent toutes les immobilisations, et une partie des actifs circulants.',
+                'Rentabilité des capitaux investis, 12,5 % : 100 francs investis rapportent 12.50 francs avant intérêts et impôts.',
+                'Rentabilité des fonds propres, 18,8 % : 100 francs des propriétaires rapportent environ 18.80 francs de bénéfice net.',
               ],
             },
           ],

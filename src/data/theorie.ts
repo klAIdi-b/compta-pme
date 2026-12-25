@@ -102,9 +102,9 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Depuis 2015, c'est la taille de l'entreprise qui compte, plus sa forme juridique. Une raison individuelle " +
+              "L'obligation dépend de la forme juridique et du chiffre d'affaires de l'entreprise. Une raison individuelle " +
               "ou une société de personnes dont le chiffre d'affaires du dernier exercice dépasse 500'000 francs doit tenir " +
-              "une comptabilité complète. Les personnes morales (SA, Sàrl, etc.) y sont toujours soumises, quelle que soit " +
+              "une comptabilité complète. Les SA et les Sàrl y sont toujours soumises, quelle que soit " +
               "leur taille (CO art. 957 al. 1).",
           },
           {
@@ -408,10 +408,8 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "Le solde s'inscrit du côté le plus faible pour équilibrer le compte : le SPB pour un compte du bilan, le V/R " +
               "(virement au résultat) pour une charge ou un produit. Un compte d'actif a donc un solde " +
-              "débiteur, même si son SPB s'écrit au crédit. Exception au tableau : les comptes correctifs. 3209 Déductions accordées " +
-              'et 3210 Frais de ventes (et, dès la 2ème CFC, 3805 Pertes s/créances) diminuent les ventes : ils augmentent ' +
-              'au débit et ont un solde débiteur. 4209 Déductions obtenues diminue les achats : il augmente au crédit et ' +
-              'a un solde créditeur.',
+              "débiteur, même si son SPB s'écrit au crédit. Quelques comptes font exception au tableau : vous les verrez avec " +
+              'les marchandises.',
           },
           {
             type: 'p',
@@ -668,14 +666,15 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Le résultat de l'entreprise appartient au propriétaire. En plus du bénéfice, il a droit à un salaire et à " +
-              "des intérêts sur le capital qu'il a investi : ces trois éléments forment son revenu global. Pour ses " +
-              "besoins personnels, il prélève de l'argent ou des biens, ou fait payer ses factures privées par l'entreprise. " +
-              'Le compte 2850 Privé, un compte de capitaux propres, reçoit au crédit le revenu global et au débit les ' +
-              "prélèvements et les factures privées. En fin d'exercice, son solde est viré au capital : la part du revenu " +
-              "global laissée à l'entreprise est une augmentation de fortune. Dans les exercices de 1ère CFC, seul le résultat " +
-              'passe au compte Privé (écriture B1) ; le salaire et les intérêts du propriétaire se comptabilisent en ' +
-              "maturité, sous le nom de revenu de l'entrepreneur.",
+              "Dans une raison individuelle, le propriétaire prend de l'argent ou des biens dans son entreprise pour ses " +
+              "besoins personnels, ou lui fait payer ses factures privées. Ces prélèvements ne sont pas des charges : ils ne " +
+              "servent pas à l'activité. On les inscrit au débit du compte 2850 Privé, un compte de capitaux propres.",
+          },
+          {
+            type: 'p',
+            texte:
+              "À la fin de l'exercice, le bénéfice y est inscrit au crédit. Le solde montre alors ce que le propriétaire a " +
+              "laissé dans l'entreprise, ou ce qu'il a retiré en trop. Il est viré au capital.",
           },
           {
             type: 'ecritures',
@@ -1109,7 +1108,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             items: [
               '2200 TVA due : TVA facturée aux clients (passif) ;',
               '1170 IP s/marchandises et services : impôt préalable sur les achats de marchandises et de services (actif) ;',
-              "1171 IP s/investissements et AGE : impôt préalable sur les investissements et les autres charges d'exploitation (actif) ;",
+              "1171 IP s/investissements et ACE : impôt préalable sur les investissements et les autres charges d'exploitation (actif) ;",
               "2205 Dettes AFC : montant à verser à l'AFC après le décompte.",
             ],
           },
@@ -1168,7 +1167,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'ecritures',
             exemples: [
               { cas: 'Virement de l\'impôt préalable s/marchandises', lignes: s('2200', '1170', 81) },
-              { cas: 'Virement de l\'impôt préalable s/investissements et AGE', lignes: s('2200', '1171', 32.4) },
+              { cas: 'Virement de l\'impôt préalable s/investissements et ACE', lignes: s('2200', '1171', 32.4) },
               { cas: 'Solde de la TVA due viré à l\'AFC', lignes: s('2200', '2205', 48.6) },
               { cas: "Paiement à l'AFC", lignes: s('2205', '1020', 48.6) },
             ],
@@ -1309,6 +1308,25 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
               ["Produit encaissé d'avance (concerne l'exercice suivant)", '2300 Passifs transitoires', 'compte de produit / 2300'],
             ],
           },
+        ],
+      },
+      {
+        titre: 'La méthode en quatre questions',
+        blocs: [
+          {
+            type: 'liste',
+            items: [
+              '1. Quel compte de charge ou de produit faut-il corriger ?',
+              "2. Qu'a-t-on déjà comptabilisé pendant l'année (un paiement, un encaissement, ou rien) ?",
+              "3. Quelle part concerne l'exercice ? On la calcule au prorata des mois.",
+              '4. Quelle écriture de correction passer, entre ce compte et un compte transitoire ?',
+            ],
+          },
+        ],
+      },
+      {
+        titre: 'Exemples au 31 décembre',
+        blocs: [
           {
             type: 'ecritures',
             exemples: [
@@ -1362,7 +1380,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Si un client paie plus tard une créance déjà amortie, l'encaissement est un produit exceptionnel " +
+              "Si un client paie une créance amortie lors d'un exercice précédent, l'encaissement est un produit exceptionnel " +
               '(8510 Produits exceptionnels).',
           },
           {
@@ -1421,7 +1439,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "Une provision est une dette probable : l'entreprise sait qu'une dépense va survenir à cause d'un fait de " +
               "l'exercice (réparation prévue, litige, impôts), mais le montant exact ou la date restent incertains. " +
-              "On la constitue au débit du compte de charge concerné et au crédit d'un compte de provision (classe 26).",
+              "On la constitue au débit du compte de charge concerné et au crédit d'un compte de provision (groupe 26).",
           },
           {
             type: 'ecritures',
@@ -1473,12 +1491,12 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           },
           {
             type: 'ecritures',
-            titre: 'Exemple : salaire brut 6\'000.00, retenues AVS 384.00 et LPP 300.00',
+            titre: 'Le même salaire brut de 6\'200.00 : retenues AVS 396.80 et LPP 310.00',
             exemples: [
-              { cas: 'Retenues sur le salaire', lignes: [D('5200', 684), C('2170', 384), C('2171', 300)] },
-              { cas: 'Versement du salaire net par la banque', lignes: s('5200', '1020', 5316) },
-              { cas: "Cotisations de l'employeur", lignes: [D('5270', 684), C('2170', 384), C('2171', 300)] },
-              { cas: 'Paiement de la caisse AVS', lignes: s('2170', '1020', 768) },
+              { cas: 'Retenues sur le salaire', lignes: [D('5200', 706.8), C('2170', 396.8), C('2171', 310)] },
+              { cas: 'Versement du salaire net par la banque', lignes: s('5200', '1020', 5493.2) },
+              { cas: "Cotisations de l'employeur", lignes: [D('5270', 706.8), C('2170', 396.8), C('2171', 310)] },
+              { cas: 'Paiement de la caisse AVS', lignes: s('2170', '1020', 793.6) },
             ],
           },
           {
@@ -1619,7 +1637,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'retenir',
             texte:
               "Les retraits du propriétaire se comptabilisent au débit du compte Privé ; le salaire et l'intérêt au crédit. " +
-              'Au bouclement, le solde du compte Privé est viré au capital, comme le résultat.',
+              'Au bouclement, le résultat est viré au compte Privé, puis le solde du compte Privé est viré au capital.',
           },
         ],
       },
@@ -1725,7 +1743,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "La société peut aussi émettre des bons de participation (2810 Capital-participations, souscription à 1860 " +
               "Participants) : ils donnent droit au dividende, mais pas au vote. Le capital-participations ne peut pas " +
-              'dépasser le double du capital-actions.',
+              'dépasser le double du capital-actions, ou dix fois pour les bons cotés en bourse (CO art. 656b).',
           },
         ],
       },
@@ -2052,7 +2070,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "Un actif est inscrit au bilan au plus à son coût d'acquisition ou de fabrication (CO art. 960a). Par " +
               "prudence, il ne doit pas être surévalué : s'il perd de la valeur, on l'amortit ou on corrige sa valeur. " +
-              'Les dettes sont inscrites à leur valeur nominale. Les risques futurs probables sont couverts par des provisions.',
+              'Les dettes sont inscrites à leur valeur nominale. Une perte probable due à un événement passé est couverte par une provision (CO art. 960e).',
           },
           {
             type: 'p',
@@ -2295,7 +2313,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             type: 'tableau',
             entetes: ['Degré', 'Calcul'],
             lignes: [
-              ["Chiffre d'affaires net", "Ventes − déductions accordées − pertes sur créances"],
+              ["Chiffre d'affaires net", "Ventes + prestations propres − déductions accordées − frais de ventes − pertes sur créances"],
               ['Marge brute', "Chiffre d'affaires net − charges de marchandises"],
               ['EBITDA', 'Marge brute − charges de personnel − autres charges d’exploitation'],
               ['EBIT (résultat d’exploitation)', 'EBITDA − amortissements'],

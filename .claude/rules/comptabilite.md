@@ -31,8 +31,9 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 - Facture d'un fournisseur hors marchandises : 2010. Frais de transport sur la facture du fournisseur de marchandises :
   4270 / 2000, 2010 admis en variante (décision de l'enseignant du 01.12.2026, Torréfaction Ducret). Transport facturé à part par un transporteur : 4270 / 2010, 2000 admis en variante (décision du 03.12.2026). Escompte au paiement en écriture composée : 2000/1020 + 4209,
   ou 1020 + 3209/1100. Déductions : 3209 accordées, 4209 obtenues ; frais : 3210 de ventes, 4270 d'achats.
-- TVA : 1170 IP s/marchandises et services, 1171 IP s/investissements et autres charges d'exploitation ; escompte
-  avec correction de la TVA (maturité) : accordé 3209 + 2200 au débit, obtenu 4209 + 1170 au crédit.
+- TVA : 1170 IP s/marchandises et services, 1171 IP s/investissements et autres charges d'exploitation (abréviation du
+  site : ACE, décision du 24.12.2026 ; le manuel écrit AGE) ; escompte
+  avec correction de la TVA (option Finances et maturité) : accordé 3209 + 2200 au débit, obtenu 4209 + 1170 au crédit.
 - Amortissements direct et indirect, fonds d'amortissements cumulés en xxx9, linéaire ou dégressif, prorata temporis.
 - Transitoires 1300 / 2300 avec extourne au 01.01 passée par l'élève. Les quatre cas du manuel (E&S vol. 3, ch. 24) :
   produit à recevoir 1300 / 6950, charge payée d'avance 1300 / charge, produit reçu d'avance (escomptes à accorder)
@@ -202,7 +203,7 @@ le volume 3 (vente d'une immobilisation, créances douteuses, 8510, salaire du p
 Jaquier, Meubles Confort, Perrin ; en 1ère CFC : Architecture Dumont) ; option Finances par
 défaut pour les autres contenus CFC de niveau 2 à 4 (TVA comptabilisée, salaires, synthèses). Théorie : Amortissements,
 Transitoires, Créances et Provisions (depuis le 30.11.2026 ; 2600, 2660, 2690 en 2ème CFC, 2640 Provision pour impôts
-en maturité ; provision pour litige 8500 / 2660 comme les manuels) en 2ème CFC ; sections avancées de Marchandises « Au programme de 2ème CFC » ; Échelle des prix,
+en maturité ; provision pour litige 8500 / 2660 comme les manuels) en 2ème CFC ; Marchandises en deux chapitres depuis le 25.12.2026 : « achats, ventes et déductions » (`marchandises`, 1ère CFC ; rabais et escomptes « Au programme de 2ème CFC ») et « stock et marge brute » (`stock`, visible dès la 1ère CFC, au programme de 2ème CFC) ; Échelle des prix,
 vente d'une immobilisation et créances douteuses « Pour aller plus loin ». MP : 1 Opérations financières et commerciales, 2 Clôture de
 l'entreprise individuelle, 3 Société anonyme, 4 Titres et immeubles, 5 Analyse financière, 6 Synthèse. Exercices de
 démonstration : Cycles du Léman (1ère CFC, bénéfice 3'530.00), Papeterie de l'Arve (2ème CFC, 9'582.20), Lémantec SA

@@ -174,7 +174,7 @@ test('théorie enrichie : chapitre lisible à 360 px, réponses masquées au cla
 });
 
 for (const [annee, chapitres] of [
-  ['1ère CFC', ['Le cadre légal', 'Le bilan', 'Les comptes et les règles', 'Le journal et les écritures', 'Achats et ventes à crédit', 'Charges, produits', 'Compte privé', 'Marchandises et stock', 'Échelle des prix']],
+  ['1ère CFC', ['Le cadre légal', 'Le bilan', 'Les comptes et les règles', 'Le journal et les écritures', 'Achats et ventes à crédit', 'Charges, produits', 'Compte privé', 'Marchandises : achats, ventes et déductions', 'Marchandises : stock et marge brute', 'Échelle des prix']],
   ['2ème CFC', ['TVA', 'Amortissements', 'Actifs et passifs transitoires', 'Pertes sur créances', 'Salaires', 'Facturation et paiements', 'Budget et analyse', 'Marge contributive']],
   ['Maturité professionnelle', ['Monnaies étrangères', 'Rémunération du propriétaire', 'Sociétés', 'Provisions', 'Titres et produits', 'Immeubles', 'Intérêts, frais bancaires', "Principes d'évaluation", 'Compte de résultat à plusieurs', 'Tableau des flux', 'Seuil de rentabilité', 'Comptabilité analytique', 'Analyse du bilan']],
 ] as const) test(`théorie enrichie, ${annee} : chaque chapitre tient à 360 px, sans défaut d’accessibilité`, async ({ page }) => {

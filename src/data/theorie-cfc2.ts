@@ -3,7 +3,7 @@
 // rubriques existantes du logiciel : facturation et paiements, budget et écarts, marge contributive et répartition des coûts.
 // Texte original ; comptes du plan du cours disponibles en 2ème CFC ; règles du projet (CLAUDE.md) et du moteur
 // (src/engine/facturation.ts, budget.ts, calculs.ts). Contenu validé par l'enseignant le 24.11.2026.
-// Non traité ici : l'escompte avec correction de la TVA, enseigné en maturité seulement (décision de l'enseignant du 25.11.2026).
+// Escompte avec correction de la TVA : dans le chapitre TVA de l'option Finances (décision de l'enseignant du 24.12.2026).
 import type { Chapitre } from './theorie';
 import { C, D, P, enrichir, p, r3, s } from './theorie-cfc1';
 
@@ -41,7 +41,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
               type: 'exemple',
               enonce: "Un magasin achète un vélo 600.00 hors taxe et le revend 1'000.00 hors taxe, au taux de 8,1 %.",
               calcul: [
-                'Le magasin paie au grossiste 600.00 + 48.60 de TVA. Le grossiste reverse ces 48.60.',
+                'Le magasin paie au grossiste 600.00 + 48.60 de TVA. Le grossiste et ses propres fournisseurs reversent ces 48.60.',
                 "Il encaisse du client 1'000.00 + 81.00 de TVA.",
                 'Il reverse 81.00 − 48.60 = 32.40.',
               ],
@@ -66,7 +66,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
               type: 'contraste',
               cas: [
                 { titre: '1170 IP s/marchandises et services', texte: ["Ce que l'entreprise achète pour le revendre, et les services liés à ces achats.", 'Exemple : la TVA sur une facture de vélos destinés à la vente.'] },
-                { titre: '1171 IP s/investissements et AGE', texte: ["Ce qui sert au fonctionnement de l'entreprise : biens durables et autres charges d'exploitation.", "Exemple : la TVA sur une camionnette, une réparation, l'électricité."] },
+                { titre: '1171 IP s/investissements et ACE', texte: ["Ce qui sert au fonctionnement de l'entreprise : biens durables et autres charges d'exploitation.", "Exemple : la TVA sur une camionnette, une réparation, l'électricité."] },
               ],
             },
           ],
@@ -113,7 +113,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         // Avis pédagogique, action 8 (29.11.2026) : écritures confirmées par l'expert-comptable (AVIS_PEDAGOGUE.md, T1).
         sections: [
           {
-            titre: 'Rabais, remises et retours avec TVA',
+            titre: 'Rabais, remises, retours et escomptes avec TVA',
             blocs: [
               p("Un rabais, une remise ou un retour diminue une facture déjà comptabilisée. La TVA de cette facture diminue dans la même proportion : on corrige le compte de TVA en même temps que le hors taxe. Un rabais inscrit sur la facture elle-même se déduit avant la TVA : on comptabilise directement le montant net, sans correction."),
               {
@@ -149,12 +149,34 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                   lignes: [D('3200', 500), D('2200', 40.5), C('1100', 540.5)],
                 },
               },
-              p("Pour une facture d'investissement ou d'une autre charge d'exploitation, la dette est en 2010 Autres dettes : le hors taxe diminue le compte de l'investissement ou de la charge, et la TVA se corrige dans 1171 IP s/investissements et AGE."),
+              p("Pour une facture d'investissement ou d'une autre charge d'exploitation, la dette est en 2010 Autres dettes : le hors taxe diminue le compte de l'investissement ou de la charge, et la TVA se corrige dans 1171 IP s/investissements et ACE."),
+              p("L'escompte se corrige de la même façon, mais au moment du paiement : on paie moins que la facture, et la différence contient une part de TVA."),
+              {
+                type: 'exemple',
+                enonce: "Paiement par la banque d'une facture de marchandises de 2'702.50 (2'500.00 + TVA 8,1 %), sous déduction de 2 % d'escompte.",
+                raisonnement: r3(
+                  'Dettes fournisseurs, Banque, Déductions obtenues et IP s/marchandises et services.',
+                  'Un passif, un actif, un compte qui corrige les achats (charge) et un actif.',
+                  "La dette s'éteint en entier, au débit ; la banque diminue, au crédit ; les déductions obtenues réduisent les achats et l'impôt préalable diminue, au crédit.",
+                ),
+                calcul: [
+                  "Escompte TVA comprise : 2'702.50 × 2 % = 54.05.",
+                  'TVA comprise dans l’escompte : 54.05 × 8,1 ÷ 108,1 = 4.05.',
+                  'Escompte hors taxe : 54.05 − 4.05 = 50.00.',
+                  "Montant payé : 2'702.50 − 54.05 = 2'648.45.",
+                ],
+                lignes: [D('2000', 2702.5), C('1020', 2648.45), C('4209', 50), C('1170', 4.05)],
+                variante: {
+                  enonce: "Un client paie par la banque une facture de 8'107.50 (7'500.00 + TVA 8,1 %), sous déduction de 2 % d'escompte.",
+                  texte: ["Escompte TVA comprise : 162.15, dont 150.00 hors taxe au débit des déductions accordées et 12.15 de TVA au débit de la TVA due. La banque reçoit 7'945.35 ; la créance s'éteint en entier."],
+                  lignes: [D('1020', 7945.35), D('3209', 150), D('2200', 12.15), C('1100', 8107.5)],
+                },
+              },
               {
                 type: 'contraste',
                 cas: [
                   { titre: 'Rabais, remise, retour', texte: ['La TVA se corrige toujours.', "On reprend la ligne de TVA de la facture, de l'autre côté, pour la part réduite."] },
-                  { titre: 'Escompte', texte: ["En droit, l'escompte diminue aussi la TVA, comme un rabais.", "Au cours, cette correction est vue en maturité ; à ce niveau, les exercices avec escompte laissent la TVA de côté."] },
+                  { titre: 'Escompte', texte: ["La TVA se corrige aussi, au moment du paiement.", "En 2ème CFC, les écritures d'escompte se passent sans TVA."] },
                 ],
               },
               { type: 'retenir', texte: "La TVA suit le hors taxe : quand le hors taxe d'une facture diminue, sa TVA diminue aussi, et on l'inscrit du côté opposé à celui de la facture." },
@@ -171,7 +193,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         ],
         questions: [
           { question: "Pourquoi la TVA encaissée auprès d'un client n'augmente-t-elle pas le bénéfice ?", reponse: "Parce qu'elle est due à la Confédération : elle est inscrite au passif, dans TVA due, et non dans un compte de produit." },
-          { question: "L'entreprise reçoit une facture d'électricité de 300.00 hors taxe, à payer. Quelle écriture au net ?", reponse: 'Électricité, gaz 300.00 et IP s/investissements et AGE 24.30 au débit ; Autres dettes 324.30 au crédit.' },
+          { question: "L'entreprise reçoit une facture d'électricité de 300.00 hors taxe, à payer. Quelle écriture au net ?", reponse: 'Électricité, gaz 300.00 et IP s/investissements et ACE 24.30 au débit ; Autres dettes 324.30 au crédit.' },
           { question: "TVA due 2'430.00, impôt préalable 1'180.00 au total. Quel montant va dans Dettes AFC ?", reponse: "2'430.00 − 1'180.00 = 1'250.00." },
           { question: 'Après le décompte et avant le paiement, quels comptes de TVA ont encore un solde ?', reponse: 'Un seul : Dettes AFC.' },
 
@@ -226,7 +248,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
               type: 'exemple',
               enonce: "Même véhicule, acheté le 1er octobre : amortissement linéaire de la première année.",
               calcul: ["Trois mois d'utilisation : 8'000.00 × 3 ÷ 12 = 2'000.00."],
-              conclusion: "Le prorata ne concerne que l'année de l'achat.",
+              conclusion: "Les années suivantes, l'amortissement est compté en entier. Si le bien est vendu en cours d'année, l'énoncé dit s'il faut aussi un prorata.",
             },
           ],
           'Comptabilisation : directe ou indirecte': [
@@ -244,6 +266,19 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                 { titre: 'Méthode directe, après deux ans', texte: ["Véhicules : 16'000.00.", "Le compte montre la valeur comptable ; on ne voit plus le prix d'achat."] },
                 { titre: 'Méthode indirecte, après deux ans', texte: ["Véhicules : 32'000.00 ; FAC s/véhicules : 16'000.00.", "Valeur comptable : 32'000.00 − 16'000.00 = 16'000.00. On voit le prix d'achat et ce qui est déjà amorti."] },
               ],
+            },
+          ],
+          "Vente d'une immobilisation": [
+            {
+              type: 'exemple',
+              enonce: "Le premier cas ci-dessus, pas à pas : machine achetée 20'000.00, amortie de 15'000.00, vendue 6'000.00.",
+              calcul: [
+                "Valeur comptable : 20'000.00 − 15'000.00 = 5'000.00.",
+                "Résultat de la vente : 6'000.00 − 5'000.00 = 1'000.00 de bénéfice.",
+                "La machine quitte le bilan : on solde son compte, 20'000.00 au crédit, et son fonds d'amortissements, 15'000.00 au débit.",
+                "L'argent reçu, 6'000.00, va au débit de la banque ; le bénéfice, 1'000.00, au crédit de Produits exceptionnels.",
+              ],
+              conclusion: "Contrôle : 6'000.00 + 15'000.00 = 21'000.00 au débit ; 20'000.00 + 1'000.00 = 21'000.00 au crédit.",
             },
           ],
         },
@@ -278,7 +313,18 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           { terme: 'Extourne', definition: "écriture inverse, passée au 1er janvier." },
         ],
         apres: {
-          Principe: [
+          'La méthode en quatre questions': [
+            // Aide de l'enseignant pour le calcul des mois (cours de 2ème CFC, ch. 23), reprise le 30.11.2026.
+            {
+              type: 'contraste',
+              cas: [
+                { titre: "Payé ou reçu d'avance : on part du 31 décembre", texte: ["On compte les mois de l'exercice suivant, du 1er janvier à la fin de la période.", "Prime payée le 1er octobre pour douze mois : de janvier à septembre, neuf mois."] },
+                { titre: "À payer ou à recevoir : on va jusqu'au 31 décembre", texte: ["On compte les mois de l'exercice, du début de la période au 31 décembre.", "Intérêt annuel payable chaque 30 septembre : d'octobre à décembre, trois mois."] },
+              ],
+            },
+            p("La contrepartie d'un compte transitoire est toujours un compte de charge ou de produit : aucun argent ne bouge au 31 décembre."),
+          ],
+          'Exemples au 31 décembre': [
             {
               type: 'exemple',
               enonce: "Prime d'assurance de 1'560.00 payée le 1er octobre pour douze mois.",
@@ -303,24 +349,6 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
                 { titre: "Passif transitoire : produit reçu d'avance", texte: ["Encaissé cette année, il concerne en partie l'exercice suivant.", "Intérêt de 3'000.00 reçu le 1er octobre pour six mois d'avance : trois mois concernent l'exercice suivant."], lignes: s('6950', '2300', 1500) },
               ],
             },
-            {
-              type: 'liste',
-              items: [
-                '1. Quel compte de charge ou de produit faut-il corriger ?',
-                "2. Qu'a-t-on déjà comptabilisé pendant l'année (un paiement, un encaissement, ou rien) ?",
-                "3. Quelle part concerne l'exercice ? On la calcule au prorata des mois.",
-                '4. Quelle écriture de correction passer, entre ce compte et un compte transitoire ?',
-              ],
-            },
-            // Aide de l'enseignant pour le calcul des mois (cours de 2ème CFC, ch. 23), reprise le 30.11.2026.
-            {
-              type: 'contraste',
-              cas: [
-                { titre: "Payé ou reçu d'avance : on part du 31 décembre", texte: ["On compte les mois de l'exercice suivant, du 1er janvier à la fin de la période.", "Prime payée le 1er octobre pour douze mois : de janvier à septembre, neuf mois."] },
-                { titre: "À payer ou à recevoir : on va jusqu'au 31 décembre", texte: ["On compte les mois de l'exercice, du début de la période au 31 décembre.", "Intérêt annuel payable chaque 30 septembre : d'octobre à décembre, trois mois."] },
-              ],
-            },
-            p("La contrepartie d'un compte transitoire est toujours un compte de charge ou de produit : aucun argent ne bouge au 31 décembre."),
             {
               type: 'exemple',
               enonce: "Prêt de 60'000.00 accordé le 1er avril à 4 % ; l'intérêt annuel sera encaissé le 31 mars de l'année suivante.",
