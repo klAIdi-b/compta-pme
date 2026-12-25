@@ -7,7 +7,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 - Théorie, clarté (`RELECTURE_THEORIE.md`, accord de l'enseignant du 25.12.2026) : points 1 à 10 appliqués, chapitre
   Marchandises séparé en `marchandises` et `stock`, tests adaptés avec son accord (`tests/theorie.test.ts`,
-  `e2e/nouveautes.spec.ts`). Commité et publié sur `/apercu/` le 25.12.2026, pas dans `main`. EN ATTENTE : phrase sur le salaire et l'intérêt du propriétaire au crédit de 2850 dans le chapitre Privé (demandés par Torréfaction Ducret op. 10 et Horlogerie Perrin op. 24 et 25) ; points 11 à 34 ; nom de l'EBIT et partie C de `AUDIT_THEORIE.md`.
+  `e2e/nouveautes.spec.ts`). Commité et publié sur `/apercu/` le 25.12.2026, pas dans `main`. EN ATTENTE : fusion dans `main` après relecture par l'enseignant ; points 11 à 34 ; nom de l'EBIT et partie C de `AUDIT_THEORIE.md`.
 - Espace enseignant, éditeur et leçon (points 7 à 9 du second audit, maquette `enseignant-editeur-lecon.html` validée le
   24.12.2026) : fusionné dans `main` le 24.12.2026 sur accord de l'enseignant (PR 60). Tests d'écran `enseignant`, `partage`, `distribution`,
   `simulateur` et `simulateur-en-ligne` adaptés à la nouvelle navigation (accord de l'enseignant du 24.12.2026).

@@ -566,6 +566,8 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
                   { cas: "Il apporte 8'500.00 sur le compte bancaire de l'entreprise", lignes: s('1020', '2800', 8500) },
                 ],
               },
+              // Demandé par des corrigés de 2ème CFC (accord de l'enseignant du 25.12.2026) ; détail en maturité (Rémunération du propriétaire).
+              p("Dès la 2ème CFC, un exercice peut aussi compter un salaire ou un intérêt du propriétaire : on les inscrit au crédit du compte Privé."),
             ],
             'Le bouclement : résultat et compte privé': [
               {
