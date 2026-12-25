@@ -2171,7 +2171,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             lignes: [
               ['Marge brute', "Chiffre d'affaires (classe 3) − charges de marchandises (classe 4)"],
               ['EBITDA', 'Marge brute − charges de personnel (5) − autres charges d’exploitation (60 à 67)'],
-              ['EBIT (résultat économique)', 'EBITDA − amortissements (68)'],
+              ['EBIT (résultat d’exploitation)', 'EBITDA − amortissements (68)'],
               ["Résultat net d'exploitation", 'EBIT − charges financières + produits financiers (69)'],
               ['EBT (résultat avant impôts)', '± activités annexes (7) ± hors exploitation (80, 81) ± exceptionnels (85)'],
               ["Résultat de l'exercice", 'EBT − impôts (89)'],
@@ -2182,6 +2182,12 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
             texte:
               "EBITDA : résultat avant intérêts, impôts et amortissements. EBIT : résultat avant intérêts et impôts. EBT : " +
               "résultat avant impôts. L'EBIT permet de comparer des entreprises sans tenir compte de leur financement.",
+          },
+          {
+            type: 'p',
+            texte:
+              "Ne confondez pas deux noms voisins : le résultat d'exploitation (EBIT) est calculé avant les charges et les " +
+              "produits financiers ; le résultat net d'exploitation, après.",
           },
         ],
       },

@@ -15,7 +15,7 @@
       lignes: [
         { cle: 'margeBrute', libelle: 'Marge brute (résultat brut d’exploitation)', formule: "Chiffre d'affaires − charges de marchandises", type: 'chf', attendu: g.margeBrute, fort: true },
         { cle: 'ebitda', libelle: 'EBITDA', formule: '− charges de personnel − autres charges d’exploitation', type: 'chf', attendu: g.ebitda, fort: true },
-        { cle: 'ebit', libelle: 'EBIT (résultat économique)', formule: '− amortissements', type: 'chf', attendu: g.ebit, fort: true },
+        { cle: 'ebit', libelle: 'EBIT (résultat d’exploitation)', formule: '− amortissements', type: 'chf', attendu: g.ebit, fort: true },
         { cle: 'resultatNetExploitation', libelle: "Résultat net d'exploitation", formule: '− charges financières + produits financiers', type: 'chf', attendu: g.resultatNetExploitation, fort: true },
         { cle: 'ebt', libelle: 'EBT (résultat avant impôts)', formule: '± activités annexes ± hors exploitation ± exceptionnels', type: 'chf', attendu: g.ebt, fort: true },
         { cle: 'resultat', libelle: "Résultat de l'exercice", formule: '− impôts', type: 'chf', attendu: g.resultat, fort: true },

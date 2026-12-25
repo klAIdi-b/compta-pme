@@ -127,6 +127,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   moins-values toujours comptabilisées, plus-values au choix.
 - Tableaux (`tableaux.ts`) : compte de résultat à plusieurs degrés (plan PME ch. 56) ; flux de trésorerie par la
   méthode indirecte (liquidités 1000 à 1059) ; seuil de rentabilité (`parametres.seuil`).
+- EBIT = « résultat d'exploitation » (terme usuel, décision du 25.12.2026) ; distinct du « résultat net d'exploitation », après
+  charges et produits financiers. Le ratio garde son nom du cours, « Taux de marge économique ».
 - Analyse (`analyse.ts`) : ratios du cours, ROI sur actif moyen, tolérance 0,1 point.
 
 ## Contenus pédagogiques

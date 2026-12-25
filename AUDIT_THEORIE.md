@@ -1,7 +1,7 @@
 # Audit comptable de la théorie (24.12.2026)
 
 Demande de l'enseignant. L'audit n'a modifié aucun texte : ce document propose, l'enseignant tranche. Le 24.12.2026, avec son
-accord, les parties A et B ont été appliquées, sauf B6 (nom de l'EBIT). Les parties C et D attendent sa décision.
+accord, les parties A et B ont été appliquées, B6 (nom de l'EBIT) le 25.12.2026. Les parties C et D attendent sa décision.
 
 ## Ce qui a été contrôlé
 
@@ -36,7 +36,7 @@ différences de change en 4200 et 3200, 8510, pas de correction de la TVA sur le
 | B3 | Créances (`theorie.ts` l. 1365) : « une créance déjà amortie » payée plus tard va en 8510 | La règle du cours vise une créance amortie un exercice précédent ; seul l'exemple le dit. | « … une créance amortie lors d'un exercice précédent ». |
 | B4 | Provisions (`theorie.ts` l. 1424) : « classe 26 » | La classe est donnée par le premier chiffre : 26 est un groupe de la classe 2. | « groupe 26 ». |
 | B5 | Compte de résultat (`theorie.ts` l. 639) : « Autres charges d'exploitation (ACE) » | Le compte 1171 et les chapitres TVA écrivent « AGE ». | **Fait le 24.12.2026** (décision de l'enseignant) : « ACE » partout, intitulés de 1171 et 6700 compris. |
-| B6 | Analyse et Résultat à degrés (`theorie.ts` l. 2301 et 2152) : EBIT nommé « résultat d'exploitation », puis « résultat économique » | Deux noms pour la même grandeur, à côté du « résultat net d'exploitation », qui en est une autre. | Garder un seul nom dans les deux chapitres. **À trancher.** |
+| B6 | Analyse et Résultat à degrés (`theorie.ts` l. 2301 et 2152) : EBIT nommé « résultat d'exploitation », puis « résultat économique » | Deux noms pour la même grandeur, à côté du « résultat net d'exploitation », qui en est une autre. | Fait le 25.12.2026 : « résultat d'exploitation » partout (terme usuel, choix de l'enseignant), avec une phrase qui le distingue du résultat net d'exploitation. |
 | B7 | Immeubles (`theorie-mp.ts` l. 392) : « plus-value » = dépense qui augmente la valeur | Dans le chapitre Titres, une plus-value est un gain de cours. | « Dépense à plus-value ». |
 | B8 | Cadre légal (`theorie-cfc1.ts` l. 86) : comptes annuels = bilan et compte de résultat | L'art. 958 al. 2 CO y ajoute l'annexe ; une raison individuelle en est en général dispensée (art. 959c al. 3). | Ajouter « et, pour les sociétés, l'annexe ». |
 | B9 | Évaluation (`theorie-mp.ts` l. 614) : « groupes non cotés à l'étranger » | Phrase ambiguë, déjà signalée le 28.11.2026 et non tranchée. | « PME et groupes suisses », comme dans la leçon. |
