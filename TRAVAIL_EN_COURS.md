@@ -7,7 +7,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 - Théorie, clarté (`RELECTURE_THEORIE.md`, accord de l'enseignant du 25.12.2026) : points 1 à 10 appliqués, chapitre
   Marchandises séparé en `marchandises` et `stock`, tests adaptés avec son accord (`tests/theorie.test.ts`,
-  `e2e/nouveautes.spec.ts`). Fusionné dans `main` le 25.12.2026 sur accord de l'enseignant (PR 61). Points 11 à 34 appliqués sur son accord et publiés sur `/apercu/` le 25.12.2026, pas dans `main`. EN ATTENTE : fusion dans `main` ; nom de l'EBIT et partie C de `AUDIT_THEORIE.md`.
+  `e2e/nouveautes.spec.ts`). Fusionné dans `main` le 25.12.2026 sur accord de l'enseignant (PR 61). Points 11 à 34 fusionnés dans `main` le 25.12.2026 sur son accord (PR 62). EBIT nommé « résultat d'exploitation » partout (choix de l'enseignant du 25.12.2026), fusion dans `main` acceptée le même jour. EN ATTENTE : partie C de `AUDIT_THEORIE.md`.
 - Espace enseignant, éditeur et leçon (points 7 à 9 du second audit, maquette `enseignant-editeur-lecon.html` validée le
   24.12.2026) : fusionné dans `main` le 24.12.2026 sur accord de l'enseignant (PR 60). Tests d'écran `enseignant`, `partage`, `distribution`,
   `simulateur` et `simulateur-en-ligne` adaptés à la nouvelle navigation (accord de l'enseignant du 24.12.2026).
@@ -338,7 +338,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 ## En attente d'une décision de l'enseignant
 
 - Audit comptable de la théorie (24.12.2026, `AUDIT_THEORIE.md`) : parties A et B appliquées, escompte avec TVA ajouté à
-  l'option Finances, « ACE » partout. À trancher : nom de l'EBIT (B6), manques (partie C, textes à soumettre), frais
+  l'option Finances, « ACE » partout. À trancher : manques (partie C, textes à soumettre), frais
   d'augmentation de capital (partie D).
 - Droits de publication des contenus construits sur les manuels, puis licence du dépôt.
 - Relecture guidée des contenus « à relire » (décision du 27.11.2026) : l'expert-comptable vérifie un lot, puis

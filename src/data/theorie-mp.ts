@@ -644,7 +644,7 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
         termes: [
           { terme: 'Marge brute', definition: 'ce que laissent les ventes une fois les marchandises payées.' },
           { terme: 'EBITDA', definition: 'résultat avant intérêts, impôts et amortissements.' },
-          { terme: 'EBIT', definition: "résultat avant intérêts et impôts : ce que rapporte l'exploitation." },
+          { terme: 'EBIT', definition: "résultat d'exploitation, avant intérêts et impôts." },
           { terme: 'EBT', definition: 'résultat avant impôts.' },
         ],
         apres: {

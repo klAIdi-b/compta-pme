@@ -596,7 +596,7 @@ export async function genererPdfCorrige(
     tableau('Compte de résultat à plusieurs degrés (avant bouclement)', [
       ['Marge brute', m(g.margeBrute)],
       ['EBITDA', m(g.ebitda)],
-      ['EBIT', m(g.ebit)],
+      ["EBIT (résultat d'exploitation)", m(g.ebit)],
       ["Résultat net d'exploitation", m(g.resultatNetExploitation)],
       ['EBT (résultat avant impôts)', m(g.ebt)],
       ["Résultat de l'exercice", m(g.resultat)],
