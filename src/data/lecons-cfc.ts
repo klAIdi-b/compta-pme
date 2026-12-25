@@ -33,7 +33,7 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
       ],
       definitions: [{ terme: 'Impôt préalable (IP)', definition: "TVA payée sur ses propres achats, que l'entreprise peut récupérer." }],
       exemple: ex("Un vélo acheté 600.00 hors taxe au grossiste et revendu 1'000.00 hors taxe :", {
-        lignes: ['Le magasin paie au grossiste 600.00 + 48.60 de TVA. Le grossiste reverse ces 48.60.', "Le magasin encaisse du client 1'000.00 + 81.00 de TVA.", 'Il reverse 81.00 − 48.60 = 32.40.'],
+        lignes: ['Le magasin paie au grossiste 600.00 + 48.60 de TVA. Le grossiste et ses propres fournisseurs reversent ces 48.60.', "Le magasin encaisse du client 1'000.00 + 81.00 de TVA.", 'Il reverse 81.00 − 48.60 = 32.40.'],
         conclusion: "La Confédération reçoit 48.60 + 32.40 = 81.00, soit 8,1 % du prix final. Le magasin n'a rien payé de sa poche.",
       }),
       retenir: 'TVA due (sur les ventes) − impôt préalable (sur les achats) = montant à verser.',
@@ -50,8 +50,8 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
           ['Opération', 'Débit', 'Crédit'],
           ["Vente à crédit, 1'000.00 HT", "Créances clients 1'081.00", "Ventes de marchandises 1'000.00 et TVA due 81.00"],
           ["Achat de marchandises à crédit, 1'000.00 HT", "Achats de marchandises 1'000.00 et IP s/marchandises et services 81.00", "Dettes fournisseurs 1'081.00"],
-          ["Achat d'une camionnette à crédit, 20'000.00 HT", "Véhicules 20'000.00 et IP s/investissements et AGE 1'620.00", "Autres dettes 21'620.00"],
-          ["Facture d'électricité, 300.00 HT", 'Électricité, gaz 300.00 et IP s/investissements et AGE 24.30', 'Autres dettes 324.30'],
+          ["Achat d'une camionnette à crédit, 20'000.00 HT", "Véhicules 20'000.00 et IP s/investissements et ACE 1'620.00", "Autres dettes 21'620.00"],
+          ["Facture d'électricité, 300.00 HT", 'Électricité, gaz 300.00 et IP s/investissements et ACE 24.30', 'Autres dettes 324.30'],
         ),
         conclusion: "Dans chaque écriture, la créance ou la dette porte le montant TTC, car c'est bien ce montant qui sera payé.",
       }),
@@ -81,7 +81,7 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
         tableau: T(
           ['Étape', 'Débit', 'Crédit', 'CHF'],
           ["Virement de l'impôt préalable", 'TVA due', 'IP s/marchandises et services', '810.00'],
-          ["Virement de l'impôt préalable", 'TVA due', 'IP s/investissements et AGE', "1'644.30"],
+          ["Virement de l'impôt préalable", 'TVA due', 'IP s/investissements et ACE', "1'644.30"],
           ['Solde dû à la Confédération', 'TVA due', 'Dettes AFC', '866.70'],
           ['Paiement', 'Dettes AFC', 'Banque', '866.70'],
         ),
@@ -91,15 +91,19 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
       questions: [{ question: "TVA due 2'430.00, impôt préalable total 1'180.00. Combien l'entreprise verse-t-elle ?", reponse: "2'430.00 − 1'180.00 = 1'250.00." }],
     },
     {
-      titre: '6. Un rabais obtenu corrige aussi la TVA',
+      titre: '6. Un rabais ou un escompte obtenu corrige aussi la TVA',
       texte: [
         "Si le fournisseur accorde un rabais sur des marchandises déjà facturées, l'achat est plus petit : l'impôt préalable à récupérer aussi. On corrige donc les deux, dans la même écriture.",
-        "L'escompte pour paiement rapide, avec sa correction de la TVA, est vu en maturité professionnelle.",
+        "L'escompte pour paiement rapide se corrige de la même façon, au moment du paiement : la dette s'éteint en entier, et la différence avec le montant payé se partage entre le hors taxe et la TVA.",
       ],
       exemples: [
         ex("Des marchandises reçues sont défectueuses : le fournisseur accorde un rabais de 648.60 TVA comprise.", {
           lignes: ["Rabais TVA comprise : 648.60, dont 600.00 hors taxe et 48.60 de TVA (8,1 %)."],
           tableau: T(['Débit', 'Crédit'], ["Dettes fournisseurs 648.60", "Déductions obtenues 600.00 et IP s/marchandises et services 48.60"]),
+        }),
+        ex("Une facture de marchandises de 5'405.00 TVA comprise est payée par la banque avec 2 % d'escompte.", {
+          lignes: ["Escompte TVA comprise : 5'405.00 × 2 % = 108.10, dont 100.00 hors taxe et 8.10 de TVA (8,1 %).", "Montant payé : 5'405.00 − 108.10 = 5'296.90."],
+          tableau: T(['Débit', 'Crédit'], ["Dettes fournisseurs 5'405.00", "Banque 5'296.90 et Déductions obtenues 100.00 et IP s/marchandises et services 8.10"]),
         }),
       ],
       retenir: "Rabais obtenu : la dette diminue du montant TVA comprise ; la part hors taxe va au crédit de Déductions obtenues, l'impôt préalable diminue de sa part.",
@@ -167,7 +171,7 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
         ex("Amortissement annuel de 5'000.00, achat le 1er juillet :", { lignes: ["Six mois d'utilisation : 5'000.00 × 6 ÷ 12 = 2'500.00."] }),
         ex('Même bien, acheté le 1er octobre :', { lignes: ["Trois mois d'utilisation : 5'000.00 × 3 ÷ 12 = 1'250.00."] }),
       ],
-      piege: "Le prorata ne concerne que la première année. Dès l'année suivante, l'amortissement est compté en entier.",
+      piege: "Le prorata se calcule la première année. Dès l'année suivante, l'amortissement est compté en entier. Si le bien est vendu en cours d'année, l'énoncé dit s'il faut aussi un prorata.",
     },
     {
       titre: "5. Ce que l'amortissement change dans les comptes",

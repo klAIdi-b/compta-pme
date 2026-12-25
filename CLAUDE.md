@@ -98,7 +98,8 @@ Principes, à lire avant de concevoir une fonction : `docs/PRODUCT.md` (pour qui
   d'exercice. Décompte 2200/1170, 2200/1171, solde 2200/2205, paiement 2205/1020.
 - Rabais, remises, retours, escomptes, frais d'achat ou de ventes et variation du stock : comptes ouverts dès la
   1ère CFC, au programme de la 2ème CFC (manuel CREME, vol. 3, ch. 22) ; rabais et remises avec correction de la TVA
-  dans l'option Finances ; escompte avec correction de la TVA en maturité seulement.
+  dans l'option Finances ; escompte avec correction de la TVA dans l'option Finances (théorie et leçon, décision du
+  24.12.2026) et en maturité.
 - Répartition du bénéfice selon l'art. 672 CO révisé ; impôt anticipé 35 % en 2205.
 - Niveaux : 1ère CFC (bilan, comptes, journal, comptes en T, balance, bouclement de la raison individuelle, privé) ;
   2ème CFC (+ TVA, amortissements avec prorata, transitoires, pertes sur créances et ducroire, provisions, salaires ;

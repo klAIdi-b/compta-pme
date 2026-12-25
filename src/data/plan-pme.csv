@@ -8,7 +8,7 @@ numero;intitule;classe;type;niveau_min
 1109;Ducroire;1;actif;CFC2
 1140;Avances de salaire;1;actif;CFC2
 1170;IP s/marchandises et services;1;actif;CFC2
-1171;IP s/investissements et AGE;1;actif;CFC2
+1171;IP s/investissements et ACE;1;actif;CFC2
 1176;Créances AFC;1;actif;MP
 1190;Autres créances;1;actif;-
 1200;Stock de marchandises;1;actif;CFC1
@@ -85,7 +85,7 @@ numero;intitule;classe;type;niveau_min
 6550;FAO (frais de fondation, d'augmentation de capital et d'organisation);6;charge;MP
 6570;Frais d'informatique;6;charge;-
 6600;Publicité;6;charge;CFC1
-6700;Autres charges d'exploitation (AGE);6;charge;CFC1
+6700;Autres charges d'exploitation (ACE);6;charge;CFC1
 6740;Différence de caisse;6;charge;-
 6800;Amortissements;6;charge;CFC2
 6900;Charges financières (intérêts-charges et frais bancaires);6;charge;MP

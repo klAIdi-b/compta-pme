@@ -5,8 +5,11 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Théorie, clarté (`RELECTURE_THEORIE.md`, accord de l'enseignant du 25.12.2026) : points 1 à 10 appliqués, chapitre
+  Marchandises séparé en `marchandises` et `stock`, tests adaptés avec son accord (`tests/theorie.test.ts`,
+  `e2e/nouveautes.spec.ts`). Commité et publié sur `/apercu/` le 25.12.2026, pas dans `main`. EN ATTENTE : phrase sur le salaire et l'intérêt du propriétaire au crédit de 2850 dans le chapitre Privé (demandés par Torréfaction Ducret op. 10 et Horlogerie Perrin op. 24 et 25) ; points 11 à 34 ; nom de l'EBIT et partie C de `AUDIT_THEORIE.md`.
 - Espace enseignant, éditeur et leçon (points 7 à 9 du second audit, maquette `enseignant-editeur-lecon.html` validée le
-  24.12.2026) : programmés et publiés sur `apercu`, fusion sur accord. Tests d'écran `enseignant`, `partage`, `distribution`,
+  24.12.2026) : fusionné dans `main` le 24.12.2026 sur accord de l'enseignant (PR 60). Tests d'écran `enseignant`, `partage`, `distribution`,
   `simulateur` et `simulateur-en-ligne` adaptés à la nouvelle navigation (accord de l'enseignant du 24.12.2026).
 - Audit du reste du site du 24.12.2026 (« Corrige tout ») : fusionné dans `main` le 24.12.2026 sur accord de l'enseignant (PR 59). Faits : boutons de l'onglet
   « Dossiers » dans leur carte ; fiches (répartition, analyse, TVA, budget, stock, débiteurs, créanciers) et listes de l'enseignant
@@ -334,6 +337,9 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En attente d'une décision de l'enseignant
 
+- Audit comptable de la théorie (24.12.2026, `AUDIT_THEORIE.md`) : parties A et B appliquées, escompte avec TVA ajouté à
+  l'option Finances, « ACE » partout. À trancher : nom de l'EBIT (B6), manques (partie C, textes à soumettre), frais
+  d'augmentation de capital (partie D).
 - Droits de publication des contenus construits sur les manuels, puis licence du dépôt.
 - Relecture guidée des contenus « à relire » (décision du 27.11.2026) : l'expert-comptable vérifie un lot, puis
   l'enseignant ne tranche que les points qui demandent son avis ; la mention tombe lot par lot, à son accord. Lots :

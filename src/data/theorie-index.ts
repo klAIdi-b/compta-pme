@@ -19,7 +19,8 @@ export const SOMMAIRE: EntreeSommaire[] = [
   { id: 'credit', titre: 'Achats et ventes à crédit : créances et dettes', niveau: 'CFC1' },
   { id: 'resultat', titre: 'Charges, produits et compte de résultat', niveau: 'CFC1' },
   { id: 'prive', titre: 'Compte privé et bouclement de la raison individuelle', niveau: 'CFC1' },
-  { id: 'marchandises', titre: 'Marchandises et stock', niveau: 'CFC1' },
+  { id: 'marchandises', titre: 'Marchandises : achats, ventes et déductions', niveau: 'CFC1' },
+  { id: 'stock', titre: 'Marchandises : stock et marge brute', niveau: 'CFC1' },
   { id: 'prix', titre: 'Échelle des prix et nombre clé', niveau: 'CFC1' },
   { id: 'tva', titre: 'TVA — méthode effective', niveau: 'CFC2' },
   { id: 'amortissements', titre: 'Amortissements', niveau: 'CFC2' },
@@ -59,7 +60,8 @@ const THEMES: { id: string; comptes: string[] }[] = [
   // Avis pédagogique, action 4 (29.11.2026) : chapitres de 1ère CFC qui n'étaient jamais proposés.
   // 2850 seul : 2800 est aussi le capital-actions d'une SA, qui relève du chapitre Sociétés.
   { id: 'prive', comptes: ['2850'] },
-  { id: 'marchandises', comptes: ['1200', '3200', '3209', '3210', '3720', '4200', '4209', '4270', '4280'] },
+  { id: 'stock', comptes: ['1200', '4280'] },
+  { id: 'marchandises', comptes: ['3200', '3209', '3210', '3720', '4200', '4209', '4270'] },
   { id: 'credit', comptes: ['1100', '2000', '2010'] },
 ];
 
@@ -110,6 +112,8 @@ export function chapitrePourComptes(comptes: readonly string[], niveau: Niveau):
  */
 // CREME, vol. 3 (2e année), ch. 23 : transitoires, provisions et ducroire, amortissements (décision du 29.11.2026).
 const PARCOURS_CFC2: Record<string, Parcours> = {
+  // Ouvert dès la 1ère CFC, au programme de 2ème CFC (CREME, vol. 3, ch. 22) : chapitre séparé le 25.12.2026.
+  stock: 'cfc2',
   facturation: 'cfc2',
   budget: 'cfc2',
   amortissements: 'cfc2',
@@ -118,9 +122,10 @@ const PARCOURS_CFC2: Record<string, Parcours> = {
   provisions: 'cfc2', // CREME, vol. 3 (décision de l'enseignant du 30.11.2026)
 };
 export function parcoursChapitre(c: Pick<EntreeSommaire, 'id' | 'niveau'>): Parcours {
+  if (PARCOURS_CFC2[c.id]) return PARCOURS_CFC2[c.id]!;
   if (c.niveau === 'CFC1') return 'cfc1';
   if (c.niveau === 'MP') return 'mp';
-  return PARCOURS_CFC2[c.id] ?? 'finances';
+  return 'finances';
 }
 /** Contenus des anciens manuels E&S qui dépassent le manuel CREME de 1re année : étiquette « Pour aller plus loin ». */
 export const CHAPITRES_PLUS_LOIN = new Set(['prix']);
@@ -130,10 +135,10 @@ export const CHAPITRES_PLUS_LOIN = new Set(['prix']);
  */
 export const ETIQUETTES_SECTIONS: Record<string, string> = {
   'marchandises|Rabais, remises et escomptes': 'Au programme de 2ème CFC',
-  "marchandises|Variation du stock en fin d'exercice": 'Au programme de 2ème CFC',
-  'marchandises|Le compte de résultat à deux degrés': 'Au programme de 2ème CFC',
-  'marchandises|CAB, CAN, PRAMA, PRAMV et marge brute': 'Au programme de 2ème CFC',
-  'marchandises|Inventaire intermittent ou permanent': 'Au programme de 2ème CFC',
+  "stock|Variation du stock en fin d'exercice": 'Au programme de 2ème CFC',
+  'stock|Le compte de résultat à deux degrés': 'Au programme de 2ème CFC',
+  'stock|CAB, CAN, PRAMA, PRAMV et marge brute': 'Au programme de 2ème CFC',
+  'stock|Inventaire intermittent ou permanent': 'Au programme de 2ème CFC',
   "amortissements|Vente d'une immobilisation": 'Pour aller plus loin',
   'creances|Créances douteuses': 'Pour aller plus loin',
 };

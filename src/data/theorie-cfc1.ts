@@ -1,8 +1,8 @@
 // Théorie enrichie de la 1ère CFC (modèle du 24.11.2026, chapitre TVA de la maquette validé par l'enseignant).
 // Chaque chapitre garde toutes les sections validées le 07.11.2026 et reçoit en plus : objectifs, termes à connaître,
 // exemples résolus pas à pas, cas contrastés, erreurs fréquentes, questions d'auto-vérification, liens pour s'exercer.
-// Deux chapitres naissent d'un découpage, sans texte perdu : « Achats et ventes à crédit » (section tirée du journal) et
-// « Compte privé et bouclement » (sections tirées du compte de résultat).
+// Trois chapitres naissent d'un découpage, sans texte perdu : « Achats et ventes à crédit » (section tirée du journal),
+// « Compte privé et bouclement » (sections tirées du compte de résultat) et « Marchandises : stock et marge brute ».
 // Texte original ; comptes du plan du cours ; montants en francs. Contenu validé par l'enseignant le 24.11.2026.
 import type { Bloc, Chapitre, LigneExemple, PosteSchema, Section } from './theorie';
 
@@ -64,11 +64,20 @@ export const section = (base: Chapitre, titre: string): Section => {
   return x;
 };
 
-/** Remplace les chapitres de 1ère CFC par leur version enrichie et insère les deux chapitres issus d'un découpage. */
+/** Sections du chapitre Marchandises validé qui forment le chapitre « Marchandises : stock et marge brute » (25.12.2026). */
+const SECTIONS_STOCK = [
+  "Variation du stock en fin d'exercice",
+  'Le compte de résultat à deux degrés',
+  'CAB, CAN, PRAMA, PRAMV et marge brute',
+  'Inventaire intermittent ou permanent',
+];
+
+/** Remplace les chapitres de 1ère CFC par leur version enrichie et insère les trois chapitres issus d'un découpage. */
 export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
   const de = (id: string) => valides.find((c) => c.id === id)!;
   const journal = de('journal');
   const resultat = de('resultat');
+  const marchandises = de('marchandises');
 
   const enrichis: Record<string, Chapitre[]> = {
     // ─────────────────────────────────────────────────────────────────────────── Cadre légal
@@ -83,7 +92,7 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
           { terme: 'Comptabilité', definition: "enregistrement ordonné de toutes les opérations chiffrées d'une entreprise." },
           { terme: 'Pièce justificative', definition: 'document qui prouve une opération : facture, quittance, ticket de caisse, avis bancaire.' },
           { terme: 'Exercice comptable', definition: 'période pour laquelle on établit les comptes, en principe une année.' },
-          { terme: 'Comptes annuels', definition: "bilan et compte de résultat établis à la fin de l'exercice." },
+          { terme: 'Comptes annuels', definition: "bilan et compte de résultat établis à la fin de l'exercice ; les sociétés comme la SA et la Sàrl y ajoutent une annexe." },
         ],
         avant: [
           {
@@ -110,7 +119,7 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
             {
               type: 'contraste',
               cas: [
-                { titre: 'Comptabilité complète', texte: ["Raison individuelle ou société de personnes dont le chiffre d'affaires dépasse 500'000 francs ; toutes les personnes morales.", 'Bilan, compte de résultat, journal, pièces justificatives.'] },
+                { titre: 'Comptabilité complète', texte: ["Raison individuelle ou société de personnes dont le chiffre d'affaires dépasse 500'000 francs ; toutes les SA et les Sàrl.", 'Bilan, compte de résultat, journal, pièces justificatives.'] },
                 { titre: 'Comptabilité simplifiée', texte: ["Raison individuelle ou société de personnes en dessous de 500'000 francs.", 'Recettes, dépenses et patrimoine. Elle doit être tenue avec le même soin.'] },
               ],
             },
@@ -179,8 +188,8 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
             {
               type: 'contraste',
               cas: [
-                { titre: '1520 Machines de bureau', texte: ['Les appareils de bureau qui ne sont pas du matériel informatique.', "Exemple : une photocopieuse, 3'200.00, payable à 30 jours."], lignes: s('1520', '2010', 3200) },
-                { titre: '1521 Infrastructure informatique', texte: ['Ordinateurs, écrans, imprimantes, serveurs : jamais en 1520.', "Exemple : deux ordinateurs portables, 2'800.00, payables à 30 jours."], lignes: s('1521', '2010', 2800) },
+                { titre: '1520 Machines de bureau', texte: ['Les appareils de bureau qui ne sont pas du matériel informatique.', "Exemple : une photocopieuse, 3'200.00."] },
+                { titre: '1521 Infrastructure informatique', texte: ['Ordinateurs, écrans, imprimantes, serveurs : jamais en 1520.', "Exemple : deux ordinateurs portables, 2'800.00."] },
               ],
             },
           ],
@@ -188,14 +197,11 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
             {
               type: 'exemple',
               enonce: "L'atelier de M. Perrin achète un scooter de 4'000.00, payable à 30 jours.",
-              raisonnement: r3('Véhicules et Autres dettes.', 'Un actif et un passif.', 'Les deux augmentent : le véhicule au débit, la dette au crédit.'),
-              lignes: s('1530', '2010', 4000),
               effets: { actif: "Véhicules + 4'000.00", passif: "Autres dettes + 4'000.00", resultat: 'Aucun effet' },
-              conclusion: "Le total du bilan passe de 60'000.00 à 64'000.00. Le capital ne change pas : l'atelier possède un bien de plus, et doit autant en plus.",
+              conclusion: "Un actif et un passif augmentent : le total du bilan passe de 60'000.00 à 64'000.00. Le capital ne change pas : l'atelier possède un bien de plus, et doit autant en plus.",
               variante: {
                 enonce: 'Un mois plus tard, la facture du scooter est payée par la banque.',
                 texte: ["La banque diminue, la dette aussi : le total du bilan revient à 60'000.00."],
-                lignes: s('2010', '1020', 4000),
               },
             },
           ],
@@ -229,7 +235,10 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
           { terme: 'Compte', definition: "tableau qui enregistre les augmentations et les diminutions d'un seul poste." },
           { terme: 'Débit', definition: 'côté gauche du compte.' },
           { terme: 'Crédit', definition: 'côté droit du compte.' },
+          { terme: 'Charge', definition: "ce que l'entreprise consomme pour son activité, par exemple un loyer ou un salaire." },
+          { terme: 'Produit', definition: 'ce que son activité lui rapporte, par exemple une vente.' },
           { terme: 'Solde', definition: 'différence entre le total du débit et le total du crédit.' },
+          { terme: 'Solde débiteur, solde créditeur', definition: "le solde est débiteur quand le total du débit est le plus grand, créditeur quand c'est celui du crédit." },
           { terme: 'SÀN et SPB', definition: "solde à nouveau, au début de l'exercice, et solde pour balance, à la fin, reporté au bilan final." },
           { terme: 'Partie double', definition: 'chaque opération est inscrite au débit d’un compte et au crédit d’un autre, pour le même montant.' },
         ],
@@ -258,6 +267,16 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
                 texte: ['Deux actifs : la caisse augmente au débit, la banque diminue au crédit.'],
                 lignes: s('1000', '1020', 1000),
               },
+            },
+            {
+              type: 'ecritures',
+              titre: 'Les achats du chapitre Le bilan, en écritures',
+              exemples: [
+                { cas: "Scooter de M. Perrin, 4'000.00, payable à 30 jours", lignes: s('1530', '2010', 4000) },
+                { cas: 'Paiement de cette facture par la banque', lignes: s('2010', '1020', 4000) },
+                { cas: "Photocopieuse, 3'200.00, payable à 30 jours", lignes: s('1520', '2010', 3200) },
+                { cas: "Deux ordinateurs portables, 2'800.00, payables à 30 jours", lignes: s('1521', '2010', 2800) },
+              ],
             },
           ],
         },
@@ -583,22 +602,23 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
     ],
 
     // ─────────────────────────────────────────────────────────────────────────── Marchandises
+    // Deux chapitres depuis le 25.12.2026 (décision de l'enseignant) : le chapitre unique comptait douze sections.
     marchandises: [
-      enrichir(de('marchandises'), {
+      enrichir(marchandises, {
+        titre: 'Marchandises : achats, ventes et déductions',
+        resume: "Comptes de marchandises, retours, rabais, escomptes, frais d'achat et de vente.",
         objectifs: [
-          'Comptabiliser achats, ventes, retours, rabais, escomptes et frais.',
-          'Enregistrer la variation du stock à la clôture.',
-          'Calculer le CAN, le PRAMV et la marge brute.',
+          'Comptabiliser achats, ventes et retours.',
+          'Comptabiliser rabais, remises et escomptes.',
+          "Distinguer frais d'achats et frais de ventes.",
         ],
         termes: [
           { terme: 'Marchandise', definition: 'bien acheté pour être revendu sans transformation.' },
           { terme: 'Stock', definition: "marchandises que l'entreprise possède à une date." },
           { terme: 'Rabais, remise', definition: 'réduction de prix pour un défaut, une quantité ou un bon client.' },
           { terme: 'Escompte', definition: 'réduction pour un paiement rapide.' },
-          { terme: 'CAN', definition: "chiffre d'affaires net : ce que les ventes rapportent vraiment." },
-          { terme: 'PRAMV', definition: "prix de revient d'achat des marchandises vendues." },
-          { terme: 'Marge brute', definition: 'CAN moins PRAMV.' },
         ],
+        sansSections: SECTIONS_STOCK,
         apres: {
           'Les quatre comptes de marchandises': [
             {
@@ -625,15 +645,9 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
               },
             },
           ],
-          "Variation du stock en fin d'exercice": [
-            {
-              type: 'exemple',
-              enonce: "Stock au 1er janvier 12'000.00 ; inventaire au 31 décembre 14'500.00.",
-              calcul: ["Variation : 14'500.00 − 12'000.00 = 2'500.00 d'augmentation.", "Une partie des achats de l'exercice n'a pas été vendue : on la retire des charges."],
-              lignes: s('1200', '4280', 2500),
-              effets: { actif: "Stock + 2'500.00", resultat: "Charges − 2'500.00 : le bénéfice augmente" },
-              variante: { enonce: "Si l'inventaire donnait 10'800.00.", texte: ["Diminution de 1'200.00 : on a vendu plus qu'on a acheté, la charge augmente."], lignes: s('4280', '1200', 1200) },
-            },
+          "Frais d'achat, frais de vente et prélèvements de marchandises": [
+            p("Déductions accordées et Frais de ventes diminuent les ventes : ces comptes augmentent au débit et ont un solde débiteur, au contraire d'un compte de produit. Dès la 2ème CFC, 3805 Pertes s/créances fonctionne de la même façon."),
+            p("Déductions obtenues diminue les achats : ce compte augmente au crédit et a un solde créditeur, au contraire d'un compte de charge."),
           ],
         },
         erreurs: [
@@ -641,17 +655,59 @@ export function enrichirCfc1(valides: Chapitre[]): Chapitre[] {
           { erreur: 'Créditer le compte Stock lors d’une vente.', correction: 'Une vente va dans Ventes de marchandises.', typique: 'vente-en-stock' },
           { erreur: "Avec un escompte, n'éteindre la dette que du montant payé.", correction: 'La dette ou la créance est soldée pour son montant entier ; la différence est la déduction.' },
           { erreur: "Confondre frais d'achats et frais de ventes.", correction: 'Faire venir la marchandise : Frais d’achats. La livrer au client : Frais de ventes.' },
-          { erreur: "Inverser l'écriture de variation du stock.", correction: 'Stock en hausse : Stock au débit. Stock en baisse : Variation de stocks au débit.' },
         ],
         questions: [
           { question: "Nous payons une facture de 3'000.00 avec 2 % d'escompte. Combien versons-nous, et dans quel compte va l'escompte ?", reponse: "2'940.00. L'escompte de 60.00 va au crédit de Déductions obtenues." },
-          { question: "CAN 80'000.00, PRAMA 52'000.00, le stock a diminué de 3'000.00. Quelle est la marge brute ?", reponse: "PRAMV = 55'000.00. Marge brute = 25'000.00." },
           { question: 'Un client retourne pour 800.00 de marchandises facturées. Quelle écriture ?', reponse: 'Ventes de marchandises / Créances clients, 800.00.' },
-          { question: 'Pourquoi une augmentation du stock augmente-t-elle le bénéfice ?', reponse: 'Parce que les marchandises non vendues ne sont pas une charge de l’exercice : on les retire des achats.' },
           { question: 'Dans quel compte passe-t-on les droits de douane payés sur un achat de marchandises ?', reponse: 'Frais d’achats.' },
         ],
         liens: { module: 'marchandises', exercices: ['exercice-cfc1-cave-eaux-vives', 'dossier-cfc1-son-image-servette'] },
       }),
+      enrichir(
+        {
+          id: 'stock',
+          titre: 'Marchandises : stock et marge brute',
+          niveau: 'CFC1',
+          resume: "Variation du stock à la clôture, compte de résultat à deux degrés, CAN, PRAMA, PRAMV et marge brute.",
+          sections: SECTIONS_STOCK.map((titre) => section(marchandises, titre)),
+        },
+        {
+          objectifs: [
+            'Enregistrer la variation du stock à la clôture.',
+            'Lire un compte de résultat à deux degrés.',
+            'Calculer le CAN, le PRAMV et la marge brute.',
+          ],
+          termes: [
+            { terme: 'Inventaire', definition: 'comptage des marchandises restantes, en général au 31 décembre.' },
+            { terme: 'Variation de stock', definition: 'différence entre le stock final et le stock initial.' },
+            { terme: 'CAN', definition: "chiffre d'affaires net : ce que les ventes rapportent vraiment." },
+            { terme: 'PRAMV', definition: "prix de revient d'achat des marchandises vendues." },
+            { terme: 'Marge brute', definition: 'CAN moins PRAMV.' },
+          ],
+          apres: {
+            "Variation du stock en fin d'exercice": [
+              {
+                type: 'exemple',
+                enonce: "Stock au 1er janvier 12'000.00 ; inventaire au 31 décembre 14'500.00.",
+                calcul: ["Variation : 14'500.00 − 12'000.00 = 2'500.00 d'augmentation.", "Une partie des achats de l'exercice n'a pas été vendue : on la retire des charges."],
+                lignes: s('1200', '4280', 2500),
+                effets: { actif: "Stock + 2'500.00", resultat: "Charges − 2'500.00 : le bénéfice augmente" },
+                variante: { enonce: "Si l'inventaire donnait 10'800.00.", texte: ["Diminution de 1'200.00 : on a vendu plus qu'on a acheté, la charge augmente."], lignes: s('4280', '1200', 1200) },
+              },
+            ],
+          },
+          erreurs: [
+            { erreur: "Inverser l'écriture de variation du stock.", correction: 'Stock en hausse : Stock au débit. Stock en baisse : Variation de stocks au débit.' },
+            { erreur: "Croire que le compte Stock est juste pendant l'année.", correction: "Il garde la valeur du dernier inventaire. Il n'est juste qu'après l'écriture de variation de stock, au bouclement." },
+          ],
+          questions: [
+            { question: "Stock au 1er janvier 9'000.00, inventaire au 31 décembre 7'600.00. Quelle écriture ?", reponse: "Diminution de 1'400.00 : Variation de stocks / Stock de marchandises, 1'400.00." },
+            { question: "CAN 80'000.00, PRAMA 52'000.00, le stock a diminué de 3'000.00. Quelle est la marge brute ?", reponse: "PRAMV = 55'000.00. Marge brute = 25'000.00." },
+            { question: 'Pourquoi une augmentation du stock augmente-t-elle le bénéfice ?', reponse: 'Parce que les marchandises non vendues ne sont pas une charge de l’exercice : on les retire des achats.' },
+          ],
+          liens: { module: 'marchandises-cfc2', exercices: ['exercice-cfc1-cave-eaux-vives', 'dossier-cfc1-son-image-servette'] },
+        },
+      ),
     ],
 
     // ─────────────────────────────────────────────────────────────────────────── Échelle des prix
