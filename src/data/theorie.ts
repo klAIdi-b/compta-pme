@@ -1810,7 +1810,7 @@ export const CHAPITRES_VALIDES: Chapitre[] = [
           {
             type: 'p',
             texte:
-              "Les titres achetés comme placement à court terme vont au compte 1060 Titres de placement, au prix payé : " +
+              "Les titres achetés comme placement à court terme vont au compte 1060 Titres de placement : " +
               "cours × nombre de titres, frais d'achat (courtage, timbre, taxe de bourse) compris. Les charges liées aux " +
               'titres vont à 6940 Charges des titres, les produits à 6952 Produits des titres.',
           },

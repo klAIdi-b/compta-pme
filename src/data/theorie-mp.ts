@@ -340,6 +340,42 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
             ],
           },
           {
+            // Règle de l'enseignant du 26.12.2026 : l'intérêt couru payé au vendeur va au débit de 6952.
+            titre: "L'écriture d'achat et l'intérêt couru",
+            blocs: [
+              p("L'acheteur paie au vendeur l'intérêt déjà gagné, puis le récupère avec le coupon, qu'il encaisse en entier. Cet intérêt n'entre donc pas dans la valeur du titre en compte : on le passe au débit de Produits des titres, où il se déduit du coupon."),
+              {
+                type: 'exemple',
+                enonce: "Les obligations suisses du bordereau sont achetées le 1er mars. Le coupon annuel est encaissé le 1er novembre : 10'000.00 × 3 % = 300.00 brut, moins l'impôt anticipé de 35 %.",
+                calcul: [
+                  "Titres de placement : 9'800.00 + 78.40 + 7.35 = 9'885.75.",
+                  'Coupon net : 300.00 × 65 % = 195.00.',
+                  'Impôt anticipé à récupérer : 300.00 × 35 % = 105.00.',
+                ],
+              },
+              {
+                type: 'ecritures',
+                exemples: [
+                  { cas: '01.03 : achat par la banque', lignes: [D('1060', 9885.75), D('6952', 100), C('1020', 9985.75)] },
+                  { cas: '01.11 : coupon annuel', lignes: [D('1020', 195), D('1176', 105), C('6952', 300)] },
+                ],
+              },
+              p("Dans Produits des titres, il reste 300.00 − 100.00 = 200.00 : l'intérêt gagné de l'achat jusqu'au coupon, soit 240 jours."),
+              { type: 'compteT', compte: '6952', debit: [P("Intérêt couru payé à l'achat", 100), P('Intérêt gagné (solde)', 200)], credit: [P('Coupon annuel brut', 300)] },
+              {
+                type: 'exemple',
+                enonce: "Le coupon tombe l'année suivante : les mêmes obligations sont achetées le 1er novembre, 120 jours après le dernier coupon.",
+                calcul: [
+                  "Au 31 décembre, intérêt couru depuis le dernier coupon : 10'000.00 × 3 × 180 ÷ 36 000 = 150.00.",
+                  "Il reste dans Produits des titres : 150.00 − 100.00 = 50.00, soit les 60 jours depuis l'achat.",
+                ],
+                lignes: s('1300', '6952', 150),
+                conclusion: "L'écriture est extournée au 1er janvier.",
+              },
+              { type: 'retenir', texte: "Dans Titres de placement, le cours et les frais. Au débit de Produits des titres, l'intérêt couru payé au vendeur." },
+            ],
+          },
+          {
             titre: "Rendement d'un placement",
             blocs: [
               {
@@ -362,9 +398,10 @@ export function enrichirMp(chapitres: Chapitre[]): Chapitre[] {
           },
         ],
         erreurs: [
-          { erreur: "Passer les frais d'achat en charge.", correction: 'Les titres entrent au prix payé, frais compris.' },
+          { erreur: "Passer les frais d'achat en charge.", correction: 'Les titres entrent au cours, frais compris.' },
           { erreur: 'Ne comptabiliser que le dividende net.', correction: "Le produit est le dividende brut ; les 35 % retenus sont une créance envers l'AFC." },
           { erreur: 'Calculer un bénéfice à chaque vente.', correction: "La vente est créditée au net ; la différence apparaît à la clôture, avec l'inventaire." },
+          { erreur: "Ajouter l'intérêt couru à la valeur des titres.", correction: "Jusqu'à l'inventaire, les titres seraient comptés trop cher et le produit des titres serait trop élevé." },
           { erreur: "Calculer l'intérêt couru sur le prix payé.", correction: 'Il se calcule sur la valeur nominale.' },
         ],
         questions: [
