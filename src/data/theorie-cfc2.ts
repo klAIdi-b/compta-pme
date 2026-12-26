@@ -309,7 +309,7 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
         termes: [
           { terme: 'Régularisation', definition: "écriture de clôture qui rattache une charge ou un produit à l'exercice qu'il concerne." },
           { terme: 'Actif transitoire', definition: "avoir de l'entreprise à la clôture : une charge payée d'avance ou un produit à recevoir." },
-          { terme: 'Passif transitoire', definition: "dette de l'entreprise à la clôture : une charge à payer ou un produit encaissé d'avance." },
+          { terme: 'Passif transitoire', definition: "dette de l'entreprise à la clôture : une charge à payer ou un produit encaissé d'avance, ou des escomptes à accorder." },
           { terme: 'Extourne', definition: "écriture inverse, passée au 1er janvier." },
         ],
         apres: {
@@ -369,10 +369,44 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             { type: 'compteT', compte: '6000', debit: [P('Loyer de décembre, payé en janvier', 2800)], credit: [P('Extourne au 1er janvier', 2800)] },
           ],
         },
+        sections: [
+          {
+            // Texte accepté par l'enseignant le 26.12.2026 (règle du 04.12.2026 : calcul sur les ventes TVA comprise).
+            titre: 'Cas particulier : les escomptes à accorder',
+            blocs: [
+              p("Une facture de fin décembre peut offrir un escompte au client qui paie vite, par exemple 2 % à dix jours. Le client paiera en janvier et déduira alors son escompte. Mais la vente est déjà dans le chiffre d'affaires de l'année qui se termine : sans correction, ce chiffre d'affaires est trop élevé."),
+              p("Au 31 décembre, on estime donc les escomptes qui seront déduits et on les comptabilise tout de suite : Déductions accordées au débit, Passifs transitoires au crédit. Ici, on ne compte pas de mois : on applique le taux d'escompte aux ventes concernées."),
+              p("On classe ce cas avec les produits reçus d'avance, car l'écriture a la même forme. Mais rien n'a été encaissé : l'escompte concerne une vente de cette année."),
+              {
+                type: 'exemple',
+                enonce: "Ventes à crédit de fin décembre : 24'500.00, TVA comprise, payables à dix jours avec 2 % d'escompte. Ces clients paient d'habitude dans le délai.",
+                calcul: ["Escomptes à accorder : 24'500.00 × 2 % = 490.00."],
+                effets: { passif: 'Passifs transitoires + 490.00', resultat: "Chiffre d'affaires − 490.00 : le bénéfice diminue" },
+                variante: {
+                  enonce: "Ventes à crédit de 36'000.00, même escompte ; on estime que la moitié sera payée dans le délai.",
+                  texte: ["36'000.00 ÷ 2 × 2 % = 360.00."],
+                },
+              },
+              {
+                type: 'ecritures',
+                exemples: [
+                  { cas: '31.12 : escomptes à accorder', lignes: s('3209', '2300', 490) },
+                  { cas: '01.01 : extourne', lignes: s('2300', '3209', 490) },
+                  { cas: 'Janvier : les clients paient par la banque', lignes: [D('1020', 24010), D('3209', 490), C('1100', 24500)] },
+                ],
+              },
+              p("Dans la nouvelle année, le compte Déductions accordées reçoit 490.00 au crédit, puis 490.00 au débit : il revient à zéro si l'estimation était exacte."),
+              { type: 'compteT', compte: '3209', debit: [P('Escomptes déduits en janvier', 490)], credit: [P('Extourne au 1er janvier', 490)] },
+              p('En 2ème CFC, ces écritures se passent sans TVA. Avec la TVA, une partie de l’escompte corrige la TVA due au moment du paiement.'),
+              { type: 'retenir', texte: "L'escompte suit la vente. Il diminue le chiffre d'affaires de l'année où la marchandise a été vendue." },
+            ],
+          },
+        ],
         erreurs: [
           { erreur: 'Confondre actif et passif transitoire.', correction: "Payé d'avance : l'entreprise a un avoir, c'est un actif. Pas encore payé : elle doit, c'est un passif." },
           { erreur: "Régulariser le montant entier au lieu de la part concernée.", correction: "Payé ou reçu d'avance : on compte les mois de l'exercice suivant, à partir du 31 décembre. À payer ou à recevoir : on compte les mois de l'exercice, jusqu'au 31 décembre." },
           { erreur: "Oublier l'extourne au 1er janvier.", correction: "Sans extourne, le compte transitoire reste ouvert et le résultat de l'année suivante est faux : une charge ou un produit y manque (montant payé ou reçu d'avance) ou y est compté à tort, alors qu'il l'a déjà été dans l'exercice précédent (montant à payer ou à recevoir)." },
+          { erreur: "Attendre le paiement de janvier pour tenir compte de l'escompte.", correction: "La vente est de décembre : l'escompte se comptabilise au 31 décembre." },
           { erreur: 'Créditer la banque au 31 décembre.', correction: "Aucun argent ne bouge à la clôture : l'écriture oppose un compte transitoire et un compte de charge ou de produit." },
         ],
         questions: [
