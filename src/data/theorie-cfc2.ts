@@ -564,6 +564,48 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
             ],
           },
           {
+            // Texte accepté par l'enseignant le 26.12.2026 (convention du 03.12.2026, corrigés CREME).
+            // Déduction de coordination de 2027 : OFAS, 26'880 francs. À revoir quand elle change.
+            titre: 'LPP, LAA et frais AVS : un décompte plus détaillé',
+            blocs: [
+              p("Jusqu'ici, toutes les cotisations étaient calculées sur le salaire brut, pour simplifier. Voici trois particularités d'un vrai décompte. L'énoncé donne toujours les taux et les montants."),
+              {
+                type: 'liste',
+                items: [
+                  "LPP (caisse de pension) : elle se calcule en règle générale sur le salaire coordonné, c'est-à-dire le salaire brut moins la déduction de coordination. La partie déduite est déjà couverte par l'AVS. En 2027, la déduction est de 26'880 francs par an, soit 2'240.00 par mois.",
+                  "LAA (assurance-accidents) : l'employeur paie la prime des accidents professionnels. Celle des accidents non professionnels est en principe à la charge de l'employé : elle est retenue sur son salaire.",
+                  "Frais d'administration AVS : la caisse AVS les facture en plus des cotisations. L'employeur les paie seul.",
+                ],
+              },
+              p("À Genève s'ajoute une petite cotisation cantonale d'assurance-maternité, payée à parts égales. Nous la laissons de côté."),
+              {
+                type: 'exemple',
+                enonce: "Salaire brut de 6'200.00. AVS/AI/APG/AC 6,4 % ; LPP 5 % du salaire coordonné ; LAA, accidents non professionnels, 1 % ; frais d'administration AVS 0,25 % du salaire brut. Pour l'AVS/AI/APG/AC et la LPP, l'employeur paie autant que l'employé.",
+                calcul: [
+                  "AVS/AI/APG/AC : 6'200.00 × 6,4 % = 396.80.",
+                  "Salaire coordonné : 6'200.00 − 2'240.00 = 3'960.00. LPP : 3'960.00 × 5 % = 198.00.",
+                  "LAA : 6'200.00 × 1 % = 62.00.",
+                  "Salaire net : 6'200.00 − 396.80 − 198.00 − 62.00 = 5'543.20.",
+                  "Frais d'administration AVS : 6'200.00 × 0,25 % = 15.50. Part AVS de l'employeur : 396.80 + 15.50 = 412.30.",
+                ],
+                variante: {
+                  enonce: "Même calcul de la LPP pour un salaire brut de 5'000.00.",
+                  texte: ["(5'000.00 − 2'240.00) × 5 % = 138.00."],
+                },
+              },
+              {
+                type: 'ecritures',
+                exemples: [
+                  { cas: 'Salaire versé par la banque', lignes: [D('5200', 6200), C('2170', 396.8), C('2171', 198), C('5270', 62), C('1020', 5543.2)] },
+                  { cas: "Part de l'employeur", lignes: [D('5270', 610.3), C('2170', 412.3), C('2171', 198)] },
+                  { cas: "Prime LAA du mois, payée à l'assureur", lignes: s('5270', '1020', 120) },
+                ],
+              },
+              p("Pourquoi la retenue LAA va-t-elle au crédit de Charges sociales ? L'entreprise paie la prime entière, 120.00, au débit de ce compte. L'employé en supporte 62.00 : la retenue diminue la charge. Il reste 58.00 à l'entreprise."),
+              { type: 'retenir', texte: 'AVS sur le salaire brut, LPP sur le salaire coordonné. La retenue LAA diminue les charges sociales.' },
+            ],
+          },
+          {
             titre: 'La déclaration annuelle des salaires',
             blocs: [
               p("Pendant l'année, l'employeur verse des acomptes à la caisse de compensation. À la fin de l'année, il déclare les salaires réellement versés : la caisse calcule ce qui est dû et réclame la différence, ou la rembourse."),
@@ -585,12 +627,14 @@ export function enrichirCfc2(chapitres: Chapitre[]): Chapitre[] {
           { erreur: 'Passer en charge le salaire net seulement.', correction: 'Le compte Salaires est débité du brut : les retenues font partie du coût du salaire.' },
           { erreur: "Oublier la part de l'employeur.", correction: "L'employeur paie ses propres cotisations, en Charges sociales, en plus du salaire." },
           { erreur: "Passer l'allocation familiale en Salaires.", correction: "L'entreprise l'avance pour la caisse : elle va au débit de 2172 Dette ALFA." },
+          { erreur: "Calculer la LPP sur le brut quand l'énoncé donne une déduction de coordination.", correction: "On retire d'abord la déduction, puis on applique le taux." },
+          { erreur: "Retenir les frais d'administration AVS à l'employé.", correction: "L'employeur les paie seul." },
           { erreur: 'Passer une avance en charge.', correction: 'Une avance est un prêt à l’employé : Avances de salaire, à l’actif.' },
           { erreur: 'Utiliser des taux appris par cœur.', correction: "Les taux changent : on prend ceux de l'énoncé ou de la fiche de salaire." },
         ],
         questions: [
           { question: "Salaire brut 6'000.00, retenues AVS 384.00 et LPP 300.00. Quel est le net ?", reponse: "6'000.00 − 684.00 = 5'316.00." },
-          { question: 'Pourquoi la dette envers la caisse AVS est-elle le double de la retenue ?', reponse: "Parce qu'elle réunit la retenue de l'employé et la cotisation de l'employeur, du même montant." },
+          { question: "Pourquoi la dette envers la caisse AVS est-elle le double de la retenue, sans frais d'administration ?", reponse: "Parce qu'elle réunit la retenue de l'employé et la cotisation de l'employeur, du même montant." },
           { question: "Masse salariale 84'000.00, taux total AVS/AI/APG 10,6 %. Quelle est la part retenue aux employés ?", reponse: "84'000.00 × 5,3 % = 4'452.00." },
           { question: "Salaires bruts 40'000.00, cotisation d'allocations familiales 2,4 %, allocations versées par l'entreprise 600.00. Que règle l'entreprise à la caisse ?", reponse: "960.00 − 600.00 = 360.00, écriture 2172 / 1020." },
           { question: "Le paiement à la caisse AVS est-il une charge ?", reponse: 'Non : la charge a été comptée avec le salaire. Le paiement éteint la dette.' },

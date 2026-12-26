@@ -49,7 +49,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
   versée avec le salaire au débit de 2172, solde de la caisse réglé dans un sens ou dans l'autre (à Genève, la caisse la
   verse en principe directement à l'employé, art. 11A RAF, J 5 10.01 : l'énoncé dit qui la verse) ; retenue LAA (AANP)
   au crédit de 5270, prime payée 5270/1020 ; frais d'administration AVS dans la part de l'employeur ; LPP sur le
-  salaire coordonné ; frais non soumis compris dans le débit de 5200.
+  salaire coordonné (théorie : déduction de 2027, 2'240.00 par mois) ; frais non soumis compris dans le débit de 5200 ;
+  assurance-maternité genevoise laissée de côté, et dite comme telle (décision du 26.12.2026).
 - Abonnements : 6500 et 6700 admis tous les deux (`EcritureCorrigee.variantes`).
 - Frais bancaires (tenue de compte, virements, cartes) : 6900 au corrigé, 6500 admis en variante (décision du
   04.12.2026) ; les intérêts restent en 6900 seul. Impôt anticipé d'une raison individuelle : 1176 seul, 2850 non
