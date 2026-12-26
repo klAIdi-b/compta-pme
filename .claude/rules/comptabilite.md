@@ -124,7 +124,8 @@ essentielles » de `CLAUDE.md`. Ne rien inventer : en cas de doute, demander.
 - Répartition (`repartition.ts`) : 5 % après compensation des pertes ; plafond 50 % du capital inscrit pour les
   réserves légales issues du capital et du bénéfice (20 % holding) ; tantièmes refusés sous 5 % de dividende
   (art. 677 CO). Le manuel E&S 2022 enseigne encore l'ancienne règle (art. 671, superdividende) : ne pas la reprendre.
-- Titres (ch. 54) : 1060 au prix d'achat frais compris ; vente créditée au net de frais (1020/1060) ; 6940 charges des
+- Titres (ch. 54) : 1060 au prix d'achat frais compris, sans l'intérêt couru d'une obligation, payé au vendeur au débit
+  de 6952 (décision du 26.12.2026) ; vente créditée au net de frais (1020/1060) ; 6940 charges des
   titres ; 6952 produits des titres ; dividendes reçus 1176 ; différence de cours à la clôture d'après l'inventaire ;
   moins-values toujours comptabilisées, plus-values au choix.
 - Tableaux (`tableaux.ts`) : compte de résultat à plusieurs degrés (plan PME ch. 56) ; flux de trésorerie par la
