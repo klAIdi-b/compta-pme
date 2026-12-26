@@ -227,6 +227,7 @@ export const LECONS_CFC: Record<string, PartieLecon[]> = {
           ['Charge à payer', 'Passifs transitoires', 'La charge augmente'],
           ["Produit reçu d'avance", 'Passifs transitoires', 'Le produit diminue'],
         ),
+        conclusion: "Autre cas : les escomptes à accorder. Des clients paieront en janvier des ventes de décembre, en déduisant un escompte : on l'estime au 31 décembre, Déductions accordées / Passifs transitoires.",
       }),
     },
     {
