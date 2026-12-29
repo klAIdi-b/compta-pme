@@ -6,7 +6,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 ## En cours
 
 - Audit du parcours de l'élève (demande de l'enseignant du 29.12.2026, « Corrige tout » et publication pour les élèves le
-  30.12.2026) : seules les opérations justes comptent dans l'avancement ; question sur la règle quand débit et crédit sont
+  30.12.2026, fusionné dans `main` le même jour, PR 70) : seules les opérations justes comptent dans l'avancement ; question sur la règle quand débit et crédit sont
   inversés (`questionInversion`) ; saisie resserrée sur téléphone, modèles sous un bouton, raccourcis clavier masqués ;
   consignes « opérations de l'énoncé » ; nom facultatif en entraînement, demandé à l'export (`identite.svelte.ts`) ;
   libellé facultatif en entraînement ; titres sans répétition ; page Apprendre raccourcie, leçons en parties repliées,
