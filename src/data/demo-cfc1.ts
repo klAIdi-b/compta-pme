@@ -17,8 +17,7 @@ export const demoCfc1: Exercice = {
   fin: '2026-12-31',
   introduction:
     "Sandra Rochat exploite en raison individuelle le magasin de vélos Cycles du Léman, à Carouge. " +
-    "Le bilan d'ouverture au 01.01.2026 est déjà saisi. Passez au journal les écritures des opérations ci-dessous, " +
-    "en indiquant le numéro de l'opération comme numéro de pièce. Il n'y a pas d'autre opération jusqu'au 31.12.2026 : " +
+    "Le bilan d'ouverture au 01.01.2026 est déjà saisi. Passez au journal les écritures des opérations de l'énoncé (le numéro de pièce est celui de l'opération). Il n'y a pas d'autre opération jusqu'au 31.12.2026 : " +
     "bouclez ensuite l'exercice.",
   situation:
     "Vous commencez votre première année d'apprentissage d'employé·e de commerce chez Cycles du Léman, un magasin de vélos situé à Carouge. La boutique vend des vélos de ville, des vélos électriques et des accessoires, et répare les vélos de ses clients dans un petit atelier à l'arrière du magasin.\n\n" +

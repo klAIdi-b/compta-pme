@@ -21,7 +21,7 @@ const parametresBase = {
 };
 
 const CONSIGNE_JOURNAL =
-  "Passez ensuite au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de pièce.";
+  "Passez ensuite au journal les écritures des opérations de l'énoncé (le numéro de pièce est celui de l'opération).";
 const CONSIGNE_FIN =
   "Les opérations ne touchent que des comptes du bilan : contrôlez la balance, puis établissez le bilan final dans " +
   "l'écran Bilan (aucune autre opération jusqu'au 31.12.2026).";
@@ -229,8 +229,8 @@ export const comptesCordonnerieBaud: Exercice = {
 // ───────────────────────── Charges et produits (chapitres 10 à 23) ─────────────────────────
 
 const CONSIGNE_BOUCLEMENT =
-  `Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de ` +
-  "pièce. Bouclez ensuite l'exercice au 31.12.2026 (aucune autre opération jusqu'à cette date).";
+  `Passez au journal les écritures des opérations de l'énoncé ` +
+  "(le numéro de pièce est celui de l'opération). Bouclez ensuite l'exercice au 31.12.2026 (aucune autre opération jusqu'à cette date).";
 
 /** Épicerie : comptes à débiter et à créditer, marchandises, charges, privé, véhicule (fiche 21). */
 export const journalEpicerieFerreira: Exercice = {
@@ -413,8 +413,8 @@ export const journalMorelConseils: Exercice = {
 // ───────────────────────── Journal (chapitre 25) ─────────────────────────
 
 const CONSIGNE_JOURNAL_SEUL =
-  "Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de " +
-  "pièce. Le bouclement n'est pas demandé.";
+  "Passez au journal les écritures des opérations de l'énoncé " +
+  "(le numéro de pièce est celui de l'opération). Le bouclement n'est pas demandé.";
 
 /** Journal seul : vente d'un immeuble, encaissements de trois façons, apport, vente d'un véhicule (fiche 25d). */
 export const journalJardinsPasche: Exercice = {
@@ -549,8 +549,8 @@ export const cycleFiduciaireRamseyer: Exercice = {
   debut: '2026-01-01',
   fin: '2026-12-31',
   introduction:
-    "Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de " +
-    "pièce. Bouclez ensuite l'exercice au 31.12.2026, puis contrôlez le compte de résultat et le bilan final. La TVA " +
+    "Passez au journal les écritures des opérations de l'énoncé " +
+    "(le numéro de pièce est celui de l'opération). Bouclez ensuite l'exercice au 31.12.2026, puis contrôlez le compte de résultat et le bilan final. La TVA " +
     "et les intérêts de l'emprunt sont laissés de côté.",
   situation:
     "Claire Ramseyer dirige la Fiduciaire Ramseyer, un petit bureau de la Servette qui tient la comptabilité d'artisans " +
@@ -743,8 +743,8 @@ export const plusLoinArchitectureDumont: Exercice = {
   debut: '2026-01-01',
   fin: '2026-12-31',
   introduction:
-    "Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de " +
-    "pièce : cinq d'entre elles touchent plus de deux comptes. Bouclez ensuite l'exercice au 31.12.2026. La TVA, les " +
+    "Passez au journal les écritures des opérations de l'énoncé " +
+    "(le numéro de pièce est celui de l'opération). Cinq opérations touchent plus de deux comptes. Bouclez ensuite l'exercice au 31.12.2026. La TVA, les " +
     "intérêts de l'hypothèque et le stock de matériaux sont laissés de côté.",
   situation:
     "Sarah Dumont dirige Architecture Dumont, à Plan-les-Ouates. Elle dessine des maisons familiales et des " +

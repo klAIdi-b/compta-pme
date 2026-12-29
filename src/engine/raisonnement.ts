@@ -70,3 +70,23 @@ export function raisonnementEcriture(plan: readonly Compte[], lignes: readonly L
     ...credits.map((c) => etapeRaisonnement(c.intitule, c.type, 'credit')),
   ];
 }
+
+/**
+ * Écriture inversée (audit du 30.12.2026) : une question sur la règle, pour que l'élève comprenne son erreur au lieu de
+ * permuter les comptes. Porte sur un compte qu'il a choisi lui-même (les comptes sont justes, seuls les côtés sont faux),
+ * de préférence une charge ou un produit. Null si aucun compte ne suit la règle générale.
+ */
+export function questionInversion(plan: readonly Compte[], lignes: readonly LigneEcriture[]): { question: string; reponse: string } | null {
+  const comptes = lignes
+    .flatMap((l) => [l.debit, l.credit])
+    .filter((n): n is string => !!n && !compteHorsRaisonnement(n))
+    .map((n) => plan.find((c) => c.numero === n))
+    .filter((c): c is Compte => !!c && c.type !== 'bouclement');
+  const c = comptes.find((x) => x.type === 'charge' || x.type === 'produit') ?? comptes[0];
+  if (!c) return null;
+  const auDebit = sensVariation(c.type, 'debit') === 'augmente';
+  return {
+    question: `« ${c.intitule} » est un ${NOM_TYPE[c.type]}. De quel côté augmente-t-il ? Dans cette opération, augmente-t-il ou diminue-t-il ?`,
+    reponse: auDebit ? 'Il augmente au débit et diminue au crédit.' : 'Il augmente au crédit et diminue au débit.',
+  };
+}

@@ -18,7 +18,8 @@
   import { MODULES, parcoursModule } from '../../data/apprendre';
   import { estDossier, exercicesDemo } from '../../data/demos';
   import { anneeDe, etapeFacturation, groupesDe, TITRES_ETAPES, type Groupe } from '../liste-exercices';
-  import { estModuleFacturation, etiquetteNiveau, LIBELLES_MODE, parcoursDe, type Exercice, type Parcours } from '../../engine/exercice';
+  import { couperTitre } from '../titre';
+  import { estModuleFacturation, LIBELLES_MODE, LIBELLES_PARCOURS, parcoursDe, type Exercice, type Parcours } from '../../engine/exercice';
   import { EXT_COPIE, EXT_EXERCICE, ErreurFichier, importerCopie, importerExercice, statutExport, type Copie } from '../../io/fichiers';
   import { dossierDeCopie } from '../../engine/reprise';
   import { dossierDeLEnonce } from '../../engine/cloture';
@@ -268,16 +269,11 @@
     etat.ouvrirRubrique('exercices');
   }
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
-  /** « Entreprise — sujet » : l'entreprise en gras, le sujet dessous. */
-  function couper(titre: string): [string, string] {
-    const [nomEntreprise, ...reste] = titre.split(' — ');
-    const sujet = reste.join(', ');
-    return [nomEntreprise!, sujet.charAt(0).toUpperCase() + sujet.slice(1)];
-  }
+  const couper = couperTitre;
   const contenuDe = (ex: Exercice): string => {
     if (ex.parametres.tri?.length) return `${ex.parametres.tri.length} ${ex.parametres.genreTri === 'factures' ? 'factures à contrôler' : 'pièces à trier'}`;
     if (estModuleFacturation(ex)) return TITRES_ETAPES[etapeFacturation(ex)] ?? 'Facturation';
-    return ex.operations.length ? pluriel(ex.operations.length, estDossier(ex) ? 'pièce' : 'opération') : 'Sans journal';
+    return ex.operations.length ? pluriel(ex.operations.length, estDossier(ex) ? 'pièce' : 'opération') : 'Fiche à compléter';
   };
 
   function etatExercice(ex: Exercice): { texte: string; classe: string } {
@@ -327,7 +323,7 @@
   }
 
   /** Élève dont le travail est enregistré dans ce navigateur. */
-  const eleveConnu = $derived(enCours?.eleve ?? etat.dossiersEleve[0]?.eleve ?? null);
+  const eleveConnu = $derived([enCours, ...etat.dossiersEleve].find((s) => s?.eleve.prenom.trim())?.eleve ?? null);
 
   // ---- Élève et démarrage ----
   let prenom = $state(depart?.eleve.prenom ?? '');
@@ -386,12 +382,20 @@
     document.querySelector(champ ? '#erreurs-identite' : '.confirmation')?.scrollIntoView({ block: 'nearest' });
   }
 
+  /** Entraînement : le nom est facultatif au départ, il sera demandé à l'export (30.12.2026). En évaluation, il reste requis. */
+  const nomFacultatif = $derived(exDepart?.mode === 'entrainement');
+  /** Écran tactile : pas de clavier ouvert d'office pour un nom facultatif, le focus va sur « Commencer ». */
+  const tactile = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
   function commencer(e: SubmitEvent) {
     e.preventDefault();
     const err: string[] = [];
-    if (!prenom.trim()) err.push('Indiquez votre prénom.');
-    if (!nom.trim()) err.push('Indiquez votre nom.');
-    if (!classe.trim()) err.push('Indiquez votre classe (par exemple 1CFC3).');
+    const sansNom = nomFacultatif && !prenom.trim() && !nom.trim() && !classe.trim();
+    if (!sansNom) {
+      if (!prenom.trim()) err.push('Indiquez votre prénom.');
+      if (!nom.trim()) err.push('Indiquez votre nom.');
+      if (!classe.trim()) err.push('Indiquez votre classe (par exemple 1CFC3).');
+    }
     const ex = exDepart;
     if (!ex) return;
     erreurs = err;
@@ -410,7 +414,9 @@
     if (autreEleve) etat.quitter();
     confirmer = false;
     oublierLien();
-    etat.commencer({ prenom: prenom.trim(), nom: nom.trim(), classe: classe.trim() }, ex);
+    const eleve = { prenom: prenom.trim(), nom: nom.trim(), classe: classe.trim() };
+    if (!sansNom) etat.nommer(eleve);
+    etat.commencer(eleve, ex);
   }
 
   // ---- Énoncé papier (phase V2) ----
@@ -565,7 +571,7 @@
               <div class="reprise-avancement"><BarreAvancement a={av} {correction} largeur={220} /> <span class="petit"><span class="num">{av.saisies} / {av.total}</span> pièces saisies</span></div>
             {/if}
             <p class="discret petit">
-              {etiquetteNiveau(s.exercice)} · {LIBELLES_MODE[s.exercice.mode]}
+              {LIBELLES_PARCOURS[parcoursDe(s.exercice)]} · {LIBELLES_MODE[s.exercice.mode]}
               {#if exporte === 'a-jour' && s.dernierExport}· Copie exportée le {dateHeure(s.dernierExport.le)}
               {:else if exporte === 'modifie'}· <span class="a-exporter">Modifiée depuis le dernier export</span>
               {:else if exporte === 'jamais'}· <span class="a-exporter">Copie jamais exportée</span>{/if}
@@ -628,7 +634,7 @@
             {@const st = etatExercice(s.exercice)}
             {@const o = origineDe(s.exercice)}
             <div class="ligne-dossier">
-              <span class="nom"><strong>{s.dossier.raisonSociale}</strong><span class="discret petit">{s.exercice.titre} · {etiquetteNiveau(s.exercice)}</span>{#if s.archives.length}<span class="petit">{s.archives.map((a) => `${a.fin.slice(0, 4)} clôturé`).join(' · ')} · <b>{s.dossier.fin.slice(0, 4)} en cours</b></span>{/if}</span>
+              <span class="nom"><strong>{s.dossier.raisonSociale}</strong><span class="discret petit">{s.exercice.titre} · {LIBELLES_PARCOURS[parcoursDe(s.exercice)]}</span>{#if s.archives.length}<span class="petit">{s.archives.map((a) => `${a.fin.slice(0, 4)} clôturé`).join(' · ')} · <b>{s.dossier.fin.slice(0, 4)} en cours</b></span>{/if}</span>
               <span class="origine"><span class={`type ${o.classe}`}>{o.texte}</span>{#if s.exercice.mode !== 'entrainement'}<span class="type exo">{LIBELLES_MODE[s.exercice.mode]}</span>{/if}</span>
               <span class="av petit">
                 {#if st.classe === 'fini'}<span class="etat fini">Terminé</span>{:else if a}<span>{a.saisies} / {a.total} {a.total > 1 ? 'opérations' : 'opération'}</span><BarreAvancement {a} correction={avecCorrection(s)} largeur={140} />{:else}<span>{s.dossier.ecritures.length} {s.dossier.ecritures.length > 1 ? 'écritures' : 'écriture'}</span>{/if}
@@ -819,7 +825,7 @@
   <section class="carte lien" aria-labelledby="titre-lien">
     <h2 id="titre-lien">{titre}</h2>
     <div class="corps-carte">
-      <div><strong>{ex.titre}</strong><br /><span class="discret petit">{etiquetteNiveau(ex)} · {LIBELLES_MODE[ex.mode]} · {contenuDe(ex)}</span></div>
+      <div><strong>{ex.titre}</strong><br /><span class="discret petit">{LIBELLES_PARCOURS[parcoursDe(ex)]} · {LIBELLES_MODE[ex.mode]} · {contenuDe(ex)}</span></div>
       <button class="btn btn-principal" onclick={() => ouvrirDepart(ex)}>Ouvrir l'exercice <span class="fleche" aria-hidden="true">→</span></button>
     </div>
   </section>
@@ -832,14 +838,14 @@
     <form class="fenetre-depart" onsubmit={commencer} novalidate>
       <div class="resume">
         {#if sujet}<p>{sujet}</p>{/if}
-        <p class="discret petit">{etiquetteNiveau(ex)} · {LIBELLES_MODE[ex.mode]} · {contenuDe(ex)}</p>
+        <p class="discret petit">{LIBELLES_PARCOURS[parcoursDe(ex)]} · {LIBELLES_MODE[ex.mode]} · {contenuDe(ex)}</p>
         {#if ex.sujets?.length}<p class="discret petit">{ex.sujets.join(' · ')}</p>{/if}
       </div>
       {#if modifierIdentite}
         <div class="grille">
           <div>
             <label class="bloc" for="prenom">Prénom</label>
-            <input id="prenom" class="champ" bind:value={prenom} data-premier autocomplete="given-name" aria-invalid={erreurs.length > 0 && !prenom.trim()} aria-describedby={erreurs.length ? 'erreurs-identite' : undefined} />
+            <input id="prenom" class="champ" bind:value={prenom} data-premier={nomFacultatif && tactile ? undefined : true} autocomplete="given-name" aria-invalid={erreurs.length > 0 && !prenom.trim()} aria-describedby={erreurs.length ? 'erreurs-identite' : undefined} />
           </div>
           <div>
             <label class="bloc" for="nom">Nom</label>
@@ -850,7 +856,7 @@
             <input id="classe" class="champ" bind:value={classe} placeholder="par ex. 1CFC3" aria-invalid={erreurs.length > 0 && !classe.trim()} aria-describedby={erreurs.length ? 'erreurs-identite' : undefined} />
           </div>
         </div>
-        <p class="discret petit">Pour votre copie. Demandé une seule fois, reste dans ce navigateur.</p>
+        <p class="discret petit">{nomFacultatif ? "Facultatif pour s'entraîner, demandé seulement à l'export de la copie. Reste dans ce navigateur." : 'Pour votre copie. Demandé une seule fois, reste dans ce navigateur.'}</p>
       {:else}
         <p>Votre copie sera au nom de <b>{prenom} {nom}</b>, {classe}. <button type="button" class="btn-lien" onclick={changerIdentite}>Modifier</button></p>
       {/if}

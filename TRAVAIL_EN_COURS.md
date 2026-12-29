@@ -5,10 +5,17 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Audit du parcours de l'élève (demande de l'enseignant du 29.12.2026, « Corrige tout » et publication pour les élèves le
+  30.12.2026) : seules les opérations justes comptent dans l'avancement ; question sur la règle quand débit et crédit sont
+  inversés (`questionInversion`) ; saisie resserrée sur téléphone, modèles sous un bouton, raccourcis clavier masqués ;
+  consignes « opérations de l'énoncé » ; nom facultatif en entraînement, demandé à l'export (`identite.svelte.ts`) ;
+  libellé facultatif en entraînement ; titres sans répétition ; page Apprendre raccourcie, leçons en parties repliées,
+  module compté dans son année. Tests d'écran adaptés à ces décisions : `ecran-exercice` (libellé) et `nouveautes` (règle
+  des 8 points lue au début de la série). À observer en classe : le nom facultatif sur un ordinateur partagé.
 - Nouveau nom « Débit ou Crédit ? », sous-titre « les deux, mon capital » (demande de l'enseignant du 29.12.2026) : logo,
   favicon, PDF, Word, guide et messages ; tests d'écran `eleve` et `enseignant` adaptés au nouveau nom. Fusionné dans
-  `main` le 30.12.2026 sur accord de l'enseignant. Relevé au passage : le test de contraste de la page Exercices
-  (`accessibilite.spec.ts:19`) échoue par moments, déjà avant ce changement.
+  `main` le 30.12.2026 sur accord de l'enseignant. Le test de contraste de la page Exercices
+  (`accessibilite.spec.ts:19`) échouait par moments : fondu du menu mesuré en plein changement, supprimé le 30.12.2026.
 - Théorie, clarté (`RELECTURE_THEORIE.md`, accord de l'enseignant du 25.12.2026) : points 1 à 10 appliqués, chapitre
   Marchandises séparé en `marchandises` et `stock`, tests adaptés avec son accord (`tests/theorie.test.ts`,
   `e2e/nouveautes.spec.ts`). Fusionné dans `main` le 25.12.2026 sur accord de l'enseignant (PR 61). Points 11 à 34 fusionnés dans `main` le 25.12.2026 sur son accord (PR 62). EBIT nommé « résultat d'exploitation » partout (choix de l'enseignant du 25.12.2026), fusionné dans `main` le même jour (PR 63). Partie C : section sur les allocations familiales ajoutée au chapitre Salaires le 25.12.2026 (texte accepté), fusionnée dans `main` le même jour (PR 64) ; section sur la LPP, la LAA et les frais AVS ajoutée le 26.12.2026 (texte accepté ; déduction de coordination de 2027, à revoir quand elle change), fusionnée dans `main` le même jour (PR 65) ; section sur les escomptes à accorder ajoutée au chapitre Transitoires le 26.12.2026 (texte accepté), fusionnée dans `main` le même jour (PR 66). Deux phrases sur ce cas ajoutées à la leçon `transitoires-ecritures` (acceptées le 26.12.2026), fusionnées dans `main` le même jour (PR 67). Section « L'écriture d'achat et l'intérêt couru » ajoutée au chapitre Titres (maturité) le 26.12.2026 (texte accepté, règle de l'enseignant : débit de 6952), sur `/apercu/`, pas dans `main`. EN ATTENTE : fusion dans `main` ; règle à confirmer pour l'intérêt couru reçu à la vente d'une obligation ; reste de la partie C de `AUDIT_THEORIE.md`.

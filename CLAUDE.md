@@ -120,6 +120,8 @@ Principes, à lire avant de concevoir une fonction : `docs/PRODUCT.md` (pour qui
   compte intermédiaire est faux. Une écriture et son extourne s'annulent. Variantes admises par `variantes`.
 - Bouclement noté (option `corrigerBouclement`) d'après les comptes de l'élève avant bouclement : pas de double
   pénalité. Une pièce hors énoncé qui n'est pas un bouclement est signalée, pas corrigée.
+- Entraînement : libellé facultatif (vide, il devient « Opération 1 »), obligatoire en évaluation ; seules les opérations
+  justes comptent dans l'avancement ; écriture inversée : question sur la règle avant la solution.
 - Entraînement : indice dès la première erreur, « Voir la solution » dès cette erreur, raisonnement sous la
   solution, statut « Juste avec la solution » ; l'élève peut toujours modifier une écriture validée.
 - Évaluation (notée et formative) : sorties de la page notées dans la copie (heure, durée, 2 s au moins ; plein écran
@@ -165,7 +167,7 @@ Principes, à lire avant de concevoir une fonction : `docs/PRODUCT.md` (pour qui
   (Apprendre, Théorie), Évaluation ; à droite, Mes dossiers et Espace enseignant. Une seule liste d'exercices par
   année ; « Comme en entreprise » (à partir des pièces avec contrôle final, `entreprise: true`,
   `src/data/exercices-entreprise.ts`) et « Facturation » en sont des blocs. Un clic sur un exercice ouvre la fenêtre de
-  départ (prénom, nom, classe demandés une seule fois).
+  départ (prénom, nom, classe demandés une seule fois ; facultatifs en entraînement, demandés alors à l'export).
   Écran d'exercice allégé le 24.12.2026 (menu en étapes et « Plus », écriture fausse gardée dans la grille, fin marquée).
   Espace enseignant à trois rubriques et « Plus », éditeur aux réglages repliés, série en haut de la leçon (24.12.2026).
   Guide d'utilisation : `src/data/guide.ts`, page autonome `public/guide.html`.

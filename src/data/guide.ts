@@ -53,7 +53,7 @@ export const GUIDE: PartieGuide[] = [
                 "avec le solde du compte, comptabilisez ce qui manque sous le numéro du contrôle, puis bouclez. En 2ème CFC, " +
                 "« les travaux de clôture » partent de documents (inventaire du stock, acte de défaut de biens, liste des clients, " +
                 "assurance, facture de janvier, tableau des amortissements). Ces exercices n'apparaissent que dans ce bloc ; l'enseignant les distribue et les imprime comme les autres.",
-              'Une fenêtre s’ouvre : indiquez votre prénom, votre nom et votre classe (demandés une seule fois), puis cliquez sur « Commencer ». ' +
+              'Une fenêtre s’ouvre : cliquez sur « Commencer ». Pour vous entraîner, le nom est facultatif : il est demandé une seule fois, au plus tard quand vous exportez votre copie. En évaluation, indiquez votre prénom, votre nom et votre classe. ' +
                 '« Votre mission » présente l’entreprise et ce qui vous est demandé.',
               'Cliquez sur « Commencer la saisie » pour ouvrir le journal. Si l’exercice commence par la fiche « Bilan d’ouverture », le bouton ouvre d’abord cette fiche, qui mène ensuite au journal.',
             ],
@@ -198,16 +198,17 @@ export const GUIDE: PartieGuide[] = [
             items: [
               "Cliquez sur la tuile d'une opération (ou sur son texte dans « Énoncé complet ») : la date et le numéro de pièce se remplissent. Le numéro de pièce est " +
                 "toujours le numéro de l'opération.",
-              'Écrivez un libellé court (par exemple « Achat de marchandises à crédit »).',
+              'Écrivez un libellé court (par exemple « Achat de marchandises à crédit »). En entraînement, il est facultatif : laissé vide, il devient « Opération 1 ». En évaluation, il est obligatoire.',
               'Choisissez le compte au débit, puis le compte au crédit, puis tapez le montant.',
-              "Appuyez sur Entrée : si l'écriture est équilibrée, elle est validée. Si « Valider l'écriture » reste gris, la raison est écrite à côté (par exemple un libellé manquant).",
+              "Appuyez sur Entrée : si l'écriture est équilibrée, elle est validée. Si « Valider l'écriture » reste gris, la raison est écrite à côté (par exemple un montant manquant).",
             ],
           },
           {
             type: 'p',
             texte:
               'En entraînement, une écriture à revoir reste dans la grille : corrigez-la, puis cliquez sur « Enregistrer la modification ». ' +
-              '« Passer à la suivante » la laisse pour plus tard ; sa tuile reste marquée « à revoir ».',
+              '« Passer à la suivante » la laisse pour plus tard ; sa tuile reste marquée « à revoir ». Seules les écritures justes ' +
+              'comptent dans l’avancement (« 3 / 15 pièces »).',
           },
           {
             type: 'p',
@@ -234,7 +235,7 @@ export const GUIDE: PartieGuide[] = [
                 'montre quand elle a été créée, modifiée (et ce qui a changé), extournée ou supprimée. L’historique voyage ' +
                 'avec votre copie ; il ne compte pas dans la note.',
               'Modèles : « Enregistrer comme modèle » garde une écriture qui revient (avec ou sans son montant) ; « Insérer ' +
-                'un modèle » (ou Ctrl + M) la remet dans la grille. Ce sont vos modèles : le logiciel n’en propose aucun.',
+                'un modèle » (ou Ctrl + M) la remet dans la grille ; sur téléphone, touchez d’abord « Modèles ». Ce sont vos modèles : le logiciel n’en propose aucun.',
               'Ctrl + K (Cmd + K sur Mac), la loupe en haut de l’écran, ou « Rechercher » dans le menu sur téléphone : allez à une rubrique, au grand livre d’un compte, ' +
                 'à une pièce, ou exportez votre copie, en tapant quelques lettres.',
             ],

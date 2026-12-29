@@ -3,11 +3,14 @@ import { empreinteTravail, EXT_COPIE, exporterCopie, nomFichier } from '../io/fi
 import { dossierDeLEnonce } from '../engine/cloture';
 import { suiviSorties } from '../engine/sorties';
 import { etat } from './etat.svelte';
+import { identite } from './identite.svelte';
 import { telecharger } from './fichiers-navigateur';
 import { marquerExport, sortiesSuivies } from './sorties';
 
-export function exporterMaCopie() {
+export async function exporterMaCopie() {
   const s = etat.session!;
+  // Entraînement commencé sans nom (30.12.2026) : il est demandé ici, une seule fois.
+  if (!(await identite.assurer())) return;
   // Phase V5 : la copie rend toujours l'exercice de l'énoncé, même après l'ouverture de l'année suivante.
   const { dossier, suivants } = dossierDeLEnonce(s.exercice, s.dossier, s.archives);
   const texte = exporterCopie({

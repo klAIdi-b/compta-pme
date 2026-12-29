@@ -86,7 +86,9 @@ test('apprendre : une notion réussie une seule fois reste « à confirmer »', 
   await page.getByRole('button', { name: /Apprendre une notion/ }).click();
   await expect(page.locator('.module', { hasText: 'Le bilan : actif ou passif' }).locator('.etat')).toContainText('Réussie une fois · à confirmer le');
   await expect(page.locator('.module', { hasText: 'Débit et crédit : opérations du bilan' }).locator('.etat')).toContainText('Confirmée · prochaine révision le');
-  await expect(page.locator('.intro')).toContainText('au moins la moitié des points dans chaque type de question');
+  // La règle de réussite se lit au début de la série, plus dans l'introduction de la page (30.12.2026).
+  await page.getByRole('button', { name: 'Le bilan : actif ou passif', exact: true }).click();
+  await expect(page.locator('.deja')).toContainText('au moins la moitié des points dans chaque type de question');
 });
 
 test('formulaire officiel de décompte TVA dans l’écran TVA', async ({ page }) => {

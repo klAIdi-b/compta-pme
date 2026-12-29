@@ -19,7 +19,7 @@ const parametresBase = {
 };
 
 const CONSIGNE =
-  "Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de pièce.";
+  "Passez au journal les écritures des opérations de l'énoncé (le numéro de pièce est celui de l'opération).";
 
 // ───────────────────────── Bilan, comptes de bilan, écritures composées ─────────────────────────
 export const manuelGolay: Exercice = {
@@ -1056,7 +1056,7 @@ export const manuelDucret: Exercice = {
     "Julien Ducret torréfie du café à Plan-les-Ouates et le vend aux restaurants et aux hôtels de la région, " +
     "Torréfaction Ducret. Il est propriétaire de l'atelier, financé en partie par une dette hypothécaire, et livre ses " +
     "clients avec une camionnette.\n\n" +
-    "Il vous confie la comptabilité de l'année : passez les écritures des opérations ci-dessous.",
+    "Il vous confie la comptabilité de l'année : passez les écritures des opérations de l'énoncé.",
   operations: [
     { numero: '1', date: '2026-01-20', texte: "Facture d'un fournisseur brésilien (en francs) pour 8 tonnes de café vert, 64'000.00, et pour le transport jusqu'à l'atelier, 4'200.00 : total 68'200.00, payable à 30 jours." },
     { numero: '2', date: '2026-02-10', texte: "Avis de débit de la banque : remboursement d'une partie de la dette hypothécaire, 6'000.00, et intérêts échus, 720.00 ; total 6'720.00." },
