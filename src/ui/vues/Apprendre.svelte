@@ -95,6 +95,9 @@
   const modulesDe = (cle: Parcours) => MODULES.filter((x) => parcoursModule(x) === cle);
   const ORDRE = GROUPES.flatMap((g) => modulesDe(g.cle));
   const indexModule = $derived(module ? ORDRE.indexOf(module) : -1);
+  /** Rang dans l'année de l'élève, pas parmi les modules de toutes les années (30.12.2026). */
+  const modulesAnnee = $derived(module ? ORDRE.filter((x) => parcoursModule(x) === parcoursModule(module!)) : []);
+  const rangAnnee = $derived(module ? modulesAnnee.indexOf(module) + 1 : 0);
   const suivant = $derived(indexModule >= 0 && indexModule < ORDRE.length - 1 ? ORDRE[indexModule + 1]! : null);
   const precedent = $derived(indexModule > 0 ? ORDRE[indexModule - 1]! : null);
   const lecon = $derived(module ? LECONS[module.id] : undefined);
@@ -389,10 +392,8 @@
     {#if !module}
       <div class="titre"><h1>Apprendre pas à pas</h1><span class="sous">CFC et maturité professionnelle</span></div>
       <p class="intro">
-        Une notion à la fois, dans l'ordre du cours : vous lisez l'essentiel, vous suivez un exemple, puis vous vous
-        entraînez sur une série de {NB} questions courtes. Avec {seuilMaitrise(NB)} points sur {NB}, et au moins la
-        moitié des points dans chaque type de question, la notion est réussie une fois ; la « Révision du jour » vous la
-        redemande ensuite pour la confirmer. Chaque série est nouvelle : vous pouvez recommencer autant de fois que nécessaire.
+        Choisissez une notion, lisez l'essentiel, puis répondez à {NB} questions courtes. Une notion réussie revient
+        quelques jours plus tard dans la « Révision du jour », pour vérifier que vous l'avez retenue.
       </p>
       {#if dus.length}
         <section class="carte revision-jour">
@@ -443,14 +444,14 @@
         « Exercices ».
       </p>
     {:else if etape === 'decouvrir'}
-      <nav class="fil"><button class="btn-lien" onclick={() => ouvrir(null)}>Tous les modules</button><span class="discret">Module {indexModule + 1} sur {MODULES.length}</span></nav>
+      <nav class="fil"><button class="btn-lien" onclick={() => ouvrir(null)}>Tous les modules</button><span class="discret">{LIBELLES_PARCOURS[parcoursModule(module)]} · module {rangAnnee} sur {modulesAnnee.length}</span></nav>
       <div class="titre"><h1>{module.titre}</h1></div>
       <p class="objectif">{module.objectif}</p>
       {#if module.plan?.length}<p class="discret petit plan-etudes">Plan d'études : {module.plan.join(' · ')}</p>{/if}
       <!-- Série accessible dès le haut de la page (maquette enseignant-editeur-lecon.html, validée le 24.12.2026). -->
       <section class="carte manipulable deja" aria-labelledby="titre-deja">
         <h2 id="titre-deja">Vous connaissez déjà cette notion ?</h2>
-        <p class="discret">Répondez tout de suite à {NB} questions. Il faut {seuilMaitrise(NB)} points sur {NB} pour la réussir, et au moins la moitié des points dans chaque type de question.</p>
+        <p class="discret">Répondez tout de suite à {NB} questions. Il faut {seuilMaitrise(NB)} points sur {NB} pour la réussir, et au moins la moitié des points dans chaque type de question. Chaque série est nouvelle : recommencez autant de fois que nécessaire.</p>
         <div class="actions-bas">
           <button class="btn btn-principal" onclick={() => commencerSerie()}>Commencer la série<span class="fleche" aria-hidden="true">→</span></button>
           {#if guidePossible}<button class="btn" onclick={commencerGuide}>S'entraîner avec aide (3 questions)</button>{/if}
@@ -461,18 +462,10 @@
         <section class="carte lecon">
           <h2>Sinon, lisez la leçon</h2>
           <div class="corps-carte">
-            {#if lecon.length > 3}
-              <nav class="sommaire-lecon" aria-label="Plan de la leçon">
-                <ol>
-                  {#each lecon as partie, i (partie.titre)}
-                    <li><a href={`#partie-${i + 1}`} onclick={(e) => { e.preventDefault(); document.getElementById(`partie-${i + 1}`)?.scrollIntoView({ block: 'start' }); }}>{partie.titre.replace(/^\d+\.\s*/, '')}</a></li>
-                  {/each}
-                </ol>
-              </nav>
-            {/if}
+            <!-- Parties repliées (audit du 30.12.2026) : le plan se lit d'un coup d'œil, la première est ouverte. -->
             {#each lecon as partie, i (partie.titre)}
-              <article class="partie" id={`partie-${i + 1}`}>
-                <h3>{partie.titre}</h3>
+              <details class="partie" id={`partie-${i + 1}`} open={i === 0 || lecon.length <= 3}>
+                <summary><h3>{partie.titre}</h3></summary>
                 {#each partie.texte as t}<p>{t}</p>{/each}
                 {#if partie.definitions?.length}
                   <dl class="definitions">
@@ -521,7 +514,7 @@
                     {/each}
                   </div>
                 {/if}
-              </article>
+              </details>
             {/each}
           </div>
         </section>
@@ -968,8 +961,15 @@
   .p-choix li { margin-bottom: 8px; }
   .p-reponse { font-size: clamp(18px, 2vw, 26px); line-height: 1.5; }
   .lecon .corps-carte { padding: 8px 24px 22px; }
-  .partie { padding: 18px 0; border-bottom: 1px solid var(--c-bordure-3); max-width: 76ch; }
+  .partie { padding: 6px 0; border-bottom: 1px solid var(--c-bordure-3); max-width: 76ch; }
   .partie:last-child { border-bottom: 0; padding-bottom: 0; }
+  /* Partie repliable : chevron dessiné, visible aussi au toucher où le triangle du navigateur disparaît. */
+  .partie > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+  .partie > summary::-webkit-details-marker { display: none; }
+  .partie > summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.15s; }
+  .partie[open] > summary::after { transform: rotate(-135deg); }
+  .partie > summary h3 { margin: 0; }
+  .partie[open] > summary { margin-bottom: 6px; }
   .partie h3 { margin: 0 0 8px; font-size: var(--t-17); letter-spacing: -0.01em; }
   .partie p { margin: 0 0 10px; font-size: var(--t-17); line-height: 1.65; }
   .exemple-lecon { margin: 12px 0; padding: 14px 16px; background: var(--c-bleu-doux); border-radius: var(--r-3); }
@@ -978,9 +978,6 @@
   .exemple-lecon table { background: var(--c-fond); border-radius: var(--r-3); overflow: hidden; }
   .etiquette-ex { font-size: var(--t-12) !important; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--c-structure); margin-bottom: 4px !important; }
   .defile-lecon { overflow-x: auto; border-radius: var(--r-3); }
-  .sommaire-lecon { margin: 12px 0 4px; padding: 12px 16px; background: var(--c-fond-tete); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); max-width: 76ch; }
-  .sommaire-lecon ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; line-height: 1.7; }
-  .sommaire-lecon a { display: block; min-height: 24px; padding-block: 2px; line-height: 1.5; color: var(--c-structure); text-underline-offset: 3px; } /* cible de 24 px au moins */
   .partie { scroll-margin-top: 12px; }
   .definitions { margin: 12px 0; padding: 12px 16px; border-left: 4px solid var(--c-structure); background: var(--c-fond-tete); border-radius: var(--r-2); display: grid; gap: 6px; }
   .definitions div { display: block; }
@@ -996,7 +993,6 @@
   .controle details { border: 1px solid var(--c-bordure-2); border-radius: var(--r-2); padding: 8px 12px; margin-top: 6px; background: var(--c-fond); }
   .controle summary { cursor: pointer; font-weight: var(--graisse-moyen); }
   .controle details p { margin: 8px 0 2px; font-size: var(--t-15); }
-  @media (max-width: 600px) { .sommaire-lecon ol { columns: 1; } }
   @media (max-width: 600px) {
     .lecon .corps-carte { padding: 4px 14px 18px; }
     .exemple-lecon { padding: 12px; }
@@ -1069,7 +1065,7 @@
   .deja { padding: 18px 20px; margin: 14px 8px 24px 0; }
   .deja h2 { padding: 0; border: 0; margin: 0; }
   .deja p { margin: 4px 0 14px; max-width: 70ch; }
-  .barre-serie { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 10px 18px; background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5) var(--r-5) 0 0; }
+  .barre-serie { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 10px 18px; background: var(--c-fond); border: 1.5px solid var(--c-bordure-2); border-radius: var(--r-5); }
   .barre { height: 6px; background: var(--c-bordure-3); border-radius: var(--r-1); margin-bottom: 12px; overflow: hidden; }
   .barre span { display: block; height: 100%; background: var(--c-structure); }
   .choix-ligne { display: flex; gap: 8px; flex-wrap: wrap; }

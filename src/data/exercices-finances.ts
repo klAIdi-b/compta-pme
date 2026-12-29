@@ -35,8 +35,8 @@ export const interetsImprimerieRossetti: Exercice = {
   debut: '2026-01-01',
   fin: '2026-12-31',
   introduction:
-    "Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de " +
-    "pièce. L'impôt anticipé vaut 35 % de l'intérêt ou du dividende brut ; il est récupérable et s'inscrit en Créances AFC. " +
+    "Passez au journal les écritures des opérations de l'énoncé " +
+    "(le numéro de pièce est celui de l'opération). L'impôt anticipé vaut 35 % de l'intérêt ou du dividende brut ; il est récupérable et s'inscrit en Créances AFC. " +
     "Calculez d'abord le montant brut quand l'opération ne donne que le net. La TVA est laissée de côté ; le bouclement " +
     "n'est pas demandé.",
   situation:

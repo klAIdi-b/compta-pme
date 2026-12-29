@@ -18,7 +18,7 @@ const parametresBase = {
 };
 
 const CONSIGNE =
-  "Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme numéro de pièce.";
+  "Passez au journal les écritures des opérations de l'énoncé (le numéro de pièce est celui de l'opération).";
 
 // ───────────────────────── 1. CFC 1 — commerce de détail ─────────────────────────
 export const propBouquinerie: Exercice = {

@@ -21,8 +21,8 @@ export const demoMp: Exercice = {
     "Lémantec SA, à Genève, commercialise des composants électroniques. Son capital-actions de 300'000.00 est entièrement " +
     "libéré. L'entreprise est assujettie à la TVA (méthode effective, comptabilisation au net, taux normal 8,1 %) et " +
     "amortit ses machines selon la méthode indirecte. Le bénéfice de l'exercice 2025 (60'000.00) et le bénéfice reporté " +
-    "antérieur (5'000.00) figurent dans le compte 2970. Passez au journal les écritures des opérations ci-dessous, en " +
-    "indiquant le numéro de l'opération comme numéro de pièce, puis calculez les ratios dans la rubrique Analyse.",
+    "antérieur (5'000.00) figurent dans le compte 2970. Passez au journal les écritures des opérations de l'énoncé " +
+    "(le numéro de pièce est celui de l'opération), puis calculez les ratios dans la rubrique Analyse.",
   situation:
     "Vous effectuez un stage au service financier de Lémantec SA, une société anonyme genevoise qui importe et revend des composants électroniques (capteurs, circuits, connecteurs) à des fabricants d'appareils en Suisse romande. La société emploie une vingtaine de personnes.\n\n" +
     "Vous travaillez aux côtés de Nadia Berset, directrice financière, qui prépare les comptes annuels présentés au conseil d'administration puis à l'assemblée générale. Elle vous confie la tenue du journal pour l'exercice en cours.\n\n" +

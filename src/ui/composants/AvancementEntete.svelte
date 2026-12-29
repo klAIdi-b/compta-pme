@@ -49,7 +49,7 @@
 {#if a}
   <div class="avancement">
     <button class="declencheur" bind:this={declencheur} aria-expanded={ouvert} aria-controls="recap-avancement" onclick={() => (ouvert = !ouvert)}>
-      <span><span class="num">{a.saisies} / {a.total}</span> pièces</span>
+      <span><span class="num">{correction ? a.justes : a.saisies} / {a.total}</span> pièces{#if correction}<span class="sr-only"> justes</span>{/if}</span>
       <BarreAvancement {a} {correction} largeur={120} />
     </button>
     {#if serie !== null}

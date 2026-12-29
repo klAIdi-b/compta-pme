@@ -8,6 +8,8 @@
   import { enseignant } from './enseignant.svelte';
   import { nomFichier, statutExport } from '../io/fichiers';
   import { exporterMaCopie } from './export-copie.svelte';
+  import { identite } from './identite.svelte';
+  import IdentiteExport from './composants/IdentiteExport.svelte';
   import { telechargerBlob } from './fichiers-navigateur';
   import Differe from './composants/Differe.svelte';
   import { simulationEleve } from './simulation-eleve.svelte';
@@ -70,6 +72,7 @@
   let pdfEnCours = $state(false);
   async function exporterPdf() {
     const s = etat.session!;
+    if (!(await identite.assurer())) return;
     pdfEnCours = true;
     try {
       const { genererPdfCopie } = await import('../pdf/copie');
@@ -191,7 +194,7 @@
         entrees: [
           ...(f.has('tri') ? [{ vue: 'tri' as Vue, libelle: libelleFicheTri, fait: true }] : []),
           ...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture", fait: ficheOuvertureFaite(etat.session!) }] : []),
-          { vue: 'journal', libelle: 'Journal', fait: journalTermine, compte: a && !journalTermine ? `${a.saisies} / ${a.total}` : undefined },
+          { vue: 'journal', libelle: 'Journal', fait: journalTermine, compte: a && !journalTermine ? `${avecCorrection(etat.session!) ? a.justes : a.saisies} / ${a.total}` : undefined },
           ...etapesApres.map((e) => entree(e.vue, e.libelle)),
           ...(anneeCloturee ? [cloture] : []),
         ],
@@ -312,6 +315,7 @@
 
 <svelte:window onkeydown={toucheGlobale} />
 <Dialogue />
+{#if identite.demande}<IdentiteExport />{/if}
 <!-- Évaluation : le suivi des sorties continue sur l'accueil, la théorie, Apprendre et le guide. -->
 {#if sortiesSuivies(etat.session, etat.genre)}<SuiviSorties />{/if}
 
@@ -357,7 +361,7 @@
       {#if sortiesSuivies(s, genre)}<span class="badge badge-sorties" class:avec={!!s.sorties?.length} title={`Sorties de la page pendant l'évaluation (notées dans votre copie) : ${resumeSorties(s.sorties ?? []).toLowerCase()}`}>Sorties : {s.sorties?.length ?? 0}{#if s.sorties?.length}<span class="duree-sorties"> · {dureeLisible(totalSecondes(s.sorties))}</span>{/if}</span>{/if}
       <button class="loupe" aria-label="Rechercher : rubrique, compte, pièce ou action (Ctrl + K)" title="Rechercher (Ctrl + K)" onclick={() => (paletteOuverte = true)}><span aria-hidden="true">⌕</span></button>
       {#if vueEleve(genre)}<AvancementEntete />{/if}
-      {#if vueEleve(genre)}
+      {#if vueEleve(genre) && s.eleve.prenom}
         <div class="eleve" title={`${s.eleve.prenom} ${s.eleve.nom} · ${s.eleve.classe}`}>
           <span class="initiales" aria-hidden="true">{(s.eleve.prenom[0] ?? '') + (s.eleve.nom[0] ?? '')}</span>
           <span class="nom-eleve">{s.eleve.prenom} {s.eleve.nom} · {s.eleve.classe}</span>

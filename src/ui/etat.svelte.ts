@@ -518,6 +518,11 @@ class Etat {
     this.session!.apercu = true;
   }
 
+  /** Donne un nom aux entraînements commencés sans s'identifier (30.12.2026) ; ceux qui en ont un ne changent pas. */
+  nommer(eleve: Eleve) {
+    for (const s of [this.session, ...Object.values(this.autres)]) if (s && s.role === 'eleve' && !s.apercu && !s.eleve.prenom.trim()) s.eleve = { ...eleve };
+  }
+
   /** Clic sur le nom du site ou « Changer d'exercice » : page d'accueil, le travail en cours est conservé. */
   allerAccueil() {
     this.guide = null;

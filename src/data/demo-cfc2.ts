@@ -20,8 +20,8 @@ export const demoCfc2: Exercice = {
   introduction:
     "Marc Favre exploite en raison individuelle la Papeterie de l'Arve, à Carouge. L'entreprise est assujettie à la TVA " +
     '(méthode effective, comptabilisation au net, taux normal 8,1 %). Les amortissements sont comptabilisés selon la méthode ' +
-    "indirecte. Passez au journal les écritures des opérations ci-dessous, en indiquant le numéro de l'opération comme " +
-    'numéro de pièce. Arrondissez les montants de TVA et de salaire aux 5 centimes.',
+    "indirecte. Passez au journal les écritures des opérations de l'énoncé " +
+    '(le numéro de pièce est celui de l\'opération). Arrondissez les montants de TVA et de salaire aux 5 centimes.',
   situation:
     "Vous êtes en deuxième année d'apprentissage d'employé·e de commerce à la Papeterie de l'Arve, à Carouge. Le magasin vend des fournitures scolaires et de bureau, du papier, des articles de dessin et quelques petits meubles de bureau, aussi bien à des particuliers qu'à des écoles et à des entreprises de la région.\n\n" +
     "Marc Favre, le propriétaire, exploite le commerce en raison individuelle. Il travaille avec une vendeuse, Inès, qui tient la caisse et passe les commandes auprès des fournisseurs. L'entreprise est assujettie à la TVA et possède du mobilier de magasin ainsi qu'une camionnette de livraison.\n\n" +

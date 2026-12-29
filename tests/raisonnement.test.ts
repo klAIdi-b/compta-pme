@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { exercicesDemo } from '../src/data/demos';
 import { raisonnement } from '../src/engine/exercices-courts';
-import { compteHorsRaisonnement, raisonnementEcriture } from '../src/engine/raisonnement';
+import { compteHorsRaisonnement, questionInversion, raisonnementEcriture } from '../src/engine/raisonnement';
 import { plan } from './fixtures';
 
 describe('raisonnement sous la solution', () => {
@@ -57,5 +57,20 @@ describe('raisonnement sous la solution', () => {
       }
     }
     expect(avec).toBeGreaterThan(300);
+  });
+});
+
+describe('question posée quand le débit et le crédit sont inversés', () => {
+  it('porte sur la charge choisie par l’élève et donne la règle, pas l’écriture', () => {
+    expect(questionInversion(plan, [{ debit: '2000', credit: '4200', montant: 480_000 }])).toEqual({
+      question: '« Achats de marchandises » est un compte de charge. De quel côté augmente-t-il ? Dans cette opération, augmente-t-il ou diminue-t-il ?',
+      reponse: 'Il augmente au débit et diminue au crédit.',
+    });
+  });
+  it('comptes de bilan : premier compte de l’écriture, règle du passif', () => {
+    expect(questionInversion(plan, [{ debit: '2000', credit: '1020', montant: 100 }])?.reponse).toBe('Il augmente au crédit et diminue au débit.');
+  });
+  it('aucune question sur un compte qui ne suit pas la règle générale', () => {
+    expect(questionInversion(plan, [{ debit: '1109', credit: '3805', montant: 100 }])).toBeNull();
   });
 });

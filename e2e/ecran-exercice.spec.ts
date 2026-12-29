@@ -1,5 +1,5 @@
 // Écran d'exercice (audit du 24.12.2026) : l'écriture fausse reste dans la grille, le libellé est réclamé avant la
-// validation, la fiche « Bilan d'ouverture » s'ouvre en premier, « Valider » se voit sur un portable, la fin est marquée.
+// validation en évaluation (facultatif en entraînement depuis le 30.12.2026), la fiche « Bilan d'ouverture » s'ouvre en premier, « Valider » se voit sur un portable, la fin est marquée.
 import { expect, test, type Page } from '@playwright/test';
 
 async function commencer(page: Page, id: string) {
@@ -33,10 +33,9 @@ test('une écriture fausse reste dans la grille ; la corriger ou passer à la su
   // « Valider » est visible sans défiler, l'en-tête aussi.
   expect((await valider.boundingBox())!.y + (await valider.boundingBox())!.height).toBeLessThanOrEqual(650);
 
-  // Libellé vide : le bouton est gris et dit pourquoi.
+  // Libellé facultatif en entraînement (décision de l'enseignant du 30.12.2026) : le bouton s'ouvre sans lui.
   await comptes(page, '2000', '4200', '4800');
-  await expect(valider).toBeDisabled();
-  await expect(page.locator('#raison-validation')).toContainText('Il manque le libellé');
+  await expect(valider).toBeEnabled();
   await page.locator('#saisie-libelle').fill('Achat');
   await valider.dblclick();
 
@@ -81,4 +80,63 @@ test('exercice sur les comptes de bilan : la fiche d’abord, ni résultat ni bo
   await expect(page.getByRole('heading', { level: 1, name: "Bilan d'ouverture" })).toBeVisible();
   await page.getByRole('button', { name: 'Passer au journal' }).click();
   await expect(page.getByRole('dialog')).toContainText("Lisez l'opération");
+});
+
+test('entraînement : écriture sans libellé, inversion expliquée, seules les écritures justes comptent', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await commencer(page, 'demo-cfc1-cycles-du-leman');
+  await ouvrirJournal(page);
+  await expect(page.getByText('Raccourcis clavier')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Insérer un modèle' })).toBeHidden();
+  await comptes(page, '2000', '4200', '4800');
+  await page.locator('.btn-valider').click();
+  await expect(page.locator('.sous')).toContainText('0 écriture validée · 1 à revoir');
+  await expect(page.locator('.avancement .declencheur')).toContainText('0 / 15');
+  const verdict = page.locator('.verdict');
+  await expect(verdict).toContainText('« Achats de marchandises » est un compte de charge. De quel côté augmente-t-il ?');
+  await expect(verdict.getByText('Il augmente au débit et diminue au crédit.')).toBeHidden();
+  await verdict.getByText('Vérifier ma réponse').click();
+  await expect(verdict.getByText('Il augmente au débit et diminue au crédit.')).toBeVisible();
+  await comptes(page, '4200', '2000', '4800');
+  await page.locator('.btn-valider').click();
+  await expect(page.locator('.sous')).toContainText('1 écriture validée');
+  await expect(page.locator('.avancement .declencheur')).toContainText('1 / 15');
+  await expect(page.locator('table.journal')).toContainText('Opération 1');
+});
+
+test('entraînement commencé sans nom : le nom est demandé à l’export', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Commencer cet exercice' }).click();
+  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Votre mission/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Exporter ma copie' }).click();
+  const boite = page.getByRole('dialog', { name: 'À quel nom exporter ?' });
+  await boite.getByRole('button', { name: 'Exporter' }).click();
+  await expect(boite).toContainText('Indiquez votre prénom.');
+  await boite.getByLabel('Prénom').fill('Léa');
+  await boite.getByLabel('Nom', { exact: true }).fill('Martin');
+  await boite.getByLabel('Classe').fill('1CFC1');
+  const fichier = page.waitForEvent('download');
+  await boite.getByRole('button', { name: 'Exporter' }).click();
+  expect((await fichier).suggestedFilename()).toMatch(/^Martin_L.a/);
+  await expect(page.locator('.nom-eleve')).toContainText('Léa Martin');
+});
+
+test('évaluation : le libellé reste obligatoire', async ({ page }) => {
+  await commencer(page, 'demo-cfc1-cycles-du-leman');
+  // Même exercice, passé en évaluation dans le travail enregistré par le navigateur.
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) {
+      const v = localStorage.getItem(k)!;
+      if (v.includes('"mode":"entrainement"')) localStorage.setItem(k, v.replaceAll('"mode":"entrainement"', '"mode":"formative"'));
+    }
+    window.stop();
+  });
+  await page.goto('./#journal');
+  await page.reload();
+  const passer = page.getByRole('button', { name: 'Passer la visite' });
+  if (await passer.isVisible().catch(() => false)) await passer.click();
+  await comptes(page, '4200', '2000', '4800');
+  await expect(page.locator('.btn-valider')).toBeDisabled();
+  await expect(page.locator('#raison-validation')).toContainText('Il manque le libellé');
 });

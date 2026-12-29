@@ -1,6 +1,7 @@
 <script lang="ts">
   import { dialogue } from '../dialogue.svelte';
   import { etat } from '../etat.svelte';
+  import { couperTitre } from '../titre';
   import { LIBELLES_ANNEE, LIBELLES_MODE, LIBELLES_PARCOURS, operationsSaisies, parcoursDe } from '../../engine/exercice';
   import { balance } from '../../engine/ledger';
   import { dt } from '../format';
@@ -64,6 +65,9 @@
       // Refusé par le navigateur : l'évaluation continue sans plein écran.
     }
   }
+  /** Le nom de l'entreprise est déjà le titre de la page : seul le sujet suit (30.12.2026). */
+  const sujet = $derived(couperTitre(s.exercice.titre)[1] || (s.exercice.titre === s.dossier.raisonSociale ? '' : s.exercice.titre));
+
   // L'accueil s'ouvre par-dessus le travail en cours : rien n'est effacé tant qu'un autre exercice n'est pas commencé.
   function quitter() {
     etat.allerAccueil();
@@ -72,7 +76,7 @@
 
 <section class="mission">
   <h1><span class="surtitre etiquette etiquette-jaune">Votre mission</span>{s.dossier.raisonSociale}</h1>
-  <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}${s.exercice.mode === 'evaluation' ? ' · Évaluation' : ''}` : `${s.exercice.titre} · ${LIBELLES_PARCOURS[parcoursDe(s.exercice)]} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
+  <p class="sous-titre">{s.exercice.papier ? `Énoncé sur papier${s.exercice.papier.code ? ` · code ${s.exercice.papier.code}` : ''} · ${LIBELLES_ANNEE[s.exercice.niveau]}${s.exercice.mode === 'evaluation' ? ' · Évaluation' : ''}` : `${sujet ? `${sujet} · ` : ''}${LIBELLES_PARCOURS[parcoursDe(s.exercice)]} · ${LIBELLES_MODE[s.exercice.mode]}`}</p>
   <!-- Exercice terminé : la suite d'abord ; la situation reste dans « Énoncé complet » du journal. -->
   {#if paragraphes.length && !fini}
     <p class="accroche">{paragraphes[0]}</p>

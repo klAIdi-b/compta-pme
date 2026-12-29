@@ -65,7 +65,7 @@
   .espaces { display: flex; align-items: center; gap: var(--e-1); min-width: 0; }
   .espaces button, .rubriques button {
     font: inherit; font-weight: 600; border: 0; background: none; color: var(--c-encre); cursor: pointer;
-    padding: 0 var(--e-4); min-height: var(--h-cible); border-radius: var(--r-pilule); white-space: nowrap; transition: color 0.12s, background-color 0.12s;
+    padding: 0 var(--e-4); min-height: var(--h-cible); border-radius: var(--r-pilule); white-space: nowrap;
   }
   .espaces button:hover, .rubriques button:hover { background: var(--c-fond-2); }
   .espaces button.actif { background: var(--c-action); color: var(--c-sur-action); }
@@ -101,5 +101,4 @@
     .espaces { padding: var(--e-1) var(--e-2); gap: 2px; margin: 0 calc(-1 * var(--e-3)); }
     .espaces button { padding: 0 var(--e-2); font-size: var(--t-14); flex: 1 1 auto; }
   }
-  @media (prefers-reduced-motion: reduce) { .espaces button, .rubriques button { transition: none; } }
 </style>

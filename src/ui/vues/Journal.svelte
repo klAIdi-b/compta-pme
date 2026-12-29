@@ -9,9 +9,10 @@
   import { vueEleve } from '../modes';
   import { comptesDisponibles } from '../../engine/dossier';
   import { ajouterEcriture, estExtournee, extourner, modifierEcriture, nouvelId, supprimerEcriture } from '../../engine/journal';
+  import { avancementSession } from '../avancement';
   import { contexteCorrection, corrigeAttendu, diagnostiquer, ecrituresRetenues, enregistrerTentative, solutionDisponible, indiceNiveau2, INDICES, type Diagnostic } from '../../engine/correction';
   import { erreurTypique } from '../../engine/erreurs-typiques';
-  import { raisonnementEcriture } from '../../engine/raisonnement';
+  import { questionInversion, raisonnementEcriture } from '../../engine/raisonnement';
   import { SOMMAIRE } from '../../data/theorie-index';
   import type { Dossier, Ecriture } from '../../engine/dossier';
   import { bouclementCorrige, corrigeBouclement, diagnostiquerBouclement, piecesHorsEnonce, PIECE_BOUCLEMENT } from '../../engine/correction-bouclement';
@@ -51,7 +52,6 @@
       operations.length > 0,
   );
   /** Pièces passées par le logiciel (simulateur, comptabilité mixte) : ni corrigées ni modifiables. */
-  const nbValidees = $derived(d.ecritures.filter((e) => !e.automatique).length);
   const piecesAutomatiques = $derived(new Set((ex.ecrituresAutomatiques ?? []).map((a) => a.piece)));
   /** Clé de suivi : le numéro d'opération, ou « Bouclement » pour les écritures de bouclement. */
   function cle(piece: string): string {
@@ -107,6 +107,17 @@
 
   function statut(p: string): Diagnostic | null {
     return retour ? (suivi[p]?.dernier ?? null) : null;
+  }
+
+  /** Avec correction, seules les opérations justes comptent comme validées (30.12.2026) ; sinon, toute écriture enregistrée. */
+  const avance = $derived(retour ? avancementSession(etat.session!) : null);
+  const nbValidees = $derived(avance ? avance.justes : d.ecritures.filter((e) => !e.automatique).length);
+  const nbARevoir = $derived(avance ? avance.aRevoir + avance.incompletes : 0);
+
+  /** Question posée quand l'écriture est simplement inversée ; disparaît une fois la solution vue. */
+  function questionDe(kc: string) {
+    if (kc === PIECE_BOUCLEMENT || suivi[kc]?.solutionVue) return null;
+    return questionInversion(d.plan, ecrituresRetenues(d.ecritures).filter((e) => cle(e.piece) === kc).flatMap((e) => e.lignes));
   }
 
   /** Juste, mais après « Voir la solution » : statut distinct, en mots et non par la couleur seule (audit du 24.11.2026). */
@@ -190,6 +201,7 @@
   let historiqueOuvert = $state<string | null>(null);
   /** Modèles : liste à insérer ouverte, formulaire d'enregistrement ouvert. */
   let modelesOuverts = $state(false);
+  let modelesDeplies = $state(false);
   let nouveauModele = $state<{ nom: string; montant: boolean; libelle: boolean } | null>(null);
   let defilementJournal = $state<HTMLDivElement | undefined>();
 
@@ -248,8 +260,17 @@
     const e = maintenue && !retouchee ? d.ecritures.find((x) => x.id === editionId) : undefined;
     return !!e && e.piece === piece.trim() && e.libelle === libelle.trim() && dt(e.date) === date.trim();
   });
-  /** Le libellé est obligatoire : il est réclamé avant « Valider », pas après. */
-  const prete = $derived(equilibree && libelle.trim() !== '' && !inchangee);
+  /**
+   * Libellé facultatif en entraînement (décision de l'enseignant du 30.12.2026) : laissé vide, il devient « Opération 1 ».
+   * En évaluation, il reste obligatoire et il est réclamé avant « Valider », pas après.
+   */
+  const libelleFacultatif = $derived(ex.mode === 'entrainement' && vueEleve(etat.genre));
+  const prete = $derived(equilibree && (libelleFacultatif || libelle.trim() !== '') && !inchangee);
+  function libelleParDefaut(p: string): string {
+    const o = operations.find((x) => x.numero === p);
+    if (o) return `${o.piece ? 'Pièce' : 'Opération'} ${p}`;
+    return /^B\d+$/i.test(p) ? `Bouclement ${p.toUpperCase()}` : `Pièce ${p}`;
+  }
   const operationCourante = $derived(operations.find((o) => o.numero === piece.trim()));
 
   // Ouverture depuis le récapitulatif de l'avancement : sélectionne l'opération demandée.
@@ -321,7 +342,7 @@
     const contenu = {
       date: iso,
       piece: p,
-      libelle: libelle.trim(),
+      libelle: libelle.trim() || (libelleFacultatif && p ? libelleParDefaut(p) : ''),
       lignes: utiles.map((l) => ({ debit: l.debit, credit: l.credit, montant: l.montant ?? 0 })),
     };
     const ancienne = editionId ? d.ecritures.find((e) => e.id === editionId) : undefined;
@@ -754,7 +775,8 @@
   <h1>Journal</h1>
   <span class="sous">
     {nbValidees} écriture{nbValidees > 1 ? 's' : ''} validée{nbValidees > 1 ? 's' : ''}
-    {#if operations.length}· {saisies.size} opération{saisies.size > 1 ? 's' : ''} sur {operations.length} saisie{saisies.size > 1 ? 's' : ''}{/if}
+    {#if avance}{#if nbARevoir}· {nbARevoir} à revoir{/if} · {operations.length} opération{operations.length > 1 ? 's' : ''} en tout
+    {:else if operations.length}· {saisies.size} opération{saisies.size > 1 ? 's' : ''} sur {operations.length} saisie{saisies.size > 1 ? 's' : ''}{/if}
   </span>
   {#if rapidePermise}
     <div class="interrupteur" role="group" aria-label="Façon de saisir">
@@ -818,6 +840,13 @@
               <b>{nomV} : à revoir.</b>
               <p>{INDICES[st]}{kc === PIECE_BOUCLEMENT ? ' (Écritures de bouclement prises ensemble.)' : ''}</p>
               {#if indice2(kc)}<p><b>Indice :</b> {indice2(kc)}</p>{/if}
+              {#if st === 'inversee'}
+                {@const qi = questionDe(kc)}
+                {#if qi}
+                  <p class="pourquoi-verdict">{qi.question}</p>
+                  {#key `${kc}-${suivi[kc]?.essais ?? 0}`}<details class="reponse-inversion"><summary>Vérifier ma réponse</summary><p>{qi.reponse}</p></details>{/key}
+                {/if}
+              {/if}
               {#if typique}<p class="pourquoi-verdict"><b>Pourquoi ?</b> {typique.explication}</p>{/if}
               <div class="actions-message">
                 {#if eV && modifiable(eV)}<button class="btn btn-petit" onclick={() => modifier(eV)}>Corriger l'écriture</button>{/if}
@@ -937,7 +966,7 @@
               {#if i === 0}
                 <td data-etiquette="Date"><input id="saisie-date" class="champ chiffres" aria-label="Date" placeholder="JJ.MM.AAAA" autocomplete="off" data-champ bind:value={date} /></td>
                 <td data-etiquette="Pièce"><input id="saisie-piece" class="champ num" aria-label="Pièce" autocomplete="off" data-champ bind:value={piece} /></td>
-                <td data-etiquette="Libellé" class="t-libelle"><input id="saisie-libelle" class="champ" aria-label="Libellé" autocomplete="off" data-champ bind:value={libelle} /></td>
+                <td data-etiquette={libelleFacultatif ? 'Libellé (facultatif)' : 'Libellé'} class="t-libelle"><input id="saisie-libelle" class="champ" aria-label="Libellé" placeholder={libelleFacultatif && large ? 'Facultatif' : undefined} autocomplete="off" data-champ bind:value={libelle} /></td>
               {:else}
                 <td></td><td></td><td></td>
               {/if}
@@ -957,7 +986,9 @@
         <button type="button" class="btn-ajout" onclick={ajouterLigne}><span aria-hidden="true">+</span> Ajouter une ligne</button>
         <span class="discret aide-composee">Écriture composée : une ligne par compte, au débit ou au crédit.</span>
         {#if modelesPermis}
-          <span class="modeles">
+          <!-- Téléphone : les modèles se rangent derrière un seul bouton. -->
+          <button type="button" class="btn-ajout ouvre-modeles" aria-expanded={modelesDeplies} onclick={() => (modelesDeplies = !modelesDeplies)}>Modèles</button>
+          <span class="modeles" class:deplies={modelesDeplies}>
             <button type="button" class="btn-ajout" aria-expanded={modelesOuverts} onclick={() => (modelesOuverts = !modelesOuverts)}>Insérer un modèle</button>
             {#if utiles.length}<button type="button" class="btn-ajout" onclick={() => (nouveauModele = { nom: libelle.trim(), montant: true, libelle: false })}>Enregistrer comme modèle</button>{/if}
           </span>
@@ -1297,6 +1328,9 @@
   .filtres-journal select.champ { max-width: 240px; }
   .date-filtre { width: 100px; }
   .trouvees { font-weight: normal; font-size: var(--t-13); color: var(--c-texte-2); }
+  .ouvre-modeles { display: none; }
+  .reponse-inversion { margin-top: 4px; }
+  .reponse-inversion summary { cursor: pointer; font-weight: 600; min-height: 24px; text-decoration: underline; text-underline-offset: 3px; }
   .modeles { display: inline-flex; gap: var(--e-2); margin-left: auto; flex-wrap: wrap; }
   .liste-modeles, .form-modele { margin: var(--e-2) 0; padding: var(--e-3); border: 1px solid var(--c-bordure-2); border-radius: var(--r-3); background: var(--c-fond-tete); }
   .modele { display: flex; justify-content: space-between; gap: var(--e-3); align-items: center; padding: 4px 0; flex-wrap: wrap; }
@@ -1467,7 +1501,10 @@
   .aide-clavier:not([open]) { padding-bottom: 2px; }
   /* Téléphone et tablette en portrait : la grille de saisie s'empile, chaque champ porte son étiquette ; les tableaux défilent. */
   @media (max-width: 820px) {
-    .aide-composee { display: none; }
+    .aide-composee, .aide-clavier { display: none; }
+    .ouvre-modeles { display: inline-block; margin-left: auto; }
+    .modeles { display: none; }
+    .modeles.deplies { display: flex; flex-basis: 100%; margin-left: 0; }
     .grille-saisie thead { display: none; }
     .grille-saisie table, .grille-saisie tbody { display: block; }
     .grille-saisie tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; padding: 12px 18px; border-bottom: 1px solid var(--c-bordure-3); }
@@ -1484,6 +1521,12 @@
   }
   /* Téléphone : chaque écriture validée devient une fiche, sans défilement horizontal. */
   @media (max-width: 700px) {
+    /* « Valider » visible sans défiler (audit du 30.12.2026) : saisie resserrée, sans réduire les champs. */
+    .tete-journal { margin-bottom: var(--e-2); }
+    .saisie .operation-courante { padding-block: 8px; }
+    .grille-saisie tr { gap: 6px 10px; padding: 8px 18px; }
+    .ajout-ligne { padding: 6px 14px; }
+    .equilibre { padding: 10px 18px; gap: 8px; }
     /* Opérations repliées en une ligne (« Opération 6 sur 15 » et le résumé) ; un toucher déplie les tuiles. */
     .ouvre-ops {
       display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; padding: 0;

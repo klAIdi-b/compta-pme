@@ -14,7 +14,7 @@
       cible: 'grille',
       titre: "Passez l'écriture",
       texte:
-        'La date et le numéro de pièce sont déjà remplis. Écrivez un libellé, choisissez le compte au débit et le compte au crédit dans les listes, puis tapez le montant. Tab passe au champ suivant.',
+        'La date et le numéro de pièce sont déjà remplis. Écrivez un libellé (facultatif en entraînement), choisissez le compte au débit et le compte au crédit dans les listes, puis tapez le montant. Tab passe au champ suivant.',
     },
     {
       cible: 'equilibre',
