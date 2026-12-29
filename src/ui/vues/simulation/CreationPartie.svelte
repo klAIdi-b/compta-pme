@@ -166,7 +166,7 @@
           {/each}
         </div>
         {#if comptabilite === 'mixte'}
-          <span class="aide">Tours saisis par les élèves dans TaCompta :</span>
+          <span class="aide">Tours saisis par les élèves sur « Débit ou Crédit ? » :</span>
           <div class="cases">
             {#each Array.from({ length: nbTours }, (_, i) => i + 1) as t}
               <label><input type="checkbox" checked={toursSaisis.includes(t)} onchange={() => basculerTour(t)} /> {t}</label>

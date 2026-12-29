@@ -1,4 +1,4 @@
-/* Charte visuelle TaCompta (validée par l'enseignant le 10.12.2026, commune à ses sites ; maquettes de référence
+/* Charte visuelle (validée par l'enseignant le 10.12.2026, commune à ses sites ; maquettes de référence
    docs/identite-geist/) : fond papier, surfaces blanches, encre, vert pétrole pour la marque, le débit et l'actif, prune
    pour le crédit et le passif, jaune pour les étiquettes de repère, menthe pour les grands chiffres de progression.
    Une seule famille de polices : Geist pour le texte et les titres, Geist Mono pour les montants et les numéros.
@@ -84,7 +84,7 @@
   --c-info-fond: #eaf6f3;
   --c-info-texte: #111014;
   /* Marque : vert pétrole, texte blanc dessus. */
-  --c-marque: #0b6e5f; --c-sur-marque: #ffffff;
+  --c-marque: #0b6e5f; --c-marque-credit: #7a2457; --c-sur-marque: #ffffff;
   /* Signatures : jaune des étiquettes « Opération », « Fil rouge », « Nouveau » ; menthe des grands chiffres de
      progression, toujours en aplat avec contour encre, jamais pour un texte sur fond clair ; étiquette noire. */
   --c-jaune: #ffd84d; --c-sur-jaune: #111014;
@@ -112,7 +112,7 @@
   --c-lateral-marque: #0b6e5f;
   --c-lateral-prune: #7a2457;
   --c-lateral-alerte: #c98a00;
-  /* Identité TaCompta : « ta » à l'encre, « COMPTA » en blanc dans l'étiquette vert pétrole (Marque.svelte). */
+  /* Logo « Débit ou Crédit ? » : deux étiquettes, débit vert pétrole, crédit prune, « ou » à l'encre (Marque.svelte). */
   --c-marque-ta: #111014;
   --logo-tuile: var(--c-marque); --logo-trait: var(--c-sur-marque);
   /* Couleurs d'état. */
@@ -149,7 +149,7 @@
     --c-structure: #f0ece5; --c-structure-2: #dcd6cd;
     --c-action: #f0ece5; --c-action-fonce: #ddd7ce; --c-action-active: #c9c2b8; --c-sur-action: #1d1b19;
     --c-accent: #6fc9b6; --c-selection: #1e3631; --c-bleu-doux: #1e3631; --c-orange-doux: #3a2430; --c-info-fond: #1e3631; --c-info-texte: #f0ece5;
-    --c-marque: #0b6e5f; --c-sur-marque: #ffffff;
+    --c-marque: #0b6e5f; --c-marque-credit: #7a2457; --c-sur-marque: #ffffff;
     --c-jaune: #ffd84d; --c-sur-jaune: #111014; --c-menthe: #2fd39a; --c-menthe-contour: #111014;
     --c-etiquette-noire: #f0ece5; --c-sur-etiquette-noire: #1d1b19;
     --c-debit: #4fae9c; --c-debit-pale: #1e3631; --c-debit-texte: #6fc9b6; --c-sur-debit: #1d1b19;
@@ -181,7 +181,7 @@
     --c-structure: #f0ece5; --c-structure-2: #dcd6cd;
     --c-action: #f0ece5; --c-action-fonce: #ddd7ce; --c-action-active: #c9c2b8; --c-sur-action: #1d1b19;
     --c-accent: #6fc9b6; --c-selection: #1e3631; --c-bleu-doux: #1e3631; --c-orange-doux: #3a2430; --c-info-fond: #1e3631; --c-info-texte: #f0ece5;
-    --c-marque: #0b6e5f; --c-sur-marque: #ffffff;
+    --c-marque: #0b6e5f; --c-marque-credit: #7a2457; --c-sur-marque: #ffffff;
     --c-jaune: #ffd84d; --c-sur-jaune: #111014; --c-menthe: #2fd39a; --c-menthe-contour: #111014;
     --c-etiquette-noire: #f0ece5; --c-sur-etiquette-noire: #1d1b19;
     --c-debit: #4fae9c; --c-debit-pale: #1e3631; --c-debit-texte: #6fc9b6; --c-sur-debit: #1d1b19;
@@ -364,8 +364,7 @@ label.bloc { display: block; font-weight: var(--graisse-moyen); margin-bottom: 4
 .vide { padding: 28px 14px; text-align: center; color: var(--c-texte-2); }
 .ok { color: var(--c-ok); font-weight: bold; }
 
-/* Nom du logiciel (logo TaCompta, maquette du 10.12.2026) : dessin dans Marque.svelte ; « ta » à l'encre, « COMPTA »
-   en blanc dans l'étiquette vert pétrole penchée. */
+/* Nom du logiciel (logo « Débit ou Crédit ? », 29.12.2026) : dessin dans Marque.svelte. */
 .nom-marque { font-family: var(--police); font-weight: 700; color: var(--c-marque-ta); }
 
 /* Nom du site cliquable : retour à la page d'accueil. */

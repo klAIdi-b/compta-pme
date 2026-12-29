@@ -99,7 +99,7 @@
   }
 
   /**
-   * Un seul bouton pour importer : exercice TaCompta (.json), sauvegarde, ou énoncé PDF, Word, texte, reconnu d'après le
+   * Un seul bouton pour importer : exercice du site (.json), sauvegarde, ou énoncé PDF, Word, texte, reconnu d'après le
    * contenu du fichier.
    */
   async function importer() {
@@ -284,7 +284,7 @@
           </section>
           <section class="carte">
             <h2>Importer</h2>
-            <p class="discret">Un exercice TaCompta, ou un énoncé PDF, Word ou texte.</p>
+            <p class="discret">Un exercice de ce site, ou un énoncé PDF, Word ou texte.</p>
             <div class="boutons">
               <button class="btn" onclick={importer}>Choisir un fichier</button>
               <button class="btn-lien" onclick={() => { depart = undefined; importOuvert = true; window.scrollTo(0, 0); }}>Importer un énoncé par copier-coller</button>
@@ -415,7 +415,7 @@
     .titre-espace .etiquette { font-size: var(--t-12); padding: 3px 8px; }
     /* Monogramme seul (étiquette « ta ») : la place va au nom de l'espace. */
     .logo :global(.nom-marque) { display: none; }
-    .logo :global(.monogramme) { display: inline-block; }
+    .logo :global(.monogramme) { display: inline-flex; }
     .libelle-long { display: none; }
     .libelle-court { display: inline; }
   }

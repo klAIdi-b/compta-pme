@@ -59,7 +59,7 @@ export async function lireExerciceDuLien(contenu: string): Promise<Exercice> {
   try {
     return importerExercice(texte);
   } catch (e) {
-    throw e instanceof ErreurFichier ? e : new ErreurFichier("Ce lien ne contient pas un exercice TaCompta.");
+    throw e instanceof ErreurFichier ? e : new ErreurFichier("Ce lien ne contient pas un exercice de ce site.");
   }
 }
 

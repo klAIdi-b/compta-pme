@@ -640,7 +640,7 @@
     .bouton-menu .trait::after { position: absolute; top: 6px; left: 0; }
     /* Téléphone : le monogramme seul (étiquette verte « ta ») ; le nom reste lu par les lecteurs d'écran. */
     .logo :global(.nom-marque) { display: none; }
-    .logo :global(.monogramme) { display: inline-block; }
+    .logo :global(.monogramme) { display: inline-flex; }
     .badge-niveau { display: none; }
     .lateral {
       position: fixed; top: 64px; bottom: 0; left: 0; width: min(300px, 86vw); z-index: 40; transform: translateX(-102%);

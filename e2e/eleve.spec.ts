@@ -53,7 +53,7 @@ test('un élève comptabilise, voit le retour et son avancement, puis reprend so
 
   // Retour à l'accueil par le nom du site, sans rien perdre, puis reprise.
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'TaCompta' }).click();
+  await page.getByRole('button', { name: 'Débit ou Crédit ?' }).click();
   await expect(page.getByRole('heading', { name: 'Bon retour, Léa' })).toBeVisible();
   await page.getByRole('navigation', { name: 'Espaces' }).getByRole('button', { name: 'Exercices' }).click();
   // Seul le premier bloc est ouvert (navigation simplifiée, 23.12.2026) : on ouvre l'étape de l'exercice.

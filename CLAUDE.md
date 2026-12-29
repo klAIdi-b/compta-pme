@@ -1,7 +1,8 @@
-# TaCompta : règles du projet
+# Débit ou Crédit ? : règles du projet
 
-TaCompta (anciennement Compta PME, nom affiché depuis le 08.12.2026 ; dépôt, adresse du site, clés de stockage et
-formats `compta-pme/...` inchangés).
+« Débit ou Crédit ? », sous-titre « les deux, mon capital » (nom affiché depuis le 29.12.2026 ; avant, TaCompta, puis
+Compta PME à l'origine ; dépôt, adresse du site, clés de stockage et formats `compta-pme/...` inchangés). Dans une phrase,
+le nom s'écrit entre guillemets.
 
 Application pédagogique de comptabilité en partie double (plan comptable suisse) pour une école de commerce
 genevoise. Le nom de l'école et les emplacements des supports sont dans `CLAUDE.local.md` (non versionné).
