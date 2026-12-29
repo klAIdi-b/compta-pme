@@ -72,7 +72,7 @@ export function exporterRetour(r: Retour): string {
 }
 
 export function importerRetour(texte: string): Retour {
-  const refus = () => new ErreurFichier("Ce fichier n'est pas une copie corrigée TaCompta.");
+  const refus = () => new ErreurFichier("Ce fichier n'est pas une copie corrigée de ce site.");
   let o: Partial<Retour> & { format?: string; copie?: unknown };
   try {
     o = JSON.parse(texte);

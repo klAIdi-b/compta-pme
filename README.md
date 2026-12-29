@@ -1,6 +1,6 @@
-# TaCompta
+# Débit ou Crédit ?
 
-TaCompta (anciennement Compta PME) est une application pédagogique de comptabilité en partie double, plan comptable suisse, pour une école de commerce genevoise.
+« Débit ou Crédit ? » (anciennement TaCompta) est une application pédagogique de comptabilité en partie double, plan comptable suisse, pour une école de commerce genevoise.
 
 Fonctionne entièrement dans le navigateur : aucune donnée d'élève n'est envoyée en ligne.
 

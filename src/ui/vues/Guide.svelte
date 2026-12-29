@@ -29,7 +29,7 @@
     {#if active === 'enseignant'}
       <p class="intro">
         Version complète à transmettre à vos collègues (page web, imprimable) :
-        <a href="./guide.html" target="_blank" rel="noopener">guide d'utilisation de TaCompta</a>.
+        <a href="./guide.html" target="_blank" rel="noopener">guide d'utilisation de « Débit ou Crédit ? »</a>.
       </p>
     {/if}
 
@@ -80,7 +80,7 @@
   @media (max-width: 600px) {
     .bandeau-haut { padding: 0 var(--e-3); gap: var(--e-3); }
     .logo :global(.nom-marque) { display: none; }
-    .logo :global(.monogramme) { display: inline-block; }
+    .logo :global(.monogramme) { display: inline-flex; }
     .titre-espace .etiquette { font-size: var(--t-12); padding: 3px 8px; white-space: normal; }
   }
 </style>

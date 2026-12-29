@@ -45,11 +45,12 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
   Helvetica dans les PDF.
 - Titres en Geist 700 (`--graisse-titre`), en casse de phrase, interlettrage -0.035em (`--interlettrage-titre`,
   -0.02em pour les petits titres) ; seules les petites étiquettes (12 à 13 px, graisse 600) sont en capitales.
-- Logo : le mot « ta » en Geist 700 à l'encre, suivi de « COMPTA » en blanc dans une étiquette vert pétrole arrondie,
-  penchée de -3 degrés (`Marque.svelte`, nom lu « TaCompta » ; en sombre, « ta » en clair et l'étiquette reste verte).
-  Monogramme (étiquette verte penchée avec « ta ») pour le favicon `public/favicon.svg` et l'en-tête sur téléphone.
-  Pied des PDF dessiné en vectoriel par `src/pdf/marque.ts`, en Helvetica gras. Identifiants `compta-pme/...`, clés
-  de stockage, extensions `.compta-*.json`, adresse et dépôt inchangés.
+- Logo « Débit ou Crédit ? » (choix de l'enseignant du 29.12.2026) : « DÉBIT » et « CRÉDIT ? » en blanc, à la même taille,
+  chacun dans une étiquette penchée de -3 degrés, vert pétrole pour le débit, prune pour le crédit (`--c-marque-credit`),
+  « ou » à l'encre entre les deux (`Marque.svelte`). Sous-titre « les deux, mon capital » dans le bandeau seulement.
+  Monogramme (« D » vert, « C » prune) pour le favicon `public/favicon.svg` et l'en-tête sur téléphone. Pied des PDF
+  dessiné en vectoriel par `src/pdf/marque.ts`, en Helvetica gras. Identifiants `compta-pme/...`, clés de stockage,
+  extensions `.compta-*.json`, adresse et dépôt inchangés.
 - Signatures : petites étiquettes penchées entre -3 et 3 degrés pour les surtitres et les repères (`.etiquette`,
   `.etiquette-jaune`, `.etiquette-noire`, `.etiquette-verte`, `.etiquette-contour`) ; flèche → pour les actions
   (`<span class="fleche" aria-hidden="true">→</span>`). Ni étiquette penchée ni flèche dans les tableaux et les champs

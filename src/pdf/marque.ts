@@ -1,12 +1,12 @@
-// Identité TaCompta dans les PDF (charte du 10.12.2026, maquettes docs/identite-geist/) : le mot « ta » à l'encre,
-// suivi de « COMPTA » en blanc dans une étiquette vert pétrole arrondie, penchée de -3 degrés, dessinée en vectoriel.
-// La police reste Helvetica (décision de l'enseignant) : Helvetica gras pour les deux mots.
+// Logo « Débit ou Crédit ? » dans les PDF (29.12.2026) : deux étiquettes arrondies de même taille, penchées de -3 degrés,
+// débit vert pétrole et crédit prune, dessinées en vectoriel. La police reste Helvetica (décision de l'enseignant).
 
 type JsPDF = import('jspdf').jsPDF;
 type Rvb = [number, number, number];
 
 const ENCRE: Rvb = [17, 16, 20];
 const VERT: Rvb = [11, 110, 95];
+const PRUNE: Rvb = [122, 36, 87];
 const BLANC: Rvb = [255, 255, 255];
 /** Inclinaison de l'étiquette, en degrés (sens antihoraire, comme rotate(-3deg) à l'écran). */
 const PENTE = 3;
@@ -45,33 +45,39 @@ function rectangleArrondiTourne(doc: JsPDF, cx: number, cy: number, l: number, h
 }
 
 /**
- * Logo (« ta » puis l'étiquette « COMPTA »), aligné à droite sur `droite` (mm), ligne de base `y`, en `taille` points.
- * Renvoie l'abscisse du bord gauche, pour placer un autre texte avant. Rétablit la police normale, gris 90, à la fin.
+ * Logo (« DÉBIT » et « CRÉDIT ? » dans leurs étiquettes, à la même taille, « ou » entre les deux), aligné à droite sur
+ * `droite` (mm), ligne de base `y`, en `taille` points. Renvoie l'abscisse du bord gauche, pour placer un autre texte
+ * avant. Rétablit la police normale, gris 90, à la fin.
  */
 export function marqueADroite(doc: JsPDF, droite: number, y: number, taille = 8): number {
-  doc.setFont('helvetica', 'bold').setFontSize(taille);
-  const lTa = doc.getTextWidth('ta');
-  const tailleCompta = taille * 0.92;
-  doc.setFontSize(tailleCompta);
-  const lCompta = doc.getTextWidth('COMPTA');
   const mm = taille * 0.3528; // hauteur d'un point en mm
-  const marge = mm * 0.45;
-  const lEtiquette = lCompta + 2 * marge;
-  const hEtiquette = tailleCompta * 0.3528 * 1.05;
-  const xEtiquette = droite - lEtiquette;
-  const cx = xEtiquette + lEtiquette / 2;
-  const cy = y - hEtiquette * 0.36;
-  rectangleArrondiTourne(doc, cx, cy, lEtiquette, hEtiquette, hEtiquette * 0.25, PENTE, VERT);
-  // Texte tourné autour du centre de l'étiquette : point de départ ramené sur la ligne de base tournée.
+  const marge = mm * 0.4;
+  const tailleMot = taille * 0.86;
+  const corps = tailleMot * 0.3528;
+  const hauteur = corps * 1.22; // place pour l'accent des capitales
   const a = (PENTE * Math.PI) / 180;
-  const dx = -lCompta / 2;
-  const dy = hEtiquette * 0.36;
-  const xTexte = cx + dx * Math.cos(a) + dy * Math.sin(a);
-  const yTexte = cy - dx * Math.sin(a) + dy * Math.cos(a);
-  doc.setTextColor(...BLANC).text('COMPTA', xTexte, yTexte, { angle: PENTE });
+  doc.setFont('helvetica', 'bold');
+  /** Dessine un mot dans son étiquette, bord droit sur `bord`, et renvoie son bord gauche. */
+  const etiquette = (mot: string, bord: number, couleur: Rvb): number => {
+    doc.setFontSize(tailleMot);
+    const lMot = doc.getTextWidth(mot);
+    const largeur = lMot + 2 * marge;
+    const cx = bord - largeur / 2;
+    const cy = y - corps * 0.44;
+    rectangleArrondiTourne(doc, cx, cy, largeur, hauteur, hauteur * 0.25, PENTE, couleur);
+    // Texte tourné autour du centre de l'étiquette : point de départ ramené sur la ligne de base tournée.
+    const dx = -lMot / 2;
+    const dy = corps * 0.44;
+    const xTexte = cx + dx * Math.cos(a) + dy * Math.sin(a);
+    const yTexte = cy - dx * Math.sin(a) + dy * Math.cos(a);
+    doc.setTextColor(...BLANC).text(mot, xTexte, yTexte, { angle: PENTE });
+    return bord - largeur;
+  };
+  const gaucheCredit = etiquette('CRÉDIT ?', droite, PRUNE);
   doc.setFontSize(taille);
-  const xTa = xEtiquette - mm * 0.35 - lTa;
-  doc.setTextColor(...ENCRE).text('ta', xTa, y);
+  const xOu = gaucheCredit - mm * 0.35 - doc.getTextWidth('ou');
+  doc.setTextColor(...ENCRE).text('ou', xOu, y);
+  const gauche = etiquette('DÉBIT', xOu - mm * 0.35, VERT);
   doc.setFont('helvetica', 'normal').setTextColor(90);
-  return xTa;
+  return gauche;
 }

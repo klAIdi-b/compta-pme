@@ -42,10 +42,10 @@ function sommaire(p: PartieGuide): string {
 // Enseignants d'abord : la page s'adresse aux collègues.
 const parties = [...GUIDE].sort((a, b) => (a.id === 'enseignant' ? -1 : b.id === 'enseignant' ? 1 : 0));
 
-const html = `<title>Guide TaCompta</title>
+const html = `<title>Guide, Débit ou Crédit ?</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Mise en page : colonne de lecture unique, sommaire en tête, charte TaCompta du 10.12.2026 (papier, encre, vert
+/* Mise en page : colonne de lecture unique, sommaire en tête, charte du 10.12.2026 (papier, encre, vert
    pétrole pour les liens et le focus, prune pour les surtitres, jaune des étiquettes, mode sombre de src/ui/theme.css).
    Page autonome hors ligne : police système (pas de Geist), aucune requête extérieure. */
 :root {
@@ -108,11 +108,11 @@ footer { margin-top: 48px; border-top: 1px solid var(--bordure); padding-top: 12
 </style>
 <div class="page">
 <header>
-  <p class="sur-titre">TaCompta · Comptabilité en partie double</p>
-  <h1>Guide d'utilisation de TaCompta</h1>
+  <p class="sur-titre">Débit ou Crédit ? · Comptabilité en partie double</p>
+  <h1>Guide d'utilisation de « Débit ou Crédit ? »</h1>
   <p class="chapeau">Logiciel de comptabilité en partie double pour les classes CFC et de maturité professionnelle. Il
   fonctionne dans le navigateur, sans compte ni installation ; aucune donnée d'élève n'est envoyée en ligne.</p>
-  <div class="acces"><a class="lien-site" href="${SITE}">Ouvrir TaCompta</a><code>${SITE}</code></div>
+  <div class="acces"><a class="lien-site" href="${SITE}">Ouvrir le site</a><code>${SITE}</code></div>
 </header>
 
 <section class="demarrage" aria-labelledby="demarrer">

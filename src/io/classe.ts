@@ -107,7 +107,7 @@ export function exporterClasse(c: Classe, maintenant = new Date()): string {
 }
 
 export function importerClasse(texte: string): Classe {
-  const refus = () => new ErreurFichier("Ce fichier n'est pas un fichier de classe TaCompta.");
+  const refus = () => new ErreurFichier("Ce fichier n'est pas un fichier de classe de ce site.");
   let o: Partial<Classe> & { format?: string };
   try {
     o = JSON.parse(texte);
