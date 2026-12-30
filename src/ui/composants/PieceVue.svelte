@@ -80,8 +80,14 @@
   .destinataire { margin: 10px 0 10px 50%; }
   p { margin: 8px 0; line-height: 1.45; }
   table { margin-top: 8px; }
-  th { background: #eef2f6; color: #222; font-size: var(--t-12); }
-  td { padding: 4px 8px; }
+  th { background: #eef2f6; color: #222; font-size: var(--t-12); padding: 6px; letter-spacing: 0; white-space: normal; }
+  td { padding: 4px 6px; }
+  /* Téléphone : la colonne des montants doit rester visible (30.12.2026). */
+  @media (max-width: 700px) {
+    .piece { padding: 14px 12px; font-size: var(--t-12); }
+    th { font-size: 0.6875rem; padding: 5px 3px; text-transform: none; }
+    td { padding: 4px 3px; }
+  }
   .totaux { margin: 8px 0 0 auto; max-width: 300px; }
   .totaux div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
   .totaux .fort { font-weight: bold; border-top: 1px solid #222; padding-top: 4px; }

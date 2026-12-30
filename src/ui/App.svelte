@@ -237,7 +237,7 @@
     window.addEventListener('resize', maj);
     return () => window.removeEventListener('resize', maj);
   });
-  const enIcones = $derived(menuEnIcones(lireMenu(etat.prefs.menu), largeurFenetre));
+  const enIcones = $derived(menuEnIcones(lireMenu(etat.prefs.menu), largeurFenetre, etat.vue === 'journal' && !!etat.session?.exercice.operations.some((o) => o.piece)));
   let railOuvert = $state(false);
   let boutonPlier = $state<HTMLButtonElement | null>(null);
   $effect(() => {

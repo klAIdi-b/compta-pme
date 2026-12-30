@@ -630,7 +630,7 @@
   const colonneBilan = $derived(bilanAffiche && !avecPieces && largeurZone >= ZONE_BILAN_COLONNE);
   const pieceCote = $derived(largeurZone >= ZONE_PIECE_COTE);
   /** Colonne de saisie étroite : colonnes de la grille resserrées pour garder le libellé lisible. */
-  const compacte = $derived(largeurZone > 0 && (colonneBilan ? largeurZone - 316 : largeurZone) < 900);
+  const compacte = $derived(largeurZone > 0 && (colonneBilan ? largeurZone - 316 : pieceCote && avecPieces ? largeurZone - 430 : largeurZone) < 900);
 
   function ecartTexte(x: Centimes) {
     return x > 0 ? `il manque ${m(x)} au crédit` : `il manque ${m(-x)} au débit`;
@@ -1276,7 +1276,7 @@
   .colonne-bilan { position: sticky; top: 0; min-width: 0; }
   .bilan-sous-saisie { margin-top: 16px; }
   .bilan-sous-saisie :global(.bilan-vivant) { margin-bottom: 0; }
-  .zone-journal.compacte .c-date { width: 90px; }
+  .zone-journal.compacte .c-date { width: 118px; }
   .zone-journal.compacte .c-piece { width: 44px; }
   .zone-journal.compacte .c-compte { width: 150px; }
   .zone-journal.compacte .c-montant { width: 92px; }
@@ -1408,7 +1408,7 @@
   }
   .btn-ajout:hover { background: var(--c-survol); border-style: solid; }
   /* Zone large (mesurée) : la pièce justificative à côté de la grille de saisie. */
-  .piece-cote .plan-saisie.avec-piece { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+  .piece-cote .plan-saisie.avec-piece { display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 37%, 470px); }
   .piece-cote .plan-saisie.avec-piece .zone-piece { order: 2; max-height: 560px; border-bottom: 0; border-left: 1px solid var(--c-bordure-3); }
   .retirer {
     border: none; background: none; color: var(--c-texte-2); font-size: var(--t-17); line-height: 1; cursor: pointer; padding: 0;

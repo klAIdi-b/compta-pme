@@ -13,7 +13,10 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Vérifié : pièces, correction d'une écriture avec TVA, évaluation EVAL- jusqu'à la note, bouclement B1 et B2. Trouvé et
   corrigé : B1 juste annoncée « incomplète ». Tests d'écran adaptés : `saisie-pro` (modèles en saisie rapide), `eleve` et
   `parcours-essentiel` (« Modifier » sur téléphone).
-  À décider : la dernière opération juste ouvre la balance aussitôt, l'élève ne voit pas « Juste ».
+  Balance ouverte par le bouton « Étape suivante » et non plus seule (décision du 30.12.2026).
+  Audit du reste (30.12.2026) : les 73 exercices à journal joués (deux après le tri des pièces) avec leur corrigé, tout est juste et le bilan s'équilibre ;
+  315 pièces affichées en entier à 1366, 1280 et 390 px (38 factures étaient coupées au téléphone) ; pièce à côté de la grille dès un
+  portable de 1280 px ; relevé bancaire de « Papeterie Bonnet » lisible en entier ; 37 modules d'Apprendre joués.
   Reste avant fusion : essai de l'enseignant sur un vrai téléphone.
 - Audit du parcours de l'élève (demande de l'enseignant du 29.12.2026, « Corrige tout » et publication pour les élèves le
   30.12.2026, fusionné dans `main` le même jour, PR 70) : seules les opérations justes comptent dans l'avancement ; question sur la règle quand débit et crédit sont

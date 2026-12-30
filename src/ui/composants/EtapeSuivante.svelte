@@ -1,6 +1,7 @@
 <script lang="ts">
   // Barre du parcours après le journal : consigne de l'étape et bouton « Étape suivante ».
-  // Dès la dernière opération du journal juste (entraînement) ou saisie (évaluation), l'étape suivante s'ouvre seule.
+  // Dernière opération juste (entraînement) ou saisie (évaluation) : l'élève lit son résultat, puis passe lui-même à
+  // l'étape suivante par le bouton (décision de l'enseignant du 30.12.2026 ; avant, elle s'ouvrait seule).
   import { etat } from '../etat.svelte';
   import { avancementSession, avecCorrection } from '../avancement';
   import { avecParcours, etapesParcours, etatJournal, rangParcours } from '../parcours';
@@ -23,18 +24,6 @@
 
   $effect(() => {
     if (rang > 0) etat.etapeParcours = vueParcours;
-  });
-
-  // Ouverture automatique de la première étape quand le journal vient d'être terminé.
-  let precedent: { id: string; termine: boolean } | null = null;
-  $effect(() => {
-    const termine = !!journal?.termine;
-    const id = s.exercice.id;
-    if (precedent?.id === id && !precedent.termine && termine && etat.vue === 'journal' && etapes[0]) {
-      etat.etapeParcours = etapes[0].vue;
-      etat.aller(etapes[0].vue);
-    }
-    precedent = { id, termine };
   });
 
   function continuer() {

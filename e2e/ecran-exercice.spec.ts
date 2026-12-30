@@ -1,6 +1,7 @@
 // Écran d'exercice (audit du 24.12.2026) : l'écriture fausse reste dans la grille, le libellé est réclamé avant la
 // validation en évaluation (facultatif en entraînement depuis le 30.12.2026), la fiche « Bilan d'ouverture » s'ouvre en premier, « Valider » se voit sur un portable, la fin est marquée.
 import { expect, test, type Page } from '@playwright/test';
+import { exercicesCfc1 } from '../src/data/exercices-cfc1';
 
 async function commencer(page: Page, id: string) {
   await page.goto(`./?exercice=${id}`);
@@ -159,4 +160,29 @@ test('écriture simple sans ligne d’équilibre ; ordinateur : grille complète
   expect(b.y + b.height).toBeLessThanOrEqual(844);
   await page.locator('.entete-repliee').getByRole('button', { name: 'Modifier' }).click();
   await expect(page.locator('#saisie-libelle')).toBeVisible();
+});
+
+test('dernière opération juste : le résultat reste affiché, l’élève ouvre lui-même la balance', async ({ page }) => {
+  await commencer(page, 'exercice-cfc1-cabinet-keller-balance');
+  await ouvrirJournal(page);
+  const corrige = exercicesCfc1.find((e) => e.id === 'exercice-cfc1-cabinet-keller-balance')!.corrige!;
+  for (const c of corrige) {
+    const l = c.lignes[0]!;
+    await comptes(page, l.debit!, l.credit!, String(l.montant / 100));
+    await page.locator('.btn-valider').click();
+  }
+  await expect(page.locator('.verdict')).toContainText('Juste');
+  await expect(page).toHaveURL(/#journal/);
+  await page.getByRole('button', { name: 'Étape suivante : Balance' }).click();
+  await expect(page).toHaveURL(/#balance/);
+});
+
+test('pièce à côté de la grille sur un portable : facture entière et « Valider » à l’écran', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await commencer(page, 'dossier-cfc1-saveurs-de-carouge');
+  await ouvrirJournal(page);
+  const valider = (await page.locator('.btn-valider').boundingBox())!;
+  expect(valider.y + valider.height).toBeLessThanOrEqual(768);
+  const [piece, tableau] = [(await page.locator('.piece').boundingBox())!, (await page.locator('.piece table').boundingBox())!];
+  expect(tableau.x + tableau.width).toBeLessThanOrEqual(piece.x + piece.width);
 });

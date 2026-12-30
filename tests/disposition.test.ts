@@ -50,5 +50,10 @@ describe('menu latéral en icônes', () => {
     expect(menuEnIcones('replie', 1280)).toBe(true);
     expect(menuEnIcones('replie', 900)).toBe(false);
     expect(menuEnIcones('deplie', 1500)).toBe(false);
+    // Exercice avec pièces : replié dès 1200 px pour garder la pièce à côté de la grille ; le choix de l'élève l'emporte.
+    expect(menuEnIcones('auto', 1366, true)).toBe(true);
+    expect(menuEnIcones('auto', 1199, true)).toBe(false);
+    expect(menuEnIcones('auto', 1600, true)).toBe(false);
+    expect(menuEnIcones('deplie', 1366, true)).toBe(false);
   });
 });

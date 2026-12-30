@@ -146,7 +146,7 @@
   section { margin-bottom: 16px; }
   h2 { padding: 10px 14px; border-bottom: 1px solid var(--c-bordure-2); }
   h2.groupe { padding: 0; border: 0; font-size: var(--t-17); margin: 0 0 var(--e-2); }
-  .documents { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: var(--e-3); margin-bottom: var(--e-4); }
+  .documents { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); align-items: start; gap: var(--e-3); margin-bottom: var(--e-4); }
   .document { margin: 0; overflow-x: auto; }
   .document h3 { font-size: var(--t-15); padding: var(--e-2) var(--e-3); border-bottom: 1px solid var(--c-bordure-2); margin: 0; }
   select { width: 100%; }

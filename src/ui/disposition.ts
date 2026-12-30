@@ -59,15 +59,21 @@ export function lireMenu(x: unknown): PrefMenu {
 /** Largeur de fenêtre sous laquelle le menu devient le menu du téléphone (bouton « Menu »). */
 export const LARGEUR_TIROIR = 900;
 
-/** Menu en icônes : jamais sous 901 px ; sinon sur choix de l'élève, ou par défaut entre 1440 et 1599 px. */
-export function menuEnIcones(pref: PrefMenu, largeur: number): boolean {
+/**
+ * Menu en icônes : jamais sous 901 px ; sinon sur choix de l'élève, ou par défaut entre 1440 et 1599 px. Exercice avec
+ * pièces : dès 1200 px, pour garder la pièce à côté de la grille (30.12.2026).
+ */
+export function menuEnIcones(pref: PrefMenu, largeur: number, avecPieces = false): boolean {
   if (largeur <= LARGEUR_TIROIR) return false;
   if (pref === 'replie') return true;
   if (pref === 'deplie') return false;
-  return largeur >= 1440 && largeur < 1600;
+  return largeur >= (avecPieces ? 1200 : 1440) && largeur < 1600;
 }
 
 /** Largeur de la zone de contenu du journal à partir de laquelle le bilan en direct prend la colonne de droite. */
 export const ZONE_BILAN_COLONNE = 1140;
-/** Largeur de la zone à partir de laquelle la pièce justificative se place à côté de la grille de saisie. */
-export const ZONE_PIECE_COTE = 1280;
+/**
+ * Largeur de la zone à partir de laquelle la pièce justificative se place à côté de la grille de saisie. Un portable de
+ * 1366 px en profite (audit du 30.12.2026) : au-dessus de la grille, une facture cachait « Valider ».
+ */
+export const ZONE_PIECE_COTE = 1100;
