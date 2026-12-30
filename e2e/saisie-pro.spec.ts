@@ -90,11 +90,13 @@ test('recherche, dupliquer, historique d’une écriture modifiée, modèles, pa
   await expect(page.locator('#saisie-libelle')).toHaveValue('Versement de la caisse en banque');
   await expect(page.getByLabel('Compte au débit, ligne 1')).toHaveValue('Banque (n/avoir)');
 
-  // Modèle : enregistré depuis la grille, puis inséré.
+  // Modèle : enregistré depuis la grille, puis inséré. Outil de la saisie rapide (maquette du 30.12.2026).
+  await expect(page.getByRole('button', { name: 'Enregistrer comme modèle' })).toBeHidden();
+  await page.getByRole('button', { name: 'Saisie rapide' }).click();
   await page.getByRole('button', { name: 'Enregistrer comme modèle' }).click();
   await page.getByLabel('Nom du modèle').fill('Versement en banque');
   await page.getByRole('button', { name: 'Enregistrer le modèle' }).click();
-  await page.getByRole('button', { name: 'Annuler' }).first().click();
+  await page.getByRole('button', { name: 'Effacer la saisie' }).click();
   await page.getByRole('button', { name: 'Insérer un modèle' }).click();
   await page.getByRole('region', { name: "Vos modèles d'écritures" }).getByRole('button', { name: 'Insérer' }).click();
   await expect(page.getByLabel('Compte au crédit, ligne 1')).toHaveValue('Caisse');

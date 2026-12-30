@@ -14,6 +14,9 @@ async function commencer(page: import('@playwright/test').Page, recherche: strin
 
 /** Saisit une écriture simple au clavier, les comptes par leur numéro (accepté sans être mis en avant). */
 async function saisir(page: import('@playwright/test').Page, libelle: string, debit: string, credit: string, montant: string) {
+  // Sur téléphone, en entraînement, la date, la pièce et le libellé facultatif sont repliés (maquette du 30.12.2026).
+  const replie = page.locator('.entete-repliee').getByRole('button', { name: 'Modifier' });
+  if (await replie.isVisible().catch(() => false)) await replie.click();
   await page.locator('#saisie-libelle').fill(libelle);
   const deb = page.getByLabel('Compte au débit, ligne 1');
   await deb.fill(debit);
@@ -137,27 +140,44 @@ test("l'élève supprime une écriture fausse et la saisit à nouveau", async ({
   await expect(page.getByText('Juste').first()).toBeVisible();
 });
 
-test('Tab choisit le compte en surbrillance, comme Entrée', async ({ page }) => {
+test('Tab choisit le compte désigné, comme Entrée ; aucun n’est retenu d’office entre plusieurs', async ({ page }) => {
   await commencer(page, 'cycles', /Cycles du Léman/);
   await page.goto('./#journal');
   const fermerVisite = page.getByRole('button', { name: /Passer|Fermer la visite|Terminer/ });
   if (await fermerVisite.first().isVisible().catch(() => false)) await fermerVisite.first().click();
   const deb = page.getByLabel('Compte au débit, ligne 1');
-  // Plusieurs comptes correspondent : la flèche désigne le deuxième, Tab le choisit.
+  // Plusieurs comptes correspondent : la flèche désigne le premier, puis le deuxième, Tab le choisit.
   await deb.click();
   await deb.pressSequentially('d');
   const options = page.getByRole('option');
   expect(await options.count()).toBeGreaterThan(1);
   await deb.press('ArrowDown');
+  await deb.press('ArrowDown');
   const designe = (await options.nth(1).locator('.nom').textContent())!;
   await deb.press('Tab');
   await expect(deb).toHaveValue(designe);
   await expect(page.getByLabel('Compte au crédit, ligne 1')).toBeFocused();
-  // Sans flèche, Tab choisit le premier compte en surbrillance.
+  // Sans flèche, rien n'est retenu entre plusieurs comptes (décision de l'enseignant du 30.12.2026) : la liste le dit.
   const cre = page.getByLabel('Compte au crédit, ligne 1');
   await cre.pressSequentially('dettes');
   await cre.press('Tab');
-  await expect(cre).toHaveValue(/Dettes/);
+  await expect(page.getByText('Plusieurs comptes correspondent : choisissez le vôtre.')).toBeVisible();
+  await expect(cre).toBeFocused();
+  // Un second Tab quitte le champ, sans choisir à la place de l'élève.
+  await cre.press('Tab');
+  await expect(page.getByLabel('Montant, ligne 1')).toBeFocused();
+  // Un seul compte correspond, mots séparés : Tab le choisit. Un clic sur un compte choisi le remplace.
+  await cre.fill('dettes fourn');
+  await cre.press('Tab');
+  await expect(cre).toHaveValue('Dettes fournisseurs');
+  await cre.click();
+  await page.keyboard.type('achats march');
+  await cre.press('Tab');
+  await expect(cre).toHaveValue('Achats de marchandises');
+  const montant = page.getByLabel('Montant, ligne 1');
+  await montant.fill('4800.-');
+  await montant.press('Tab');
+  await expect(montant).toHaveValue("4'800.00");
 });
 
 test('une écriture composée se saisit avec le bouton « Ajouter une ligne »', async ({ page }) => {

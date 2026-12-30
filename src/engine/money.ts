@@ -12,7 +12,9 @@ export function estCentimes(v: unknown): v is Centimes {
  * Retourne null si la saisie n'est pas un montant valide.
  */
 export function lireMontant(saisie: string): Centimes | null {
-  let t = saisie.trim().replace(/[\s'’  ]/g, '');
+  // Usages suisses : « 4800.- », « 4'800.– », « CHF 4800 », « Fr. 4800 » (30.12.2026).
+  const nu = saisie.trim().replace(/^(?:chf|fr\.?)(?=[\s\d])\s*|\s*(?:chf|fr\.?)$/gi, '').replace(/(\d)[.,]\s*[-–—]{1,2}$/, '$1');
+  let t = nu.replace(/[\s'’  ]/g, '');
   if (t.includes(',') && t.includes('.')) return null;
   t = t.replace(',', '.');
   const m = /^(-?)(\d*)(?:\.(\d{0,2}))?$/.exec(t);

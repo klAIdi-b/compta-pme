@@ -2,12 +2,14 @@
   Champ compte : l'élève choisit le compte par son NOM (en cours, on apprend les noms, peu les numéros).
   Clic ou flèche bas : ouvre la liste complète et neutre des comptes de l'exercice.
   Frappe d'une partie du nom : filtre (le numéro reste accepté, sans être mis en avant).
-  Flèches + Entrée, souris ou doigt : choix. Aucune contrepartie n'est suggérée.
+  Flèches + Entrée, souris ou doigt : choix. Aucune contrepartie n'est suggérée, et aucun compte n'est retenu d'office
+  quand plusieurs correspondent (30.12.2026).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Compte } from '../../engine/plan';
   import { normaliser, TITRES_CLASSES } from '../format';
+  import { chercherComptes } from '../recherche-compte';
 
   let {
     valeur = $bindable(null),
@@ -33,7 +35,8 @@
   // svelte-ignore state_referenced_locally
   let texte = $state(nomDe(valeur));
   let ouvert = $state(false);
-  let actif = $state(0);
+  /** Compte désigné ; -1 : aucun, l'élève n'a pas encore choisi entre plusieurs. */
+  let actif = $state(-1);
   let focus = $state(false);
   let liste: HTMLDivElement | undefined = $state();
   let champ: HTMLInputElement | undefined = $state();
@@ -85,22 +88,14 @@
   });
 
   const resultats = $derived.by(() => {
-    const t = normaliser(texte.trim());
-    if (!t || (valeur !== null && texte === nomDe(valeur))) return comptes;
-    if (/^\d+$/.test(t)) return comptes.filter((c) => c.numero.startsWith(t));
-    // Les noms qui commencent par le texte saisi d'abord, puis ceux où un mot commence ainsi, puis les autres.
-    const rang = (c: Compte) => {
-      const n = normaliser(c.intitule);
-      return n.startsWith(t) ? 0 : n.split(/[\s/()'.,-]+/).some((m) => m.startsWith(t)) ? 1 : 2;
-    };
-    return comptes
-      .filter((c) => normaliser(c.intitule).includes(t))
-      .sort((a, b) => rang(a) - rang(b) || a.numero.localeCompare(b.numero));
+    if (!texte.trim() || (valeur !== null && texte === nomDe(valeur))) return comptes;
+    return chercherComptes(comptes, texte);
   });
 
   const compte = $derived(comptes.find((c) => c.numero === valeur));
   const inconnu = $derived(!ouvert && texte.trim() !== '' && !compte);
-  let navigue = $state(false);
+  /** Tab ou Entrée alors que plusieurs comptes correspondent : la liste le dit, une fois ; un second Tab quitte le champ. */
+  let averti = $state(false);
 
   function choisir(c: Compte) {
     valeur = c.numero;
@@ -110,15 +105,24 @@
 
   function ouvrir() {
     ouvert = true;
-    const i = resultats.findIndex((c) => c.numero === valeur);
-    actif = Math.max(i, 0);
+    averti = false;
+    actif = resultats.findIndex((c) => c.numero === valeur);
+  }
+
+  /** Premier clic dans un champ déjà rempli : le nom est sélectionné, la frappe le remplace. Un second clic place le curseur. */
+  let entree = false;
+  function clic() {
+    if (entree && compte) champ?.select();
+    entree = false;
+    ouvrir();
   }
 
   function saisie() {
     valeur = exact(texte)?.numero ?? null;
     ouvert = true;
-    actif = 0;
-    navigue = false;
+    averti = false;
+    // Un seul compte correspond, ou un numéro ou un nom complet : il est désigné. Sinon, l'élève choisit.
+    actif = resultats.length === 1 ? 0 : resultats.findIndex((c) => c.numero === valeur);
   }
 
   function touche(e: KeyboardEvent) {
@@ -131,20 +135,25 @@
       e.preventDefault();
       actif = Math.max(actif - 1, 0);
       defiler();
-    } else if (e.key === 'Enter' && ouvert && resultats.length) {
+    } else if (e.key === 'Enter' && ouvert && (resultats[actif] || texte.trim())) {
       e.preventDefault();
       e.stopPropagation();
-      choisir(resultats[actif]!);
+      if (resultats[actif]) choisir(resultats[actif]!);
+      else averti = resultats.length > 1;
     } else if (e.key === 'Escape' && ouvert) {
       e.stopPropagation();
       ouvert = false;
     } else if (e.key === 'Tab' && ouvert) {
-      // Tab choisit le compte en surbrillance, comme Entrée (choix de l'enseignant le 15.11.2026), dès que l'élève a
-      // tapé une partie du nom ou désigné un compte (flèches, souris). Champ vide sans désignation : simple passage.
-      if (resultats.length && !compte && (texte.trim() || navigue)) choisir(resultats[actif]!);
+      // Tab choisit le compte désigné, comme Entrée (15.11.2026) : le seul qui correspond, ou celui des flèches ou de la
+      // souris. Plusieurs possibles sans désignation : le premier Tab le signale, le second passe (jamais de piège).
+      if (!e.shiftKey && !resultats[actif] && resultats.length > 1 && texte.trim() && !averti) {
+        e.preventDefault();
+        averti = true;
+        return;
+      }
+      if (!compte && resultats[actif]) choisir(resultats[actif]!);
       ouvert = false;
-    }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') navigue = true;
+    } else if (e.key === 'Enter' && ouvert) ouvert = false;
   }
 
   function defiler() {
@@ -188,8 +197,11 @@
     data-champ
     bind:value={texte}
     oninput={saisie}
-    onclick={ouvrir}
-    onfocus={() => (focus = true)}
+    onclick={clic}
+    onfocus={() => {
+      focus = true;
+      entree = true;
+    }}
     onkeydown={touche}
     onblur={sortie}
   />
@@ -211,6 +223,9 @@
       {#if resultats.length === 0}
         <div class="aucun">Aucun compte ne correspond à « {texte} ».</div>
       {/if}
+      {#if resultats.length > 1 && averti}
+        <div class="aucun averti" role="status">Plusieurs comptes correspondent : choisissez le vôtre.</div>
+      {/if}
       {#each groupes() as g}
         {#if !filtre}<div class="groupe" role="presentation">{TITRES_CLASSES[g.classe] ?? `Classe ${g.classe}`}</div>{/if}
         {#each g.items as { c, i }}
@@ -221,9 +236,9 @@
             aria-selected={i === actif}
             class="option"
             class:sel={i === actif}
-            onmouseenter={() => {
-              actif = i;
-              navigue = true;
+            onmousemove={(e) => {
+              // Seulement un vrai mouvement : une liste qui s'ouvre sous une souris immobile ne désigne rien.
+              if (e.movementX || e.movementY) actif = i;
             }}
             onmousedown={(e) => {
               e.preventDefault();
@@ -261,4 +276,6 @@
   .option.sel { background: var(--c-selection); }
   .n { font-size: var(--t-12); color: var(--c-texte-2); flex: none; }
   .aucun { padding: 10px; color: var(--c-texte-2); }
+  .averti { color: var(--c-negatif); font-weight: 600; border-bottom: 1px solid var(--c-bordure-2); }
+  @media (pointer: coarse) { .option { min-height: 44px; align-items: center; } }
 </style>

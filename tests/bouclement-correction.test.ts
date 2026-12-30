@@ -3,7 +3,7 @@ import { demoCfc1 } from '../src/data/demo-cfc1';
 import { creerDossier, type Exercice } from '../src/engine/exercice';
 import { ajouterEcriture, extourner } from '../src/engine/journal';
 import { ecrituresDeBouclement } from '../src/engine/closing';
-import { clotureDeGestionPar9000, corrigeBouclement, diagnostiquerBouclement, estEcritureBouclement, piecesHorsEnonce, PIECE_BOUCLEMENT } from '../src/engine/correction-bouclement';
+import { clotureDeGestionPar9000, corrigeBouclement, diagnostiquerBouclement, estEcritureBouclement, etapesBouclementJustes, piecesHorsEnonce, PIECE_BOUCLEMENT } from '../src/engine/correction-bouclement';
 import { demoMp } from '../src/data/demo-mp';
 import { soldes } from '../src/engine/ledger';
 import { corrigerCopie } from '../src/engine/notation';
@@ -65,6 +65,20 @@ describe('correction du bouclement', () => {
     let d = base;
     attendues.valeur.forEach((e) => (d = passer(d, 'B', e.lignes.map((l) => ({ debit: l.credit, credit: l.debit, montant: l.montant })))));
     expect(diagnostiquerBouclement(d, ex)).toBe('inversee');
+  });
+
+  it('B1 seule et juste : une étape faite ; fausse, absente ou bouclement fini : zéro', () => {
+    const base = operations();
+    const attendues = ecrituresDeBouclement(base);
+    if (!attendues.ok) throw new Error();
+    const [b1] = attendues.valeur;
+    expect(attendues.valeur.length).toBeGreaterThan(1);
+    expect(etapesBouclementJustes(passer(base, 'B1', b1!.lignes), ex)).toBe(1);
+    expect(etapesBouclementJustes(passer(base, 'B1', b1!.lignes.map((l) => ({ ...l, montant: l.montant - 1000 }))), ex)).toBe(0);
+    expect(etapesBouclementJustes(base, ex)).toBe(0);
+    let d = base;
+    attendues.valeur.forEach((e) => (d = passer(d, 'B', e.lignes)));
+    expect(etapesBouclementJustes(d, ex)).toBe(0);
   });
 
   it('ne pénalise pas deux fois une erreur d\'opération', () => {

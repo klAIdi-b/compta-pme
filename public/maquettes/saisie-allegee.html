@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Débit ou Crédit ? · saisie allégée (maquette du 30.12.2026, à valider)</title>
+<style>
+/* Maquette cliquable et autonome : aucune requête extérieure. Opérations tirées de « Cycles du Léman ». */
+@font-face { font-family: 'Geist'; font-weight: 100 900; font-display: swap; src: url('polices/geist-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-weight: 100 900; font-display: swap; src: url('polices/geist-mono-latin-wght-normal.woff2') format('woff2'); }
+:root {
+  --encre: #111014; --texte-2: #5e5966; --page: #f5f2ec; --fond: #fff; --pastille: #eeeae2; --bordure: #8a8495; --filet: #ddd7cc;
+  --debit: #0b6e5f; --credit: #7a2457; --jaune: #ffd84d; --succes: #237a3b; --succes-fond: #e3f1e6;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 15px/1.5 'Geist', system-ui, sans-serif; color: var(--encre); background: var(--page); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--debit); outline-offset: 2px; }
+.num { font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; }
+.bandeau-maquette { background: var(--jaune); font-size: 13px; padding: 6px 16px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.bandeau-maquette button { border: 1.5px solid var(--encre); background: transparent; border-radius: 99px; min-height: 32px; padding: 0 12px; }
+.bandeau-maquette button[aria-pressed=true] { background: var(--encre); color: #fff; }
+header { background: var(--fond); border-bottom: 1px solid var(--filet); padding: 10px 20px; display: flex; align-items: center; gap: 14px; min-height: 60px; }
+.marque { white-space: nowrap; flex: none; }
+.marque b { display: inline-block; color: #fff; border-radius: 6px; padding: 1px 8px; transform: rotate(-3deg); background: var(--debit); }
+.marque b + b { background: var(--credit); transform: rotate(3deg); margin-left: 2px; }
+.avance { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 600; white-space: nowrap; }
+.avance i { width: 90px; height: 8px; border-radius: 9px; background: var(--pastille); overflow: hidden; }
+.avance i::before { content: ''; display: block; height: 100%; width: var(--p, 0%); background: var(--debit); }
+main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 48px; display: grid; gap: 12px; }
+.tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 26px; letter-spacing: -.03em; line-height: 1.15; }
+.bascule { background: var(--pastille); border-radius: 99px; padding: 3px; display: flex; }
+.bascule span { padding: 5px 14px; border-radius: 99px; font-weight: 600; font-size: 14px; }
+.bascule span:first-child { background: var(--encre); color: #fff; }
+.tuiles { background: var(--fond); border: 1px solid var(--filet); border-radius: 18px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tuiles span { min-width: 44px; height: 32px; display: grid; place-items: center; border: 1px solid var(--bordure); border-radius: 9px; font-weight: 600; }
+.tuiles .ici { background: var(--debit); color: #fff; border-color: var(--debit); }
+.tuiles .juste { background: var(--succes-fond); border-color: var(--succes); }
+.tuiles .resume { display: none; font-weight: 600; }
+.verdict { background: var(--succes-fond); border: 1px solid var(--succes); border-left-width: 4px; border-radius: 12px; padding: 10px 14px; }
+.carte { background: var(--fond); border: 2px solid var(--encre); border-radius: 20px; box-shadow: 7px 7px 0 var(--encre); }
+.operation { padding: 14px 18px; border-bottom: 1px solid var(--filet); font-weight: 600; font-size: 17px; }
+.etiq { display: inline-block; background: var(--jaune); font-size: 12px; letter-spacing: .05em; border-radius: 6px; padding: 3px 9px; transform: rotate(-2deg); margin-right: 10px; }
+.lignes { padding: 12px 18px 4px; display: grid; gap: 10px; }
+.ligne { display: grid; grid-template-columns: 1fr 1fr 150px 32px; gap: 10px; align-items: end; }
+label { display: grid; gap: 3px; font-size: 13px; font-weight: 600; color: var(--texte-2); }
+.d { color: var(--debit); } .c { color: var(--credit); }
+.champ { width: 100%; min-height: 44px; font-size: 16px; font-weight: 400; color: var(--encre); border: 1px solid var(--bordure); border-radius: 9px; padding: 0 12px; background: #fff; }
+.d .champ { border-left: 4px solid var(--debit); } .c .champ { border-left: 4px solid var(--credit); }
+.boite { position: relative; min-width: 0; }
+.liste { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid var(--bordure); border-radius: 9px; box-shadow: 0 10px 28px rgb(17 16 20 / .2); }
+.option { color: var(--encre); min-height: 44px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+.option .num { font-size: 12px; color: var(--texte-2); }
+.option:hover, .option[aria-selected=true] { background: #d8f1ec; }
+.aucun { padding: 10px 12px; color: var(--texte-2); }
+.montant .champ { text-align: right; font-family: 'Geist Mono', monospace; }
+.croix { border: 0; background: none; font-size: 22px; min-width: 32px; min-height: 44px; color: var(--texte-2); }
+.entete { margin: 10px 18px 0; display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; color: var(--texte-2); font-size: 14px; }
+.lien { border: 0; background: none; padding: 0; min-height: 32px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--debit); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.details { padding: 8px 18px 0; display: grid; grid-template-columns: 130px 90px 1fr; gap: 10px; }
+.ajout { padding: 4px 18px 0; }
+.equilibre { margin: 10px 18px 0; padding-top: 10px; border-top: 1px solid var(--filet); display: grid; grid-template-columns: 1fr 1fr; font-size: 13px; font-weight: 600; }
+.equilibre div:last-child { text-align: right; }
+.equilibre .num { display: block; font-size: 19px; color: var(--encre); }
+.pied { padding: 12px 18px 16px; display: flex; align-items: center; gap: 8px 18px; justify-content: flex-end; }
+.raison { margin-right: auto; color: var(--texte-2); font-size: 14px; }
+.valider { min-height: 48px; border: 0; border-radius: 99px; padding: 0 24px; font-weight: 600; background: var(--encre); color: #fff; }
+.valider[disabled] { background: var(--pastille); color: var(--texte-2); cursor: not-allowed; }
+details { color: var(--texte-2); font-size: 14px; } summary { cursor: pointer; min-height: 32px; font-weight: 600; }
+kbd { border: 1px solid var(--bordure); border-radius: 5px; padding: 0 5px; font: inherit; font-size: 12px; }
+@media (max-width: 700px) {
+  .bascule, details.touches { display: none; }
+  header > strong { display: none; }
+  main { padding: 12px 14px 40px; gap: 10px; }
+  h1 { font-size: 22px; }
+  .tuiles span:not(.resume) { display: none; } .tuiles .resume { display: block; border: 0; height: auto; }
+  .ligne { grid-template-columns: 1fr 44px; }
+  .ligne > .d, .ligne > .c { grid-column: 1 / -1; }
+  .ligne + .ligne { border-top: 1px solid var(--filet); padding-top: 10px; }
+  .details { grid-template-columns: 1fr 1fr; } .details label:last-child { grid-column: 1 / -1; }
+  .pied { flex-wrap: wrap; } .raison { flex-basis: 100%; }
+  .valider { flex: 1; }
+}
+</style>
+</head>
+<body>
+<div class="bandeau-maquette">
+  <strong>Maquette à valider</strong>
+  <button type="button" data-etat="simple" aria-pressed="true">Écriture simple</button>
+  <button type="button" data-etat="composee" aria-pressed="false">Écriture composée</button>
+  <button type="button" data-etat="evaluation" aria-pressed="false">En évaluation</button>
+</div>
+<header>
+  <span class="marque" aria-label="Débit ou Crédit ?"><b>D</b><b>C</b></span><strong>Cycles du Léman</strong>
+  <span class="avance"><span class="num" id="avance">0 / 15</span><i id="barre"></i></span>
+</header>
+<main>
+  <div class="tete"><h1>Journal</h1><div class="bascule" aria-hidden="true"><span>Saisie guidée</span><span>Saisie rapide</span></div></div>
+  <div class="tuiles" id="tuiles"></div>
+  <p class="verdict" id="verdict" role="status" hidden></p>
+  <section class="carte" aria-label="Nouvelle écriture">
+    <p class="operation"><span class="etiq" id="etiq"></span><span id="texte"></span></p>
+    <p class="entete" id="entete"><span id="resume"></span><button type="button" class="lien" id="modifier" aria-expanded="false">Modifier</button></p>
+    <div class="details" id="details" hidden>
+      <label>Date<input class="champ num" id="date"></label><label>Pièce<input class="champ num" id="piece"></label>
+      <label><span id="lib-titre">Libellé (facultatif)</span><input class="champ" id="libelle"></label>
+    </div>
+    <div class="lignes" id="lignes"></div>
+    <p class="ajout"><button type="button" class="lien" id="ajouter">+ Ajouter une ligne</button></p>
+    <div class="equilibre" id="equilibre" hidden><div class="d">Total au débit<span class="num" id="td"></span></div><div class="c">Total au crédit<span class="num" id="tc"></span></div></div>
+    <div class="pied"><span class="raison" id="raison" role="status"></span><button type="button" class="lien" id="effacer" hidden>Effacer la saisie</button><button type="button" class="valider" id="valider" disabled>Valider l'écriture →</button></div>
+  </section>
+  <details class="touches"><summary>Raccourcis clavier</summary><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante, puis validation · <kbd>Échap</kbd> retire la ligne</details>
+</main>
+<script>
+const $ = (i) => document.getElementById(i);
+// Comptes de l'exercice « Cycles du Léman », numéro et nom.
+const COMPTES = [["1000", "Caisse"], ["1010", "Poste (CP)"], ["1020", "Banque (n/avoir)"], ["1100", "Créances clients"], ["1200", "Stock de marchandises"], ["1500", "Machines et appareils"], ["1510", "Mobilier et installations"], ["1520", "Machines de bureau"], ["1521", "Infrastructure informatique"], ["1530", "Véhicules"], ["1600", "Immeubles"], ["2000", "Dettes fournisseurs"], ["2010", "Autres dettes"], ["2100", "Banque (n/dette)"], ["2400", "Emprunt bancaire à long terme"], ["2401", "Dettes hypothécaires"], ["2800", "Capital"], ["2850", "Privé"], ["3200", "Ventes de marchandises"], ["3209", "Déductions accordées"], ["3210", "Frais de ventes"], ["3720", "Prestations propres"], ["4200", "Achats de marchandises"], ["4209", "Déductions obtenues"], ["4270", "Frais d'achats"], ["4280", "Variation de stocks"], ["5200", "Salaires"], ["6000", "Loyers"], ["6100", "Entretien et réparations"], ["6200", "Frais de véhicules"], ["6300", "Assurances"], ["6400", "Électricité, gaz (autres énergies)"], ["6500", "Frais d'administration"], ["6510", "Téléphone, fax, Internet"], ["6600", "Publicité"], ["6700", "Autres charges d'exploitation (ACE)"], ["9000", "Compte de résultat"]];
+const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const chercher = (t) => { const m = norm(t).split(/[\s/()'’.,-]+/).filter(Boolean); return COMPTES.filter(([n, nom]) => /^\d+$/.test(norm(t)) ? n.startsWith(norm(t)) : m.every((x) => norm(nom).includes(x))); };
+const connu = (t) => COMPTES.find(([n, nom]) => t.trim() && (n === t.trim() || norm(nom) === norm(t)));
+/** Liste dessinée par la page (et non par le navigateur), comme sur le site : elle s'ouvre au doigt et à la souris. */
+function brancher(champ) {
+  const liste = document.createElement('div'); liste.className = 'liste'; liste.setAttribute('role', 'listbox'); liste.id = 'l' + Math.random().toString(36).slice(2); liste.hidden = true; champ.closest('.boite').append(liste);
+  champ.setAttribute('role', 'combobox'); champ.setAttribute('aria-controls', liste.id); champ.setAttribute('aria-expanded', 'false');
+  let actif = -1, res = [];
+  const fermer = () => { liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); champ.removeAttribute('aria-activedescendant'); };
+  const choisir = (c) => { champ.value = c[1]; fermer(); maj(); };
+  const dessiner = () => {
+    liste.innerHTML = res.length ? '' : '<p class="aucun">Aucun compte ne correspond.</p>';
+    res.forEach((c, i) => {
+      const o = document.createElement('div'); o.className = 'option'; o.id = liste.id + i; o.setAttribute('role', 'option'); o.setAttribute('aria-selected', i === actif);
+      o.innerHTML = `<span>${c[1]}</span><span class="num">${c[0]}</span>`; o.onclick = () => choisir(c); liste.append(o);
+    });
+    if (actif >= 0) { champ.setAttribute('aria-activedescendant', liste.id + actif); liste.children[actif]?.scrollIntoView({ block: 'nearest' }); }
+  };
+  const ouvrir = (t) => { res = chercher(t); actif = t.trim() && res.length === 1 ? 0 : -1; liste.hidden = false; champ.setAttribute('aria-expanded', 'true'); dessiner(); };
+  liste.onmousedown = (e) => e.preventDefault(); // le champ garde le focus pendant le choix
+  champ.onclick = () => { if (connu(champ.value)) { champ.select(); ouvrir(''); } else ouvrir(champ.value); };
+  champ.oninput = () => ouvrir(champ.value);
+  champ.onblur = () => { const c = connu(champ.value); if (c) champ.value = c[1]; fermer(); maj(); };
+  champ.onkeydown = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (liste.hidden) ouvrir(champ.value); actif = Math.max(0, Math.min(res.length - 1, actif + (e.key === 'ArrowDown' ? 1 : -1))); dessiner(); }
+    else if ((e.key === 'Enter' || e.key === 'Tab') && !liste.hidden && res[actif]) { if (e.key === 'Enter') e.preventDefault(); choisir(res[actif]); }
+    else if (e.key === 'Escape') fermer();
+  };
+}
+let etat = 'simple', op = 1;
+const OPS = { 1: ['05.01.2026', "Achat de marchandises à crédit chez un fournisseur, 4'800.00."], 2: ['08.01.2026', "Ventes au comptant de la période, 12'350.00."] };
+const fmt = (n) => n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+const lire = (t) => { const n = Number(t.replace(/['’\s]|chf/gi, '').replace(',', '.').replace(/\.[-–]+$/, '')); return t.trim() && n > 0 ? n : null; };
+function ligne(d = '', c = '', m = '') {
+  const e = document.createElement('div'); e.className = 'ligne';
+  e.innerHTML = `<div class="boite d"><label class="d">Compte au débit<input class="champ" autocomplete="off" placeholder="Nom du compte…"></label></div><div class="boite c"><label class="c">Compte au crédit<input class="champ" autocomplete="off" placeholder="Nom du compte…"></label></div><label class="montant">Montant CHF<input class="champ" inputmode="decimal"></label><button type="button" class="croix" aria-label="Retirer la ligne">×</button>`;
+  [d, c, m].forEach((v, i) => (e.querySelectorAll('input')[i].value = v));
+  e.querySelector('.croix').onclick = () => { e.remove(); maj(); };
+  e.oninput = maj; $('lignes').append(e);
+  e.querySelectorAll('.boite input').forEach(brancher);
+}
+const lues = () => [...$('lignes').children].map((e) => { const [d, c, m] = [...e.querySelectorAll('input')].map((x) => x.value); return { d: connu(d), c: connu(c), m: lire(m), texte: d || c || m }; });
+function maj() {
+  const l = lues(), plusieurs = l.length > 1;
+  document.querySelectorAll('.croix').forEach((x) => (x.style.visibility = plusieurs ? 'visible' : 'hidden'));
+  const td = l.reduce((s, x) => s + (x.d ? x.m || 0 : 0), 0), tc = l.reduce((s, x) => s + (x.c ? x.m || 0 : 0), 0);
+  $('equilibre').hidden = !plusieurs; $('td').textContent = fmt(td); $('tc').textContent = fmt(tc);
+  const commence = l.some((x) => x.texte), ecart = Math.abs(td - tc);
+  const manqueLib = etat === 'evaluation' && !$('libelle').value.trim();
+  $('effacer').hidden = !commence;
+  const ok = td > 0 && ecart < 0.01 && l.every((x) => (x.d || x.c) && x.m);
+  $('valider').disabled = !ok || manqueLib;
+  $('raison').textContent = !commence || (ok && !manqueLib) ? '' : ok ? 'Il manque le libellé.' : ecart > 0.01 ? `Il manque ${fmt(ecart)} au ${td > tc ? 'crédit' : 'débit'}.` : 'Complétez les comptes et le montant.';
+}
+function afficher() {
+  const composee = etat === 'composee';
+  const [date, texte] = composee ? ['20.03.2026', "Achat de marchandises pour 3'000.00 : 1'000.00 payés en espèces, le solde à crédit."] : OPS[op];
+  const n = composee ? 14 : op;
+  $('etiq').textContent = `OPÉRATION ${n}`; $('texte').textContent = texte; $('date').value = date; $('piece').value = n; $('libelle').value = '';
+  $('resume').textContent = `${date} · pièce ${n}`;
+  $('lib-titre').textContent = etat === 'evaluation' ? 'Libellé' : 'Libellé (facultatif)';
+  const ouvert = etat === 'evaluation'; $('details').hidden = !ouvert; $('entete').hidden = ouvert; $('modifier').setAttribute('aria-expanded', ouvert);
+  $('tuiles').innerHTML = Array.from({ length: 15 }, (_, i) => `<span class="num ${i + 1 === n ? 'ici' : i + 1 < op ? 'juste' : ''}">${i + 1}</span>`).join('') + `<span class="resume">Opération ${n} sur 15 ⌄</span>`;
+  $('lignes').innerHTML = '';
+  if (composee) { ligne('Achats de marchandises', '', "3'000.00"); ligne('', 'Caisse', "1'000.00"); } else ligne();
+  maj();
+}
+$('modifier').onclick = () => { const o = $('details').hidden; $('details').hidden = !o; $('modifier').setAttribute('aria-expanded', o); $('modifier').textContent = o ? 'Replier' : 'Modifier'; };
+$('ajouter').onclick = () => { ligne(); maj(); };
+$('effacer').onclick = () => { $('lignes').innerHTML = ''; ligne(); maj(); };
+$('libelle').oninput = maj;
+$('valider').onclick = () => {
+  $('verdict').hidden = false; $('verdict').textContent = etat === 'evaluation' ? 'Écriture enregistrée.' : 'Écriture envoyée. La maquette ne corrige pas, le site oui.';
+  if (etat !== 'composee' && op === 1) { op = 2; $('avance').textContent = '1 / 15'; $('barre').style.setProperty('--p', '6.7%'); }
+  afficher();
+};
+document.querySelectorAll('[data-etat]').forEach((b) => (b.onclick = () => {
+  etat = b.dataset.etat; op = 1; $('avance').textContent = '0 / 15'; $('barre').style.setProperty('--p', '0%'); $('verdict').hidden = true;
+  document.querySelectorAll('[data-etat]').forEach((x) => x.setAttribute('aria-pressed', x === b)); afficher();
+}));
+afficher();
+</script>
+</body>
+</html>

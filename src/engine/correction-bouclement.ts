@@ -124,6 +124,21 @@ export function diagnostiquerBouclement(d: Dossier, ex: Exercice): Diagnostic | 
   return diagnostiquer(bouclementDeLEleve(d, ex), c);
 }
 
+/**
+ * Bouclement commencé mais juste jusqu'ici (30.12.2026) : nombre des premières écritures attendues (B1, puis B2…) que
+ * l'élève a passées exactement, quand il en reste. 0 sinon. Sert au retour en entraînement, jamais à la note.
+ */
+export function etapesBouclementJustes(d: Dossier, ex: Exercice): number {
+  if (ex.parametres.modeBouclement !== 'compteDeResultat') return 0;
+  const r = ecrituresDeBouclement({ ...d, ecritures: d.ecritures.filter((e) => !estEcritureBouclement(e, ex, d)) });
+  if (!r.ok) return 0;
+  const passees = bouclementDeLEleve(d, ex);
+  for (let n = r.valeur.length - 1; n >= 1; n--) {
+    if (diagnostiquer(passees, { piece: PIECE_BOUCLEMENT, lignes: r.valeur.slice(0, n).flatMap((e) => e.lignes) }) === 'juste') return n;
+  }
+  return 0;
+}
+
 /** Écritures de l'élève pour la notation : celles du bouclement ramenées à la pièce « Bouclement ». */
 export function ecrituresPourNotation(d: Dossier, ex: Exercice): Ecriture[] {
   const cloture = clotureDeGestionPar9000(d, ex);

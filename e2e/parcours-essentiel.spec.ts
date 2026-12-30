@@ -18,6 +18,9 @@ async function totaux(page: Page, vue: string) {
 }
 
 async function saisir(page: Page, libelle: string, debit: string, credit: string, montant: string) {
+  // Sur téléphone, en entraînement, la date, la pièce et le libellé facultatif sont repliés (maquette du 30.12.2026).
+  const replie = page.locator('.entete-repliee').getByRole('button', { name: 'Modifier' });
+  if (await replie.isVisible().catch(() => false)) await replie.click();
   await page.locator('#saisie-libelle').fill(libelle);
   for (const [cote, compte] of [['débit', debit], ['crédit', credit]]) {
     const champ = page.getByLabel(`Compte au ${cote}, ligne 1`);

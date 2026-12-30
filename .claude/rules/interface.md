@@ -130,12 +130,19 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - Journal (proposition A, 11.12.2026) : bandeau d'opérations au-dessus du verdict et de la saisie, tuiles boutons (état par
   la forme et un mot ; en évaluation seulement à faire, en cours, saisie ; une tabulation, flèches entre les tuiles),
   « Énoncé complet » dépliable, replié en « Opération N sur M » sous 700 px ; bilan en direct en colonne de droite dès
-  1140 px de zone mesurée (sauf exercice avec pièces : pièce à côté de la grille dès 1280 px), sinon replié sous la saisie.
+  1140 px de zone mesurée (sauf exercice avec pièces : pièce à côté de la grille dès 1100 px de zone, menu en icônes dès 1200 px de fenêtre, 30.12.2026), sinon replié sous la saisie.
 - Grille de saisie en haut du journal ; saisie guidée par défaut, saisie rapide au choix de l'élève (pas sous 821 px,
   imposable par exercice). Tab entre les champs, Entrée valide ; différence débit / crédit en direct par la ligne d'équilibre.
 - Champ compte = liste déroulante complète, groupée par classe, filtrée par la frappe (nom d'abord, numéro accepté) ;
-  le nom avant le numéro. Tab choisit le compte en surbrillance comme Entrée dès que l'élève a tapé ou désigné un
-  compte ; champ vide sans désignation : Tab passe au champ suivant.
+  le nom avant le numéro. Chaque mot est cherché séparément. Tab et Entrée choisissent le seul compte qui correspond ou
+  celui que l'élève a désigné ; entre plusieurs, aucun n'est retenu d'office (30.12.2026) ; champ vide : Tab passe.
+- Saisie allégée (maquette `saisie-allegee.html`, 30.12.2026). Ordinateur : grille complète inchangée (date, pièce, libellé,
+  débit, crédit, montant). Ligne d'équilibre dès la deuxième ligne ou en saisie rapide ; modèles en saisie rapide ;
+  raccourcis repliés ; « Effacer la saisie » en lien ; avancement dans l'en-tête et le bandeau seulement. Téléphone, en
+  entraînement : date et pièce sur une ligne avec « Modifier » ; en évaluation et sur énoncé papier, tous les champs.
+- Dernière opération : l'élève lit son résultat, puis ouvre la balance par « Étape suivante » (30.12.2026), plus d'ouverture
+  automatique.
+- Bouclement : B1 juste seule est annoncée juste, avec la suite à passer (`etapesBouclementJustes`), plus « incomplète ».
 - Écriture fausse en entraînement (saisie guidée) : elle reste dans la grille (`maintenue`), avec « Passer à la
   suivante » ; laissée telle quelle, elle ne peut pas être enregistrée à nouveau (un double clic ne compte qu'un essai).
   Libellé réclamé avant « Valider ». « Valider » visible sans défiler à 1366 × 650 à l'ouverture du journal.

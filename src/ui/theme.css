@@ -325,6 +325,8 @@ input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; margin:
 summary { min-height: 24px; }
 @media (pointer: coarse) {
   input[type='checkbox'], input[type='radio'] { width: 24px; height: 24px; }
+  /* 16 px au moins au doigt : en dessous, l'iPhone zoome dès qu'on touche un champ (30.12.2026). */
+  input:not([type='checkbox'], [type='radio']), select, textarea { font-size: 1rem !important; }
   label:has(> input[type='checkbox']), label:has(> input[type='radio']), summary { min-height: 44px; display: inline-flex; align-items: center; }
 }
 
