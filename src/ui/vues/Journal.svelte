@@ -1377,8 +1377,10 @@
   .piece-cote .plan-saisie.avec-piece { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
   .piece-cote .plan-saisie.avec-piece .zone-piece { order: 2; max-height: 560px; border-bottom: 0; border-left: 1px solid var(--c-bordure-3); }
   .retirer {
-    border: none; background: none; color: var(--c-texte-2); font-size: var(--t-17); line-height: 1; cursor: pointer; padding: 6px 4px;
+    border: none; background: none; color: var(--c-texte-2); font-size: var(--t-17); line-height: 1; cursor: pointer; padding: 0;
+    min-width: 28px; min-height: 28px;
   }
+  @media (pointer: coarse) { .retirer { min-width: 44px; min-height: 44px; font-size: var(--t-20); } }
   .retirer:hover { color: var(--c-negatif); }
   /* Carte qu'on manipule : bordure encre et ombre décalée (.manipulable, theme.css). */
   .saisie > h2 { font-size: var(--t-15); }

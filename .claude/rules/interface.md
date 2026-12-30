@@ -134,8 +134,8 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - Grille de saisie en haut du journal ; saisie guidée par défaut, saisie rapide au choix de l'élève (pas sous 821 px,
   imposable par exercice). Tab entre les champs, Entrée valide ; différence débit / crédit en direct par la ligne d'équilibre.
 - Champ compte = liste déroulante complète, groupée par classe, filtrée par la frappe (nom d'abord, numéro accepté) ;
-  le nom avant le numéro. Tab choisit le compte en surbrillance comme Entrée dès que l'élève a tapé ou désigné un
-  compte ; champ vide sans désignation : Tab passe au champ suivant.
+  le nom avant le numéro. Chaque mot est cherché séparément. Tab et Entrée choisissent le seul compte qui correspond ou
+  celui que l'élève a désigné ; entre plusieurs, aucun n'est retenu d'office (30.12.2026) ; champ vide : Tab passe.
 - Écriture fausse en entraînement (saisie guidée) : elle reste dans la grille (`maintenue`), avec « Passer à la
   suivante » ; laissée telle quelle, elle ne peut pas être enregistrée à nouveau (un double clic ne compte qu'un essai).
   Libellé réclamé avant « Valider ». « Valider » visible sans défiler à 1366 × 650 à l'ouverture du journal.

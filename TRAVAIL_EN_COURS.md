@@ -5,6 +5,12 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
+- Audit de la saisie (demande de l'enseignant du 30.12.2026). Sur `apercu`, à valider avant fusion : recherche de compte
+  mot par mot (`src/ui/recherche-compte.ts`), aucun compte retenu d'office entre plusieurs, clic sur un compte choisi qui le
+  remplace, montants « 4800.- » et « CHF 4800 » acceptés, champs à 16 px et croix à 44 px au doigt. Test d'écran `eleve`
+  (« Tab choisit… ») adapté à cette décision, qui remplace celle du 15.11.2026.
+  Maquette `saisie-allegee.html` à valider : avancement affiché deux fois au lieu de quatre, totaux dès la deuxième ligne,
+  modèles en saisie rapide seulement, raccourcis repliés, « Effacer la saisie » en lien, date et pièce sur une ligne.
 - Audit du parcours de l'élève (demande de l'enseignant du 29.12.2026, « Corrige tout » et publication pour les élèves le
   30.12.2026, fusionné dans `main` le même jour, PR 70) : seules les opérations justes comptent dans l'avancement ; question sur la règle quand débit et crédit sont
   inversés (`questionInversion`) ; saisie resserrée sur téléphone, modèles sous un bouton, raccourcis clavier masqués ;
