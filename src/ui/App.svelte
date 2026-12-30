@@ -675,7 +675,9 @@
   /* Menu en icônes (76 px) : les libellés restent lus (masqués visuellement, jamais display: none). */
   .app.rail { grid-template-columns: 76px minmax(0, 1fr); }
   .app.rail .principal { grid-column: 2; grid-row: 2; }
-  .app.rail:not(.rail-ouvert) .lateral { padding: 12px 10px; align-items: center; }
+  /* Sans barre de défilement (elle prend 16 px sur 76 sous Windows) : la molette et le clavier font toujours défiler. */
+  .app.rail:not(.rail-ouvert) .lateral { padding: 12px 10px; align-items: center; overflow-x: hidden; scrollbar-width: none; }
+  .app.rail:not(.rail-ouvert) .lateral::-webkit-scrollbar { display: none; }
   .app.rail:not(.rail-ouvert) .rubrique { font-size: 0; padding: 0; width: 36px; height: 1px; background: var(--c-bordure-3); margin: 8px 0 6px; }
   .app.rail:not(.rail-ouvert) .lateral a { width: 52px; justify-content: center; padding: 6px 0; min-height: 40px; flex: none; }
   .app.rail:not(.rail-ouvert) .lateral a .libelle,
@@ -705,6 +707,15 @@
   }
   .app.rail:not(.rail-ouvert) .bas :global(.choix-theme), .app.rail:not(.rail-ouvert) .annee-lateral { display: none; }
   @media (pointer: coarse) { .app.rail:not(.rail-ouvert) .lateral a, .app.rail:not(.rail-ouvert) .action-lateral { min-height: 44px; } }
+  /* Portable peu haut : icônes resserrées, pour que tout le menu tienne sans défiler. */
+  @media (max-height: 800px) and (pointer: fine) {
+    .app.rail:not(.rail-ouvert) .lateral { padding: 6px 10px; gap: 1px; }
+    .app.rail:not(.rail-ouvert) .lateral a, .app.rail:not(.rail-ouvert) .bouton-plier,
+    .app.rail:not(.rail-ouvert) .ouvre-plus, .app.rail:not(.rail-ouvert) .action-lateral { min-height: 34px; height: 34px; margin-top: 0; }
+    .app.rail:not(.rail-ouvert) .plier-actions { margin-bottom: 0; }
+    .app.rail:not(.rail-ouvert) .rubrique { margin: 4px 0 3px; }
+    .app.rail:not(.rail-ouvert) .bas { gap: 3px; padding: 6px 0 0; }
+  }
   /* Menu déplié par-dessus le contenu (même mécanisme que le menu du téléphone). */
   .app.rail-ouvert .lateral { position: fixed; top: 64px; bottom: 0; left: 0; width: 264px; z-index: 40; box-shadow: var(--ombre-haute); }
   .app.rail-ouvert .voile-menu { display: block; position: fixed; inset: 64px 0 0 0; z-index: 35; background: var(--c-voile); border: 0; }

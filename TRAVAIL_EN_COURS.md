@@ -5,7 +5,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
 
 ## En cours
 
-- Audit de la saisie (demande de l'enseignant du 30.12.2026). Sur `apercu`, à valider avant fusion : recherche de compte
+- Audit de la saisie (demande de l'enseignant du 30.12.2026). Fusionné dans `main` le 30.12.2026 (PR 71) : recherche de compte
   mot par mot (`src/ui/recherche-compte.ts`), aucun compte retenu d'office entre plusieurs, clic sur un compte choisi qui le
   remplace, montants « 4800.- » et « CHF 4800 » acceptés, champs à 16 px et croix à 44 px au doigt. Test d'écran `eleve`
   (« Tab choisit… ») adapté à cette décision, qui remplace celle du 15.11.2026.
@@ -17,7 +17,7 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   Audit du reste (30.12.2026) : les 73 exercices à journal joués (deux après le tri des pièces) avec leur corrigé, tout est juste et le bilan s'équilibre ;
   315 pièces affichées en entier à 1366, 1280 et 390 px (38 factures étaient coupées au téléphone) ; pièce à côté de la grille dès un
   portable de 1280 px ; relevé bancaire de « Papeterie Bonnet » lisible en entier ; 37 modules d'Apprendre joués.
-  Reste avant fusion : essai de l'enseignant sur un vrai téléphone.
+  Reste : essai sur un vrai téléphone ; facturation, budget, salaire et simulateur seulement survolés.
 - Audit du parcours de l'élève (demande de l'enseignant du 29.12.2026, « Corrige tout » et publication pour les élèves le
   30.12.2026, fusionné dans `main` le même jour, PR 70) : seules les opérations justes comptent dans l'avancement ; question sur la règle quand débit et crédit sont
   inversés (`questionInversion`) ; saisie resserrée sur téléphone, modèles sous un bouton, raccourcis clavier masqués ;
