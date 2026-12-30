@@ -234,8 +234,8 @@ export const GUIDE: PartieGuide[] = [
               '« ⋯ » à côté d’une écriture : « Dupliquer » la remet dans la grille avec la pièce suivante ; « Historique » ' +
                 'montre quand elle a été créée, modifiée (et ce qui a changé), extournée ou supprimée. L’historique voyage ' +
                 'avec votre copie ; il ne compte pas dans la note.',
-              'Modèles : « Enregistrer comme modèle » garde une écriture qui revient (avec ou sans son montant) ; « Insérer ' +
-                'un modèle » (ou Ctrl + M) la remet dans la grille ; sur téléphone, touchez d’abord « Modèles ». Ce sont vos modèles : le logiciel n’en propose aucun.',
+              'Modèles, en saisie rapide sur ordinateur : « Enregistrer comme modèle » garde une écriture qui revient (avec ou sans son montant) ; « Insérer ' +
+                'un modèle » (ou Ctrl + M) la remet dans la grille. Ce sont vos modèles : le logiciel n’en propose aucun.',
               'Ctrl + K (Cmd + K sur Mac), la loupe en haut de l’écran, ou « Rechercher » dans le menu sur téléphone : allez à une rubrique, au grand livre d’un compte, ' +
                 'à une pièce, ou exportez votre copie, en tapant quelques lettres.',
             ],

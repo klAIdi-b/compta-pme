@@ -15,7 +15,7 @@
   import { questionInversion, raisonnementEcriture } from '../../engine/raisonnement';
   import { SOMMAIRE } from '../../data/theorie-index';
   import type { Dossier, Ecriture } from '../../engine/dossier';
-  import { bouclementCorrige, corrigeBouclement, diagnostiquerBouclement, piecesHorsEnonce, PIECE_BOUCLEMENT } from '../../engine/correction-bouclement';
+  import { etapesBouclementJustes, bouclementCorrige, corrigeBouclement, diagnostiquerBouclement, piecesHorsEnonce, PIECE_BOUCLEMENT } from '../../engine/correction-bouclement';
   import { operationsSaisies } from '../../engine/exercice';
   import { annee, lireDate } from '../../engine/dates';
   import type { Centimes } from '../../engine/money';
@@ -80,6 +80,8 @@
   const aidesPermises = $derived(ex.mode === 'entrainement' && vueEleve(etat.genre));
   /** Évaluation formative terminée : la solution de chaque opération fausse est consultable sans nouvel essai. */
   const solutionsOuvertes = $derived(etat.verrouille && ex.mode === 'formative');
+  /** Premières écritures du bouclement déjà justes, quand il en reste : « incomplet » ne veut pas dire faux. */
+  const bouclementEnRoute = $derived(retour && suivi[PIECE_BOUCLEMENT]?.dernier === 'incomplete' ? etapesBouclementJustes(d, ex) : 0);
   const niveauAide = $derived(etapeCourante ? (suivi[PIECE_BOUCLEMENT]?.aides?.[etapeCourante.piece] ?? 0) : 0);
   function demanderAide(niveau: number) {
     if (!etapeCourante) return;
@@ -129,7 +131,7 @@
 
   /** Chapitre de théorie lié à une opération, d'après les comptes de son corrigé. */
   /** Raccourcis clavier : affichés d'emblée tant qu'aucune écriture n'est validée, puis repliés. */
-  let aideClavierOuverte = $state(etat.dossier.ecritures.filter((e) => !e.automatique).length === 0);
+  let aideClavierOuverte = $state(false);
 
   function chapitreDe(k: string) {
     const c = solutionDe(k);
@@ -201,7 +203,8 @@
   let historiqueOuvert = $state<string | null>(null);
   /** Modèles : liste à insérer ouverte, formulaire d'enregistrement ouvert. */
   let modelesOuverts = $state(false);
-  let modelesDeplies = $state(false);
+  /** Modèles : outil de la saisie rapide ; en saisie guidée, seulement si l'exercice n'offre pas la rapide (maquette du 30.12.2026). */
+  const modelesVisibles = $derived(modelesPermis && large && (rapide || !rapidePermise));
   let nouveauModele = $state<{ nom: string; montant: boolean; libelle: boolean } | null>(null);
   let defilementJournal = $state<HTMLDivElement | undefined>();
 
@@ -290,7 +293,7 @@
         piece = numero;
         date = dt(d.fin);
         erreurs = [];
-        tick().then(() => document.getElementById('saisie-libelle')?.focus());
+        tick().then(() => allerASaisie());
       }
       return;
     }
@@ -304,7 +307,7 @@
     piece = o.numero;
     date = dt(o.date);
     erreurs = [];
-    tick().then(() => document.getElementById('saisie-libelle')?.focus());
+    tick().then(() => allerASaisie());
   }
 
   function reinitialiser() {
@@ -320,6 +323,21 @@
     libelle = '';
     lignes = [nouvelleLigne()];
     erreurs = [];
+  }
+
+  /**
+   * Téléphone, entraînement : la date et la pièce, déjà remplies, tiennent sur une ligne avec « Modifier » (maquette
+   * `saisie-allegee.html`, 30.12.2026). L'ordinateur garde toujours la grille complète d'un logiciel comptable.
+   */
+  let enteteOuverte = $state(false);
+  const enteteRepliee = $derived(
+    !large && !papier && libelleFacultatif && !enteteOuverte && !pieceDejaSaisie && !erreurs.length && !!piece.trim() && lireDate(date, annee(d.debut)) !== null,
+  );
+
+  /** Début de la saisie : le libellé ; s'il est replié (téléphone), l'opération, sans ouvrir le clavier. */
+  function allerASaisie(sansDefiler = false) {
+    const cible = enteteRepliee ? document.getElementById('operation-courante') : document.getElementById('saisie-libelle');
+    cible?.focus({ preventScroll: sansDefiler });
   }
 
   let zoneVerdict = $state<HTMLDivElement | undefined>();
@@ -376,7 +394,7 @@
       defilementJournal?.scrollTo({ top: defilementJournal.scrollHeight });
       document.getElementById('saisie-date')?.focus({ preventScroll: true });
     } else {
-      document.getElementById('saisie-libelle')?.focus({ preventScroll: true });
+      allerASaisie(true);
       montrerVerdict();
     }
   }
@@ -386,7 +404,7 @@
     verdict = null;
     reinitialiser();
     await tick();
-    document.getElementById('saisie-libelle')?.focus();
+    allerASaisie();
   }
 
   function champs(): HTMLElement[] {
@@ -397,7 +415,7 @@
     const cible = e.target as HTMLElement;
     const tr = cible.closest<HTMLElement>('[data-ligne]');
     const i = tr ? Number(tr.dataset.ligne) : -1;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm' && modelesPermis) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm' && modelesVisibles) {
       e.preventDefault();
       modelesOuverts = !modelesOuverts;
       return;
@@ -405,7 +423,7 @@
     if (e.key === 'Enter' && !e.defaultPrevented) {
       e.preventDefault();
       if (prete) return valider();
-      if (equilibree) return void document.getElementById('saisie-libelle')?.focus();
+      if (equilibree) return void allerASaisie();
       const l = lignes[i];
       const ligneComplete = l && (l.debit || l.credit) && l.montant !== null;
       if (ligneComplete && i === lignes.length - 1) {
@@ -476,7 +494,7 @@
     if (!e.extourneDe && utiles.length === 0 && !libelle.trim()) {
       piece = e.piece;
       date = dt(e.date);
-      tick().then(() => document.getElementById('saisie-libelle')?.focus());
+      tick().then(() => allerASaisie());
     }
   }
 
@@ -491,7 +509,7 @@
     lignes = e.lignes.map((l) => ({ cle: ++compteur, debit: l.debit, credit: l.credit, montant: l.montant }));
     erreurs = [];
     await tick();
-    document.getElementById('saisie-libelle')?.focus();
+    allerASaisie();
   }
 
   /** Modèle d'écriture : remet ses comptes (et son montant, son libellé s'ils ont été gardés) dans la grille. */
@@ -501,7 +519,7 @@
     if (mo.libelle) libelle = mo.libelle;
     lignes = mo.lignes.map((l) => ({ cle: ++compteur, debit: l.debit, credit: l.credit, montant: l.montant }));
     await tick();
-    document.getElementById('saisie-libelle')?.focus();
+    allerASaisie();
   }
 
   function enregistrerModele() {
@@ -526,7 +544,7 @@
     reprendreEcriture(e);
     await tick();
     document.querySelector('.saisie')?.scrollIntoView({ block: 'nearest' });
-    document.getElementById('saisie-libelle')?.focus();
+    allerASaisie();
   }
 
   const derniereParPiece = $derived.by(() => {
@@ -773,8 +791,9 @@
 
 <div class="titre tete-journal">
   <h1>Journal</h1>
-  <span class="sous">
-    {nbValidees} écriture{nbValidees > 1 ? 's' : ''} validée{nbValidees > 1 ? 's' : ''}
+  <!-- Le bandeau des opérations et l'en-tête donnent déjà l'avancement : ici, seulement pour les lecteurs d'écran. -->
+  <span class="sous" class:sr-only={operations.length > 0 && !rapide && !papier}>
+    {nbValidees} écriture{nbValidees > 1 ? 's' : ''} {retour ? 'validée' : 'enregistrée'}{nbValidees > 1 ? 's' : ''}
     {#if avance}{#if nbARevoir}· {nbARevoir} à revoir{/if} · {operations.length} opération{operations.length > 1 ? 's' : ''} en tout
     {:else if operations.length}· {saisies.size} opération{saisies.size > 1 ? 's' : ''} sur {operations.length} saisie{saisies.size > 1 ? 's' : ''}{/if}
   </span>
@@ -818,6 +837,11 @@
           <div class="message succes">
             {@render picto('succes')}
             <div><b>Juste.</b> {nomV} : écriture correcte.{#if suite}{' '}Passez à l'opération <span class="num">{suite.numero}</span>.{/if}</div>
+          </div>
+        {:else if kc === PIECE_BOUCLEMENT && bouclementEnRoute}
+          <div class="message succes">
+            {@render picto('succes')}
+            <div><b>Juste.</b> Bouclement, étape {bouclementEnRoute} sur {etapes.length} ({etapes[bouclementEnRoute - 1]?.piece}) : écriture correcte. Passez à <span class="num">{etapes[bouclementEnRoute]?.piece}</span>.</div>
           </div>
         {:else if st === 'incomplete'}
           <div class="message avert">
@@ -929,7 +953,7 @@
           {/if}
         </div>
       {:else if operationCourante}
-        <div class="operation-courante" data-visite="operation">
+        <div class="operation-courante" id="operation-courante" tabindex="-1" data-visite="operation">
           <span class="etiquette etiquette-jaune">{operationCourante.piece ? 'Pièce' : 'Opération'} <span class="num">{operationCourante.numero}</span><span class="sr-only">.</span></span>
           <span class="texte-operation"><TexteMontants texte={operationCourante.texte} /></span>
           {#if operationCourante.piece}
@@ -946,6 +970,12 @@
         <div class="zone-piece" tabindex="0" role="region" aria-label="Pièce comptable"><PieceVue piece={operationCourante.piece} /></div>
       {/if}
       <div class="grille-saisie">
+      {#if enteteRepliee}
+        <p class="entete-repliee">
+          <span><span class="num">{date}</span> · {operationCourante?.piece || etapeCourante ? 'pièce' : 'opération'} <span class="num">{piece}</span>{#if libelle.trim() && libelle.trim() !== libelleParDefaut(piece.trim())}{' · '}{libelle.trim()}{/if}</span>
+          <button type="button" class="btn-lien" onclick={async () => { enteteOuverte = true; await tick(); document.getElementById('saisie-date')?.focus(); }}>Modifier</button>
+        </p>
+      {/if}
       <table data-visite="grille">
         <thead>
           <tr>
@@ -964,9 +994,9 @@
           {#each lignes as l, i (l.cle)}
             <tr data-ligne={i}>
               {#if i === 0}
-                <td data-etiquette="Date"><input id="saisie-date" class="champ chiffres" aria-label="Date" placeholder="JJ.MM.AAAA" autocomplete="off" data-champ bind:value={date} /></td>
-                <td data-etiquette="Pièce"><input id="saisie-piece" class="champ num" aria-label="Pièce" autocomplete="off" data-champ bind:value={piece} /></td>
-                <td data-etiquette={libelleFacultatif ? 'Libellé (facultatif)' : 'Libellé'} class="t-libelle"><input id="saisie-libelle" class="champ" aria-label="Libellé" placeholder={libelleFacultatif && large ? 'Facultatif' : undefined} autocomplete="off" data-champ bind:value={libelle} /></td>
+                <td data-etiquette="Date" class:replie={enteteRepliee}><input id="saisie-date" class="champ chiffres" aria-label="Date" placeholder="JJ.MM.AAAA" autocomplete="off" data-champ bind:value={date} /></td>
+                <td data-etiquette="Pièce" class:replie={enteteRepliee}><input id="saisie-piece" class="champ num" aria-label="Pièce" autocomplete="off" data-champ bind:value={piece} /></td>
+                <td data-etiquette={libelleFacultatif ? 'Libellé (facultatif)' : 'Libellé'} class="t-libelle" class:replie={enteteRepliee}><input id="saisie-libelle" class="champ" aria-label="Libellé" placeholder={libelleFacultatif && large ? 'Facultatif' : undefined} autocomplete="off" data-champ bind:value={libelle} /></td>
               {:else}
                 <td></td><td></td><td></td>
               {/if}
@@ -985,16 +1015,14 @@
       <div class="ajout-ligne">
         <button type="button" class="btn-ajout" onclick={ajouterLigne}><span aria-hidden="true">+</span> Ajouter une ligne</button>
         <span class="discret aide-composee">Écriture composée : une ligne par compte, au débit ou au crédit.</span>
-        {#if modelesPermis}
-          <!-- Téléphone : les modèles se rangent derrière un seul bouton. -->
-          <button type="button" class="btn-ajout ouvre-modeles" aria-expanded={modelesDeplies} onclick={() => (modelesDeplies = !modelesDeplies)}>Modèles</button>
-          <span class="modeles" class:deplies={modelesDeplies}>
+        {#if modelesVisibles}
+          <span class="modeles">
             <button type="button" class="btn-ajout" aria-expanded={modelesOuverts} onclick={() => (modelesOuverts = !modelesOuverts)}>Insérer un modèle</button>
             {#if utiles.length}<button type="button" class="btn-ajout" onclick={() => (nouveauModele = { nom: libelle.trim(), montant: true, libelle: false })}>Enregistrer comme modèle</button>{/if}
           </span>
         {/if}
       </div>
-      {#if modelesOuverts}
+      {#if modelesOuverts && modelesVisibles}
         <div class="liste-modeles" role="region" aria-label="Vos modèles d'écritures">
           {#each etat.session?.modeles ?? [] as mo, i (i)}
             <div class="modele">
@@ -1009,7 +1037,7 @@
           {/each}
         </div>
       {/if}
-      {#if nouveauModele}
+      {#if nouveauModele && modelesVisibles}
         <form class="form-modele" onsubmit={(ev) => { ev.preventDefault(); enregistrerModele(); }}>
           <label><span class="discret petit">Nom du modèle</span><input class="champ" bind:value={nouveauModele.nom} aria-label="Nom du modèle" /></label>
           <label class="case"><input type="checkbox" bind:checked={nouveauModele.montant} /> Garder le montant</label>
@@ -1019,9 +1047,11 @@
         </form>
       {/if}
 
-      <div class="equilibre" data-visite="equilibre">
+      <div class="equilibre" class:simple={lignes.length === 1 && !rapide} data-visite="equilibre">
         <!-- Ligne d'équilibre (direction « Partie double », 08.12.2026) : débit à gauche, crédit à droite, la part qui
              manque en pointillé. Le texte de #raison-validation reste la source pour les lecteurs d'écran. -->
+        <!-- Écriture simple : les deux côtés sont égaux par construction, la ligne d'équilibre n'apprend rien (30.12.2026). -->
+        {#if lignes.length > 1 || rapide}
         <div class="plateaux">
           <LigneEquilibre gauche="Total au débit" droite="Total au crédit" montantGauche={totalDebit} montantDroite={totalCredit}>
             {#snippet verdict()}
@@ -1035,15 +1065,17 @@
             {/snippet}
           </LigneEquilibre>
         </div>
+        {/if}
         <div class="boutons">
-          <button class="btn btn-discret" onclick={reinitialiser}>Annuler</button>
+          {#if utiles.length || lignes.length > 1 || editionId}<button class="btn-lien" onclick={() => { reinitialiser(); void tick().then(() => allerASaisie(true)); }}>{editionId ? 'Annuler la modification' : 'Effacer la saisie'}</button>{/if}
           <button class="btn btn-principal btn-valider" disabled={!prete} aria-describedby="raison-validation" onclick={valider}>{editionId ? 'Enregistrer la modification' : "Valider l'écriture"}<span class="fleche" aria-hidden="true">→</span></button>
         </div>
         <div class="etat-equilibre" aria-live="polite" id="raison-validation">
           {#if prete}
             <span class="sr-only">L'écriture est équilibrée, vous pouvez la valider.</span>
           {:else}
-            <span class="raison-texte">{raison}</span>
+            <!-- « Il manque… au crédit » est déjà écrit sur la ligne d'équilibre dès la deuxième ligne. -->
+            <span class="raison-texte" class:sr-only={(lignes.length > 1 || rapide) && utiles.length > 0 && !incomplete && ecart !== 0}>{raison}</span>
           {/if}
         </div>
       </div>
@@ -1204,7 +1236,7 @@
                   <td class="vide-mobile"></td><td class="vide-mobile"></td>
                   <td colspan="6" class="t-retour">
                     {#if st === 'incomplete'}
-                      <div class="retour neutre">{INDICES.incomplete} {@render liensAide(kc, st)}</div>
+                      <div class="retour neutre">{kc === PIECE_BOUCLEMENT && bouclementEnRoute ? `Juste jusqu'ici. Il reste ${etapes[bouclementEnRoute]?.piece ?? "la suite"} à passer.` : INDICES.incomplete} {@render liensAide(kc, st)}</div>
                       {@render solutionDetail(kc)}
                     {:else}
                       <div class="retour">
@@ -1328,7 +1360,9 @@
   .filtres-journal select.champ { max-width: 240px; }
   .date-filtre { width: 100px; }
   .trouvees { font-weight: normal; font-size: var(--t-13); color: var(--c-texte-2); }
-  .ouvre-modeles { display: none; }
+  .entete-repliee { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 18px 0; color: var(--c-texte-2); font-size: var(--t-14); }
+  .entete-repliee > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #operation-courante:focus { outline: none; }
   .reponse-inversion { margin-top: 4px; }
   .reponse-inversion summary { cursor: pointer; font-weight: 600; min-height: 24px; text-decoration: underline; text-underline-offset: 3px; }
   .modeles { display: inline-flex; gap: var(--e-2); margin-left: auto; flex-wrap: wrap; }
@@ -1365,7 +1399,7 @@
   .coche:empty { margin-right: 0; }
   .aide-b { margin-top: 8px; padding: 8px 12px; background: var(--c-fond); border-left: 3px solid var(--c-trait-fort); border-radius: var(--r-1); font-size: var(--t-14); }
   .aide-lien { display: inline-block; margin-top: 8px; font-size: var(--t-13); font-weight: bold; }
-  .zone-piece { padding: 14px 18px; background: var(--c-fond-2); border-bottom: 1px solid var(--c-bordure-3); max-height: 420px; overflow-y: auto; }
+  .zone-piece { padding: 10px 18px; background: var(--c-fond-2); border-bottom: 1px solid var(--c-bordure-3); max-height: 420px; overflow-y: auto; }
   .grille-saisie { min-width: 0; }
   .ajout-ligne { display: flex; align-items: center; gap: 14px; padding: 2px 14px 12px; flex-wrap: wrap; font-size: var(--t-13); }
   .btn-ajout {
@@ -1388,6 +1422,9 @@
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3) var(--e-5);
     padding: var(--e-4) 18px; border-top: 1px solid var(--c-bordure-3);
   }
+  /* Écriture simple : sans ligne d'équilibre, une seule rangée. */
+  .equilibre.simple { padding-block: var(--e-3); }
+  .equilibre.simple .etat-equilibre, .equilibre.simple .boutons { grid-row: 1; }
   .plateaux { grid-column: 1 / -1; min-width: 0; }
   .verdict-eq { display: inline-flex; font-size: var(--t-14); font-weight: 600; }
   .verdict-eq :global(svg) { width: 18px; height: 18px; flex: none; }
@@ -1405,7 +1442,7 @@
   .verdict .solution { margin-left: 0; }
   .verdict .solution-detail { margin-top: 10px; color: var(--c-texte); border-radius: var(--r-1); }
   .ecritures-validees { margin-top: 16px; }
-  .boutons { display: flex; gap: 8px; flex: none; grid-row: 2; grid-column: 2; }
+  .boutons { display: flex; align-items: center; gap: 8px 18px; flex: none; grid-row: 2; grid-column: 2; }
   .erreurs { margin: 0 14px 10px; }
   .aide-clavier { font-size: var(--t-12); color: var(--c-texte-2); padding: 0 18px 12px; }
 
@@ -1483,7 +1520,7 @@
   }
   .no:empty { border: 0; }
 
-  .c-date { width: 112px; }
+  .c-date { width: 120px; }
   #saisie-date { padding: 0 8px; }
   .c-piece { width: 56px; }
   .c-compte { width: 210px; }
@@ -1504,9 +1541,7 @@
   /* Téléphone et tablette en portrait : la grille de saisie s'empile, chaque champ porte son étiquette ; les tableaux défilent. */
   @media (max-width: 820px) {
     .aide-composee, .aide-clavier { display: none; }
-    .ouvre-modeles { display: inline-block; margin-left: auto; }
-    .modeles { display: none; }
-    .modeles.deplies { display: flex; flex-basis: 100%; margin-left: 0; }
+    .grille-saisie td.replie { display: none; }
     .grille-saisie thead { display: none; }
     .grille-saisie table, .grille-saisie tbody { display: block; }
     .grille-saisie tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; padding: 12px 18px; border-bottom: 1px solid var(--c-bordure-3); }
@@ -1519,6 +1554,7 @@
     .equilibre { grid-template-columns: minmax(0, 1fr); }
     .etat-equilibre { grid-column: 1; grid-row: 2; }
     .boutons { width: 100%; grid-column: 1; grid-row: 3; }
+    .equilibre.simple .boutons { grid-row: 2; }
     .boutons .btn { flex: 1; }
   }
   /* Téléphone : chaque écriture validée devient une fiche, sans défilement horizontal. */

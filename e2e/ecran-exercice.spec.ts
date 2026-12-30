@@ -140,3 +140,23 @@ test('évaluation : le libellé reste obligatoire', async ({ page }) => {
   await expect(page.locator('.btn-valider')).toBeDisabled();
   await expect(page.locator('#raison-validation')).toContainText('Il manque le libellé');
 });
+
+test('écriture simple sans ligne d’équilibre ; ordinateur : grille complète ; téléphone : « Valider » à l’écran', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await commencer(page, 'demo-cfc1-cycles-du-leman');
+  await ouvrirJournal(page);
+  for (const champ of ['#saisie-date', '#saisie-piece', '#saisie-libelle']) await expect(page.locator(champ)).toBeVisible();
+  await expect(page.locator('.saisie .plateaux')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ajouter une ligne' }).click();
+  await expect(page.locator('.saisie .plateaux')).toBeVisible();
+  await page.getByRole('button', { name: 'Effacer la saisie' }).click();
+  await expect(page.locator('.saisie .plateaux')).toHaveCount(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.entete-repliee')).toContainText('05.01.2026');
+  await expect(page.locator('#saisie-libelle')).toBeHidden();
+  const b = (await page.locator('.btn-valider').boundingBox())!;
+  expect(b.y + b.height).toBeLessThanOrEqual(844);
+  await page.locator('.entete-repliee').getByRole('button', { name: 'Modifier' }).click();
+  await expect(page.locator('#saisie-libelle')).toBeVisible();
+});

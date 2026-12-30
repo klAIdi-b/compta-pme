@@ -14,6 +14,9 @@ async function commencer(page: import('@playwright/test').Page, recherche: strin
 
 /** Saisit une écriture simple au clavier, les comptes par leur numéro (accepté sans être mis en avant). */
 async function saisir(page: import('@playwright/test').Page, libelle: string, debit: string, credit: string, montant: string) {
+  // Sur téléphone, en entraînement, la date, la pièce et le libellé facultatif sont repliés (maquette du 30.12.2026).
+  const replie = page.locator('.entete-repliee').getByRole('button', { name: 'Modifier' });
+  if (await replie.isVisible().catch(() => false)) await replie.click();
   await page.locator('#saisie-libelle').fill(libelle);
   const deb = page.getByLabel('Compte au débit, ligne 1');
   await deb.fill(debit);

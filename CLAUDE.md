@@ -149,6 +149,8 @@ Principes, à lire avant de concevoir une fonction : `docs/PRODUCT.md` (pour qui
 
 ## Pédagogie et interface
 
+- L'ordinateur d'abord (principe de l'enseignant, 30.12.2026) : la version ordinateur, avec sa grille comptable complète, est
+  la référence ; ce qui améliore le téléphone reste réservé aux petits écrans et ne la dénature jamais.
 - Retour immédiat et précis en entraînement ; n'afficher que ce qui sert au niveau ; vocabulaire du cours.
 - L'élève choisit toujours lui-même le compte : aucune suggestion de contrepartie. Comptes choisis par leur nom
   dans une liste déroulante ; numéro en petit ; Tab choisit le compte désigné, comme Entrée.

@@ -17,6 +17,7 @@ Un logiciel comptable de niveau professionnel pour l'enseignement, séparé des 
 3. **Rien ne se perd.** Travaux en cours, copies et liens déjà distribués restent lisibles après chaque mise à jour.
 4. **Ne montrer que ce qui sert au niveau de l'élève.**
 5. **Chaleureux dans l'accueil, rigoureux dans les tableaux.** La gamification récompense une maîtrise prouvée, jamais le temps passé ni les clics.
+6. **L'ordinateur d'abord** (principe de l'enseignant, 30.12.2026). C'est un logiciel comptable : la version ordinateur est la référence, avec sa grille complète (date, pièce, libellé, débit, crédit, montant), le clavier et la saisie rapide. Le téléphone doit être très bon, par des adaptations réservées aux petits écrans, sans jamais dénaturer l'ordinateur.
 
 ## Demander un résultat, pas des étapes
 

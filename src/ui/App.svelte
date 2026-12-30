@@ -194,7 +194,7 @@
         entrees: [
           ...(f.has('tri') ? [{ vue: 'tri' as Vue, libelle: libelleFicheTri, fait: true }] : []),
           ...(f.has('bilanOuverture') ? [{ vue: 'bilanOuverture' as Vue, libelle: "Bilan d'ouverture", fait: ficheOuvertureFaite(etat.session!) }] : []),
-          { vue: 'journal', libelle: 'Journal', fait: journalTermine, compte: a && !journalTermine ? `${avecCorrection(etat.session!) ? a.justes : a.saisies} / ${a.total}` : undefined },
+          { vue: 'journal', libelle: 'Journal', fait: journalTermine },
           ...etapesApres.map((e) => entree(e.vue, e.libelle)),
           ...(anneeCloturee ? [cloture] : []),
         ],

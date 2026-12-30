@@ -19,7 +19,7 @@
     {
       cible: 'equilibre',
       titre: 'Validez',
-      texte: "Le bouton s'active quand le total au débit est égal au total au crédit. S'il reste gris, la raison est écrite à côté.",
+      texte: "Le bouton s'active quand l'écriture est complète et que le débit est égal au crédit. S'il reste gris, la raison est écrite à côté.",
     },
     {
       cible: 'enonce',

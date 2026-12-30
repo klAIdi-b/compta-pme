@@ -9,8 +9,12 @@ attend une décision ; les chantiers terminés sont dans `docs/historique.md`. L
   mot par mot (`src/ui/recherche-compte.ts`), aucun compte retenu d'office entre plusieurs, clic sur un compte choisi qui le
   remplace, montants « 4800.- » et « CHF 4800 » acceptés, champs à 16 px et croix à 44 px au doigt. Test d'écran `eleve`
   (« Tab choisit… ») adapté à cette décision, qui remplace celle du 15.11.2026.
-  Maquette `saisie-allegee.html` à valider : avancement affiché deux fois au lieu de quatre, totaux dès la deuxième ligne,
-  modèles en saisie rapide seulement, raccourcis repliés, « Effacer la saisie » en lien, date et pièce sur une ligne.
+  Maquette `saisie-allegee.html` appliquée sur `apercu` (accord du 30.12.2026), l'ordinateur gardant sa grille complète.
+  Vérifié : pièces, correction d'une écriture avec TVA, évaluation EVAL- jusqu'à la note, bouclement B1 et B2. Trouvé et
+  corrigé : B1 juste annoncée « incomplète ». Tests d'écran adaptés : `saisie-pro` (modèles en saisie rapide), `eleve` et
+  `parcours-essentiel` (« Modifier » sur téléphone).
+  À décider : la dernière opération juste ouvre la balance aussitôt, l'élève ne voit pas « Juste ».
+  Reste avant fusion : essai de l'enseignant sur un vrai téléphone.
 - Audit du parcours de l'élève (demande de l'enseignant du 29.12.2026, « Corrige tout » et publication pour les élèves le
   30.12.2026, fusionné dans `main` le même jour, PR 70) : seules les opérations justes comptent dans l'avancement ; question sur la règle quand débit et crédit sont
   inversés (`questionInversion`) ; saisie resserrée sur téléphone, modèles sous un bouton, raccourcis clavier masqués ;

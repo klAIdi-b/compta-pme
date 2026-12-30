@@ -136,6 +136,11 @@ de `CLAUDE.md`. Toute nouvelle interface passe d'abord par une maquette dans `pu
 - Champ compte = liste déroulante complète, groupée par classe, filtrée par la frappe (nom d'abord, numéro accepté) ;
   le nom avant le numéro. Chaque mot est cherché séparément. Tab et Entrée choisissent le seul compte qui correspond ou
   celui que l'élève a désigné ; entre plusieurs, aucun n'est retenu d'office (30.12.2026) ; champ vide : Tab passe.
+- Saisie allégée (maquette `saisie-allegee.html`, 30.12.2026). Ordinateur : grille complète inchangée (date, pièce, libellé,
+  débit, crédit, montant). Ligne d'équilibre dès la deuxième ligne ou en saisie rapide ; modèles en saisie rapide ;
+  raccourcis repliés ; « Effacer la saisie » en lien ; avancement dans l'en-tête et le bandeau seulement. Téléphone, en
+  entraînement : date et pièce sur une ligne avec « Modifier » ; en évaluation et sur énoncé papier, tous les champs.
+- Bouclement : B1 juste seule est annoncée juste, avec la suite à passer (`etapesBouclementJustes`), plus « incomplète ».
 - Écriture fausse en entraînement (saisie guidée) : elle reste dans la grille (`maintenue`), avec « Passer à la
   suivante » ; laissée telle quelle, elle ne peut pas être enregistrée à nouveau (un double clic ne compte qu'un essai).
   Libellé réclamé avant « Valider ». « Valider » visible sans défiler à 1366 × 650 à l'ouverture du journal.
