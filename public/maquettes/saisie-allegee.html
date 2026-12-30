@@ -52,6 +52,12 @@ label { display: grid; gap: 3px; font-size: 13px; font-weight: 600; color: var(-
 .d { color: var(--debit); } .c { color: var(--credit); }
 .champ { width: 100%; min-height: 44px; font-size: 16px; font-weight: 400; color: var(--encre); border: 1px solid var(--bordure); border-radius: 9px; padding: 0 12px; background: #fff; }
 .d .champ { border-left: 4px solid var(--debit); } .c .champ { border-left: 4px solid var(--credit); }
+.boite { position: relative; min-width: 0; }
+.liste { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow-y: auto; background: #fff; border: 1px solid var(--bordure); border-radius: 9px; box-shadow: 0 10px 28px rgb(17 16 20 / .2); }
+.option { color: var(--encre); min-height: 44px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
+.option .num { font-size: 12px; color: var(--texte-2); }
+.option:hover, .option[aria-selected=true] { background: #d8f1ec; }
+.aucun { padding: 10px 12px; color: var(--texte-2); }
 .montant .champ { text-align: right; font-family: 'Geist Mono', monospace; }
 .croix { border: 0; background: none; font-size: 22px; min-width: 32px; min-height: 44px; color: var(--texte-2); }
 .entete { margin: 10px 18px 0; display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; color: var(--texte-2); font-size: 14px; }
@@ -111,29 +117,58 @@ kbd { border: 1px solid var(--bordure); border-radius: 5px; padding: 0 5px; font
   </section>
   <details class="touches"><summary>Raccourcis clavier</summary><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante, puis validation · <kbd>Échap</kbd> retire la ligne</details>
 </main>
-<datalist id="comptes"></datalist>
 <script>
 const $ = (i) => document.getElementById(i);
-const COMPTES = ['Caisse', 'Banque (n/avoir)', 'Créances clients', 'Stock de marchandises', 'Dettes fournisseurs', 'Autres dettes', 'Ventes de marchandises', 'Achats de marchandises', 'Loyers', 'Publicité'];
-$('comptes').innerHTML = COMPTES.map((c) => `<option value="${c}">`).join('');
+// Comptes de l'exercice « Cycles du Léman », numéro et nom.
+const COMPTES = [["1000", "Caisse"], ["1010", "Poste (CP)"], ["1020", "Banque (n/avoir)"], ["1100", "Créances clients"], ["1200", "Stock de marchandises"], ["1500", "Machines et appareils"], ["1510", "Mobilier et installations"], ["1520", "Machines de bureau"], ["1521", "Infrastructure informatique"], ["1530", "Véhicules"], ["1600", "Immeubles"], ["2000", "Dettes fournisseurs"], ["2010", "Autres dettes"], ["2100", "Banque (n/dette)"], ["2400", "Emprunt bancaire à long terme"], ["2401", "Dettes hypothécaires"], ["2800", "Capital"], ["2850", "Privé"], ["3200", "Ventes de marchandises"], ["3209", "Déductions accordées"], ["3210", "Frais de ventes"], ["3720", "Prestations propres"], ["4200", "Achats de marchandises"], ["4209", "Déductions obtenues"], ["4270", "Frais d'achats"], ["4280", "Variation de stocks"], ["5200", "Salaires"], ["6000", "Loyers"], ["6100", "Entretien et réparations"], ["6200", "Frais de véhicules"], ["6300", "Assurances"], ["6400", "Électricité, gaz (autres énergies)"], ["6500", "Frais d'administration"], ["6510", "Téléphone, fax, Internet"], ["6600", "Publicité"], ["6700", "Autres charges d'exploitation (ACE)"], ["9000", "Compte de résultat"]];
+const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const chercher = (t) => { const m = norm(t).split(/[\s/()'’.,-]+/).filter(Boolean); return COMPTES.filter(([n, nom]) => /^\d+$/.test(norm(t)) ? n.startsWith(norm(t)) : m.every((x) => norm(nom).includes(x))); };
+const connu = (t) => COMPTES.find(([n, nom]) => t.trim() && (n === t.trim() || norm(nom) === norm(t)));
+/** Liste dessinée par la page (et non par le navigateur), comme sur le site : elle s'ouvre au doigt et à la souris. */
+function brancher(champ) {
+  const liste = document.createElement('div'); liste.className = 'liste'; liste.setAttribute('role', 'listbox'); liste.id = 'l' + Math.random().toString(36).slice(2); liste.hidden = true; champ.closest('.boite').append(liste);
+  champ.setAttribute('role', 'combobox'); champ.setAttribute('aria-controls', liste.id); champ.setAttribute('aria-expanded', 'false');
+  let actif = -1, res = [];
+  const fermer = () => { liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); champ.removeAttribute('aria-activedescendant'); };
+  const choisir = (c) => { champ.value = c[1]; fermer(); maj(); };
+  const dessiner = () => {
+    liste.innerHTML = res.length ? '' : '<p class="aucun">Aucun compte ne correspond.</p>';
+    res.forEach((c, i) => {
+      const o = document.createElement('div'); o.className = 'option'; o.id = liste.id + i; o.setAttribute('role', 'option'); o.setAttribute('aria-selected', i === actif);
+      o.innerHTML = `<span>${c[1]}</span><span class="num">${c[0]}</span>`; o.onclick = () => choisir(c); liste.append(o);
+    });
+    if (actif >= 0) { champ.setAttribute('aria-activedescendant', liste.id + actif); liste.children[actif]?.scrollIntoView({ block: 'nearest' }); }
+  };
+  const ouvrir = (t) => { res = chercher(t); actif = t.trim() && res.length === 1 ? 0 : -1; liste.hidden = false; champ.setAttribute('aria-expanded', 'true'); dessiner(); };
+  liste.onmousedown = (e) => e.preventDefault(); // le champ garde le focus pendant le choix
+  champ.onclick = () => { if (connu(champ.value)) { champ.select(); ouvrir(''); } else ouvrir(champ.value); };
+  champ.oninput = () => ouvrir(champ.value);
+  champ.onblur = () => { const c = connu(champ.value); if (c) champ.value = c[1]; fermer(); maj(); };
+  champ.onkeydown = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (liste.hidden) ouvrir(champ.value); actif = Math.max(0, Math.min(res.length - 1, actif + (e.key === 'ArrowDown' ? 1 : -1))); dessiner(); }
+    else if ((e.key === 'Enter' || e.key === 'Tab') && !liste.hidden && res[actif]) { if (e.key === 'Enter') e.preventDefault(); choisir(res[actif]); }
+    else if (e.key === 'Escape') fermer();
+  };
+}
 let etat = 'simple', op = 1;
 const OPS = { 1: ['05.01.2026', "Achat de marchandises à crédit chez un fournisseur, 4'800.00."], 2: ['08.01.2026', "Ventes au comptant de la période, 12'350.00."] };
 const fmt = (n) => n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
 const lire = (t) => { const n = Number(t.replace(/['’\s]|chf/gi, '').replace(',', '.').replace(/\.[-–]+$/, '')); return t.trim() && n > 0 ? n : null; };
 function ligne(d = '', c = '', m = '') {
   const e = document.createElement('div'); e.className = 'ligne';
-  e.innerHTML = `<label class="d">Compte au débit<input class="champ" list="comptes" placeholder="Nom du compte…"></label><label class="c">Compte au crédit<input class="champ" list="comptes" placeholder="Nom du compte…"></label><label class="montant">Montant CHF<input class="champ" inputmode="decimal"></label><button type="button" class="croix" aria-label="Retirer la ligne">×</button>`;
+  e.innerHTML = `<div class="boite d"><label class="d">Compte au débit<input class="champ" autocomplete="off" placeholder="Nom du compte…"></label></div><div class="boite c"><label class="c">Compte au crédit<input class="champ" autocomplete="off" placeholder="Nom du compte…"></label></div><label class="montant">Montant CHF<input class="champ" inputmode="decimal"></label><button type="button" class="croix" aria-label="Retirer la ligne">×</button>`;
   [d, c, m].forEach((v, i) => (e.querySelectorAll('input')[i].value = v));
   e.querySelector('.croix').onclick = () => { e.remove(); maj(); };
   e.oninput = maj; $('lignes').append(e);
+  e.querySelectorAll('.boite input').forEach(brancher);
 }
-const lues = () => [...$('lignes').children].map((e) => { const [d, c, m] = [...e.querySelectorAll('input')].map((x) => x.value); return { d, c, m: lire(m) }; });
+const lues = () => [...$('lignes').children].map((e) => { const [d, c, m] = [...e.querySelectorAll('input')].map((x) => x.value); return { d: connu(d), c: connu(c), m: lire(m), texte: d || c || m }; });
 function maj() {
   const l = lues(), plusieurs = l.length > 1;
   document.querySelectorAll('.croix').forEach((x) => (x.style.visibility = plusieurs ? 'visible' : 'hidden'));
   const td = l.reduce((s, x) => s + (x.d ? x.m || 0 : 0), 0), tc = l.reduce((s, x) => s + (x.c ? x.m || 0 : 0), 0);
   $('equilibre').hidden = !plusieurs; $('td').textContent = fmt(td); $('tc').textContent = fmt(tc);
-  const commence = l.some((x) => x.d || x.c || x.m), ecart = Math.abs(td - tc);
+  const commence = l.some((x) => x.texte), ecart = Math.abs(td - tc);
   const manqueLib = etat === 'evaluation' && !$('libelle').value.trim();
   $('effacer').hidden = !commence;
   const ok = td > 0 && ecart < 0.01 && l.every((x) => (x.d || x.c) && x.m);
